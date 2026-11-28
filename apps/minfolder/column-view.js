@@ -15,7 +15,7 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
     if(!root){viewport.append(el('p','폴더를 연결하면 상위·하위 폴더를 나란히 탐색할 수 있어요.','empty'));return}
     const current=nodes.get(selected)??root,chain=[]
     for(let n=current;n;n=nodes.get(n.parent))chain.unshift(n)
-    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','현재 폴더 경로')
+    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','탐색 중인 목적지 경로');crumbs.append(el('small','목적지 ·'))
     for(const [i,node] of chain.entries()){
       if(i)crumbs.append(el('span','›'))
       const b=button(node.name,()=>select(node.id));b.disabled=busy;b.dataset.focusKey='crumb:'+node.id
@@ -37,8 +37,8 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
         if(node.id!==root.id)add(node,nodes.get(node.parent)??root,'directory')
         for(const file of node.files)add(file,node,'file')
       }
-      const summary=el('p',`불러온 이름에서 ${total}건 · 초성·띄어 쓴 낱말로 검색`,'folder-search-summary');summary.setAttribute('role','status');results.prepend(summary)
-      if(!total)results.append(el('p','검색 결과가 없어요. 필요한 폴더를 먼저 열거나 검색어를 바꿔 주세요.','empty'))
+      const summary=el('p',`불러온 이름에서 ${total}건 · 아직 펼치지 않은 폴더는 제외`,'folder-search-summary');summary.setAttribute('role','status');results.prepend(summary)
+      if(!total)results.append(el('p','검색 결과가 없어요. 아직 펼치지 않은 폴더는 검색에 포함되지 않아요. 필요한 폴더를 열거나 검색어를 바꿔 주세요.','empty'))
       if(total>RESULTS)results.append(el('p',`앞의 ${RESULTS}건을 표시합니다. 검색어를 추가해 범위를 줄여 주세요.`,'empty'))
       viewport.append(results)
     }else{

@@ -21,7 +21,7 @@ for(const mode of ['native','web'])test(`${mode}: 승인·이동 기록·되돌�
   const rows=page.locator(mode==='web'?'#inbox .entry':'#files .file-row');await rows.filter({hasText:'평택설비공사_견적서'}).getByRole('button',{name:'분류',exact:true}).click()
   await page.waitForFunction(()=>!document.querySelector('#approve').disabled);await page.locator('#approve').click()
   await page.waitForFunction(()=>document.querySelector('#queue').textContent.includes('파일')||!document.querySelector('#queue').textContent.trim())
-  if(mode==='native')await page.locator('.history-section summary').click();else await page.locator('#tab-history').click()
+  if(mode==='native')await page.locator('#tab-history').click();else await page.locator('#tab-history').click()
   const undo=page.getByRole('button',{name:'원래 위치로 되돌리기'});await undo.waitFor()
   await page.waitForFunction(selector=>document.querySelector(selector).textContent.startsWith('2'),mode==='web'?'#in-count':'#file-count')
   if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});for(const width of [1400,400]){await page.setViewportSize({width,height:900});await page.screenshot({path:join(process.env.MINFOLDER_CAPTURE_DIR,`${mode}-history-${width}.png`),fullPage:width<900})}await page.setViewportSize({width:1400,height:900})}
@@ -29,7 +29,7 @@ for(const mode of ['native','web'])test(`${mode}: 승인·이동 기록·되돌�
   await page.waitForFunction(()=>document.querySelector('#history').textContent.includes('되돌리기 완료'))
   assert.equal(await page.getByRole('button',{name:'원래 위치로 되돌리기'}).count(),0)
   await page.waitForFunction(selector=>document.querySelector(selector).textContent.includes('평택설비공사_견적서'),mode==='web'?'#inbox':'#files')
-  if(mode==='native')await page.locator('#window-version').click();else await page.locator('#settings-open').click()
+  await page.locator('#settings-open').click()
   assert.match(await page.locator('#learn-count').textContent(),/0건/)
   await page.locator('#learn-approvals').uncheck();assert.equal(await page.locator('#learn-approvals').isChecked(),false)
   await page.locator('#clear-learning').click()
@@ -40,7 +40,7 @@ for(const mode of ['native','web'])test(`${mode}: 승인·이동 기록·되돌�
 test('native: 되돌리기 실패를 표시하고 원본·기록을 유지한 채 재시도',async()=>{
  const page=await make('native')
  try{
-  await page.locator('#files .file-row').filter({hasText:'평택설비공사_견적서'}).getByRole('button',{name:'분류',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#approve').disabled);await page.locator('#approve').click();await page.locator('.history-section summary').click()
+  await page.locator('#files .file-row').filter({hasText:'평택설비공사_견적서'}).getByRole('button',{name:'분류',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#approve').disabled);await page.locator('#approve').click();await page.locator('#tab-history').click()
   await page.evaluate(()=>demo.undoError='공유폴더 연결이 끊겼어요.');await page.getByRole('button',{name:'원래 위치로 되돌리기'}).click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('되돌리지 못했어요'))
   assert.equal(await page.getByRole('button',{name:'원래 위치로 되돌리기'}).isEnabled(),true)
   await page.evaluate(()=>demo.undoError=null);await page.getByRole('button',{name:'원래 위치로 되돌리기'}).click();await page.waitForFunction(()=>document.querySelector('#history').textContent.includes('되돌리기 완료'))

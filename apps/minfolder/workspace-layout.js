@@ -1,6 +1,6 @@
 // Presentation preferences only. No file names or filesystem operations here.
 export function setupWorkspaceLayout({workspace,panes,horizontal,vertical,storageKey='minfolder.balanced-layout.v1',fixedHeight=112}){
-  let settings={height:220,width:38},drag=null
+  let settings={height:200,width:38},drag=null
   try{const saved=JSON.parse(localStorage.getItem(storageKey));if(Number.isFinite(saved?.height))settings.height=saved.height;if(Number.isFinite(saved?.width))settings.width=saved.width}catch{}
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
   function apply(){

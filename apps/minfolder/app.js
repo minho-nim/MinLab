@@ -1,3 +1,6 @@
+import {createSelection} from './selection.js'
+import {createDestinationPicker} from './destination-picker.js'
+import {setupFeedback} from './workspace-feedback.js'
 import {createLearning} from './learning.js'
 import {key,norm,predict,matchingProjects,openDir,transfer,filesEqual} from './core.js'
 import {createColumnView} from './column-view.js'
@@ -10,10 +13,25 @@ const button=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventLis
 const empty=(container,message)=>container.replaceChildren(el('p',message,'empty'))
 const msg=t=>$('alert').textContent=t
 const parts=(root,p)=>[root?.name,...p].filter(Boolean).join(' > ')
-const busySet=b=>{S.busy=b;learningControls();renderHistory();for(const id of ['workspace','refresh','view-columns','view-map','use-folder'])$(id).disabled=b;renderQueue();renderInbox();if(browseMode==='columns')columnView.render()}
+const busySet=b=>{S.busy=b;learningControls();renderHistory();for(const id of ['workspace','refresh','view-columns','view-map','use-folder','tab-queue','tab-history','completion-history'])$(id).disabled=b||$(id).dataset.unavailable==='true';renderQueue();renderInbox();if(browseMode==='columns')columnView.render()}
 let sequence=0,learning=null
 const undoEntries=new Map()
-const S={root:null,scanId:0,scanning:false,entries:new Map(),folders:[],filesByDir:new Map(),mapStatus:null,lookup:new Map(),expanded:new Set(),selected:null,sub:[],inbox:[],queue:[],pins:[],history:[],skip:[],busy:false}
+const S={root:null,scanId:0,scanning:false,entries:new Map(),folders:[],filesByDir:new Map(),mapStatus:null,lookup:new Map(),expanded:new Set(),selected:null,sub:[],inbox:[],queue:[],pins:[],history:[],skip:[],busy:false,checked:new Set()}
+const feedback=setupFeedback({onHistory:()=>renderHistory()})
+const destinationPicker=createDestinationPicker({isBusy:()=>S.busy})
+const fileId=h=>key([...S.sub,h.name])
+const fileSelection=createSelection({get:()=>S.checked,set:value=>S.checked=value,ids:()=>S.inbox.filter(h=>h.kind==='file').map(fileId),onChange:reflectFileSelection})
+function reflectFileSelection(){
+  fileSelection.reflect($('select-all'),inboxPage().filter(h=>h.kind==='file').map(fileId),S.busy)
+  $('selection-count').textContent=S.checked.size+'개 선택'
+  $('clear-selection').disabled=S.busy||S.preparing||!S.checked.size
+  $('in-all').disabled=S.busy||S.preparing||!S.checked.size
+  $('in-all').textContent=S.checked.size?`선택 ${S.checked.size}개 추천`:'목적지 추천'
+  for(const check of $('inbox').querySelectorAll('[data-file-id]')){check.checked=S.checked.has(check.dataset.fileId);check.disabled=S.busy;check.closest('.entry').classList.toggle('selected',check.checked)}
+}
+function pickTarget(id,opener){
+  destinationPicker.open({getTargets:()=>{const q=S.queue.find(q=>q.id===id);return q?S.folders.filter(p=>q.kind!=='move'||key(q.parent)!==key(p)).map(p=>({id:'folder:'+key(p),label:p.slice(-2).join(' / ')||S.root.name,path:parts(S.root,p),current:key(p)===key(S.selected??[]),pinned:S.pins.some(pin=>key(pin)===key(p)),recent:S.history.some(h=>key(h.path)===key(p))})):[]},choose:value=>{if(S.busy)return;const q=S.queue.find(q=>q.id===id);if(q){q.target=value.startsWith('folder:')?S.lookup.get(value.slice(7))??null:null;q.targetHandle=q.target&&S.entries.get(key(q.target))?.handle;q.checked=q.target!==null;q.auto=false;q.failed=false;q.reason='직접 선택한 위치예요.';renderQueue()}}},opener)
+}
 const dragMime='application/x-minfolder-inbox'
 let dragItem=null
 let dragSerial=0
@@ -99,7 +117,7 @@ function learningControls(){
   $('learn-count').textContent=learning?`이 기준 폴더의 승인 기록 ${learning.count}건 · `+(S.learningPersistent?'이 브라우저에만 저장':'이번 연결에서만 사용'):'폴더를 연결하면 승인 기록을 사용할 수 있어요.'
 }
 function activate(h,scope){
-  columnView.reset()
+  S.prepareToken=(S.prepareToken??0)+1;S.preparing=false;feedback.reset();destinationPicker.close();fileSelection.reset();columnView.reset()
   undoEntries.clear();learning=createLearning({scope:'web:'+scope.id,onError:msg});S.learningPersistent=scope.persistent;learningControls()
   S.root=h;mapZoom=10;S.sub=[];S.inbox=[];S.selected=null;S.queue=[];dragItem=null
   S.expanded=new Set([key([])]);S.folders=[];S.lookup.clear();S.filesByDir.clear();S.mapStatus=null
@@ -441,7 +459,7 @@ function bindCamera(){
   })
   for(const type of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(type,endPan)
 }
-function renderTree(){
+function renderTree(){$('browse-path').textContent='탐색 중인 목적지 · '+(S.root?parts(S.root,S.selected??[]):'폴더를 연결하세요.');$('browse-path').title=S.root?parts(S.root,S.selected??[]):'';renderPins();
   $('use-folder').disabled=!S.root||S.busy
   const ready=!!S.root && !!S.folders.length
   if(browseMode==='columns'){columnView.render();renderPins();$('map-hint').textContent='열을 따라 폴더를 여세요. 검색은 불러온 이름만 대상으로 하며 초성·여러 낱말을 지원해요.';return}
@@ -547,7 +565,7 @@ function select(p){
   renderTree()
   const n=S.entries.get(key(p));if(n&&!n.loaded)void readFolder(p)
 }
-function useSource(p){if(!S.root||S.busy)return;S.sub=[...p];S.inbox=[];renderInbox();void loadInbox()}
+function useSource(p){if(!S.root||S.busy)return;S.prepareToken=(S.prepareToken??0)+1;S.preparing=false;fileSelection.reset();S.sub=[...p];S.inbox=[];renderInbox();void loadInbox()}
 function renderPins(){
   $('pins').replaceChildren()
   for(const p of S.pins.filter(Array.isArray)){
@@ -565,8 +583,9 @@ function inboxPage(){
   return [...listing.children.map(path=>({kind:'directory',path})),...listing.files].slice(start,start+PAGE)
 }
 function renderInbox(){
+  fileSelection.prune();reflectFileSelection()
   $('in-count').textContent=S.inbox.filter(h=>h.kind==='file').length
-  $('in-all').disabled=S.busy||!inboxPage().some(h=>h.kind==='file')||!S.root
+  $('in-all').disabled=S.busy||S.preparing||!S.checked.size||!S.root
   $('in-path').textContent=S.root?parts(S.root,S.sub):''
   $('in-back').hidden=!S.sub.length
   $('in-back').disabled=S.busy
@@ -581,7 +600,9 @@ function renderInbox(){
       b.disabled=S.busy;row.append(el('span',item.path.at(-1)),b)
     }else{
       const path=[...S.sub],b=button('분류',()=>queueInternal(item,path,null));b.disabled=S.busy
-      bindInternalDrag(row,{handle:item,parent:path});row.append(el('span',item.name),b)
+      const check=el('input');check.type='checkbox';check.dataset.fileId=fileId(item);check.checked=S.checked.has(fileId(item));check.disabled=S.busy;check.setAttribute('aria-label',item.name+' 선택');check.onclick=e=>fileSelection.toggle(fileId(item),check.checked,e.shiftKey)
+      row.classList.toggle('selected',check.checked);const name=el('span',item.name);name.className='source-file-name';name.title=item.name
+      bindInternalDrag(row,{handle:item,parent:path});row.append(check,name,b)
     }
     frag.append(row)
   }
@@ -642,20 +663,20 @@ function queueExternal(files,path){
   msg('탐색기에서 가져온 파일은 승인 후 복사해요. 원본은 그대로예요.')
 }
 function eligible(q){return !!q.targetHandle&&q.target!==null&&S.lookup.has(key(q.target))&&!q.target.some(n=>isExcluded(n,'directory'))&&!isExcluded(q.name)}
-function ready(){return S.queue.filter(q=>q.checked&&eligible(q))}
+function ready(){return S.queue.filter(q=>!q.failed&&q.checked&&eligible(q))}
 function counts(){
   const r=ready(), moves=r.filter(q=>q.kind==='move').length
   $('summary').textContent=r.length ? '승인 대상 '+r.length+'건 · 이동 '+moves+' / 복사 '+(r.length-moves) : '위치가 정해진 항목을 선택하세요.'
-  $('approve').disabled=S.busy||!r.length
+  $('approve').disabled=S.busy||S.preparing||!r.length
   const hidden=reviewView.hiddenSelected();if(hidden)$('summary').textContent+=` · 숨겨진 선택 ${hidden}건`
   $('approve').textContent=`확인한 ${r.length}개 `+(moves&&moves<r.length?'이동·복사':r.length&&!moves?'복사':'이동')
 }
-const reviewView=createReviewView({container:$('queue'),filters:$('review-filters'),readyLabel:'이동·복사 준비',isBusy:()=>S.busy,
+const reviewView=createReviewView({container:$('queue'),filters:$('review-filters'),readyLabel:'위치 지정됨',onPick:pickTarget,onRetry:id=>{const q=S.queue.find(q=>q.id===id);if(q){q.failed=false;q.checked=eligible(q);renderQueue()}},isBusy:()=>S.busy,
   onFilter:()=>counts(),
   records:()=>S.queue.map(q=>{
-    const choices=S.folders.slice(0,200);if(q.target!==null&&!choices.some(p=>key(p)===key(q.target)))choices.push(q.target)
-    return {id:q.id,name:q.name,source:q.kind==='copy'?'탐색기에서 추가 · 원본 유지 / '+q.name:parts(S.root,q.parent??[])+' / '+q.name,operation:q.kind==='move'?'이동':'복사',checked:q.checked,target:q.target!==null?'folder:'+key(q.target):'',valid:eligible(q),failed:q.failed,reason:q.reason,
-      targets:choices.filter(p=>q.kind!=='move'||key(q.parent)!==key(p)).map(p=>({id:'folder:'+key(p),label:p.slice(-3).join(' / ')||S.root.name,path:parts(S.root,p)}))}
+    const choices=S.folders;if(q.target!==null&&!choices.some(p=>key(p)===key(q.target)))choices.push(q.target)
+    return {id:q.id,name:q.name,source:q.kind==='copy'?'탐색기에서 추가 · 원본 유지 / '+q.name:parts(S.root,q.parent??[])+' / '+q.name,operation:q.kind==='move'?'이동':'복사',checked:q.checked,target:q.target!==null?'folder:'+key(q.target):'',valid:eligible(q),failed:q.failed,reason:q.reason,recommended:q.auto&&q.target!==null,
+      targets:choices.filter(p=>q.kind!=='move'||key(q.parent)!==key(p)).map(p=>({id:'folder:'+key(p),label:p.slice(-2).join(' / ')||S.root.name,path:parts(S.root,p)}))}
   }),
   onCheck:(id,value)=>{const q=S.queue.find(q=>q.id===id);if(q)q.checked=value;counts()},
   onTarget:(id,value)=>{const q=S.queue.find(q=>q.id===id);if(q){q.target=value.startsWith('folder:')?S.lookup.get(value.slice(7))??null:null;q.targetHandle=q.target&&S.entries.get(key(q.target))?.handle;q.checked=q.target!==null;q.auto=false;q.failed=false;q.reason='직접 선택한 위치예요.';renderQueue()}},
@@ -675,14 +696,10 @@ function renderHistory(){
   $('history').replaceChildren(frag)
 }
 function render(){renderTree();renderInbox();renderQueue();renderHistory()}
-function tab(history){
-  $('queue-view').hidden=history;$('history-view').hidden=!history
-  $('tab-queue').setAttribute('aria-pressed',!history);$('tab-history').setAttribute('aria-pressed',history)
-  if(history)renderHistory()
-}
+function tab(history){feedback.showHistory(history)}
 async function approve(){
   const batch=ready()
-  if(!batch.length||S.busy)return
+  if(!batch.length||S.busy||S.preparing)return
   const moves=batch.filter(q=>q.kind==='move').length
   if(!confirm('표시된 위치에 이동 '+moves+'건, 복사 '+(batch.length-moves)+'건을 진행할까요?\n이동은 저장을 확인한 뒤에만 원본을 삭제합니다.'))return
   busySet(true)
@@ -691,6 +708,7 @@ async function approve(){
   const run=async()=>{
     for(const q of batch){
       try {
+        feedback.progress(ok+errors+1,batch.length,q.name)
         const status=await transfer({entry:q,target:q.target,expectedTarget:q.targetHandle,sourceRoot:S.root,destRoot:S.root})
         changed.set(key(q.target),q.target)
         if(q.kind==='move')changed.set(key(q.parent),q.parent)
@@ -715,9 +733,9 @@ async function approve(){
   try{
     if(navigator.locks?.request)await navigator.locks.request('minfolder-write',run);else await run()
     for(const p of changed.values())await refreshBranch(p)
-    msg('저장 '+ok+'건 · 처리 안 됨 '+errors+'건'+(retained?' · 원본 유지 '+retained+'건':''))
+    feedback.complete(ok,errors,'이동·복사');msg('저장 '+ok+'건 · 처리 안 됨 '+errors+'건'+(retained?' · 원본 유지 '+retained+'건':''))
   }catch(e){msg('작업이 중단됐어요. '+e.message)}
-  finally{busySet(false)}
+  finally{feedback.stop();busySet(false)}
 }
 async function undoMove(record){
   const saved=undoEntries.get(record.id);if(!saved||S.busy)return
@@ -734,7 +752,7 @@ async function undoMove(record){
     S.queue=S.queue.filter(q=>q.name!==record.name||!q.parent||![key(saved.parent),key(saved.original)].includes(key(q.parent)))
     remember();learningControls()
     await refreshBranch(saved.parent);await refreshBranch(saved.original)
-    msg(record.status)
+    feedback.complete(status==='이동 완료'?1:0,status==='이동 완료'?0:1,'되돌리기');msg(record.status)
   }
   try{if(navigator.locks?.request)await navigator.locks.request('minfolder-write',run);else await run()}catch(e){msg('되돌리지 못했어요. '+e.message)}finally{busySet(false);renderHistory()}
 }
@@ -760,7 +778,7 @@ $('refresh').onclick=async()=>{
   busySet(true)
   msg(parts(S.root,path)+' · 바로 아래 목록을 갱신하는 중')
   try{await refreshBranch(path);if(S.entries.get(key(path))?.loaded&&!S.entries.get(key(path))?.denied)msg(parts(S.root,path)+' · 목록 확인 완료')}
-  finally{busySet(false)}
+  finally{feedback.stop();busySet(false)}
 };$('search').oninput=()=>{for(const n of S.entries.values())n.viewPage=0;renderTree()}
 $('show-files').onchange=()=>renderTree()
 $('map-expand').onclick=()=>expand(S.selected??[])
@@ -771,10 +789,21 @@ $('pin').onclick=()=>{
   S.pins=S.pins.some(p=>key(p)===id)?S.pins.filter(p=>key(p)!==id):[S.selected,...S.pins].slice(0,20)
   remember();renderPins()
 }
-$('in-back').onclick=()=>{S.sub=S.sub.slice(0,-1);S.inbox=[];renderInbox();void loadInbox()}
+$('in-back').onclick=()=>useSource(S.sub.slice(0,-1))
+$('select-all').onchange=()=>fileSelection.all(inboxPage().filter(h=>h.kind==='file').map(fileId),$('select-all').checked)
+$('clear-selection').onclick=()=>{fileSelection.reset();reflectFileSelection()}
 $('in-all').onclick=async()=>{
-  const path=[...S.sub]
-  for(const h of inboxPage())if(h.kind==='file')await queueInternal(h,path,null)
+  if(S.busy||S.preparing)return
+  const path=[...S.sub],root=S.root,files=S.inbox.filter(h=>S.checked.has(fileId(h)))
+  const token=S.prepareToken=(S.prepareToken??0)+1
+  S.preparing=true;reflectFileSelection();counts()
+  try{
+    const prepared=await Promise.allSettled(files.map(async handle=>({handle,file:await handle.getFile()})))
+    if(token!==S.prepareToken||root!==S.root||key(path)!==key(S.sub)||S.busy)return
+    let failed=0
+    for(const result of prepared){if(result.status==='rejected'){failed++;continue}const {handle,file}=result.value;add({kind:'move',name:file.name,handle,parent:path,size:file.size,modified:file.lastModified},null)}
+    tab(false);renderQueue();if(failed)msg(`${failed}개 파일을 읽지 못했어요. 원본 목록을 새로고침한 뒤 다시 선택해 주세요.`)
+  }finally{if(token===S.prepareToken){S.preparing=false;reflectFileSelection();counts()}}
 }
 $('drop').onclick=()=>$('files').click()
 $('files').onchange=e=>{queueExternal(Array.from(e.target.files),null);e.target.value=''}
@@ -787,7 +816,7 @@ settingsOpen.onclick=()=>{settings.showModal();settingsOpen.setAttribute('aria-e
 settings.addEventListener('close',()=>{settingsOpen.setAttribute('aria-expanded','false');settingsOpen.focus()})
 settings.addEventListener('keydown',e=>{
   if(e.key!=='Tab')return
-  const controls=[...settings.querySelectorAll('button:not(:disabled),a[href]')].filter(x=>x.getClientRects().length)
+  const controls=[...settings.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],summary')].filter(x=>x.getClientRects().length)
   const first=controls[0],last=controls.at(-1)
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}

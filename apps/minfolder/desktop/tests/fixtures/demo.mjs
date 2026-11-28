@@ -64,6 +64,7 @@ export function installDemo(options={}) {
     if(cmd==='move_history')return moveHistory.map(r=>({...r}))
     if(cmd==='clear_move_history'){moveHistory.length=0;return}
     if(cmd==='move_file'){
+      if(window.demo.moveError)throw window.demo.moveError
       const file=entries.get(args.sourceId),target=entries.get(args.targetId)
       if(!file||!target)throw '항목 없음'
       const sourcePath=file.path,destinationPath=target.path+'\\'+file.name

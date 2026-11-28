@@ -58,7 +58,7 @@ for(const mode of ['web','native'])test(`${mode}: 열 탐색·초성 검색·경
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px 가로 넘침 없음`)
       if(width===900){
         assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),'전체 세로 스크롤 없음')
-        assert.ok(await page.locator('#approve').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight),'승인 버튼이 창 안에 있음')
+        assert.ok(await page.locator('#move-selected').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight),'승인 버튼이 창 안에 있음')
       }
       await page.screenshot({path:join(output,`08-${mode}-columns-${width}.png`),fullPage:true})
     }
@@ -80,6 +80,7 @@ test('열의 폴더로 드래그해도 승인 전 이동하지 않고 보기 전
     await page.addInitScript(installDemo,{mode:'native'});await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 연결 완료'))
     await page.locator('#view-columns').click()
+    await page.evaluate(()=>demo.cancelConfirm=true)
     const source=await page.locator('#files .file-label').first().boundingBox(),target=await page.locator('.column-folder').filter({hasText:'계약별공사자료'}).boundingBox()
     await page.mouse.move(source.x+40,source.y+12);await page.mouse.down();await page.mouse.move(target.x+40,target.y+12,{steps:8});await page.mouse.up()
     assert.equal(await page.locator('#queue select').count(),1)

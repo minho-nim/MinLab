@@ -32,7 +32,8 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     await page.locator('.folder-crumbs').getByRole('button',{name:'업무자료',exact:true}).click();await page.locator('#use-folder').click()
     await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('48'),count)
     const rows=mode==='web'?'#inbox .entry':'#files .file-row'
-    for(const name of ['강남케이블공사_작업절차서','송도케이블공사_위험성평가','평택설비공사_견적서','추가자료_01'])await page.locator(rows).filter({hasText:name}).getByRole('button',{name:'분류',exact:true}).click()
+    for(const name of ['강남케이블공사_작업절차서','송도케이블공사_위험성평가','평택설비공사_견적서','추가자료_01']){await page.locator(rows).filter({hasText:name}).getByRole('button',{name:'분류',exact:true}).click();await page.locator('.tools-close').click()}
+    await page.locator('#open-review').click()
     await page.waitForFunction(()=>document.querySelector('[data-review-filter=ready]')?.textContent.endsWith('3'))
     assert.match(await page.locator('[data-review-filter=need]').textContent(),/1$/)
     await page.locator('[data-review-filter=need]').click();assert.equal(await page.locator('#queue .balance-row').count(),1)
@@ -45,6 +46,7 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     await page.locator('.balance-detail-button').first().click();assert.match(await page.locator('.balance-details').textContent(),/원본/)
     await page.locator('.balance-detail-button').first().click()
     await page.locator('#queue input[type=checkbox]').first().uncheck();assert.match(await page.locator('#approve').textContent(),/3개 이동/)
+    await page.locator('.tools-close').click()
     const workspace=page.locator(mode==='web'?'.board':'main'),panes=page.locator(mode==='web'?'.right':'.work-panels')
     const before=await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height'))
     await page.locator('#resize-explorer').focus();await page.keyboard.press('ArrowDown');assert.notEqual(await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height')),before)
@@ -56,7 +58,7 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     for(const [w,h]of [[1400,900],[900,600],[400,900]]){
       await page.setViewportSize({width:w,height:h})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-      if(w>=900){assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.body.scrollHeight<=innerHeight&&scrollY===0));assert.ok(await page.locator('#approve').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))}
+      if(w>=900){assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.body.scrollHeight<=innerHeight&&scrollY===0));assert.ok(await page.locator('#move-selected').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))}
       await page.screenshot({path:join(output,`10-${mode}-balanced-${w}.png`),fullPage:w<900})
     }
     await page.setViewportSize({width:1400,height:900});const height=await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height'))

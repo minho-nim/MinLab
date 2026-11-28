@@ -29,7 +29,7 @@ for(const mode of ['native','web'])test(`${mode}: 승인·이동 기록·되돌�
   await page.waitForFunction(()=>document.querySelector('#history').textContent.includes('되돌리기 완료'))
   assert.equal(await page.getByRole('button',{name:'원래 위치로 되돌리기'}).count(),0)
   await page.waitForFunction(selector=>document.querySelector(selector).textContent.includes('평택설비공사_견적서'),mode==='web'?'#inbox':'#files')
-  await page.locator('#settings-open').click()
+  await page.locator('.tools-close').click();await page.locator('#settings-open').click()
   assert.match(await page.locator('#learn-count').textContent(),/0건/)
   await page.locator('#learn-approvals').uncheck();assert.equal(await page.locator('#learn-approvals').isChecked(),false)
   await page.locator('#clear-learning').click()
@@ -49,9 +49,11 @@ test('native: 되돌리기 실패를 표시하고 원본·기록을 유지한 �
 test('native: 직접 승인한 미분류 이름을 다음 파일 추천에 사용',async()=>{
  const page=await make('native')
  try{
+  if(await page.locator('#workspace-tools').isVisible())await page.locator('.tools-close').click()
   await page.evaluate(()=>demoFiles.addRootFile('추가자료_보고서.pdf'));await page.locator('#refresh').click()
   await page.locator('#files .file-row').filter({hasText:'추가자료_보고서'}).getByRole('button',{name:'분류',exact:true}).click()
   await page.locator('#queue select').selectOption({label:'총괄장'});await page.locator('#approve').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('이동 완료 1건'))
+  if(await page.locator('#workspace-tools').isVisible())await page.locator('.tools-close').click()
   await page.evaluate(()=>demoFiles.addRootFile('추가자료_보고서.pdf'));await page.locator('#refresh').click()
   await page.locator('#files .file-row').filter({hasText:'추가자료_보고서'}).getByRole('button',{name:'분류',exact:true}).click()
   await page.waitForFunction(()=>!document.querySelector('#approve').disabled)

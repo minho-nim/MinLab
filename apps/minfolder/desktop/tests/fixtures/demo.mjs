@@ -1,6 +1,6 @@
 // Synthetic business folders for comparing the web and desktop layouts. No company files.
 export function installDemo(options={}) {
-  localStorage.setItem('minfolder.browse-view',JSON.stringify(options.view||'map'))
+  localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
   const definitions={name:'업무자료',children:[
     {name:'계약별공사자료',children:[
       {name:'강남케이블공사',children:[{name:'견적및계약',children:[]},{name:'작업자료',children:[{name:'작업절차서',children:[]},{name:'작업심의',children:[]},{name:'선번장',children:[]}]},{name:'안전서류',children:[{name:'위험성평가',children:[]}]},{name:'완료및정산',children:[]}]},
@@ -54,7 +54,7 @@ export function installDemo(options={}) {
       if(cmd==='plugin:updater|check')return null
       if(cmd==='plugin:event|listen'){events[args.event]=args.handler;return args.handler}
     if(cmd==='plugin:dialog|open')return args.options.directory?root.path:null
-    if(cmd==='plugin:dialog|message')return 'Ok'
+    if(cmd==='plugin:dialog|message')return window.demo.cancelConfirm?'Cancel':'Ok'
     if(cmd==='connect_root')return structuredClone(root)
     if(cmd==='list_directory'){
       if(options.delay)await new Promise(r=>setTimeout(r,options.delay))

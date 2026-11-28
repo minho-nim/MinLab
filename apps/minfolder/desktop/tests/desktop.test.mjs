@@ -16,7 +16,7 @@ after(async()=>{await browser?.close();await server?.close()})
 async function pageWithBridge(){
   const page=await browser.newPage({viewport:{width:1320,height:950}})
   await page.addInitScript(()=>{
-    localStorage.setItem('minfolder.browse-view',JSON.stringify('map'))
+    localStorage.setItem('minfolder.browse-view.v2',JSON.stringify('map'))
     const dir=(id,name,path)=>({id,name,path,kind:'directory',size:0,modified:'0'})
     const file=(id,name,path)=>({id,name,path,kind:'file',size:2345,modified:'1'})
     const root=dir('root','업무자료','C:\\업무자료')
@@ -102,6 +102,7 @@ test('승인 취소 및 이동 실패 시 파일을 대기 목록에 유지',asy
 })
 test('내부 드래그는 폴더 지정만 하고 파일 열기·이동을 실행하지 않음',async()=>{
   const page=await pageWithBridge()
+  await page.evaluate(()=>testBridge.accept=false)
   const source=await page.locator('.file-label').boundingBox(),target=await page.locator('[data-folder="group"]').boundingBox()
   await page.mouse.move(source.x+15,source.y+12);await page.mouse.down();await page.mouse.move(target.x+25,target.y+12,{steps:12});await page.mouse.up()
   assert.equal(await page.locator('#queue select').inputValue(),'group')
@@ -110,6 +111,7 @@ test('내부 드래그는 폴더 지정만 하고 파일 열기·이동을 실�
 })
 test('탐색기 드롭은 실제 경로를 받아 지정한 목적지로 분류',async()=>{
   const page=await pageWithBridge()
+  await page.evaluate(()=>testBridge.accept=false)
   await page.locator('[data-folder="group"]').evaluate(node=>{const r=node.getBoundingClientRect();testBridge.emit('tauri://drag-drop',{paths:['C:\\Downloads\\강남공사_작업절차서_외부.docx'],position:{x:(r.x+10)*devicePixelRatio,y:(r.y+10)*devicePixelRatio}})})
   await page.waitForFunction(()=>document.querySelector('#queue select')?.value==='group')
   assert.match(await page.locator('#queue').textContent(),/외부/)
@@ -121,6 +123,7 @@ test('탐색기 드롭은 실제 경로를 받아 지정한 목적지로 분류'
 test('일부 페이지만 새로 읽어도 기존 목적지를 유지하고 삭제가 확인되면 해제',async()=>{
   const page=await pageWithBridge();await waitForSuggestion(page)
   await page.locator('#queue select').selectOption('group')
+  await page.locator('.tools-close').click()
   await page.evaluate(()=>testBridge.partialRoot=true)
   await page.locator('#refresh').click()
   await page.locator('#tree').getByRole('button',{name:'다음 항목 보기',exact:true}).waitFor()

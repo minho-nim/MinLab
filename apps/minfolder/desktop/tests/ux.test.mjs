@@ -23,8 +23,8 @@ for(const mode of ['native','web'])test(`${mode}: 범위·전체 선택, 목적�
   await page.locator('#queue .destination-field button').click();await page.locator('#destination-search').fill('없는 폴더');assert.match(await page.locator('.destination-results').textContent(),/일치하는 폴더가 없어요/);await page.keyboard.press('Escape')
   assert.equal(await page.locator('#approve').isEnabled(),true)
   for(const [width,height] of [[1400,900],[900,600],[400,900]]){
-   await page.setViewportSize({width,height});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
-   if(width>=900)assert.ok(await page.locator('#approve').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))
+   if(await page.locator('#workspace-tools').isVisible())await page.locator('.tools-close').click();await page.setViewportSize({width,height});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+   if(width>=900)assert.ok(await page.locator('#move-selected').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))
    if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:join(process.env.MINFOLDER_CAPTURE_DIR,`${mode}-workspace-${width}.png`),fullPage:width<900})}
   }
   assert.deepEqual(errors,[])

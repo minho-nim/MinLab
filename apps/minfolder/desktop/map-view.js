@@ -1,3 +1,4 @@
+import {layoutFolderMap,fitFolderMap} from '../map-layout.js'
 import {key} from '../core.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {matchesName} from '../name-search.js'
@@ -39,12 +40,14 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     let remaining=450
     function branch(node){
       const wrap=el('div',undefined,'map-node');remaining--
-      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':''));card.dataset.folder=node.id
+      const source=node.id===state.source,target=node.id===state.selected&&node.id!==state.source,chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
+      if(route)wrap.classList.add('on-route')
+      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':''));card.dataset.folder=node.id
       const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id
       const toggle=button(node.opened?'−':'+',async()=>{node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))
-      card.append(name,toggle);wrap.append(card)
+      card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);wrap.append(card)
       if(node.opened||q){
         const children=el('div',undefined,'map-children')
         const folders=[...new Map([...(node.priorDirectories??[]),...node.entries.filter(e=>e.kind==='directory')].map(e=>[e.id,e])).values()]
@@ -66,8 +69,9 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     if(q&&!visible.size)graph.append(el('p','불러온 항목에 검색 결과가 없어요.','empty'))
     else graph.append(branch(state.nodes.get(state.root.id)))
     if(remaining<=0)graph.append(el('p','다른 가지를 접거나 검색해서 범위를 줄여 주세요.','empty'))
-    viewport.replaceChildren(graph);restoreFocus(viewport,focus)
+    viewport.replaceChildren(graph);layoutFolderMap(graph);restoreFocus(viewport,focus)
   }
+  $('map-fit').onclick=()=>fitFolderMap(viewport,zoom,changeZoom)
   $('zoom-out').onclick=()=>changeZoom(-1);$('zoom-in').onclick=()=>changeZoom(1)
   $('show-files').onchange=render
   $('map-expand').onclick=async()=>{const node=state.nodes.get(state.selected);if(node){node.opened=true;render();await load(node)}}

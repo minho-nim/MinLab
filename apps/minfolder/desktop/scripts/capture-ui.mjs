@@ -21,6 +21,8 @@ try{
     await page.waitForFunction(mode=>document.querySelector(mode==='web'?'#inbox':'#files')?.textContent.includes('강남케이블공사_작업절차서'),mode)
     await page.locator(mode==='web'?'#inbox .entry':'#files .file-row').filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'분류',exact:true}).click()
     await page.waitForFunction(()=>document.querySelector('#queue select')?.value)
+    await page.locator('.tools-close').click()
+    await page.getByRole('checkbox',{name:/강남케이블공사_작업절차서_1123.docx 선택$/}).check()
     if(mode==='web'){
       for(const label of ['강남케이블공사','작업자료']){
         const row=page.locator('.map-folder').filter({has:page.getByRole('button',{name:label,exact:true})}).first()
@@ -32,6 +34,7 @@ try{
         if(await toggle.count())await toggle.click()
       }
     }
+    await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
     await page.evaluate(()=>document.activeElement?.blur());await page.evaluate(()=>window.scrollTo(0,0))
     const label=mode==='web'?'01-original':name==='before'?'02-desktop-before':'03-desktop-after'
     await page.screenshot({path:`${folder}/${label}.png`,fullPage:true})

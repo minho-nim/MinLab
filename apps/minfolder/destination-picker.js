@@ -7,9 +7,9 @@ export function createDestinationPicker({isBusy,native=false}){
   const note=document.createElement('p');note.className='hint';note.textContent='불러온 폴더만 표시해요. 목록에 없으면 탐색 영역에서 먼저 펼쳐 주세요.'
   const list=document.createElement('div');list.className='destination-results';list.setAttribute('role','group');list.setAttribute('aria-label','목적지 검색 결과')
   const count=document.createElement('p');count.className='hint';count.setAttribute('role','status');dialog.append(heading,label,search,note,count,list);document.body.append(dialog)
-  let current=null,opener=null
+  let current=null,opener=null,openerKey=null
   const shut=()=>dialog.close();close.onclick=shut
-  dialog.addEventListener('close',()=>{current=null;if(opener?.isConnected)opener.focus()})
+  dialog.addEventListener('close',()=>{current=null;const target=opener?.isConnected?opener:[...document.querySelectorAll('[data-focus-key]')].find(n=>n.dataset.focusKey===openerKey);target?.focus()})
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();shut()}})
   document.addEventListener('pointerdown',e=>{if(native&&dialog.open&&!dialog.contains(e.target)&&e.target!==opener)shut()})
   function render(){
@@ -26,5 +26,5 @@ export function createDestinationPicker({isBusy,native=false}){
     if(current.allowEmpty){const b=document.createElement('button');b.type='button';b.textContent='목적지 지정 해제';b.disabled=isBusy();b.onclick=()=>{if(isBusy())return;const value=current;shut();value.choose('')};list.append(b)}
   }
   search.oninput=render
-  return {open({getTargets,choose,allowEmpty=true},from){if(isBusy())return;current={getTargets,choose,allowEmpty};opener=from;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
+  return {open({getTargets,choose,allowEmpty=true},from){if(isBusy())return;current={getTargets,choose,allowEmpty};opener=from;openerKey=from?.dataset.focusKey;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
 }

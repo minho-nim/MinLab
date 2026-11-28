@@ -321,13 +321,13 @@ $('learn-approvals').onchange=()=>{learning?.setEnabled($('learn-approvals').che
 $('clear-learning').onclick=async()=>{if(!learning||state.busy||state.closing||state.installing)return;state.busy=true;applyBusy();try{if(await confirm('이 기준 폴더의 추천 기록을 지울까요? 이동 기록과 파일은 유지돼요.',{title:'추천 기록 지우기',kind:'warning'})){learning.clear();learningControls()}}finally{state.busy=false;applyBusy()}}
 learningControls()
 $('pin-current').onclick=()=>{if(state.busy||state.closing||state.installing)return;const node=state.nodes.get(state.selected);if(!node)return;const pinned=pinnedPaths(),saved=pinned.some(p=>key(p)===key(node.relative))?pinned.filter(p=>key(p)!==key(node.relative)):[node.relative,...pinned].slice(0,20);try{localStorage.setItem(pinKey(),JSON.stringify(saved));renderPins()}catch{status('고정 폴더를 저장하지 못했어요.')}}
-const settings=$('settings')
-function openSettings(){if($('app-info').open)$('app-info').close();if(!settings.open)settings.show();$('settings-close').focus()}
+const settings=$('settings');let settingsReturnFocus=true
+function openSettings(){settingsReturnFocus=true;if($('app-info').open)$('app-info').close();if(!settings.open)settings.show();$('settings-close').focus()}
 $('settings-open').onclick=openSettings;$('open-settings').onclick=openSettings;$('settings-close').onclick=()=>settings.close()
-settings.addEventListener('close',()=>$('settings-open').focus())
+settings.addEventListener('close',()=>{if(settingsReturnFocus)$('settings-open').focus()})
 settings.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();settings.close()}})
-document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target)&&!e.target.closest('#settings-open,#open-settings'))settings.close()})
-$('settings-update').onclick=()=>{settings.close();$('window-version').click()}
+document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target)&&!e.target.closest('#settings-open,#open-settings')){settingsReturnFocus=false;settings.close()}})
+$('settings-update').onclick=()=>{settingsReturnFocus=false;settings.close();$('window-version').click()}
 setupWorkspaceLayout({workspace:document.querySelector('main'),panes:document.querySelector('.work-panels'),horizontal:$('resize-explorer'),vertical:$('resize-source')})
 setBrowseMode(browseMode)
 render()

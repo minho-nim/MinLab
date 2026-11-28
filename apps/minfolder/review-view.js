@@ -26,7 +26,7 @@ export function createReviewView({container,filters,records,isBusy,onCheck,onTar
       select.value=r.target;select.title=r.targets.find(t=>t.id===r.target)?.path??'저장 위치를 선택하세요.';select.className=r.valid?'':'needs-target'
       select.onchange=()=>onTarget(r.id,select.value)
       const destination=el('div',undefined,'destination-field');destination.append(select)
-      if(onPick){const find=button('찾기',()=>onPick(r.id,find));find.setAttribute('aria-label',r.name+' 목적지 찾기');find.disabled=busy;destination.append(find)}
+      if(onPick){const find=button('찾기',()=>onPick(r.id,find));find.setAttribute('aria-label',r.name+' 목적지 찾기');find.dataset.focusKey='queue-find:'+r.id;find.disabled=busy;destination.append(find)}
       const state=el('span',r.failed?'처리 실패':r.valid?'위치 지정됨':'위치 확인 필요','balance-state '+(category(r)==='ready'?'ready':'need'))
       row.append(check,file,destination,state)
       if(expanded.has(r.id)||r.failed){

@@ -136,3 +136,5 @@
  .balanced-workspace .folder-column{grid-template-rows:20px minmax(0,1fr) 18px auto}.balanced-workspace .folder-column h3{padding:2px 8px}
  .balanced-workspace .folder-column-list{padding:2px}.balanced-workspace .column-folder{min-height:26px;padding:3px 6px}
 }
+.balanced-workspace #approve{background:var(--green);border-color:var(--green);color:var(--card)}
+.balanced-workspace #approve:hover:not(:disabled){background:var(--green);color:var(--card);filter:brightness(1.1)}

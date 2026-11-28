@@ -18,7 +18,7 @@ export function createReviewView({container,filters,records,isBusy,onCheck,onTar
       const row=el('article',undefined,'queue-item qrow balance-row'+(r.failed?' failed':'')),check=el('input');check.type='checkbox';check.checked=r.checked&&r.valid;check.disabled=busy||!r.valid||r.failed
       check.dataset.unavailable=String(!r.valid||r.failed)
       check.setAttribute('aria-label',r.name+' 승인 대상');check.dataset.focusKey='queue-check:'+r.id;check.onchange=()=>{r.checked=check.checked;onCheck(r.id,check.checked)}
-      const file=el('div',undefined,'balance-file'),name=el('strong',r.name);name.title=r.name;file.append(name);if(r.recommended)file.append(el('small',r.reason.includes('승인한')?'승인 기록 추천':'파일명 추천','recommendation-label'))
+      const file=el('div',undefined,'balance-file'),name=el('strong',r.name);name.title=r.name;file.append(name);file.append(el('small',r.operation+(r.recommended?' · '+(r.reason.includes('승인한')?'승인 기록 추천':'파일명 추천'):''),'recommendation-label'))
       const info=button(expanded.has(r.id)?'상세 접기':'상세 보기',()=>{if(expanded.has(r.id))expanded.delete(r.id);else expanded.add(r.id);render()});info.className='balance-detail-button';info.setAttribute('aria-expanded',String(expanded.has(r.id)));info.dataset.focusKey='queue-info:'+r.id;info.disabled=busy;file.append(info)
       const select=el('select');select.setAttribute('aria-label',r.name+' 저장 위치');select.dataset.focusKey='queue-target:'+r.id;select.disabled=busy
       const placeholder=el('option','저장 위치 선택');placeholder.value='';select.append(placeholder)

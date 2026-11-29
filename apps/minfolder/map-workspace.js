@@ -8,7 +8,7 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
  const options=element('details',undefined,'map-display-options'),summary=element('summary','표시 옵션'),body=element('div');options.append(summary,body);const controls=toolbar.querySelector('.map-options')??toolbar;for(const node of [...controls.children])if(node.id!=='map-fit'&&!node.classList.contains('map-camera'))body.append(node);controls.prepend(options)
  const tools=element('dialog',undefined,'workspace-tools'),close=element('button','닫기','tools-close');tools.id='workspace-tools';tools.setAttribute('aria-label','추천과 이동 내역');close.type='button';close.onclick=()=>tools.close();tools.append(close,review);document.body.append(tools)
  let opener=null
- tools.addEventListener('close',()=>{if(opener?.isConnected)opener.focus()})
+ tools.addEventListener('close',()=>{if(opener?.isConnected&&(document.activeElement===document.body||tools.contains(document.activeElement)))opener.focus()})
  tools.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();tools.close()}})
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
  const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'

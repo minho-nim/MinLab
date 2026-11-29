@@ -56,5 +56,6 @@ for(const mode of ['native','web'])test(`${mode}: larger windows grow the defaul
   await page.locator('#resize-explorer').focus();await page.keyboard.press('ArrowUp');const manual=(await panel.boundingBox()).height
   await page.setViewportSize({width:1400,height:900});await page.waitForTimeout(100);await page.setViewportSize({width:1400,height:1080});await page.waitForTimeout(100)
   assert.ok(Math.abs((await panel.boundingBox()).height-manual)<1)
+  await page.setViewportSize({width:1400,height:900});await page.waitForTimeout(100);const clamped=await panel.boundingBox();await page.locator('#resize-explorer').click();await page.keyboard.press('ArrowUp');assert.ok((await panel.boundingBox()).height<clamped.height)
  }finally{await page.close()}
 })

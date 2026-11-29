@@ -387,6 +387,9 @@ async function prepareSuggestion(rec){
     }
   }
   if(gen!==S.scanId||!S.queue.includes(rec)||!rec.auto||rec.failed)return
+  const remembered=learning?.rememberedPath(rec.name)
+  if(remembered)await restoreFolder(remembered,()=>gen===S.scanId&&S.queue.includes(rec)&&rec.auto&&!rec.failed,{left:32})
+  if(gen!==S.scanId||!S.queue.includes(rec)||!rec.auto||rec.failed)return
   const p=suggest(rec);rec.target=p.path;rec.targetHandle=p.path&&S.entries.get(key(p.path))?.handle;rec.reason=p.reason
   renderQueue()
 }

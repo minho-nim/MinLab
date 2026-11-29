@@ -20,6 +20,7 @@ export function createLearning({storage=globalThis.localStorage,scope,onError=()
     setEnabled(value){data.enabled=!!value;save()},clear(){data.items=[];save()},
     forget(id){data.items=data.items.filter(x=>x.id!==id);save()},
     learn(name,path,id){const family=filenameFamily(name);if(!data.enabled||!family||!Array.isArray(path))return;data.items=data.items.filter(x=>x.id!==id);data.items.push({family,path:[...path],id});data.items=data.items.slice(-200);save()},
+    rememberedPath(name){return this.predict(name,data.items.map(item=>item.path))?.path??null},
     predict(name,folders){
       if(!data.enabled)return null
       const family=filenameFamily(name);if(!family)return null

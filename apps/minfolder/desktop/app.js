@@ -234,6 +234,9 @@ async function suggest(rec){
     }
   }
   if(epoch!==state.epoch||!state.queue.includes(rec)||!rec.auto)return
+  const remembered=learning?.rememberedPath(rec.file.name)
+  if(remembered)await findFolder(remembered,()=>epoch===state.epoch&&state.queue.includes(rec)&&rec.auto,{left:32})
+  if(epoch!==state.epoch||!state.queue.includes(rec)||!rec.auto)return
   const paths=folderNodes().map(n=>n.relative)
   const prediction=learning?.predict(rec.file.name,paths)??predict(rec.file.name,paths)
   const target=prediction.path&&folderNodes().find(n=>key(n.relative)===key(prediction.path))

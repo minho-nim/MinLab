@@ -185,7 +185,9 @@ async function chooseSource(){
 function switchSourceNode(node){if(!node||state.busy||state.installing||state.closing)return;state.externalSource.current=node;state.dropFiles=[];fileSelection.reset();render();void loadSource(node)}
 function navigateSource(entry){const session=state.externalSource;if(!session)return;const path=[...session.current.relative,entry.name],id=path.join('/');if(!session.nodes.has(id))session.nodes.set(id,makeNode(entry,path));switchSourceNode(session.nodes.get(id))}
 async function loadSource(node,reset=false){
- const session=state.externalSource,epoch=state.epoch;if(!session||node.loading||node.done&&!reset)return node.loading
+ const session=state.externalSource,epoch=state.epoch;if(!session)return
+ if(node.loading){await node.loading;if(state.externalSource!==session||state.epoch!==epoch)return;return reset?loadSource(node,true):node}
+ if(node.done&&!reset)return
  node.error='';node.loading=(async()=>{
   try{const page=await invoke('list_source_directory',{id:node.id,reset:reset||!node.loaded});if(state.externalSource!==session||state.epoch!==epoch)return
    if(reset)node.entries=[];for(const entry of page.entries.filter(e=>!hidden(e)))if(!node.entries.some(e=>e.id===entry.id))node.entries.push(entry)

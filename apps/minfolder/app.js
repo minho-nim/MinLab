@@ -655,7 +655,7 @@ async function chooseSource(){
 async function readSource(path,reset=false){
  const session=S.externalSource;if(!session)return readFolder(path)
  const node=session.nodes.get(key(path));if(!node)return
- if(node.task)return node.task
+ if(node.task){await node.task;if(S.externalSource!==session)return;return reset?readSource(path,true):node}
  if(reset){node.iterator=null;node.files=[];node.children=[];node.done=false;node.loaded=false;node.denied=false;node.listPage=0}
  if(node.done||node.denied)return node
  node.task=(async()=>{

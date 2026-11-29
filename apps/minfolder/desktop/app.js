@@ -79,7 +79,7 @@ async function restoreNavigation(saved,current){
  for(const path of saved.expanded){if(!current())return;await findFolder(path,current,budget)}
  if(!current())return
  const opened=new Set(saved.expanded.map(key))
- for(const node of state.nodes.values())node.opened=opened.has(key(node.relative))
+ for(const node of state.nodes.values()){node.opened=opened.has(key(node.relative));if(node.opened)node.initialOpened=false}
  if(source)state.source=source.id;if(selected){state.selected=selected.id;state.manualDestination=selected.relative.length>0}
  render();mapView.restoreCamera(saved.camera);$('files').scrollTop=saved.filesTop
  if(!source||!selected)status('일부 이전 폴더를 찾지 못해 접근 가능한 위치부터 표시했어요.')
@@ -194,8 +194,8 @@ async function loadSource(node,reset=false){
  })();renderFiles();return node.loading
 }
 function empty(node,text){node.replaceChildren(element('p',text,'empty'))}
-const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();state.quickSuggestion=null;node.initialOpened=false},select:browseMap,onFileOpen:file=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)},onFileDrag:startDrag})
-const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial},failed:node=>!!node.error,partial:node=>!node.done,onProgress:progress=>{
+const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();state.quickSuggestion=null;for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},select:browseMap,onFileOpen:file=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)},onFileDrag:startDrag})
+const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial;if(!initial)for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},failed:node=>!!node.error,partial:node=>!node.done,onProgress:progress=>{
  $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
 viewMemory=createViewMemory({snapshot:()=>({source:state.externalSource?[]:sourceNode()?.relative??[],selected:state.nodes.get(state.selected)?.relative??[],expanded:folderNodes().filter(n=>n.opened).sort((a,b)=>a.relative.length-b.relative.length).map(n=>n.relative),camera:mapView.camera(),filesTop:$('files').scrollTop})})

@@ -42,3 +42,12 @@ for(const mode of ['native','web'])test(`${mode}: approved neutral tree and sour
  const page=await make(mode)
  try{await page.getByRole('checkbox',{name:'강남케이블공사_작업절차서_1123.docx 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator('#map-fit').click();for(const width of [1400,400]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-tree-'+width+'.png',fullPage:width<900})}}assert.deepEqual(page.errors,[])}finally{await page.close()}
 })
+for(const mode of ['native','web'])test(`${mode}: automatic recommendation preserves ancestors of a branch explicitly opened by the user`,async()=>{
+ const page=await make(mode)
+ try{
+  const invoice=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'매입세금계산서',exact:true})})
+  await invoice.getByRole('button',{name:mode==='native'?'매입세금계산서 펼치기':'하위 항목 펼치기',exact:true}).click()
+  await page.getByRole('checkbox',{name:'강남케이블공사_작업절차서_1123.docx 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'))
+  const accounting=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'공무및회계',exact:true})});assert.equal(await accounting.locator('[aria-expanded]').getAttribute('aria-expanded'),'true');assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})

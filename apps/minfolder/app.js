@@ -25,7 +25,7 @@ const busySet=b=>{S.busy=b;learningControls();renderHistory();for(const id of ['
 let sequence=0,learning=null,viewMemory=null,dragAssist=null
 const undoEntries=new Map()
 const S={externalSource:null,root:null,scanId:0,scanning:false,entries:new Map(),folders:[],filesByDir:new Map(),mapStatus:null,lookup:new Map(),expanded:new Set(),selected:null,sub:[],inbox:[],queue:[],pins:[],history:[],skip:[],busy:false,checked:new Set()}
-const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.denied?node.task:readFolder(node.path),children:node=>node.children.map(p=>S.entries.get(key(p))).filter(Boolean),open:(node,{initial})=>{const id=key(node.path);S.expanded.add(id);if(initial)S.initialExpanded.add(id);else S.initialExpanded.delete(id)},failed:node=>node.denied,partial:node=>!node.done,onProgress:progress=>{
+const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.denied?node.task:readFolder(node.path),children:node=>node.children.map(p=>S.entries.get(key(p))).filter(Boolean),open:(node,{initial})=>{const id=key(node.path);S.expanded.add(id);if(initial)S.initialExpanded.add(id);else for(let i=0;i<=node.path.length;i++)S.initialExpanded.delete(key(node.path.slice(0,i)))},failed:node=>node.denied,partial:node=>!node.done,onProgress:progress=>{
  $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
 const workspace=createMapWorkspace({isBusy:()=>S.busy||S.preparing,onMove:moveSelected,onHistory:()=>feedback.showHistory(true)})
@@ -528,7 +528,7 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
     card.append(folder)
     if((!S.externalSource&&id===key(S.sub))||S.selected!==null&&id===key(S.selected))card.append(el('small',!S.externalSource&&id===key(S.sub)?'원본':'목적지','map-role'))
     if(hasChildren){
-      const toggle=button(opened?'−':'+',()=>{treeExpansion.cancel();S.quickSuggestion=null;S.initialExpanded?.delete(id);
+      const toggle=button(opened?'−':'+',()=>{treeExpansion.cancel();S.quickSuggestion=null;for(let i=0;i<=p.length;i++)S.initialExpanded?.delete(key(p.slice(0,i)));
         if(q)$('search').value=''
         if(opened){S.expanded.delete(id);renderTree()}else expand(p)
       })
@@ -624,7 +624,7 @@ async function restoreNavigation(saved,current){
  const budget={left:48},source=await restoreFolder(saved.source,current,budget),selected=await restoreFolder(saved.selected,current,budget)
  for(const path of saved.expanded){if(!current())return;await restoreFolder(path,current,budget)}
  if(!current())return
- S.expanded=new Set(saved.expanded.filter(p=>S.entries.has(key(p))).map(key))
+ S.expanded=new Set(saved.expanded.filter(p=>S.entries.has(key(p))).map(key));S.initialExpanded?.clear()
  if(source){S.sub=source.path;S.inbox=source.files}if(selected){S.selected=selected.path;S.manualDestination=selected.path.length>0}
  mapZoom=saved.camera.zoom;render();$('tree').scrollLeft=saved.camera.left;$('tree').scrollTop=saved.camera.top;$('inbox').scrollTop=saved.filesTop
  if(!source||!selected)msg('일부 이전 폴더를 찾지 못해 접근 가능한 위치부터 표시했어요.')

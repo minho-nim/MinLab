@@ -47,7 +47,7 @@
  .map-workspace.web-balanced{grid-template-rows:34px 22px minmax(0,1fr)}
  .map-workspace.web-balanced .board{grid-template-rows:clamp(200px,var(--explorer-height,460px),calc(100% - 252px)) 8px minmax(232px,1fr)}
 }
-.map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:220px;flex-basis:220px}
+.map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:220px;max-width:none;flex-basis:220px}
 .map-workspace .folder-name,.map-workspace .map-name{font-size:16px}
 
 /* Browse a destination without disturbing the source selection. */
@@ -66,6 +66,6 @@
 .destination-conflicts{grid-row:5;font-size:12px;color:var(--ink);margin:0;background:var(--mint);padding:2px 6px}
 .transfer-panel progress{grid-row:6}.transfer-panel .transfer-message{grid-row:7;font-size:12px}
 .transfer-panel #move-selected{grid-row:8;min-height:40px;font-size:15px}
-.map-workspace .source-file-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+.map-workspace .source-file-name{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
 .map-workspace .file-label>div:first-child{line-height:1.45}
 @media(max-width:899px){.transfer-panel{min-height:300px}.destination-contents{max-height:200px}}

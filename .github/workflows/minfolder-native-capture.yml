@@ -1,0 +1,25 @@
+name: MinFolder 설치 앱 실제 화면 검토
+on:
+  push:
+    branches: [codex/minfolder-native-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: 공개 0.4.2 설치·실제 파일 연결·화면 캡처
+        shell: pwsh
+        run: ./apps/minfolder/desktop/scripts/review-installed.ps1
+        env:
+          MINFOLDER_REVIEW_OUTPUT: ${{ runner.temp }}/minfolder-native-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MinFolder-042-installed-review
+          path: |
+            ${{ runner.temp }}/minfolder-native-review/*.png
+            ${{ runner.temp }}/minfolder-native-review/*.json
+            ${{ runner.temp }}/minfolder-native-review/*.txt

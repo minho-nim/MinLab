@@ -9,7 +9,7 @@ let server,browser,url
 before(async()=>{
   server=await createServer({configFile:fileURLToPath(new URL('../vite.config.js',import.meta.url)),root:fileURLToPath(new URL('..',import.meta.url)),server:{host:'127.0.0.1',port:0}})
   await server.listen();url=server.resolvedUrls.local[0]
-  for(const name of ['balanced.css','explorer.css'])assert.match((await fetch(url+name)).headers.get('content-type'),/^text\/css/)
+  for(const name of ['balanced.css','explorer.css','map-workspace.css','theme.css'])assert.match((await fetch(url+name)).headers.get('content-type'),/^text\/css/)
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']})
 })
 after(async()=>{await browser?.close();await server?.close()})

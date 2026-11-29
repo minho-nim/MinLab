@@ -49,7 +49,7 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     await page.locator('.tools-close').click()
     const workspace=page.locator(mode==='web'?'.board':'main'),panes=page.locator(mode==='web'?'.right':'.work-panels')
     const before=await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height'))
-    await page.locator('#resize-explorer').focus();await page.keyboard.press('ArrowDown');assert.notEqual(await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height')),before)
+    await page.locator('#resize-explorer').focus();await page.keyboard.press('ArrowUp');assert.notEqual(await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height')),before)
     const x=await page.locator('#resize-source').boundingBox();await page.mouse.move(x.x+x.width/2,x.y+20);await page.mouse.down();await page.mouse.move(x.x+60,x.y+20,{steps:6});await page.mouse.up()
     const width=await panes.evaluate(n=>n.style.getPropertyValue('--source-width'));assert.notEqual(width,'38%')
     assert.equal(await page.locator('#queue .balance-row').count(),4)

@@ -181,7 +181,7 @@ async function requestSaved(){
     msg('폴더 권한이 허용되지 않았어요. 다른 폴더를 선택하거나 브라우저에서 권한을 확인해 주세요.')
   }catch(e){msg('기억한 폴더를 열 수 없어요. 폴더를 다시 선택해 주세요. '+e.message)}
 }
-const PAGE=100, RAW_PAGE=240, INITIAL_BRANCHES=16
+const PAGE=100, RAW_PAGE=240
 const order=(a,b)=>a.localeCompare(b,'ko',{numeric:true})
 function cacheNode(path,handle){
   const id=key(path)
@@ -260,11 +260,11 @@ async function initializeMap(){
   await readFolder([])
   if(gen!==S.scanId)return
   if(!root.denied){
-    const pending=root.children.slice(0,INITIAL_BRANCHES)
-    // Stage 1: root. Stage 2: groups. Stage 3: contract names. Do not read contract contents.
+    const pending=root.children.filter((p,index)=>index===0||p[0]==='계약별공사자료')
+    // Read only the initially visible branches; closed siblings remain lazy.
     for(let i=0;i<pending.length&&gen===S.scanId;i+=3){
       const batch=pending.slice(i,i+3)
-      for(const p of batch)if(p[0]==='계약별공사자료'||key(p)===key(pending[0]))S.expanded.add(key(p))
+      for(const p of batch)S.expanded.add(key(p))
       await Promise.all(batch.map(readFolder))
       await new Promise(resolve=>setTimeout(resolve,0))
     }

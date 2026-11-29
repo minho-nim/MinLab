@@ -65,8 +65,11 @@ function Invoke-Name([string]$Name){
 }
 function Click-ButtonName([string]$Name){
  $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
- $el=$items|Where-Object {-not $_.Current.IsOffscreen -and $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button}|Select-Object -First 1
- if(-not $el){throw "Visible button missing: $Name"};Click-Control $el
+ # WebView2 can expose folder labels as tree items or text, not Button controls.
+ # Pick the visible label/card itself, never a large ancestor containing its subtree.
+ $el=$items|Where-Object {$r=$_.Current.BoundingRectangle;-not $_.Current.IsOffscreen -and $r.Width -gt 0 -and $r.Width -le 250 -and $r.Height -gt 0 -and $r.Height -le 80}|Sort-Object {$_.Current.BoundingRectangle.Height} -Descending|Select-Object -First 1
+ if(-not $el){throw "Visible control missing: $Name"}
+ Write-Output "Physical click: $Name / $($el.Current.ControlType.ProgrammaticName) / $($el.Current.BoundingRectangle)";Click-Control $el
 }
 function Names(){@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)|ForEach-Object {try{$_.Current.Name}catch{''}})}
 function Click-Control($Element){$r=$Element.Current.BoundingRectangle;[ReviewWin]::Click($r.X+$r.Width/2,$r.Y+$r.Height/2);Start-Sleep -Milliseconds 250}

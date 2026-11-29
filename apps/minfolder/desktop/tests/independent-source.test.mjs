@@ -48,3 +48,13 @@ for(const mode of ['native','web'])test(`${mode}: queued file retains its origin
   await page.locator('#source-connect').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count);await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).waitFor()
  }finally{await page.close()}
 })
+for(const mode of ['native','web'])test(`${mode}: larger windows grow the default map while preserving a manually resized pane`,async()=>{
+ const page=await browser.newPage({viewport:{width:1400,height:720}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'))
+ try{
+  const panel=page.locator(mode==='native'?'.map-panel':'.board>.panel').first();const small=(await panel.boundingBox()).height
+  await page.setViewportSize({width:1400,height:1080});await page.waitForFunction(({selector,small})=>document.querySelector(selector).getBoundingClientRect().height>small+80,{selector:mode==='native'?'.map-panel':'.board>.panel',small})
+  await page.locator('#resize-explorer').focus();await page.keyboard.press('ArrowUp');const manual=(await panel.boundingBox()).height
+  await page.setViewportSize({width:1400,height:900});await page.waitForTimeout(100);await page.setViewportSize({width:1400,height:1080});await page.waitForTimeout(100)
+  assert.ok(Math.abs((await panel.boundingBox()).height-manual)<1)
+ }finally{await page.close()}
+})

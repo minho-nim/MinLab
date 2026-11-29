@@ -99,7 +99,7 @@ try{
  Click-ButtonName '강남케이블공사';Capture '03-project-selected';Click-ButtonName '하위 2단계 펼치기'
  for($i=0;$i -lt 60 -and (Named $window '펼침 중지');$i++){Start-Sleep -Milliseconds 100}
  if(-not (Named $window '안전서류 접기')){throw 'Two-level expansion did not open sibling branches'};Capture '03-bulk-open'
- Invoke-Name '작업자료';Invoke-Name '작업절차서';Capture '03-browse-destination'
+ Click-ButtonName '작업자료';Click-ButtonName '작업절차서';Capture '03-browse-destination'
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '04-selected-100'
  # Check the native approval dialog, then cancel; all generated source files stay put.
  Invoke-Name '선택한 100개 이동 →';Capture '05-native-approval'

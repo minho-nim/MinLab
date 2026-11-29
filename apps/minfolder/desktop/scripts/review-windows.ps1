@@ -66,16 +66,16 @@ function Invoke-Name([string]$Name){
  $items[0].SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 250
 }
 function Click-ButtonName([string]$Name){
- $found=$script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))
- # Explicit indexing avoids treating AutomationElementCollection as one PowerShell item.
- $items=@(for($index=0;$index -lt $found.Count;$index++){$found[$index]})
- # WebView2 can expose folder labels as tree items or text, not Button controls.
- # Pick the visible label/card itself, never a large ancestor containing its subtree.
- $screen=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
- $items|ForEach-Object {Write-Output "Candidate: $Name / $($_.Current.ControlType.ProgrammaticName) / offscreen=$($_.Current.IsOffscreen) / $($_.Current.BoundingRectangle)"}
- $el=$items|Where-Object {$r=$_.Current.BoundingRectangle;$r.X -ge 0 -and $r.Y -ge 0 -and $r.Right -le $screen.Width -and $r.Bottom -le $screen.Height -and $r.Width -gt 0 -and $r.Width -le 250 -and $r.Height -gt 0 -and $r.Height -le 80}|Sort-Object {$_.Current.BoundingRectangle.Height} -Descending|Select-Object -First 1
- if(-not $el){throw "Visible control missing: $Name"}
- Write-Output "Physical click: $Name / $($el.Current.ControlType.ProgrammaticName) / $($el.Current.BoundingRectangle)";Click-Control $el
+ # FindFirst returns a concrete AutomationElement; FindAll is wrapped differently by PowerShell.
+ $el=Named $script:window $Name
+ if(-not $el){throw "Control missing: $Name"}
+ $r=$el.Current.BoundingRectangle
+ if(-not $r.IsEmpty -and $r.Width -gt 0 -and $r.Height -gt 0){Click-Control $el;return}
+ # Fixed 1920x1080 review fixture, captured immediately before these actions.
+ # Some WebView2 text labels have no AX bounds; click the visible card from that fixture.
+ $points=@{'강남케이블공사'=@(650,248);'작업자료'=@(900,380);'작업절차서'=@(1170,446);'하위 2단계 펼치기'=@(1635,173)}
+ if(-not $points.ContainsKey($Name)){throw "Control bounds missing: $Name"}
+ Write-Output "Fixture click: $Name";$point=$points[$Name];[ReviewWin]::Click($point[0],$point[1]);Start-Sleep -Milliseconds 400
 }
 function Names(){@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)|ForEach-Object {try{$_.Current.Name}catch{''}})}
 function Click-Control($Element){$r=$Element.Current.BoundingRectangle;[ReviewWin]::Click($r.X+$r.Width/2,$r.Y+$r.Height/2);Start-Sleep -Milliseconds 250}

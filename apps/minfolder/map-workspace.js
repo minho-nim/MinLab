@@ -1,11 +1,11 @@
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
-export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecommend}){
+export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  const $=id=>document.getElementById(id),main=document.querySelector('main'),panes=document.querySelector('.work-panels,.right'),review=document.querySelector('.review-panel,.results')
  main.classList.add('map-workspace');document.body.classList.add('map-first')
  const shortcuts=document.querySelector('.pinbar');shortcuts.classList.add('workspace-shortcuts');shortcuts.setAttribute('aria-label','고정 폴더 바로가기');shortcuts.setAttribute('role','navigation')
  const label=element('span','고정 폴더','shortcuts-label');shortcuts.replaceChildren(label,$(native?'pin-current':'pin'),$('pins'));document.querySelector('.map-toolbar,.map-controls').before(shortcuts)
  const toolbar=document.querySelector('.map-toolbar,.map-controls'),secondary=element('div',undefined,'map-secondary');toolbar.before(secondary);secondary.append(shortcuts,toolbar)
- const options=element('details',undefined,'map-display-options'),summary=element('summary','표시 옵션'),body=element('div');options.append(summary,body);const controls=toolbar.querySelector('.map-options')??toolbar;for(const node of [...controls.children])if(node.id!=='map-fit'&&!node.classList.contains('map-camera'))body.append(node);controls.prepend(options)
+ const options=element('details',undefined,'map-display-options'),summary=element('summary','표시 옵션'),body=element('div');options.append(summary,body);const controls=toolbar.querySelector('.map-options')??toolbar;for(const node of [...controls.children])if(!['map-fit','map-expand','map-collapse'].includes(node.id)&&!node.classList.contains('map-camera'))body.append(node);controls.prepend(options);$('map-fit').textContent='선택 경로 맞춤';$('map-fit').title='선택한 경로를 중심으로 지도를 맞춥니다.';$('map-expand').textContent='하위 2단계 펼치기';$('map-collapse').textContent='모두 접기';const stop=element('button','펼침 중지');stop.id='map-stop';stop.hidden=true;stop.type='button';controls.append(stop);const expandState=element('span','','tree-expansion-state');expandState.id='tree-expansion-state';expandState.setAttribute('role','status');expandState.setAttribute('aria-live','polite');shortcuts.append(expandState)
  const tools=element('dialog',undefined,'workspace-tools'),close=element('button','닫기','tools-close');tools.id='workspace-tools';tools.setAttribute('aria-label','추천과 이동 내역');close.type='button';close.onclick=()=>tools.close();tools.append(close,review);document.body.append(tools)
  let opener=null
  tools.addEventListener('close',()=>{if(opener?.isConnected&&(document.activeElement===document.body||tools.contains(document.activeElement)))opener.focus()})
@@ -13,11 +13,11 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
  const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'
  const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('p','내용을 확인하거나 원본 파일을 선택해 옮기세요.','transfer-count');count.id='transfer-count'
- const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='파일 목록으로 보기';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
+ const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='이 폴더를 원본으로';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
  const contents=element('div',undefined,'destination-contents');contents.id='destination-contents';contents.setAttribute('aria-label','선택 폴더 내용')
  const collision=element('p','','destination-conflicts');collision.id='destination-conflicts';collision.setAttribute('role','status');let previewKey='',previewFolder=''
  function preview(data,names=[]){
-  const {id='',entries=[],loading=false,error='',done=false,navigate,more,retry}=data??{}
+  const {id='',entries=[],loading=false,error='',done=false,navigate,openFile,more,retry}=data??{}
   const signature=JSON.stringify([id,entries.map(e=>[e.id,e.path,e.name,e.kind]),loading,error,done,isBusy()]);
   const existing=new Set(entries.map(e=>e.name.normalize('NFC').toLowerCase())),conflicts=names.filter(name=>existing.has(name.normalize('NFC').toLowerCase()));
   collision.textContent=conflicts.length?`같은 이름 ${conflicts.length}개 · 덮어쓰지 않아요.`:'';collision.hidden=!conflicts.length
@@ -26,9 +26,9 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
   if(error){const b=element('button','다시 읽기');b.type='button';b.disabled=isBusy();b.onclick=async()=>{await retry?.();path.focus({preventScroll:true})};contents.append(b);return}
   for(const entry of entries){
    const row=element('div',undefined,'destination-entry'),icon=element('span',entry.kind==='directory'?'폴더':'파일','destination-kind');
-   const name=element(entry.kind==='directory'?'button':'span',entry.name);name.title=entry.name
+   const name=element(entry.kind==='directory'||openFile?'button':'span',entry.name);name.title=entry.name
    if(entry.kind==='directory'){name.type='button';name.disabled=isBusy();name.onclick=()=>{navigate?.(entry);path.focus()}}
-   row.append(icon,name);contents.append(row)
+   if(entry.kind==='file'&&openFile){name.type='button';name.disabled=isBusy();name.title='파일 열기 · '+entry.name;name.onclick=()=>openFile(entry)}row.append(icon,name);contents.append(row)
   }
   if(id&&!done&&!loading){const b=element('button','다음 항목 읽기');b.type='button';b.disabled=isBusy();b.onclick=async()=>{await more?.();path.focus({preventScroll:true})};contents.append(b)}
   contents.scrollTop=scroll
@@ -37,9 +37,9 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
  const move=element('button','선택한 파일 이동','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
  panel.append(heading,path,contents,count,collision,progress,message,move);panes.append(panel)
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button','추천 위치'),history=element('button','이동 내역 · 되돌리기')
- recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>{onRecommend?.();open(false)};history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
+ recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>open(false);history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
  return {openReview:()=>open(false),openHistory:()=>open(true),
-  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[]}){preview(listing,names);path.textContent=label||target||'지도에서 폴더를 선택하세요.';path.title=target;count.textContent=selected?`선택한 파일 ${selected}개를 이 위치로 ${operation}`:'내용을 확인하거나 원본 파일을 선택해 옮기세요.';move.textContent=selected?`선택한 ${selected}개 ${operation} →`:'선택한 파일 이동';move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid;recommend.textContent='추천 위치'+(queued?` · ${queued}`:'')},
+  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[]}){preview(listing,names);const crumbs=label.split(' › ');path.replaceChildren();if(label){if(crumbs.length>1)path.append(element('small',crumbs.slice(0,-1).join(' › '),'destination-parent'));path.append(element('strong',crumbs.at(-1),'destination-name'))}else path.textContent=target||'지도에서 폴더를 선택하세요.';path.title=target;count.replaceChildren();if(selected){const strong=element('strong',`선택 ${selected}개 → ${label.split(' › ').at(-1)||label}`),hint=element('small',`${collision.hidden?(listing?.done?'같은 이름 없음':'나머지 항목은 이동 전 확인'):'같은 이름 확인 필요'} · 확인 후 ${operation}`);count.append(strong,hint)}else count.textContent='파일명을 누르면 열고, 선택하면 위치를 추천해요.';move.textContent=selected?`선택한 ${selected}개 ${operation} →`:'선택한 파일 이동';move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid;recommend.textContent=`검토 대기 ${queued}건`},
   progress(n,total,name){progress.hidden=false;progress.max=total;progress.value=n-1;message.textContent=`${n}/${total} · ${name}`},
   complete(ok,failed){progress.hidden=true;message.textContent=`완료 ${ok}건`+(failed?` · 확인 필요 ${failed}건`:'');if(failed)open(false)},
   stop(){progress.hidden=true},reset(){previewKey='';tools.close();message.textContent='';progress.hidden=true}

@@ -13,9 +13,10 @@ export function installDemo(options={}) {
     {name:'송도케이블공사_위험성평가_1123.xlsx',size:98304},
     {name:options.longName?'평택설비공사_동측_지하공동구_케이블_작업구간_변경에_따른_견적서_최종검토_20261123_수정본.pdf':'평택설비공사_견적서_1123.pdf',size:524288}
   ]}
-  if(options.closedLearningFolder)definitions.children.push({name:'별도보관',children:[{name:'최종서류',children:[]}]})
+  if(options.closedLearningFolder)definitions.children.push({name:'별도보관',children:[{name:'보관함',children:[{name:'최종서류',children:[]}]}]})
   if(options.destinationFiles)definitions.children[0].children[0].children.find(n=>n.name==='작업자료').children.find(n=>n.name==='작업절차서').children=[{name:'강남케이블공사_작업절차서_1123.docx',size:8000},{name:'2026년_업무지침_검토완료.pdf',size:16000}]
   if(options.manyFiles)for(let n=1;n<=(options.moreFiles??45);n++)definitions.children.push({name:`추가자료_${String(n).padStart(2,'0')}.pdf`,size:4096})
+  if(options.manyFolders)for(let n=0;n<40;n++)definitions.children.push({name:'보관_'+String(n).padStart(2,'0'),children:[{name:'하위_'+n,children:[{name:'깊은자료_'+n,children:[]}]}]})
   const entries=new Map(),children=new Map(),handles=new Map();let next=0
   function make(spec,parent='C:',relative=[]){
     const path=parent+'\\'+spec.name,id='demo-'+(++next),kind=spec.children?'directory':'file'

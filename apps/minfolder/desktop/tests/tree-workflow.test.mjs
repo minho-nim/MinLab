@@ -1,0 +1,44 @@
+import {test,before,after} from 'node:test'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {createServer} from 'vite'
+import {fileURLToPath} from 'node:url'
+import {installDemo} from './fixtures/demo.mjs'
+import {mkdir} from 'node:fs/promises'
+let server,browser,url
+before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
+after(async()=>{await browser?.close();await server?.close()})
+async function make(mode,options={}){
+ const page=await browser.newPage({viewport:{width:1600,height:1000}});page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',...options});await page.addInitScript(()=>{window.openedDocuments=[];window.open=()=>{const log={};openedDocuments.push(log);return {opener:null,location:{replace:value=>log.url=value},close:()=>log.closed=true}}});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(expected=>(window.demo?demo.calls.filter(c=>c.cmd==='list_directory').length:demoFiles.reads)===expected&&document.querySelector('#map-stop').hidden,options.manyFolders?8:4);return page
+}
+const reads=page=>page.evaluate(()=>window.demo?demo.calls.filter(c=>c.cmd==='list_directory').length:demoFiles.reads)
+for(const mode of ['native','web'])test(`${mode}: batch expansion preserves source and destination; collapse cancels further expansion`,async()=>{
+ const page=await make(mode)
+ try{
+  assert.equal(await reads(page),4);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'계약별공사자료',exact:true}).click();await page.locator('#map-expand').click();await page.locator('.map-folder').getByRole('button',{name:'견적및계약',exact:true}).first().waitFor();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden)
+  assert.equal(await reads(page),7,'three project folders are read, never the next level or all pages');assert.match(await page.locator('#selection-count').textContent(),/3개 선택/);assert.match(await page.locator('#transfer-path').textContent(),/계약별공사자료/)
+  await page.locator('#map-collapse').click();await page.waitForTimeout(100);assert.equal(await page.locator('.map-folder').getByRole('button',{name:'강남케이블공사',exact:true}).count(),0);assert.match(await page.locator('#selection-count').textContent(),/3개 선택/)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: initial expansion remains bounded with 40 top-level folders`,async()=>{
+ const page=await make(mode,{manyFolders:true})
+ try{assert.equal(await reads(page),8);assert.match(await page.locator('#tree-expansion-state').textContent(),/읽은 범위/);assert.equal(await page.locator('.map-folder').getByRole('button',{name:'깊은자료_0',exact:true}).count(),0);assert.deepEqual(page.errors,[])}finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: one selected filename reveals its recommended route without queuing or moving; search and folder contents open files`,async()=>{
+ const page=await make(mode,{destinationFiles:true}),file='강남케이블공사_작업절차서_1123.docx'
+ try{
+  await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).waitFor()
+  assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.equal(await page.locator('#workspace-tools').isVisible(),false);assert.equal(await page.locator('#queue .balance-row').count(),0)
+  await page.locator('#destination-contents').getByRole('button',{name:'2026년_업무지침_검토완료.pdf',exact:true}).click()
+  await page.locator('#search').fill('강남케이블공사_작업절차서_1123');await page.locator('#map-search-results').getByRole('button',{name:file+' 열기',exact:true}).first().click()
+  if(mode==='native'){assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),2);assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)}else{assert.equal(await page.evaluate(()=>openedDocuments.length),2);assert.ok(await page.evaluate(()=>openedDocuments.every(x=>x.url.startsWith('blob:'))))}
+  assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)
+  await page.locator('#search').fill('');await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();await page.getByRole('checkbox',{name:file+' 선택',exact:true}).uncheck();await page.getByRole('checkbox',{name:'평택설비공사_견적서_1123.pdf 선택',exact:true}).check();await page.waitForTimeout(100);assert.equal(await page.locator('#transfer-path').textContent(),'총괄장','a manually chosen destination wins over automatic recommendations')
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: approved neutral tree and source layout remains usable at 400 and 1400px`,async()=>{
+ const page=await make(mode)
+ try{await page.getByRole('checkbox',{name:'강남케이블공사_작업절차서_1123.docx 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator('#map-fit').click();for(const width of [1400,400]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-tree-'+width+'.png',fullPage:width<900})}}assert.deepEqual(page.errors,[])}finally{await page.close()}
+})

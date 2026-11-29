@@ -14,18 +14,18 @@ export function installDemo(options={}) {
     {name:options.longName?'평택설비공사_동측_지하공동구_케이블_작업구간_변경에_따른_견적서_최종검토_20261123_수정본.pdf':'평택설비공사_견적서_1123.pdf',size:524288}
   ]}
   if(options.destinationFiles)definitions.children[0].children[0].children.find(n=>n.name==='작업자료').children.find(n=>n.name==='작업절차서').children=[{name:'강남케이블공사_작업절차서_1123.docx',size:8000},{name:'2026년_업무지침_검토완료.pdf',size:16000}]
-  if(options.manyFiles)for(let n=1;n<=45;n++)definitions.children.push({name:`추가자료_${String(n).padStart(2,'0')}.pdf`,size:4096})
+  if(options.manyFiles)for(let n=1;n<=(options.moreFiles??45);n++)definitions.children.push({name:`추가자료_${String(n).padStart(2,'0')}.pdf`,size:4096})
   const entries=new Map(),children=new Map(),handles=new Map();let next=0
   function make(spec,parent='C:',relative=[]){
     const path=parent+'\\'+spec.name,id='demo-'+(++next),kind=spec.children?'directory':'file'
-    const e={id,name:spec.name,path,kind,size:spec.size??0,modified:'1795392000000000000',relative}
+    const e={id,name:spec.name,path,kind,size:spec.size??0,modified:String(BigInt(options.sourceDates?(spec.name.endsWith('.xlsx')?1795392000000:spec.name.endsWith('.pdf')?1750000000000:1700000000000):1795392000000)*1000000n),relative}
     entries.set(id,e)
     const handle={name:e.name,kind,id,identity:e.path,queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',isSameEntry:async other=>other?.identity?other.identity===e.path:other?.id===id,
       values:async function*(){if(window.demoFiles)window.demoFiles.reads++;for(const child of children.get(id)??[])yield handles.get(child.id)},
       getDirectoryHandle:async name=>find(name,'directory'),getFileHandle:async(name,options)=>{try{return find(name,'file')}catch(e){if(!options?.create)throw e;const created=make({name,size:0},path,[...relative,name]);children.get(id).push(created);return handles.get(created.id)}},
       createWritable:async()=>({write:async payload=>{e.contents=new Uint8Array(await payload.arrayBuffer());e.size=e.contents.length;e.modifiedMS=Date.now()},close:async()=>{},abort:async()=>{}}),
       removeEntry:async name=>{const list=children.get(id),index=list.findIndex(c=>c.name===name);if(index<0)throw new DOMException('Not found','NotFoundError');list.splice(index,1)},
-      getFile:async()=>new File([e.contents??new Uint8Array(e.size)],e.name,{lastModified:e.modifiedMS??1795392000000}),
+      getFile:async()=>{window.demoFiles?.fileReads.push(e.name);if(options.metadataDelay)await new Promise(r=>setTimeout(r,options.metadataDelay));if(options.metadataError&&e.name.startsWith('송도'))throw new DOMException('Unavailable','NotReadableError');return new File([e.contents??new Uint8Array(e.size)],e.name,{lastModified:e.modifiedMS??Number(BigInt(e.modified)/1000000n)})},
       resolve:async other=>{const target=entries.get(other?.id);if(target?.path.startsWith(e.path+'\\'))return target.relative.slice(e.relative.length);return null}}
     function find(name,kind){const child=(children.get(id)??[]).find(c=>c.name===name&&c.kind===kind);if(!child)throw new DOMException('Not found','NotFoundError');return handles.get(child.id)}
     handles.set(id,handle)
@@ -41,7 +41,7 @@ export function installDemo(options={}) {
       op.onsuccess?.()
     });return op
   }
-  window.demoFiles={reads:0,addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
+  window.demoFiles={reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
   if(options.mode==='web')return
   const callbacks={},events={};let callback=0
   const moveHistory=[]

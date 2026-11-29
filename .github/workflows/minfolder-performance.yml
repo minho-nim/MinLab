@@ -1,0 +1,34 @@
+name: MinFolder 실제 파일 성능 측정
+on:
+  push:
+    branches: [codex/minfolder-performance-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-measurement:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/minfolder/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/minfolder/src-tauri -> target
+      - run: npm ci --prefix apps/minfolder/desktop
+      - run: npx --prefix apps/minfolder/desktop playwright install chromium
+      - run: cargo build --locked --manifest-path apps/minfolder/src-tauri/Cargo.toml --no-default-features --example perf_probe
+      - name: 실제 파일 100개·1GB·하위 폴더 100개 측정
+        run: node apps/minfolder/desktop/bench/run.mjs
+        env:
+          MINFOLDER_PERF_OUTPUT: ${{ runner.temp }}/minfolder-performance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MinFolder-real-files-performance-Windows
+          path: ${{ runner.temp }}/minfolder-performance

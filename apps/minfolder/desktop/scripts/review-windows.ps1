@@ -63,6 +63,11 @@ function Invoke-Name([string]$Name){
  if($el){Click-Control $el;return}
  $items[0].SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 250
 }
+function Click-ButtonName([string]$Name){
+ $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
+ $el=$items|Where-Object {-not $_.Current.IsOffscreen -and $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button}|Select-Object -First 1
+ if(-not $el){throw "Visible button missing: $Name"};Click-Control $el
+}
 function Names(){@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)|ForEach-Object {try{$_.Current.Name}catch{''}})}
 function Click-Control($Element){$r=$Element.Current.BoundingRectangle;[ReviewWin]::Click($r.X+$r.Width/2,$r.Y+$r.Height/2);Start-Sleep -Milliseconds 250}
 Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force
@@ -91,7 +96,7 @@ try{
  $recommended=$false;for($i=0;$i -lt 60;$i++){if(@((Names)|Where-Object {$_ -like '파일명 추천*'}).Count -gt 0){$recommended=$true;break};Start-Sleep -Milliseconds 100}
  if(-not $recommended){throw 'Automatic filename route was not revealed'};Capture '03-auto-recommended'
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';$document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
- Invoke-Name '강남케이블공사';Invoke-Name '하위 2단계 펼치기'
+ Click-ButtonName '강남케이블공사';Capture '03-project-selected';Click-ButtonName '하위 2단계 펼치기'
  for($i=0;$i -lt 60 -and (Named $window '펼침 중지');$i++){Start-Sleep -Milliseconds 100}
  if(-not (Named $window '안전서류 접기')){throw 'Two-level expansion did not open sibling branches'};Capture '03-bulk-open'
  Invoke-Name '작업자료';Invoke-Name '작업절차서';Capture '03-browse-destination'
@@ -111,4 +116,4 @@ try{
  $ready=$false;for($i=0;$i -lt 60;$i++){if(Named $window '외부문서.txt 선택'){$ready=$true;break};Start-Sleep -Milliseconds 100};if(-not $ready){throw 'Separate source not loaded'}
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
  @{version='0.5.0';candidateBuild=$true;automaticRecommendation=$recommended;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
-}catch{Capture '99-failure';throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}
+}catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

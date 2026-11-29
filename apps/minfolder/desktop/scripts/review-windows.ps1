@@ -67,7 +67,9 @@ function Click-ButtonName([string]$Name){
  $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
  # WebView2 can expose folder labels as tree items or text, not Button controls.
  # Pick the visible label/card itself, never a large ancestor containing its subtree.
- $el=$items|Where-Object {$r=$_.Current.BoundingRectangle;-not $_.Current.IsOffscreen -and $r.Width -gt 0 -and $r.Width -le 250 -and $r.Height -gt 0 -and $r.Height -le 80}|Sort-Object {$_.Current.BoundingRectangle.Height} -Descending|Select-Object -First 1
+ $screen=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+ $items|ForEach-Object {Write-Output "Candidate: $Name / $($_.Current.ControlType.ProgrammaticName) / offscreen=$($_.Current.IsOffscreen) / $($_.Current.BoundingRectangle)"}
+ $el=$items|Where-Object {$r=$_.Current.BoundingRectangle;$r.X -ge 0 -and $r.Y -ge 0 -and $r.Right -le $screen.Width -and $r.Bottom -le $screen.Height -and $r.Width -gt 0 -and $r.Width -le 250 -and $r.Height -gt 0 -and $r.Height -le 80}|Sort-Object {$_.Current.BoundingRectangle.Height} -Descending|Select-Object -First 1
  if(-not $el){throw "Visible control missing: $Name"}
  Write-Output "Physical click: $Name / $($el.Current.ControlType.ProgrammaticName) / $($el.Current.BoundingRectangle)";Click-Control $el
 }

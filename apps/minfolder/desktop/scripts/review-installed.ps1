@@ -36,7 +36,16 @@ public static class ReviewWin {
 $out=$env:MINFOLDER_REVIEW_OUTPUT;New-Item -ItemType Directory -Force $out|Out-Null
 function Capture([string]$Name){Start-Sleep -Milliseconds 400;$r=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$b=[System.Drawing.Bitmap]::new($r.Width,$r.Height);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($r.Location,[System.Drawing.Point]::Empty,$r.Size);$b.Save((Join-Path $out ($Name+'.png')));$g.Dispose();$b.Dispose()}
 function Named($Root,[string]$Name){$Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))}
-function Invoke-Name([string]$Name){$el=Named $script:window $Name;if(-not $el){throw "Control missing: $Name"};$el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke();Start-Sleep -Milliseconds 250}
+function Invoke-Name([string]$Name){
+ Write-Output "Invoke: $Name"
+ $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
+ if(-not $items.Count){throw "Control missing: $Name"}
+ foreach($el in $items){$pattern=$null;if($el.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){$pattern.Invoke();Start-Sleep -Milliseconds 250;return}}
+ foreach($el in $items){$pattern=$null;if($el.TryGetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern,[ref]$pattern)){$pattern.DoDefaultAction();Start-Sleep -Milliseconds 250;return}}
+ $el=$items|Where-Object {-not $_.Current.IsOffscreen}|Select-Object -First 1
+ if($el){Click-Control $el;return}
+ $items[0].SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 250
+}
 function Names(){@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)|ForEach-Object {try{$_.Current.Name}catch{''}})}
 function Click-Control($Element){$r=$Element.Current.BoundingRectangle;[ReviewWin]::Click($r.X+$r.Width/2,$r.Y+$r.Height/2);Start-Sleep -Milliseconds 250}
 $installer=Join-Path $out 'MinFolder-Setup.exe';Invoke-WebRequest 'https://github.com/minho-nim/MinLab/releases/download/minfolder-v0.4.2/MinFolder-Setup.exe' -OutFile $installer

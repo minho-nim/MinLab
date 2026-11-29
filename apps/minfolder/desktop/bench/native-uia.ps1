@@ -32,10 +32,9 @@ try{
    [System.Windows.Forms.SendKeys]::SendWait('%d');Start-Sleep -Milliseconds 100
    $path=[System.IO.Path]::GetFullPath((Join-Path (Join-Path $output 'data') $name))
    [System.Windows.Forms.SendKeys]::SendWait($path);[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 400
-   $choose=Find-Button $dialog 'Select Folder';if(-not $choose){$choose=Find-Button $dialog '폴더 선택'};if(-not $choose){throw 'Directory confirmation button unavailable'}
-   $timer=[System.Diagnostics.Stopwatch]::StartNew();$choose.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke();$first=$false;$ready=$false
+   $timer=[System.Diagnostics.Stopwatch]::StartNew();[System.Windows.Forms.SendKeys]::SendWait('%s');$first=$false;$ready=$false
    while($timer.Elapsed.TotalSeconds -lt 60){
-    $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition);$names=@($all|ForEach-Object {$_.Current.Name})
+    $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition);$names=@($all|ForEach-Object {try{$_.Current.Name}catch{''}})
     $atRoot=($names -contains $path) -or ($names -contains "\\?\$path") -or ($names -contains $name)
     if($atRoot -and -not $first){$shown=if($name -eq 'tree-100'){@($names|Where-Object {$_ -like '폴더 100개*'}).Count -gt 0}else{$names -contains '100개'};if($shown){$collected[$name].first.Add($timer.Elapsed.TotalMilliseconds);$first=$true}}
     if($atRoot -and @($names|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$collected[$name].ready.Add($timer.Elapsed.TotalMilliseconds);$ready=$true;break}

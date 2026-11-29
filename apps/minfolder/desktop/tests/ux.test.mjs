@@ -16,7 +16,7 @@ for(const mode of ['native','web'])test(`${mode}: 범위·전체 선택, 목적�
   const rows=page.locator(mode==='web'?'#inbox .entry':'#files .file-row'),checks=rows.locator('input[type=checkbox]')
   await checks.nth(0).check();await page.keyboard.down('Shift');await checks.nth(2).click();await page.keyboard.up('Shift');assert.equal(await page.locator('#selection-count').textContent(),'3개 선택');assert.equal(await page.locator('#select-all').evaluate(n=>n.indeterminate),true)
   await page.locator('.column-folder').filter({hasText:'총괄장'}).click();assert.equal(await page.locator('#selection-count').textContent(),'3개 선택')
-  await page.locator('#settings-open').click();if(mode==='web')await page.locator('details.folder-settings > summary').click();await page.locator(mode==='web'?'#pin':'#pin-current').click();await page.getByRole('button',{name:'설정 닫기',exact:true}).click()
+  await page.locator(mode==='web'?'#pin':'#pin-current').click()
   await page.locator('#select-all').check();assert.equal(await page.locator('#selection-count').textContent(),'48개 선택');await page.locator('#clear-selection').click();assert.equal(await page.locator('#selection-count').textContent(),'0개 선택')
   await rows.filter({hasText:'추가자료_01'}).locator('input').check();await page.locator(mode==='web'?'#in-all':'#recommend-all').click();await page.locator('#queue .destination-field').getByRole('button',{name:/목적지 찾기/}).click()
   await page.locator('#destination-search').fill('총괄장');await page.locator('.destination-result').click();assert.equal(await page.locator('#queue select option:checked').textContent(),'총괄장');await page.waitForFunction(()=>document.activeElement?.dataset.focusKey?.startsWith('queue-find:'));assert.match(await page.locator('#queue .balance-state').textContent(),/위치 지정됨/)

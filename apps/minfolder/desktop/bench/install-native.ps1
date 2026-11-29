@@ -7,7 +7,13 @@ $p=Start-Process $installer -ArgumentList @('/S',"/D=$install") -PassThru -Wait
 if($p.ExitCode -ne 0){throw "Installer exit $($p.ExitCode)"}
 $app=Get-ChildItem $install -Filter minfolder.exe -Recurse | Select-Object -First 1
 if(-not $app){throw 'Installed executable missing'}
+Get-Process minfolder -ErrorAction SilentlyContinue | Stop-Process -Force
+$env:WEBVIEW2_USER_DATA_FOLDER=Join-Path $env:MINFOLDER_PERF_OUTPUT 'webview-profile'
 node apps/minfolder/desktop/bench/native.mjs $app.FullName
-if($LASTEXITCODE -ne 0){throw 'Installed native measurement failed'}
+if($LASTEXITCODE -ne 0){
+  Write-Output 'CDP measurement unavailable; using actual Windows UI Automation.'
+  Get-Process minfolder -ErrorAction SilentlyContinue | Stop-Process -Force
+  ./apps/minfolder/desktop/bench/native-uia.ps1 -AppPath $app.FullName
+}
 Remove-Item $installer -Force
 Remove-Item $install -Recurse -Force

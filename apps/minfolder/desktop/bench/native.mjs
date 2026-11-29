@@ -6,7 +6,7 @@ import {readFile,writeFile,rm} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const output=resolve(process.env.MINFOLDER_PERF_OUTPUT),base=join(output,'data'),exe=resolve(process.argv[2]),report={method:'Published 0.4.1 installed app, production WebView2/Tauri IPC. Document reload after saved root selection through two rendered frames. OS cache warm/uncontrolled. 10 repetitions.',results:{}}
 const samples=values=>{const sorted=[...values].sort((a,b)=>a-b);return {medianMs:sorted[Math.floor(sorted.length/2)],minMs:sorted[0],maxMs:sorted.at(-1),samplesMs:values}}
-const processApp=spawn(exe,[],{env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9222'},stdio:'ignore'});let browser
+const processApp=spawn(exe,[],{env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9222'},stdio:'inherit'});let browser
 try{
  for(let n=0;n<60;n++){try{browser=await chromium.connectOverCDP('http://127.0.0.1:9222');break}catch{await new Promise(r=>setTimeout(r,500))}}
  assert.ok(browser,'Installed app WebView2 debugging endpoint unavailable');const context=browser.contexts()[0],page=context.pages()[0];page.setDefaultTimeout(60000)
@@ -32,5 +32,5 @@ try{
  }
  await page.getByRole('button',{name:'창 닫기',exact:true}).click()
 }finally{
- await browser?.close().catch(()=>{});processApp.kill();await writeFile(join(output,'installed-results.json'),JSON.stringify(report,null,2)+'\n');await rm(base,{recursive:true,force:true})
+ await browser?.close().catch(()=>{});processApp.kill();await writeFile(join(output,'installed-results.json'),JSON.stringify(report,null,2)+'\n');if(Object.keys(report.results).length===3)await rm(base,{recursive:true,force:true})
 }

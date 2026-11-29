@@ -37,4 +37,6 @@ jobs:
         if: always()
         with:
           name: MinFolder-real-files-performance-Windows
-          path: ${{ runner.temp }}/minfolder-performance
+          path: |
+            ${{ runner.temp }}/minfolder-performance/*.json
+            ${{ runner.temp }}/minfolder-performance/*.png

@@ -1,4 +1,4 @@
-import {layoutFolderMap,fitFolderMap} from '../map-layout.js'
+import {layoutFolderMap,fitFolderMap,rememberMapViewport} from '../map-layout.js'
 import {key} from '../core.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {matchesName} from '../name-search.js'
@@ -27,7 +27,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     if(viewport.hasPointerCapture?.(event.pointerId))viewport.releasePointerCapture(event.pointerId)
   }
   function render(){
-    const focus=rememberFocus(viewport)
+    const focus=rememberFocus(viewport),restoreViewport=rememberMapViewport(viewport)
     controls()
     if(!state.root){viewport.replaceChildren(el('p','기준 폴더를 연결하면 실제 폴더 구조가 여기에 나타나요.','empty'));return}
     const q=$('search').value.trim(),showFiles=$('show-files').checked,nodes=[...state.nodes.values()]
@@ -69,7 +69,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     if(q&&!visible.size)graph.append(el('p','불러온 항목에 검색 결과가 없어요.','empty'))
     else graph.append(branch(state.nodes.get(state.root.id)))
     if(remaining<=0)graph.append(el('p','다른 가지를 접거나 검색해서 범위를 줄여 주세요.','empty'))
-    viewport.replaceChildren(graph);layoutFolderMap(graph);restoreFocus(viewport,focus)
+    viewport.replaceChildren(graph);layoutFolderMap(graph);restoreViewport();restoreFocus(viewport,focus)
   }
   $('map-fit').onclick=()=>fitFolderMap(viewport,zoom,changeZoom)
   $('zoom-out').onclick=()=>changeZoom(-1);$('zoom-in').onclick=()=>changeZoom(1)

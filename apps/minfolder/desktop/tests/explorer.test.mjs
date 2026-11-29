@@ -71,7 +71,8 @@ test('열 탐색에서 권한 오류와 다시 읽기 표시',async()=>{
     await page.addInitScript(installDemo,{mode:'native',error:true});await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('기준 폴더를 읽지 못했어요'))
     await page.locator('#view-columns').click();assert.match(await page.locator('#folder-explorer').textContent(),/접근 권한/)
-    assert.equal(await page.getByRole('button',{name:'다시 읽기',exact:true}).count(),2)
+    assert.equal(await page.locator('#folder-explorer').getByRole('button',{name:'다시 읽기',exact:true}).count(),1)
+    assert.equal(await page.locator('#destination-contents').getByRole('button',{name:'다시 읽기',exact:true}).count(),1)
   }finally{await page.close()}
 })
 test('열의 폴더로 드래그해도 승인 전 이동하지 않고 보기 전환 시 대기를 보존',async()=>{

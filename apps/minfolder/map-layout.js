@@ -22,4 +22,10 @@ export function layoutFolderMap(graph){
  for(const {parent,item}of edges){const path=document.createElementNS(ns,'path'),x1=parent.x+width,y1=parent.y+Math.min(24,parent.height/2),x2=item.x,y2=item.y+Math.min(24,item.height/2),mid=x1+gap/2;path.setAttribute('d',`M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`);path.setAttribute('fill','none');path.setAttribute('stroke',item.branch.classList.contains('on-route')?'var(--green)':'var(--connector)');path.setAttribute('stroke-width',item.branch.classList.contains('on-route')?'2':'1');svg.append(path)}
  graph.prepend(svg)
 }
-export function fitFolderMap(viewport,zoom,change){const graph=viewport.querySelector('.map-graph');if(!graph)return;const rect=graph.getBoundingClientRect(),scale=zoom/10,next=Math.max(5,Math.min(12,Math.floor(Math.min(viewport.clientWidth/(rect.width/scale),viewport.clientHeight/(rect.height/scale))*10)));change(next-zoom);viewport.scrollLeft=0;viewport.scrollTop=0}
+export function fitFolderMap(viewport,zoom,change){const graph=viewport.querySelector('.map-graph');if(!graph)return;const rect=graph.getBoundingClientRect(),scale=zoom/10,next=Math.max(8,Math.min(12,Math.floor(Math.min(viewport.clientWidth/(rect.width/scale),viewport.clientHeight/(rect.height/scale))*10)));change(next-zoom);viewport.scrollLeft=0;viewport.scrollTop=0}
+
+// Rebuilding a graph must not send the user back to its top-left corner.
+export function rememberMapViewport(viewport){
+ const left=viewport.scrollLeft,top=viewport.scrollTop,active=document.activeElement,card=active?.closest('.map-folder'),id=card?.dataset.folder,cls=active?.className
+ return ()=>{viewport.scrollLeft=left;viewport.scrollTop=top;if(id&&cls){const next=[...viewport.querySelectorAll('.map-folder')].find(n=>n.dataset.folder===id);[...next?.querySelectorAll('button')??[]].find(n=>n.className===cls)?.focus({preventScroll:true})}}
+}

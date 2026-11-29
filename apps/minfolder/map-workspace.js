@@ -7,17 +7,37 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
  tools.addEventListener('close',()=>{if(opener?.isConnected)opener.focus()})
  tools.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();tools.close()}})
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
- const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','옮길 위치');title.id='transfer-title'
- const path=element('p','지도에서 목적지 폴더를 선택하세요.','transfer-path');path.id='transfer-path';const count=element('p','원본 파일을 선택한 뒤 목적지 폴더를 누르세요.','transfer-count');count.id='transfer-count'
+ const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','선택 폴더');title.id='transfer-title'
+ const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('p','내용을 확인하거나 원본 파일을 선택해 옮기세요.','transfer-count');count.id='transfer-count'
+ const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='파일 목록으로 보기';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
+ const contents=element('div',undefined,'destination-contents');contents.id='destination-contents';contents.setAttribute('aria-label','선택 폴더 내용')
+ const collision=element('p','','destination-conflicts');collision.id='destination-conflicts';collision.setAttribute('role','status');let previewKey='',previewFolder=''
+ function preview(data,names=[]){
+  const {id='',entries=[],loading=false,error='',done=false,navigate,more,retry}=data??{}
+  const signature=JSON.stringify([id,entries.map(e=>[e.id,e.path,e.name,e.kind]),loading,error,done,isBusy()]);
+  const existing=new Set(entries.map(e=>e.name.normalize('NFC').toLowerCase())),conflicts=names.filter(name=>existing.has(name.normalize('NFC').toLowerCase()));
+  collision.textContent=conflicts.length?`같은 이름 ${conflicts.length}개 · 덮어쓰지 않아요.`:'';collision.hidden=!conflicts.length
+  if(signature===previewKey)return;previewKey=signature;const scroll=previewFolder===id?contents.scrollTop:0;previewFolder=id;contents.replaceChildren()
+  const summary=element('p',!id?'폴더를 누르면 이곳에서 내용을 확인할 수 있어요.':error?'폴더를 읽지 못했어요. '+error:loading?'폴더 내용을 읽는 중…':entries.length?`폴더 ${entries.filter(e=>e.kind==='directory').length}개 · 파일 ${entries.filter(e=>e.kind==='file').length}개${done?'':' · 읽은 항목 기준'}`:done?'빈 폴더예요.':'내용을 읽는 중…','destination-summary');contents.append(summary);contents.setAttribute('aria-busy',String(loading))
+  if(error){const b=element('button','다시 읽기');b.type='button';b.disabled=isBusy();b.onclick=async()=>{await retry?.();path.focus({preventScroll:true})};contents.append(b);return}
+  for(const entry of entries){
+   const row=element('div',undefined,'destination-entry'),icon=element('span',entry.kind==='directory'?'폴더':'파일','destination-kind');
+   const name=element(entry.kind==='directory'?'button':'span',entry.name);name.title=entry.name
+   if(entry.kind==='directory'){name.type='button';name.disabled=isBusy();name.onclick=()=>{navigate?.(entry);path.focus()}}
+   row.append(icon,name);contents.append(row)
+  }
+  if(id&&!done&&!loading){const b=element('button','다음 항목 읽기');b.type='button';b.disabled=isBusy();b.onclick=async()=>{await more?.();path.focus({preventScroll:true})};contents.append(b)}
+  contents.scrollTop=scroll
+ }
  const progress=element('progress');progress.id='transfer-progress';progress.hidden=true;const message=element('p','','transfer-message');message.id='transfer-message';message.setAttribute('role','status')
  const move=element('button','선택한 파일 이동','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
- panel.append(title,path,count,progress,message,move);panes.append(panel)
+ panel.append(heading,path,contents,count,collision,progress,message,move);panes.append(panel)
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button','추천 위치'),history=element('button','이동 내역 · 되돌리기')
  recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>{onRecommend?.();open(false)};history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
  return {openReview:()=>open(false),openHistory:()=>open(true),
-  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0}){path.textContent=label||target||'지도에서 목적지 폴더를 선택하세요.';path.title=target;count.textContent=selected?`선택한 파일 ${selected}개를 이 위치로 ${operation}`:'원본 파일을 선택한 뒤 목적지 폴더를 누르세요.';move.textContent=selected?`선택한 ${selected}개 ${operation} →`:'선택한 파일 이동';move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid;recommend.textContent='추천 위치'+(queued?` · ${queued}`:'')},
+  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[]}){preview(listing,names);path.textContent=label||target||'지도에서 폴더를 선택하세요.';path.title=target;count.textContent=selected?`선택한 파일 ${selected}개를 이 위치로 ${operation}`:'내용을 확인하거나 원본 파일을 선택해 옮기세요.';move.textContent=selected?`선택한 ${selected}개 ${operation} →`:'선택한 파일 이동';move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid;recommend.textContent='추천 위치'+(queued?` · ${queued}`:'')},
   progress(n,total,name){progress.hidden=false;progress.max=total;progress.value=n-1;message.textContent=`${n}/${total} · ${name}`},
   complete(ok,failed){progress.hidden=true;message.textContent=`완료 ${ok}건`+(failed?` · 확인 필요 ${failed}건`:'');if(failed)open(false)},
-  stop(){progress.hidden=true},reset(){tools.close();message.textContent='';progress.hidden=true}
+  stop(){progress.hidden=true},reset(){previewKey='';tools.close();message.textContent='';progress.hidden=true}
  }
 }

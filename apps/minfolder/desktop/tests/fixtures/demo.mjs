@@ -13,6 +13,7 @@ export function installDemo(options={}) {
     {name:'송도케이블공사_위험성평가_1123.xlsx',size:98304},
     {name:options.longName?'평택설비공사_동측_지하공동구_케이블_작업구간_변경에_따른_견적서_최종검토_20261123_수정본.pdf':'평택설비공사_견적서_1123.pdf',size:524288}
   ]}
+  if(options.closedLearningFolder)definitions.children.push({name:'별도보관',children:[{name:'최종서류',children:[]}]})
   if(options.destinationFiles)definitions.children[0].children[0].children.find(n=>n.name==='작업자료').children.find(n=>n.name==='작업절차서').children=[{name:'강남케이블공사_작업절차서_1123.docx',size:8000},{name:'2026년_업무지침_검토완료.pdf',size:16000}]
   if(options.manyFiles)for(let n=1;n<=(options.moreFiles??45);n++)definitions.children.push({name:`추가자료_${String(n).padStart(2,'0')}.pdf`,size:4096})
   const entries=new Map(),children=new Map(),handles=new Map();let next=0
@@ -49,7 +50,7 @@ export function installDemo(options={}) {
   window.isTauri=true
   window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args)=>{
     window.demo.calls.push({cmd,args})
-    if(cmd==='plugin:app|version')return '0.4.1'
+    if(cmd==='plugin:app|version')return '0.4.2'
       if(cmd==='plugin:window|is_maximized')return false
       if(['plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
       if(cmd==='plugin:updater|check')return null

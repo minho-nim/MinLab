@@ -150,11 +150,11 @@ async function connect(path){
   status('상위 폴더부터 읽고 있어요. 하위 폴더는 필요한 만큼 펼치세요.');render()
   await load(node)
   if(node.error){status('기준 폴더를 읽지 못했어요. '+node.error);return}
-  // Only the first page of the first groups: never recursively scan the whole drive.
-  const epoch=state.epoch
-  for(const entry of node.entries.filter(e=>e.kind==='directory').slice(0,16)){
+  // Read only branches visible in the initial map. Closed siblings are lazy.
+  const epoch=state.epoch,groups=node.entries.filter(e=>e.kind==='directory')
+  for(const entry of groups.filter((entry,index)=>index===0||entry.name==='계약별공사자료')){
     if(epoch!==state.epoch)return
-    const group=state.nodes.get(entry.id);group.opened=group.name==='계약별공사자료'||entry===node.entries.find(e=>e.kind==='directory');await load(group)
+    const group=state.nodes.get(entry.id);group.opened=true;await load(group)
   }
   if(epoch===state.epoch)await viewMemory.restore(restoreNavigation)
   if(epoch===state.epoch)status('폴더 연결 완료 · 탐색기에서 놓거나 선택한 파일은 승인 후 이동해요.')
@@ -233,6 +233,9 @@ async function suggest(rec){
       if(branch&&!await complete(branch)){rec.reason='하위 폴더를 다 읽지 못했어요. 직접 골라 주세요.';renderQueue();return}
     }
   }
+  if(epoch!==state.epoch||!state.queue.includes(rec)||!rec.auto)return
+  const remembered=learning?.rememberedPath(rec.file.name)
+  if(remembered)await findFolder(remembered,()=>epoch===state.epoch&&state.queue.includes(rec)&&rec.auto,{left:32})
   if(epoch!==state.epoch||!state.queue.includes(rec)||!rec.auto)return
   const paths=folderNodes().map(n=>n.relative)
   const prediction=learning?.predict(rec.file.name,paths)??predict(rec.file.name,paths)

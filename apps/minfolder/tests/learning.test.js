@@ -23,3 +23,9 @@ test('저장 실패·손상 데이터에도 분류 화면을 중단하지 않음
  const errors=[],l=createLearning({storage:{getItem(){return '{'},setItem(){throw Error('quota')}},scope:'A',onError:e=>errors.push(e)})
  l.learn('공사보고서.pdf',[],'1');assert.equal(errors.length,1);assert.ok(l.predict('공사보고서.pdf',[[]]));assert.equal(filenameFamily('a.txt'),'')
 })
+
+test('아직 읽지 않은 승인 경로는 별도로 확인하되 충돌·학습 끄기 때 반환하지 않음',()=>{
+ const l=createLearning({storage:storage(),scope:'A'}),name='공사보고서.pdf',path=['별도보관','최종서류']
+ l.learn(name,path,'1');assert.equal(l.predict(name,[]),null);assert.deepEqual(l.rememberedPath(name),path)
+ l.learn(name,['다른폴더'],'2');assert.equal(l.rememberedPath(name),null);l.forget('2');l.setEnabled(false);assert.equal(l.rememberedPath(name),null)
+})

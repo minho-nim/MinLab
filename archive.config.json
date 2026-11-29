@@ -203,7 +203,7 @@
       "id": "proj-minfolder",
       "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
       "name": "MinFolder",
-      "description": "폴더 트리와 파일명을 빠르게 살펴보고 추천 위치를 승인해 파일을 정리하는 Windows·웹 앱",
+      "description": "가로 폴더 지도에서 필요한 가지만 읽고 파일명 추천·드래그와 승인으로 파일을 정리하는 Windows·웹 앱",
       "category": "파일 관리",
       "appUrl": "https://minho-nim.github.io/MinLab/apps/minfolder/",
       "techStack": [

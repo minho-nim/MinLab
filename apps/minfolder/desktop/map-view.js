@@ -96,5 +96,5 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     event.preventDefault();viewport.scrollLeft=pan.left+pan.x-event.clientX;viewport.scrollTop=pan.top+pan.y-event.clientY
   })
   for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,endPan)
-  return {render,reset(){zoom=10;viewport.scrollLeft=0;viewport.scrollTop=0;controls()}}
+  return {render,camera:()=>({zoom,left:viewport.scrollLeft,top:viewport.scrollTop}),restoreCamera(camera){zoom=camera.zoom;render();viewport.scrollLeft=camera.left;viewport.scrollTop=camera.top},reset(){zoom=10;viewport.scrollLeft=0;viewport.scrollTop=0;controls()}}
 }

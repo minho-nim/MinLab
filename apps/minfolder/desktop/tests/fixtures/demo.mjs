@@ -1,7 +1,7 @@
 // Synthetic business folders for comparing the web and desktop layouts. No company files.
 export function installDemo(options={}) {
   localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
-  const definitions={name:'업무자료',children:[
+  const definitions={name:options.rootName||'업무자료',children:[
     {name:'계약별공사자료',children:[
       {name:'강남케이블공사',children:[{name:'견적및계약',children:[]},{name:'작업자료',children:[{name:'작업절차서',children:[]},{name:'작업심의',children:[]},{name:'선번장',children:[]}]},{name:'안전서류',children:[{name:'위험성평가',children:[]}]},{name:'완료및정산',children:[]}]},
       {name:'송도케이블공사',children:[{name:'작업자료',children:[]},{name:'안전서류',children:[]}]},
@@ -20,8 +20,8 @@ export function installDemo(options={}) {
     const path=parent+'\\'+spec.name,id='demo-'+(++next),kind=spec.children?'directory':'file'
     const e={id,name:spec.name,path,kind,size:spec.size??0,modified:'1795392000000000000',relative}
     entries.set(id,e)
-    const handle={name:e.name,kind,id,queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',isSameEntry:async other=>other?.id===id,
-      values:async function*(){for(const child of children.get(id)??[])yield handles.get(child.id)},
+    const handle={name:e.name,kind,id,identity:e.path,queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',isSameEntry:async other=>other?.identity?other.identity===e.path:other?.id===id,
+      values:async function*(){if(window.demoFiles)window.demoFiles.reads++;for(const child of children.get(id)??[])yield handles.get(child.id)},
       getDirectoryHandle:async name=>find(name,'directory'),getFileHandle:async(name,options)=>{try{return find(name,'file')}catch(e){if(!options?.create)throw e;const created=make({name,size:0},path,[...relative,name]);children.get(id).push(created);return handles.get(created.id)}},
       createWritable:async()=>({write:async payload=>{e.contents=new Uint8Array(await payload.arrayBuffer());e.size=e.contents.length;e.modifiedMS=Date.now()},close:async()=>{},abort:async()=>{}}),
       removeEntry:async name=>{const list=children.get(id),index=list.findIndex(c=>c.name===name);if(index<0)throw new DOMException('Not found','NotFoundError');list.splice(index,1)},
@@ -32,16 +32,16 @@ export function installDemo(options={}) {
     if(spec.children)children.set(id,spec.children.map(child=>make(child,path,[...relative,child.name])))
     return e
   }
-  const root=make(definitions)
+  const root=make(definitions,options.rootParent||'C:')
   window.showDirectoryPicker=async()=>handles.get(root.id)
   // FileSystemHandle is structured-cloneable in the browser; mimic that for this fixture.
   window.indexedDB.open=()=>{
     const op={};queueMicrotask(()=>{
-      op.result={close(){},transaction(){const tx={objectStore(){return {put(){queueMicrotask(()=>tx.oncomplete?.())},get(){const req={};queueMicrotask(()=>{req.result=undefined;req.onsuccess?.()});return req}}}};return tx}}
+      op.result={close(){},transaction(){const tx={objectStore(){return {put(value,key){if(options.persistWorkspace)localStorage.setItem('demo.idb:'+key,JSON.stringify(value));queueMicrotask(()=>tx.oncomplete?.())},get(key){const req={};queueMicrotask(()=>{const saved=options.persistWorkspace?JSON.parse(localStorage.getItem('demo.idb:'+key)||'null'):undefined;req.result=saved?.identity?[...handles.values()].find(h=>h.identity===saved.identity):saved;req.onsuccess?.()});return req}}}};return tx}}
       op.onsuccess?.()
     });return op
   }
-  window.demoFiles={addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
+  window.demoFiles={reads:0,addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
   if(options.mode==='web')return
   const callbacks={},events={};let callback=0
   const moveHistory=[]

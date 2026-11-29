@@ -69,3 +69,19 @@
 .map-workspace .source-file-name{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
 .map-workspace .file-label>div:first-child{line-height:1.45}
 @media(max-width:899px){.transfer-panel{min-height:300px}.destination-contents{max-height:200px}}
+
+.map-workspace .workspace-shortcuts{display:flex;align-items:center;gap:8px;margin:0;min-height:32px;min-width:0;overflow:hidden;flex-wrap:nowrap}
+.shortcuts-label{color:var(--muted);font-size:12px;white-space:nowrap}
+.workspace-shortcuts>button{font-size:12px;min-height:28px;padding:2px 8px;flex:none}
+.workspace-shortcuts #pins{display:flex;align-items:center;gap:6px;min-width:0;overflow:auto;overscroll-behavior-x:contain;white-space:nowrap;scrollbar-width:thin}
+.workspace-shortcuts #pins button{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:28px;padding:2px 8px;font-size:12px;background:var(--mint);color:var(--green);border-color:var(--line);flex:none}
+.workspace-shortcuts #pins:empty::before{content:'자주 쓰는 폴더를 선택해 고정하세요.';font-size:12px;color:var(--muted)}
+@media(max-width:499px){.shortcuts-label{display:none}.workspace-shortcuts #pins:empty::before{content:'자주 쓰는 폴더 바로가기'}}
+@media(min-width:900px){
+ .map-workspace .map-panel[data-view=map],.map-workspace.web-balanced .board>.panel[data-view=map]{grid-template-rows:32px 32px 34px minmax(0,1fr)}
+ .map-workspace .map-panel[data-view=columns],.map-workspace.web-balanced .board>.panel[data-view=columns]{grid-template-rows:32px 32px minmax(0,1fr)}
+}
+
+.workspace-shortcuts .shortcut-item{display:flex;align-items:center;flex:none;gap:0;background:var(--mint);border:1px solid var(--line);border-radius:5px}
+.workspace-shortcuts #pins .shortcut-item button{border:0;background:transparent;min-height:26px}
+.workspace-shortcuts #pins .shortcut-remove{padding:2px 6px;color:var(--muted)}

@@ -29,3 +29,12 @@ export function rememberMapViewport(viewport){
  const left=viewport.scrollLeft,top=viewport.scrollTop,active=document.activeElement,card=active?.closest('.map-folder'),id=card?.dataset.folder,cls=active?.className
  return ()=>{viewport.scrollLeft=left;viewport.scrollTop=top;if(id&&cls){const next=[...viewport.querySelectorAll('.map-folder')].find(n=>n.dataset.folder===id);[...next?.querySelectorAll('button')??[]].find(n=>n.className===cls)?.focus({preventScroll:true})}}
 }
+
+export function revealMapFolder(viewport,id){
+ const card=[...viewport.querySelectorAll('.map-folder')].find(n=>n.dataset.folder===id);if(!card)return
+ const box=card.getBoundingClientRect(),area=viewport.getBoundingClientRect()
+ if(box.left<area.left+12)viewport.scrollLeft+=box.left-area.left-12
+ else if(box.right>area.left+viewport.clientWidth-12)viewport.scrollLeft+=box.right-area.left-viewport.clientWidth+12
+ if(box.top<area.top+12)viewport.scrollTop+=box.top-area.top-12
+ else if(box.bottom>area.top+viewport.clientHeight-12)viewport.scrollTop+=box.bottom-area.top-viewport.clientHeight+12
+}

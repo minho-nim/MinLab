@@ -2,6 +2,8 @@ const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==und
 export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecommend}){
  const $=id=>document.getElementById(id),main=document.querySelector('main'),panes=document.querySelector('.work-panels,.right'),review=document.querySelector('.review-panel,.results')
  main.classList.add('map-workspace');document.body.classList.add('map-first')
+ const shortcuts=document.querySelector('.pinbar');shortcuts.classList.add('workspace-shortcuts');shortcuts.setAttribute('aria-label','고정 폴더 바로가기');shortcuts.setAttribute('role','navigation')
+ const label=element('span','고정 폴더','shortcuts-label');shortcuts.replaceChildren(label,$(native?'pin-current':'pin'),$('pins'));document.querySelector('.map-toolbar,.map-controls').before(shortcuts)
  const tools=element('dialog',undefined,'workspace-tools'),close=element('button','닫기','tools-close');tools.id='workspace-tools';tools.setAttribute('aria-label','추천과 이동 내역');close.type='button';close.onclick=()=>tools.close();tools.append(close,review);document.body.append(tools)
  let opener=null
  tools.addEventListener('close',()=>{if(opener?.isConnected)opener.focus()})
@@ -41,3 +43,9 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
   stop(){progress.hidden=true},reset(){previewKey='';tools.close();message.textContent='';progress.hidden=true}
  }
 }
+
+export function withPinRemoval(open,onRemove,isBusy){
+ const item=element('span',undefined,'shortcut-item'),remove=element('button','×','shortcut-remove');remove.type='button';remove.setAttribute('aria-label',open.textContent+' 고정 해제');remove.title='고정 해제';remove.disabled=isBusy();remove.onclick=()=>{if(isBusy())return;onRemove();document.getElementById('pin-current')?.focus();document.getElementById('pin')?.focus()};item.append(open,remove);return item
+}
+
+export function pinLabel(path,rootName){const leaf=path.at(-1),context=path[0]==='계약별공사자료'?path[1]:path[0];return context&&context!==leaf?context+' · '+leaf:leaf||rootName}

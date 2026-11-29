@@ -18,12 +18,12 @@ function Summary($Values){$sorted=@($Values|Sort-Object);@{medianMs=$sorted[[int
 $p=Start-Process $AppPath -PassThru
 try{
  $window=$null
- for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'Installed app exited before window ready'};if($p.MainWindowHandle -ne 0){$window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Find-Name $window '기준 폴더 연결'){break};if(Find-Name $window '폴더 변경'){break}};Start-Sleep -Milliseconds 500}
+ for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'Installed app exited before window ready'};if($p.MainWindowHandle -ne 0){$window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Find-Name $window '폴더 연결'){break};if(Find-Name $window '폴더 변경'){break}};Start-Sleep -Milliseconds 500}
  if(-not $window){throw 'Native window unavailable'}
  $collected=@{};foreach($name in @('small-100','large-100','tree-100')){$collected[$name]=@{first=[System.Collections.Generic.List[double]]::new();ready=[System.Collections.Generic.List[double]]::new()}}
  for($round=0;$round -lt 5;$round++){
   foreach($name in @('small-100','large-100','tree-100')){
-   $connect=Find-Name $window '기준 폴더 연결';if(-not $connect){$connect=Find-Name $window '폴더 변경'};if(-not $connect){throw 'Connect button unavailable'}
+   $connect=Find-Name $window '폴더 연결';if(-not $connect){$connect=Find-Name $window '폴더 변경'};if(-not $connect){throw 'Connect button unavailable'}
    $connect.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
    $dialog=$null
    for($i=0;$i -lt 100;$i++){$dialog=Find-Name ([System.Windows.Automation.AutomationElement]::RootElement) 'MinFolder 기준 폴더';if($dialog){break};Start-Sleep -Milliseconds 50};if(-not $dialog){throw 'Real directory picker unavailable'}

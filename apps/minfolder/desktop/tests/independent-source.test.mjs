@@ -34,3 +34,17 @@ for(const mode of ['native','web'])test(`${mode}: independent source, map search
   if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-independent-source.png'})}
  }finally{await page.close()}
 })
+for(const mode of ['native','web'])test(`${mode}: queued file retains its original source after changing the source pane`,async()=>{
+ const page=await browser.newPage({viewport:{width:1400,height:900}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,independentSource:true});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));const count=mode==='native'?'#file-count':'#in-count'
+ try{
+  await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
+  await page.locator('#source-connect').click();await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click();await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).check()
+  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.once('dialog',d=>d.dismiss())
+  await page.locator('#move-selected').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  await page.locator('#use-folder').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
+  await page.locator('#open-review').click();if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=false);else page.once('dialog',d=>d.accept())
+  await page.locator('#approve').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('4'),count);await page.locator('.tools-close').click()
+  await page.locator('#open-history').click();if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count);await page.locator('.tools-close').click()
+  await page.locator('#source-connect').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count);await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).waitFor()
+ }finally{await page.close()}
+})

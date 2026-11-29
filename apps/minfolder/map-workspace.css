@@ -120,3 +120,4 @@
  .map-secondary .workspace-shortcuts #pins button{max-width:170px}.map-secondary .map-camera{margin-left:0}
 }
 @media(max-width:899px){.map-secondary{flex-wrap:wrap}.map-secondary .workspace-shortcuts{flex-basis:100%}.map-search-results{position:fixed;top:160px;left:16px;right:16px;width:auto}.map-secondary .map-toolbar,.map-secondary .map-controls{flex-wrap:wrap}}
+@media(max-width:899px){.map-secondary .map-toolbar,.map-secondary .map-controls{flex:0 1 100%;width:100%;min-width:0}.map-secondary .map-options{flex-wrap:wrap;min-width:0}}

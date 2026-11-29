@@ -10,7 +10,7 @@
     "desktop:dev": "cd .. && tauri dev",
     "test": "node --test ../tests/*.test.js tests/updater.test.mjs tests/lifecycle.test.mjs",
     "desktop:build": "cd .. && tauri build",
-    "test:browser": "node --test tests/desktop.test.mjs tests/explorer.test.mjs tests/balanced.test.mjs tests/recovery.test.mjs tests/ux.test.mjs tests/map-first.test.mjs tests/workspace-memory.test.mjs tests/source-view.test.mjs",
+    "test:browser": "node --test tests/desktop.test.mjs tests/explorer.test.mjs tests/balanced.test.mjs tests/recovery.test.mjs tests/ux.test.mjs tests/map-first.test.mjs tests/workspace-memory.test.mjs tests/source-view.test.mjs tests/drag-assist.test.mjs",
     "test:ui": "node scripts/check-ui.mjs",
     "capture:ui": "node scripts/capture-ui.mjs",
     "desktop:pack": "cd .. && tauri build --config src-tauri/tauri.ci.conf.json"

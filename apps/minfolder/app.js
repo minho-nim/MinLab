@@ -1,3 +1,4 @@
+import {createDragAssist} from './drag-assist.js'
 import {createSourceView} from './source-view.js'
 import {createViewMemory,safeFolderPath} from './view-memory.js'
 import {layoutFolderMap,fitFolderMap,rememberMapViewport,revealMapFolder} from './map-layout.js'
@@ -18,7 +19,7 @@ const empty=(container,message)=>container.replaceChildren(el('p',message,'empty
 const msg=t=>$('alert').textContent=t
 const parts=(root,p)=>[root?.name,...p].filter(Boolean).join(' > ')
 const busySet=b=>{S.busy=b;learningControls();renderHistory();for(const id of ['workspace','refresh','view-columns','view-map','use-folder','tab-queue','tab-history','completion-history'])$(id).disabled=b||$(id).dataset.unavailable==='true';renderQueue();renderInbox();if(browseMode==='columns')columnView.render()}
-let sequence=0,learning=null,viewMemory=null
+let sequence=0,learning=null,viewMemory=null,dragAssist=null
 const undoEntries=new Map()
 const S={root:null,scanId:0,scanning:false,entries:new Map(),folders:[],filesByDir:new Map(),mapStatus:null,lookup:new Map(),expanded:new Set(),selected:null,sub:[],inbox:[],queue:[],pins:[],history:[],skip:[],busy:false,checked:new Set()}
 const workspace=createMapWorkspace({isBusy:()=>S.busy||S.preparing,onMove:moveSelected,onHistory:()=>feedback.showHistory(true),onRecommend:()=>{if(S.checked.size)$('in-all').click()}})
@@ -57,7 +58,7 @@ const columnView=createColumnView({viewport:$('folder-explorer'),query:()=>$('se
   decorateFolder:(b,n)=>bindDrop(b,S.entries.get(n.id).path),
   pickResult:({entry,parent,kind})=>{$('search').value='';const n=S.entries.get(kind==='directory'?entry.id:parent.id);if(n){select(n.path);if(kind==='file')useSource(n.path)}}
 })
-function setBrowseMode(mode){
+function setBrowseMode(mode){dragAssist?.stop();
   browseMode=mode;localWrite('minfolder.browse-view.v2',mode)
   $('tree').hidden=mode==='columns';$('folder-explorer').hidden=mode!=='columns'
   $('tree').closest('.panel').dataset.view=mode
@@ -125,7 +126,7 @@ function learningControls(){
   $('learn-count').textContent=learning?`이 기준 폴더의 승인 기록 ${learning.count}건 · `+(S.learningPersistent?'이 브라우저에만 저장':'이번 연결에서만 사용'):'폴더를 연결하면 승인 기록을 사용할 수 있어요.'
 }
 function activate(h,scope){
-  viewMemory.pause();sourceView.reset();S.pinScope=scope.id
+  dragAssist?.stop();viewMemory.pause();sourceView.reset();S.pinScope=scope.id
   S.prepareToken=(S.prepareToken??0)+1;S.preparing=false;S.dropRecs=[];workspace.reset();feedback.reset();destinationPicker.close();fileSelection.reset();columnView.reset()
   undoEntries.clear();learning=createLearning({scope:'web:'+scope.id,onError:msg});S.learningPersistent=scope.persistent;learningControls()
   S.root=h;mapZoom=10;S.sub=[];S.inbox=[];S.selected=null;S.queue=[];dragItem=null
@@ -235,7 +236,7 @@ async function readFolder(path){
         const rootError=!path.length&&n.denied&&S.mapStatus?.error
         syncIndex()
         if(rootError)S.mapStatus.error=rootError
-        if(!dragItem)renderTree()
+        renderTree()
         renderInbox();counts()
       }
     }
@@ -394,7 +395,7 @@ function reroute(){
     if(q.auto&&q.target===null&&!q.failed)void prepareSuggestion(q)
   }
 }
-function accepts(e){return Array.from(e.dataTransfer?.types||[]).some(t=>t==='Files'||t===dragMime)}
+function accepts(e){return Array.from(e.dataTransfer?.types||[]).some(t=>t==='Files'||t===dragMime&&!!dragItem)}
 function bindDrop(node,requestedPath){
   node.ondragover=e=>{
     const path=typeof requestedPath==='function'?requestedPath():requestedPath
@@ -408,7 +409,7 @@ function bindDrop(node,requestedPath){
   node.ondrop=async e=>{
     const path=typeof requestedPath==='function'?requestedPath():requestedPath
     if(!accepts(e)||S.busy)return
-    e.preventDefault();e.stopPropagation();node.classList.remove('hot')
+    e.preventDefault();e.stopPropagation();dragAssist.stop();node.classList.remove('hot')
     if(e.dataTransfer.getData(dragMime)===String(dragSerial)&&dragItem){
       const item=dragItem;dragItem=null
       const records=(await Promise.all((item.items??[item]).map(f=>queueInternal(f.handle,f.parent,path,f.name)))).filter(Boolean)
@@ -576,7 +577,12 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
     board.setAttribute('data-zoom',mapZoom)
     board.append(makeNode([]))
     if(remaining<=0)board.append(el('p','표시할 항목이 많아요. 다른 가지를 접거나 검색해서 범위를 줄여 주세요.','hint'))
-    $('tree').replaceChildren(board);layoutFolderMap(board);restoreViewport()
+    const retained=dragItem?.source?.closest('.map-graph')
+    if(retained&&$('tree').contains(retained)){
+      retained.classList.add('drag-source-retained');retained.setAttribute('aria-hidden','true');for(const card of retained.querySelectorAll('.map-folder'))card.classList.remove('map-folder')
+      for(const child of [...$('tree').children])if(child!==retained)child.remove();$('tree').append(board)
+    }else $('tree').replaceChildren(board)
+    layoutFolderMap(board);restoreViewport()
   }
   $('target').textContent=S.selected?'선택한 폴더 · '+parts(S.root,S.selected):''
   renderPins()
@@ -633,6 +639,7 @@ function inboxPage(){
 }
 let renderedInbox=null
 function renderInbox(){
+  if(dragItem)return
   const sourceKey=key(S.sub),scroll=renderedInbox===sourceKey?$('inbox').scrollTop:0;renderedInbox=sourceKey
   sourceView.source(S.root?S.pinScope+':'+sourceKey:null);const current=S.entries.get(sourceKey);if(current?.loaded&&!current.denied)S.inbox=current.files
   fileSelection.prune();reflectFileSelection()
@@ -677,10 +684,10 @@ function bindInternalDrag(node,item){
     if(S.busy||!S.root){e.preventDefault();return}
     const name=item.handle?.name??item.name
     const items=key(item.parent)===key(S.sub)&&S.checked.has(key([...item.parent,name]))?S.inbox.filter(h=>S.checked.has(fileId(h))).map(handle=>({handle,parent:[...S.sub]})):[item]
-    dragItem={...item,items};dragSerial++
+    dragItem={...item,items,source:node};dragSerial++
     e.dataTransfer.setData(dragMime,String(dragSerial));e.dataTransfer.effectAllowed='move'
   }
-  node.ondragend=()=>{dragItem=null;renderTree()}
+  node.ondragend=()=>{dragItem=null;dragAssist.stop({resetNativeScroll:true});renderTree();renderInbox()}
 }
 function suggest(rec){
   const p=learning?.predict(rec.name,S.folders)??predict(rec.name,S.folders)
@@ -885,6 +892,15 @@ $('drop').onclick=()=>$('files').click()
 $('files').onchange=e=>{queueExternal(Array.from(e.target.files),null);e.target.value=''}
 bindDrop($('drop'),null)
 bindDrop($('transfer-panel'),()=>S.selected)
+dragAssist=createDragAssist({viewport:$('tree'),isBusy:()=>S.busy||S.preparing,folderAt:(x,y)=>document.elementFromPoint(x,y)?.closest('[data-folder]'),describe:id=>{
+ const path=S.lookup.get(id),node=S.entries.get(id);if(!path||!node)return null
+ return {id,name:path.slice(-2).join(' › ')||S.root.name,opened:S.expanded.has(id),canDrop:!dragItem||(dragItem.items??[dragItem]).every(f=>key(f.parent)!==id)}
+},expand:id=>{const path=S.lookup.get(id);if(!path||S.busy||S.preparing||S.expanded.has(id))return;$('search').value='';expand(path)}})
+document.addEventListener('dragover',event=>{if(!accepts(event)||S.busy||S.preparing)return;dragAssist.move(event.clientX,event.clientY,{count:dragItem?.items?.length||event.dataTransfer?.items?.length||0,operation:dragItem?'이동':'복사'})},true)
+document.addEventListener('drop',()=>{dragAssist.stop();requestAnimationFrame(()=>{if(!dragItem){renderTree();renderInbox()}})},true)
+document.addEventListener('dragend',()=>{dragAssist.stop({resetNativeScroll:true});dragItem=null;renderTree();renderInbox()})
+document.addEventListener('dragleave',event=>{if(!event.relatedTarget&&(event.clientX<=0||event.clientY<=0||event.clientX>=innerWidth||event.clientY>=innerHeight))dragAssist.stop()})
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dragItem){dragAssist.stop();dragItem=null;renderTree();renderInbox()}})
 viewMemory=createViewMemory({snapshot:()=>({source:S.sub,selected:S.selected??[],expanded:[...S.expanded].map(id=>S.entries.get(id)?.path).filter(Array.isArray).sort((a,b)=>a.length-b.length),camera:{zoom:mapZoom,left:$('tree').scrollLeft,top:$('tree').scrollTop},filesTop:$('inbox').scrollTop})})
 bindCamera()
 $('approve').onclick=approve

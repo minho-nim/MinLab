@@ -8,7 +8,23 @@ using System;
 using System.Text;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+[StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
+public struct ReviewMode {
+ [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string dmDeviceName;
+ public ushort dmSpecVersion,dmDriverVersion,dmSize,dmDriverExtra;
+ public uint dmFields;
+ public int dmPositionX,dmPositionY;
+ public uint dmDisplayOrientation,dmDisplayFixedOutput;
+ public short dmColor,dmDuplex,dmYResolution,dmTTOption,dmCollate;
+ [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string dmFormName;
+ public ushort dmLogPixels;
+ public uint dmBitsPerPel,dmPelsWidth,dmPelsHeight,dmDisplayFlags,dmDisplayFrequency,dmICMMethod,dmICMIntent,dmMediaType,dmDitherType,dmReserved1,dmReserved2,dmPanningWidth,dmPanningHeight;
+}
 public static class ReviewWin {
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool EnumDisplaySettings(string name,int index,ref ReviewMode mode);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int ChangeDisplaySettings(ref ReviewMode mode,int flags);
+ public static string WideDesktop(){var m=new ReviewMode();m.dmSize=(ushort)Marshal.SizeOf(m);if(!EnumDisplaySettings(null,-1,ref m))return "Display mode unavailable";string old=m.dmPelsWidth+"x"+m.dmPelsHeight;m.dmPelsWidth=1920;m.dmPelsHeight=1080;m.dmFields=0x180000;int result=ChangeDisplaySettings(ref m,0);return "Original "+old+", requested 1920x1080, result "+result;}
+
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
  public delegate bool EnumProc(IntPtr w,IntPtr p);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
@@ -33,6 +49,7 @@ public static class ReviewWin {
 }
 '@
 [void][ReviewWin]::SetThreadDpiAwarenessContext([IntPtr](-4))
+Write-Output ([ReviewWin]::WideDesktop());Start-Sleep -Milliseconds 500
 $out=$env:MINFOLDER_REVIEW_OUTPUT;New-Item -ItemType Directory -Force $out|Out-Null
 function Capture([string]$Name){Start-Sleep -Milliseconds 400;$r=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$b=[System.Drawing.Bitmap]::new($r.Width,$r.Height);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($r.Location,[System.Drawing.Point]::Empty,$r.Size);$b.Save((Join-Path $out ($Name+'.png')));$g.Dispose();$b.Dispose()}
 function Named($Root,[string]$Name){$Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))}

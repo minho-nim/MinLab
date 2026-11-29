@@ -34,7 +34,8 @@ export function installDemo(options={}) {
     return e
   }
   const root=make(definitions,options.rootParent||'C:')
-  window.showDirectoryPicker=async()=>handles.get(root.id)
+  const source=options.independentSource?make({name:'받은자료',children:[{name:'하위원본',children:[{name:'추가검토.pdf',size:128}]},{name:'외부문서.pdf',size:256},{name:'별도견적.xlsx',size:512}]}):root
+  window.showDirectoryPicker=async opts=>handles.get(opts?.id==='minfolder-source'?source.id:root.id)
   // FileSystemHandle is structured-cloneable in the browser; mimic that for this fixture.
   window.indexedDB.open=()=>{
     const op={};queueMicrotask(()=>{
@@ -50,15 +51,16 @@ export function installDemo(options={}) {
   window.isTauri=true
   window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args)=>{
     window.demo.calls.push({cmd,args})
-    if(cmd==='plugin:app|version')return '0.4.2'
+    if(cmd==='plugin:app|version')return '0.5.0'
       if(cmd==='plugin:window|is_maximized')return false
       if(['plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
       if(cmd==='plugin:updater|check')return null
       if(cmd==='plugin:event|listen'){events[args.event]=args.handler;return args.handler}
-    if(cmd==='plugin:dialog|open')return args.options.directory?root.path:null
+    if(cmd==='plugin:dialog|open')return args.options.directory?(args.options.title==='MinFolder 원본 폴더'?source.path:root.path):null
     if(cmd==='plugin:dialog|message')return window.demo.cancelConfirm?'Cancel':'Ok'
     if(cmd==='connect_root')return structuredClone(root)
-    if(cmd==='list_directory'){
+    if(cmd==='connect_source')return structuredClone(source)
+    if(cmd==='list_directory'||cmd==='list_source_directory'){
       if(options.delay)await new Promise(r=>setTimeout(r,options.delay))
       if(options.error)throw '공유폴더 접근 권한을 확인해 주세요.'
       return {entries:structuredClone(children.get(args.id)??[]),done:true,skipped:0}

@@ -68,12 +68,12 @@ for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스�
   await page.locator('#tree').evaluate(n=>n.scrollLeft=200)
   const before=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(before>0)
   await page.locator('#select-all').check();assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
-  // Select without scrolling the map on behalf of Playwright.
+  // Explicit navigation reveals the destination; subsequent file updates preserve that position.
   await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).evaluate(n=>n.click())
-  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
+  const revealed=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(revealed>=before)
   if(mode==='web')page.once('dialog',d=>d.accept());await page.locator('#move-selected').click()
   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count)
-  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
+  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),revealed)
   assert.equal(await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
  }finally{await page.close()}
 })

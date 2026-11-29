@@ -4,12 +4,14 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory,onRecom
  main.classList.add('map-workspace');document.body.classList.add('map-first')
  const shortcuts=document.querySelector('.pinbar');shortcuts.classList.add('workspace-shortcuts');shortcuts.setAttribute('aria-label','고정 폴더 바로가기');shortcuts.setAttribute('role','navigation')
  const label=element('span','고정 폴더','shortcuts-label');shortcuts.replaceChildren(label,$(native?'pin-current':'pin'),$('pins'));document.querySelector('.map-toolbar,.map-controls').before(shortcuts)
+ const toolbar=document.querySelector('.map-toolbar,.map-controls'),secondary=element('div',undefined,'map-secondary');toolbar.before(secondary);secondary.append(shortcuts,toolbar)
+ const options=element('details',undefined,'map-display-options'),summary=element('summary','표시 옵션'),body=element('div');options.append(summary,body);const controls=toolbar.querySelector('.map-options')??toolbar;for(const node of [...controls.children])if(node.id!=='map-fit'&&!node.classList.contains('map-camera'))body.append(node);controls.prepend(options)
  const tools=element('dialog',undefined,'workspace-tools'),close=element('button','닫기','tools-close');tools.id='workspace-tools';tools.setAttribute('aria-label','추천과 이동 내역');close.type='button';close.onclick=()=>tools.close();tools.append(close,review);document.body.append(tools)
  let opener=null
  tools.addEventListener('close',()=>{if(opener?.isConnected)opener.focus()})
  tools.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();tools.close()}})
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
- const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','선택 폴더');title.id='transfer-title'
+ const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'
  const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('p','내용을 확인하거나 원본 파일을 선택해 옮기세요.','transfer-count');count.id='transfer-count'
  const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='파일 목록으로 보기';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
  const contents=element('div',undefined,'destination-contents');contents.id='destination-contents';contents.setAttribute('aria-label','선택 폴더 내용')

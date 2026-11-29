@@ -27,6 +27,12 @@ jobs:
         run: node apps/minfolder/desktop/bench/run.mjs
         env:
           MINFOLDER_PERF_OUTPUT: ${{ runner.temp }}/minfolder-performance
+          MINFOLDER_KEEP_PERF_DATA: '1'
+      - name: 공개 설치 앱 실제 WebView2 측정
+        shell: pwsh
+        run: ./apps/minfolder/desktop/bench/install-native.ps1
+        env:
+          MINFOLDER_PERF_OUTPUT: ${{ runner.temp }}/minfolder-performance
       - uses: actions/upload-artifact@v4
         if: always()
         with:

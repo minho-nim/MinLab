@@ -64,5 +64,5 @@ try{
  }
  assert.deepEqual(reports.errors,[])
 }finally{
- await browser?.close();await server?.close();child.stdin.end();await rm(base,{recursive:true,force:true});await writeFile(join(output,'results.json'),JSON.stringify(reports,null,2)+'\n');console.log('Report: '+join(output,'results.json'))
+ await browser?.close();await server?.close();child.stdin.end();if(process.env.MINFOLDER_KEEP_PERF_DATA!=='1')await rm(base,{recursive:true,force:true});await writeFile(join(output,'results.json'),JSON.stringify(reports,null,2)+'\n');console.log('Report: '+join(output,'results.json'))
 }

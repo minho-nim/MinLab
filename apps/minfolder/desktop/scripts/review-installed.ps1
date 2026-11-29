@@ -22,6 +22,8 @@ public static class ReviewWin {
  [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr Send(IntPtr w,uint m,IntPtr a,IntPtr b);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e);
+ [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr w,uint mode);
+ public static IntPtr Dialog(IntPtr main){var w=FindWindow(null,"MinFolder 기준 폴더");return w!=IntPtr.Zero?w:GetWindow(main,6);}
  public static string Cls(IntPtr w){var b=new StringBuilder(256);GetClassName(w,b,256);return b.ToString();}
  public static string Text(IntPtr w){var b=new StringBuilder(1024);GetWindowText(w,b,1024);return b.ToString();}
  public static IntPtr[] Children(IntPtr w){var a=new List<IntPtr>();EnumChildWindows(w,(n,p)=>{a.Add(n);return true;},IntPtr.Zero);return a.ToArray();}
@@ -46,7 +48,7 @@ $app=(Get-ChildItem $install -Recurse -Filter minfolder.exe|Select-Object -First
 try{
  for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'App exited'};if($p.MainWindowHandle -ne 0){$script:window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Named $window '폴더 연결'){break}};Start-Sleep -Milliseconds 500}
  Capture '00-installed-empty';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
- for($i=0;$i -lt 60;$i++){$dialog=[ReviewWin]::FindWindow($null,'MinFolder 기준 폴더');if($dialog -ne [IntPtr]::Zero){break};Start-Sleep -Milliseconds 100}
+ for($i=0;$i -lt 60;$i++){$dialog=[ReviewWin]::Dialog($p.MainWindowHandle);if($dialog -ne [IntPtr]::Zero){break};Start-Sleep -Milliseconds 100}
  if($dialog -eq [IntPtr]::Zero){throw 'Picker HWND missing'};[void][ReviewWin]::SetForegroundWindow($dialog)
  $controls=@([ReviewWin]::Children($dialog)|ForEach-Object {@{handle=$_.ToInt64();id=[ReviewWin]::GetDlgCtrlID($_);class=[ReviewWin]::Cls($_);text=[ReviewWin]::Text($_);visible=[ReviewWin]::IsWindowVisible($_)}});$controls|ConvertTo-Json -Depth 4|Set-Content (Join-Path $out 'picker-controls.json')
  $edit=$controls|Where-Object {$_.class -eq 'Edit' -and $_.visible -and $_.id -eq 1001}|Select-Object -First 1

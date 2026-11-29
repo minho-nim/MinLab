@@ -69,8 +69,14 @@ function Click-ButtonName([string]$Name){
  # FindFirst returns a concrete AutomationElement; FindAll is wrapped differently by PowerShell.
  $el=Named $script:window $Name
  if(-not $el){throw "Control missing: $Name"}
- $r=$el.Current.BoundingRectangle
- if(-not $r.IsEmpty -and $r.Width -gt 0 -and $r.Height -gt 0){Click-Control $el;return}
+ $current=$el
+ for($ancestor=0;$ancestor -lt 3 -and $current;$ancestor++){
+  $pattern=$null
+  if($current.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){
+   Write-Output "Native invoke: $Name";$pattern.Invoke();Start-Sleep -Milliseconds 500;return
+  }
+  $current=[System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($current)
+ }
  # Fixed 1920x1080 review fixture, captured immediately before these actions.
  # Some WebView2 text labels have no AX bounds; click the visible card from that fixture.
  $points=@{'강남케이블공사'=@(650,248);'작업자료'=@(900,380);'작업절차서'=@(1170,446);'하위 2단계 펼치기'=@(1635,173)}
@@ -104,7 +110,7 @@ try{
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
  $recommended=$false;for($i=0;$i -lt 60;$i++){if(@((Names)|Where-Object {$_ -like '파일명 추천*'}).Count -gt 0){$recommended=$true;break};Start-Sleep -Milliseconds 100}
  if(-not $recommended){throw 'Automatic filename route was not revealed'};Capture '03-auto-recommended'
- $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';$document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+ $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';$document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Start-Sleep -Milliseconds 500
  Click-ButtonName '강남케이블공사';Capture '03-project-selected';Click-ButtonName '하위 2단계 펼치기'
  for($i=0;$i -lt 60 -and (Named $window '펼침 중지');$i++){Start-Sleep -Milliseconds 100}
  if(-not (Named $window '안전서류 접기')){throw 'Two-level expansion did not open sibling branches'};Capture '03-bulk-open'

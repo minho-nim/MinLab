@@ -1,5 +1,5 @@
 // Bounded breadth-first expansion. Never drains a folder's pagination or scans file contents.
-export function createTreeExpansion({read,children,open,failed=()=>false,partial=()=>false,onProgress=()=>{}}){
+export function createTreeExpansion({read,children,open,isOpen=()=>false,failed=()=>false,partial=()=>false,onProgress=()=>{}}){
  let generation=0,running=false
  function cancel(){generation++;if(running){running=false;onProgress({running:false,cancelled:true})}}
  async function expand(root,{depth=2,maxFolders=24,current=()=>true,initial=false}={}){
@@ -9,7 +9,7 @@ export function createTreeExpansion({read,children,open,failed=()=>false,partial
    while(queue.length&&visited<maxFolders&&valid()){
     const batch=queue.splice(0,Math.min(2,maxFolders-visited)),next=[]
     await Promise.all(batch.map(async({node,level})=>{
-     if(!node||seen.has(node)||!valid())return;seen.add(node);visited++
+     if(!node||seen.has(node)||!valid())return;seen.add(node);if(level>0&&level+1>=depth&&isOpen(node))return;visited++
      try{await read(node);if(!valid())return;if(failed(node)){errors++;return}open(node,{initial});limited||=partial(node)
       if(level+1<depth)for(const child of children(node))next.push({node:child,level:level+1})
      }catch{if(valid())errors++}

@@ -23,7 +23,7 @@ for(const mode of ['native','web'])test(`${mode}: batch expansion preserves sour
 })
 for(const mode of ['native','web'])test(`${mode}: initial expansion remains bounded with 40 top-level folders`,async()=>{
  const page=await make(mode,{manyFolders:true})
- try{assert.equal(await reads(page),8);assert.match(await page.locator('#tree-expansion-state').textContent(),/읽은 범위/);assert.equal(await page.locator('.map-folder').getByRole('button',{name:'깊은자료_0',exact:true}).count(),0);assert.deepEqual(page.errors,[])}finally{await page.close()}
+ try{assert.equal(await reads(page),8);assert.match(await page.locator('#tree-expansion-state').textContent(),/읽은 범위/);assert.equal(await page.locator('.map-folder').getByRole('button',{name:'깊은자료_0',exact:true}).count(),0);await page.locator('#map-expand').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden);assert.equal(await reads(page),31,'opened branches do not consume the next batch');await page.locator('#map-expand').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden);assert.equal(await reads(page),44,'repeat expansion continues through the remaining siblings');assert.deepEqual(page.errors,[])}finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: one selected filename reveals its recommended route without queuing or moving; search and folder contents open files`,async()=>{
  const page=await make(mode,{destinationFiles:true}),file='강남케이블공사_작업절차서_1123.docx'

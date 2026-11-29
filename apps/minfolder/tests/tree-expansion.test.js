@@ -19,3 +19,11 @@ test('errors are isolated and page limits do not trigger more directory reads',a
  const expansion=createTreeExpansion({read:async n=>{reads++;if(n.denied)throw Error('share unavailable')},children:n=>n.children,open:n=>n.open=true,partial:n=>n.partial})
  const result=await expansion.expand(root);assert.equal(reads,4);assert.equal(result.errors,1);assert.ok(result.limited);assert.ok(root.children[2].open)
 })
+test('repeating a bounded expansion advances past already opened siblings',async()=>{
+ const root=tree(2,10);let reads=0
+ const expansion=createTreeExpansion({read:async n=>{if(!n.loaded)reads++;n.loaded=true},children:n=>n.children,open:n=>n.open=true,isOpen:n=>n.loaded&&n.open})
+ await expansion.expand(root,{maxFolders:4});assert.equal(reads,4)
+ await expansion.expand(root,{maxFolders:4});assert.equal(reads,7)
+ await expansion.expand(root,{maxFolders:4});assert.equal(reads,10)
+ const result=await expansion.expand(root,{maxFolders:4});assert.equal(reads,11);assert.equal(result.limited,false)
+})

@@ -22,14 +22,14 @@ public static class ReviewWin {
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr w,uint m,IntPtr a,string b);
  [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr Send(IntPtr w,uint m,IntPtr a,IntPtr b);
- [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+ [DllImport("user32.dll")] public static extern bool SetPhysicalCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e);
  [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr w,uint mode);
  public static IntPtr Dialog(IntPtr main){IntPtr found=IntPtr.Zero;EnumWindows((w,p)=>{if(IsWindowVisible(w)&&Text(w)=="MinFolder 기준 폴더"){found=w;return false;}return true;},IntPtr.Zero);return found;}
  public static string Cls(IntPtr w){var b=new StringBuilder(256);GetClassName(w,b,256);return b.ToString();}
  public static string Text(IntPtr w){var b=new StringBuilder(1024);GetWindowText(w,b,1024);return b.ToString();}
  public static IntPtr[] Children(IntPtr w){var a=new List<IntPtr>();EnumChildWindows(w,(n,p)=>{a.Add(n);return true;},IntPtr.Zero);return a.ToArray();}
- public static void Click(double x,double y){SetCursorPos((int)x,(int)y);mouse_event(2,0,0,0,UIntPtr.Zero);mouse_event(4,0,0,0,UIntPtr.Zero);}
+ public static void Click(double x,double y){SetPhysicalCursorPos((int)x,(int)y);mouse_event(2,0,0,0,UIntPtr.Zero);mouse_event(4,0,0,0,UIntPtr.Zero);}
 }
 '@
 [void][ReviewWin]::SetThreadDpiAwarenessContext([IntPtr](-4))
@@ -41,7 +41,7 @@ function Invoke-Name([string]$Name){
  $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
  if(-not $items.Count){throw "Control missing: $Name"}
  foreach($el in $items){$pattern=$null;if($el.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){$pattern.Invoke();Start-Sleep -Milliseconds 250;return}}
- foreach($el in $items){$pattern=$null;if($el.TryGetCurrentPattern([System.Windows.Automation.LegacyIAccessiblePattern]::Pattern,[ref]$pattern)){$pattern.DoDefaultAction();Start-Sleep -Milliseconds 250;return}}
+ foreach($el in $items){$pattern=$null;if($Name -like '* 펼치기' -and $el.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$pattern)){$pattern.Expand();Start-Sleep -Milliseconds 250;return}}
  $el=$items|Where-Object {-not $_.Current.IsOffscreen}|Select-Object -First 1
  if($el){Click-Control $el;return}
  $items[0].SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 250
@@ -71,7 +71,7 @@ try{
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
  for($page=0;$page -lt 3 -and (Named $window '다음 100개 읽기');$page++){Invoke-Name '다음 100개 읽기'};Capture '02-all-100-files'
- Invoke-Name '강남케이블공사 펼치기';Invoke-Name '작업자료 펼치기';Invoke-Name '작업절차서';Capture '03-browse-destination'
+ Invoke-Name '강남케이블공사 펼치기';Invoke-Name '강남케이블공사';Invoke-Name '작업자료';Invoke-Name '작업절차서';Capture '03-browse-destination'
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '04-selected-100'
  # Check the native approval dialog, then cancel; all generated source files stay put.
  Invoke-Name '선택한 100개 이동 →';Capture '05-native-approval'

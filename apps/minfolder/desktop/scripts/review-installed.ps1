@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 public static class ReviewWin {
  public delegate bool EnumProc(IntPtr w,IntPtr p);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb,IntPtr p);
  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr w,EnumProc cb,IntPtr p);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr w,StringBuilder b,int n);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr w,StringBuilder b,int n);
@@ -23,7 +24,7 @@ public static class ReviewWin {
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e);
  [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr w,uint mode);
- public static IntPtr Dialog(IntPtr main){var w=FindWindow(null,"MinFolder 기준 폴더");return w!=IntPtr.Zero?w:GetWindow(main,6);}
+ public static IntPtr Dialog(IntPtr main){IntPtr found=IntPtr.Zero;EnumWindows((w,p)=>{if(IsWindowVisible(w)&&Text(w)=="MinFolder 기준 폴더"){found=w;return false;}return true;},IntPtr.Zero);return found;}
  public static string Cls(IntPtr w){var b=new StringBuilder(256);GetClassName(w,b,256);return b.ToString();}
  public static string Text(IntPtr w){var b=new StringBuilder(1024);GetWindowText(w,b,1024);return b.ToString();}
  public static IntPtr[] Children(IntPtr w){var a=new List<IntPtr>();EnumChildWindows(w,(n,p)=>{a.Add(n);return true;},IntPtr.Zero);return a.ToArray();}
@@ -49,13 +50,16 @@ try{
  for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'App exited'};if($p.MainWindowHandle -ne 0){$script:window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Named $window '폴더 연결'){break}};Start-Sleep -Milliseconds 500}
  Capture '00-installed-empty';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
  for($i=0;$i -lt 60;$i++){$dialog=[ReviewWin]::Dialog($p.MainWindowHandle);if($dialog -ne [IntPtr]::Zero){break};Start-Sleep -Milliseconds 100}
- if($dialog -eq [IntPtr]::Zero){throw 'Picker HWND missing'};[void][ReviewWin]::SetForegroundWindow($dialog)
+ if($dialog -eq [IntPtr]::Zero){throw 'Picker HWND missing'};[void][ReviewWin]::SetForegroundWindow($dialog);Start-Sleep -Seconds 1
  $controls=@([ReviewWin]::Children($dialog)|ForEach-Object {@{handle=$_.ToInt64();id=[ReviewWin]::GetDlgCtrlID($_);class=[ReviewWin]::Cls($_);text=[ReviewWin]::Text($_);visible=[ReviewWin]::IsWindowVisible($_)}});$controls|ConvertTo-Json -Depth 4|Set-Content (Join-Path $out 'picker-controls.json')
- $edit=$controls|Where-Object {$_.class -eq 'Edit' -and $_.visible -and $_.id -eq 1001}|Select-Object -First 1
- if(-not $edit){$edit=$controls|Where-Object {$_.class -eq 'Edit' -and $_.visible}|Select-Object -Last 1};if(-not $edit){throw 'Folder edit HWND missing'}
- [void][ReviewWin]::SendMessage([IntPtr]$edit.handle,0x000C,[IntPtr]::Zero,$root)
- Capture '01-real-picker';$ok=[ReviewWin]::GetDlgItem($dialog,1);if($ok -eq [IntPtr]::Zero){throw 'IDOK missing'}
- [void][ReviewWin]::Send($ok,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
+ $picker=[System.Windows.Automation.AutomationElement]::FromHandle($dialog)
+ $edits=@($picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit))|Where-Object {-not $_.Current.IsOffscreen -and $_.Current.IsEnabled})
+ $edit=$edits|Where-Object {$_.Current.AutomationId -in @('1001','1152') -or $_.Current.Name -like 'Folder*'}|Select-Object -First 1
+ if(-not $edit){$edit=$edits|Select-Object -Last 1};if(-not $edit){throw 'Visible folder edit missing'}
+ $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($root)
+ Capture '01-real-picker'
+ $choose=@($picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Select Folder'))|Where-Object {-not $_.Current.IsOffscreen -and $_.Current.IsEnabled})|Select-Object -First 1
+ if(-not $choose){throw 'Visible folder confirmation missing'};Click-Control $choose
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
  for($page=0;$page -lt 3 -and (Named $window '다음 100개 읽기');$page++){Invoke-Name '다음 100개 읽기'};Capture '02-all-100-files'

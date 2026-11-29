@@ -9,14 +9,14 @@ let server,browser,url
 before(async()=>{
   server=await createServer({configFile:fileURLToPath(new URL('../vite.config.js',import.meta.url)),root:fileURLToPath(new URL('..',import.meta.url)),server:{host:'127.0.0.1',port:0}})
   await server.listen();url=server.resolvedUrls.local[0]
-  for(const name of ['balanced.css','explorer.css'])assert.match((await fetch(url+name)).headers.get('content-type'),/^text\/css/)
+  for(const name of ['balanced.css','explorer.css','map-workspace.css','theme.css'])assert.match((await fetch(url+name)).headers.get('content-type'),/^text\/css/)
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']})
 })
 after(async()=>{await browser?.close();await server?.close()})
 async function pageWithBridge(){
   const page=await browser.newPage({viewport:{width:1320,height:950}})
   await page.addInitScript(()=>{
-    localStorage.setItem('minfolder.browse-view',JSON.stringify('map'))
+    localStorage.setItem('minfolder.browse-view.v2',JSON.stringify('map'))
     const dir=(id,name,path)=>({id,name,path,kind:'directory',size:0,modified:'0'})
     const file=(id,name,path)=>({id,name,path,kind:'file',size:2345,modified:'1'})
     const root=dir('root','업무자료','C:\\업무자료')
@@ -28,7 +28,7 @@ async function pageWithBridge(){
     const external=file('external','강남공사_작업절차서_외부.docx','C:\\Downloads\\강남공사_작업절차서_외부.docx')
     const lists={root:[group,document],group:[project],project:[work],work:[destination],destination:[]}
     const callbacks={},events={};let next=0
-    window.testBridge={calls:[],accept:true,failMove:false,partialRoot:false,newVersion:false,pauseMove:false,lists,events,emit:(event,payload)=>callbacks[events[event]]({event,payload})}
+    window.testBridge={history:[],calls:[],accept:true,failMove:false,partialRoot:false,newVersion:false,pauseMove:false,lists,events,emit:(event,payload)=>callbacks[events[event]]({event,payload})}
     window.isTauri=true
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback:fn=>{callbacks[++next]=fn;return next},unregisterCallback:()=>{},invoke:async(cmd,args)=>{
       window.testBridge.calls.push({cmd,args})
@@ -52,6 +52,7 @@ async function pageWithBridge(){
         return {entries:lists[args.id]??[],done:true,skipped:0}
       }
       if(cmd==='import_files')return [external]
+      if(cmd==='move_history')return window.testBridge.history
       if(cmd==='open_entry')return
       if(cmd==='move_file'){
         if(window.testBridge.pauseMove)await new Promise(resolve=>window.testBridge.finishMove=resolve)
@@ -61,7 +62,8 @@ async function pageWithBridge(){
         const target=Object.values(lists).flat().find(e=>e.id===args.targetId)
         const moved={...source,id:source.id+'-moved',path:target.path+'\\'+source.name}
         lists[args.targetId].push(moved)
-        return {sourcePath:source.path,destinationPath:moved.path,name:source.name,status:'이동 완료'}
+        const result={id:'move-test',undoId:'move-test',sourcePath:source.path,destinationPath:moved.path,name:source.name,status:'이동 완료',time:Date.now(),canUndo:true}
+        window.testBridge.history.unshift(result);return result
       }
       throw new Error('Unexpected command '+cmd)
     }}
@@ -100,6 +102,7 @@ test('승인 취소 및 이동 실패 시 파일을 대기 목록에 유지',asy
 })
 test('내부 드래그는 폴더 지정만 하고 파일 열기·이동을 실행하지 않음',async()=>{
   const page=await pageWithBridge()
+  await page.evaluate(()=>testBridge.accept=false)
   const source=await page.locator('.file-label').boundingBox(),target=await page.locator('[data-folder="group"]').boundingBox()
   await page.mouse.move(source.x+15,source.y+12);await page.mouse.down();await page.mouse.move(target.x+25,target.y+12,{steps:12});await page.mouse.up()
   assert.equal(await page.locator('#queue select').inputValue(),'group')
@@ -108,6 +111,7 @@ test('내부 드래그는 폴더 지정만 하고 파일 열기·이동을 실�
 })
 test('탐색기 드롭은 실제 경로를 받아 지정한 목적지로 분류',async()=>{
   const page=await pageWithBridge()
+  await page.evaluate(()=>testBridge.accept=false)
   await page.locator('[data-folder="group"]').evaluate(node=>{const r=node.getBoundingClientRect();testBridge.emit('tauri://drag-drop',{paths:['C:\\Downloads\\강남공사_작업절차서_외부.docx'],position:{x:(r.x+10)*devicePixelRatio,y:(r.y+10)*devicePixelRatio}})})
   await page.waitForFunction(()=>document.querySelector('#queue select')?.value==='group')
   assert.match(await page.locator('#queue').textContent(),/외부/)
@@ -119,6 +123,7 @@ test('탐색기 드롭은 실제 경로를 받아 지정한 목적지로 분류'
 test('일부 페이지만 새로 읽어도 기존 목적지를 유지하고 삭제가 확인되면 해제',async()=>{
   const page=await pageWithBridge();await waitForSuggestion(page)
   await page.locator('#queue select').selectOption('group')
+  await page.locator('.tools-close').click()
   await page.evaluate(()=>testBridge.partialRoot=true)
   await page.locator('#refresh').click()
   await page.locator('#tree').getByRole('button',{name:'다음 항목 보기',exact:true}).waitFor()

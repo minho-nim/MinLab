@@ -1,0 +1,43 @@
+/* Approved MinFolder palette: warm gray surfaces and slate blue actions. */
+:root {
+  --paper: #f3f2ef;
+  --card: #fffefc;
+  --ink: #2d3742;
+  --muted: #65707a;
+  --line: #dddcd7;
+  --green: #456a8a;
+  --mint: #e8eff5;
+  --folder-fill: #425d75;
+  --folder-border: #58758e;
+  --folder-connector: #adbfcB;
+  --folder-hover: #36536c;
+  --node: var(--folder-fill);
+  --node-line: var(--folder-border);
+  --connector: var(--folder-connector);
+  accent-color: var(--green);
+}
+.map-workspace {
+  --node: var(--folder-fill);
+  --node-line: var(--folder-border);
+  --connector: var(--folder-connector);
+}
+.map-graph { --connector: var(--folder-connector); }
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline-color: var(--green); }
+input[type=checkbox],progress { accent-color: var(--green); }
+#alert { background: var(--mint); }
+.hero p,.workspace-bar p,.connection small,.connections span { color: var(--muted); }
+.tabs button[aria-pressed=true] span { color: var(--card); }
+.map-folder { border-color: var(--folder-border); }
+.map-folder .toggle,.map-folder .map-toggle { border-left-color: #ffffff38; }
+.map-workspace .map-file { background: var(--card); color: var(--ink); border-color: var(--folder-connector); }
+.map-folder button:hover:not(:disabled) { background: var(--folder-hover); color: var(--card); }
+.map-workspace .map-folder.is-source button:hover:not(:disabled) { background: var(--mint); color: var(--green); }
+.map-workspace .map-folder.is-destination button:hover:not(:disabled) { background: var(--green); color: var(--card); }
+.map-workspace .map-folder.hot { background: var(--green); outline-color: var(--folder-connector); }
+.tree-row.hot,.drop.hot { background: var(--mint); }
+.drop { background: var(--mint); border-color: var(--folder-connector); }
+.review-help { border-color: var(--folder-connector); }
+.file-row::before { color: var(--green); }
+.primary { background: var(--green); border-color: var(--green); color: var(--card); }
+.primary:hover:not(:disabled) { background: var(--folder-hover); border-color: var(--folder-hover); color: var(--card); }
+#app-info::backdrop,.settings-dialog::backdrop,.destination-dialog::backdrop,.workspace-tools::backdrop { background: rgb(45 55 66 / .25); }

@@ -1,0 +1,43 @@
+import {test,before,after} from 'node:test'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {createServer} from 'vite'
+import {fileURLToPath} from 'node:url'
+import {installDemo} from './fixtures/demo.mjs'
+let server,browser,url
+before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
+after(async()=>{await browser?.close();await server?.close()})
+async function make(mode){const page=await browser.newPage({viewport:{width:1600,height:1000}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map'});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),mode==='native'?'#file-count':'#in-count');return page}
+async function expand(page,mode){for(const name of ['강남케이블공사','작업자료']){if(mode==='native')await page.getByRole('button',{name:name+' 펼치기',exact:true}).click();else await page.locator('.map-folder').filter({has:page.getByRole('button',{name,exact:true})}).getByRole('button',{name:'하위 항목 펼치기'}).click()}}
+for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·이동 취소·재승인·내역·복원`,async()=>{
+ const page=await make(mode),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
+ try{
+  await expand(page,mode);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click();assert.match(await page.locator('#move-selected').textContent(),/3개 이동/);assert.equal(await page.locator('#workspace-tools').isVisible(),false)
+  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.once('dialog',d=>d.dismiss())
+  await page.locator('#move-selected').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled);assert.ok((await page.locator(count).textContent()).startsWith('3'))
+  if(mode==='native'){assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0);await page.evaluate(()=>demo.cancelConfirm=false)}else page.once('dialog',d=>d.accept())
+  await page.locator('#move-selected').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
+  await page.locator('#open-history').click();assert.equal(await page.locator('#history-view').isVisible(),true)
+  if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)
+  await page.locator('.tools-close').click();assert.equal(await page.locator('#workspace-tools').isVisible(),false)
+  assert.deepEqual(errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 번 확인 후 선택한 목적지로 이동`,async()=>{
+ const page=await make(mode);const count=mode==='native'?'#file-count':'#in-count'
+ try{await expand(page,mode);await page.locator('#select-all').check();const target=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'작업절차서',exact:true})})
+  if(mode==='native'){const a=await page.locator('#files .file-label').first().boundingBox(),b=await target.boundingBox();await page.mouse.move(a.x+30,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+30,b.y+b.height/2,{steps:12});await page.mouse.up()}else{page.once('dialog',d=>d.accept());await page.locator('#inbox .entry').filter({has:page.locator('input[type=checkbox]')}).first().dragTo(target)}
+  await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
+  if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),0)
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기의 다른 파일을 함께 옮기지 않음`,async()=>{
+ const page=await make(mode),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
+ try{
+  await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'분류',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
+  await rows.filter({hasText:'송도케이블공사_위험성평가'}).locator('input').check();await expand(page,mode);await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
+  if(mode==='web')page.once('dialog',d=>d.accept());await page.locator('#move-selected').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
+  assert.match(await page.locator('#queue').textContent(),/강남케이블공사_작업절차서/);assert.doesNotMatch(await page.locator('#queue').textContent(),/송도케이블공사_위험성평가/);assert.equal(await rows.filter({hasText:'강남케이블공사_작업절차서'}).count(),1)
+  if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),1)
+ }finally{await page.close()}
+})

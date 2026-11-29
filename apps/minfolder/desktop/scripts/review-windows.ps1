@@ -55,7 +55,9 @@ function Capture([string]$Name){Start-Sleep -Milliseconds 400;$r=[System.Windows
 function Named($Root,[string]$Name){$Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))}
 function Invoke-Name([string]$Name){
  Write-Output "Invoke: $Name"
- $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
+ $found=$script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))
+ # Explicit indexing avoids treating AutomationElementCollection as one PowerShell item.
+ $items=@(for($index=0;$index -lt $found.Count;$index++){$found[$index]})
  if(-not $items.Count){throw "Control missing: $Name"}
  foreach($el in $items){$pattern=$null;if($el.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){$pattern.Invoke();Start-Sleep -Milliseconds 250;return}}
  foreach($el in $items){$pattern=$null;if($Name -like '* 펼치기' -and $el.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$pattern)){$pattern.Expand();Start-Sleep -Milliseconds 250;return}}
@@ -64,7 +66,9 @@ function Invoke-Name([string]$Name){
  $items[0].SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Milliseconds 250
 }
 function Click-ButtonName([string]$Name){
- $items=@($script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)))
+ $found=$script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))
+ # Explicit indexing avoids treating AutomationElementCollection as one PowerShell item.
+ $items=@(for($index=0;$index -lt $found.Count;$index++){$found[$index]})
  # WebView2 can expose folder labels as tree items or text, not Button controls.
  # Pick the visible label/card itself, never a large ancestor containing its subtree.
  $screen=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds

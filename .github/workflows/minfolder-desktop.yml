@@ -55,7 +55,13 @@ jobs:
       - run: npm --prefix apps/minfolder/desktop run desktop:pack -- -- --locked
       - name: WebView 초기화 중 Windows 창 조작 확인
         shell: pwsh
-        run: ./apps/minfolder/desktop/scripts/startup-controls-windows.ps1
+        run: |
+          $root = $env:MINFOLDER_REVIEW_OUTPUT
+          foreach ($attempt in 1..3) {
+            $env:MINFOLDER_REVIEW_OUTPUT = Join-Path $root "startup-$attempt"
+            & pwsh -NoProfile -File ./apps/minfolder/desktop/scripts/startup-controls-windows.ps1
+            if ($LASTEXITCODE -ne 0) { throw "Startup controls failed on attempt $attempt" }
+          }
         env:
           MINFOLDER_REVIEW_OUTPUT: ${{ runner.temp }}/minfolder-native-review
       - name: 실제 Windows 앱 창 시작 확인

@@ -345,9 +345,10 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await page
       .getByRole("button", { name: "복원 (Import)", exact: true })
       .click();
+    // 게시된 개발일지가 늘수록 넣는 글이 길어져 기본 시간(30초)을 넘길 수 있어 이 단계만 넉넉히 둔다
     await page
       .getByRole("textbox", { name: "JSON 텍스트" })
-      .fill(JSON.stringify(before));
+      .fill(JSON.stringify(before), { timeout: 180000 });
     page.once("dialog", (dialog) => dialog.accept());
     await page
       .getByRole("button", {

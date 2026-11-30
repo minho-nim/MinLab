@@ -93,3 +93,9 @@ export function installDemo(options={}) {
     throw Error('Unsupported demo operation '+cmd)
   }}
 }
+
+// The native caption is outside the web DOM; emulate its real close event.
+export async function requestNativeClose(page,name='demo'){
+ await page.waitForFunction(name=>!!window[name]?.events?.['tauri://close-requested'],name)
+ await page.evaluate(name=>{const b=window[name];if(b.emit)return b.emit('tauri://close-requested',null);return b.callbacks[b.events['tauri://close-requested']]({event:'tauri://close-requested',payload:null})},name)
+}

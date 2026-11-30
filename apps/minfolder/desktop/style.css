@@ -217,3 +217,9 @@ footer { padding-block: 20px; color: var(--muted); font-size: 11px; }
   .map-panel .heading-actions{margin-left:auto}
   .map-panel input[type=search]{width:220px}
 }
+
+/* Native Windows caption owns window controls throughout startup and normal use. */
+.native-frame .workspace-bar{flex-wrap:wrap;gap:8px}
+.native-frame .workspace-bar>.titlebar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.native-frame .titlebar-actions button{font-size:12px;min-height:28px;padding:3px 8px}
+@media(min-width:900px){body.native-frame{grid-template-rows:minmax(0,1fr) 28px}.native-frame .workspace-bar{flex-wrap:nowrap}}

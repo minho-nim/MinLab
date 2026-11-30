@@ -365,7 +365,7 @@ async function undoMove(record){
   }catch(e){status('되돌리지 못했어요. '+e)}
   finally{await refreshHistory();state.busy=false;render()}
 }
-function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.desktop-titlebar,#app-info,#settings'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
+function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.titlebar-actions,#app-info,#settings'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
 function render(){const focus=rememberFocus();renderTree();renderFiles();renderQueue();renderHistory();applyBusy();restoreFocus(document,focus)}
 async function approve(requested){
   if(state.busy||state.closing||state.installing)return

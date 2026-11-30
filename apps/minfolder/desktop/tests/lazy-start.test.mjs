@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,requestNativeClose} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
@@ -57,7 +57,7 @@ test('native: slow move-history lookup does not delay the first source listing',
   await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode:'native',view:'map',historyDelay:2000});await page.goto(url+'desktop/index.html');await page.locator('#connect').click();await page.locator('#files .file-label').first().waitFor()
   assert.equal(await page.evaluate(()=>demo.historyPending),true)
   assert.equal(await page.evaluate(()=>demo.calls.findIndex(c=>c.cmd==='list_directory')<demo.calls.findIndex(c=>c.cmd==='move_history')),true)
-  await page.locator('#window-minimize').click();assert.equal(await page.evaluate(()=>demo.calls.some(c=>c.cmd==='plugin:window|minimize')),true)
+  await page.locator('#settings-open').click();await page.locator('#settings').waitFor({state:'visible'})
  }finally{await page.close()}
 })
 
@@ -65,7 +65,7 @@ test('native: a pending directory read does not block close or schedule further 
  const page=await browser.newPage({viewport:{width:1600,height:1000}})
  try{
   await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode:'native',view:'map',delay:1500});await page.goto(url+'desktop/index.html');await page.locator('#connect').click();await page.waitForFunction(()=>demo.calls.some(c=>c.cmd==='list_directory'))
-  await page.locator('#window-close').click();await page.waitForFunction(()=>demo.calls.some(c=>c.cmd==='plugin:window|destroy'))
+  await requestNativeClose(page);await page.waitForFunction(()=>demo.calls.some(c=>c.cmd==='plugin:window|destroy'))
   assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='list_directory').length),1)
   assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
  }finally{await page.close()}

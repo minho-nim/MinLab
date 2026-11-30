@@ -1,4 +1,5 @@
 import {test, before, after} from 'node:test'
+import {requestNativeClose} from './fixtures/demo.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
@@ -159,29 +160,28 @@ test('업데이트는 대기 분류와 진행 중인 이동을 보존하고 완�
 test('실제 창 닫기 이벤트는 빈 창 종료·대기 목록 취소·승인을 구분',async()=>{
   const empty=await pageWithBridge()
   await empty.locator('#window-version').click()
-  await empty.locator('#window-minimize').click()
-  assert.equal(await empty.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='plugin:window|minimize').length),1)
-  await empty.locator('#window-close').click()
+  await requestNativeClose(empty,'testBridge')
   await empty.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
   assert.equal(await empty.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='plugin:window|destroy').length),1)
   await empty.close()
   const page=await pageWithBridge();await waitForSuggestion(page);await page.evaluate(()=>testBridge.accept=false)
-  await page.locator('#window-close').click();await page.waitForFunction(()=>!document.querySelector('#approve').disabled)
+  await requestNativeClose(page,'testBridge');await page.waitForFunction(()=>!document.querySelector('#approve').disabled)
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='plugin:window|destroy').length),0)
   assert.equal(await page.locator('#queue select').count(),1)
-  await page.evaluate(()=>testBridge.accept=true);await page.locator('#window-close').click()
+  await page.evaluate(()=>testBridge.accept=true);await requestNativeClose(page,'testBridge')
   await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='move_file').length),0)
   await page.close()
 })
 
-test('startup caption handoff occurs after close registration and preserves custom window actions',async()=>{
+test('native caption stays stable while startup enables normal close handling',async()=>{
  const page=await pageWithBridge()
  try{
-  await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|set_decorations'))
+  await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|set_title'))
   const calls=await page.evaluate(()=>testBridge.calls)
-  assert.ok(calls.findIndex(c=>c.cmd==='plugin:event|listen'&&c.args.event==='tauri://close-requested')<calls.findIndex(c=>c.cmd==='plugin:window|set_decorations'))
-  assert.equal(calls.find(c=>c.cmd==='plugin:window|set_decorations').args.value,false)
-  await page.locator('#window-close').click();await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
+  assert.ok(calls.findIndex(c=>c.cmd==='plugin:event|listen'&&c.args.event==='tauri://close-requested')<calls.findIndex(c=>c.cmd==='complete_startup'))
+  assert.equal(calls.some(c=>['plugin:window|set_decorations','plugin:window|hide','plugin:window|show'].includes(c.cmd)),false)
+  assert.equal(await page.locator('.titlebar-actions #settings-open').isVisible(),true)
+  await requestNativeClose(page,'testBridge');await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
  }finally{await page.close()}
 })

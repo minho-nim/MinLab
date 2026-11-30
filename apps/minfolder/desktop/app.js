@@ -91,13 +91,17 @@ function pickTarget(id,opener){
     return rec?folderNodes().filter(n=>n.path!==parentPath(rec.file.path)).map(n=>({id:n.id,label:n.relative.slice(-2).join(' / ')||n.name,path:n.path,current:n.id===state.selected,pinned:pinned.some(p=>key(p)===key(n.relative)),recent:recent.has(n.path)})):[]
   },choose:value=>{if(state.busy||state.closing||state.installing)return;const rec=state.queue.find(r=>r.file.id===id);if(rec){rec.target=value;rec.auto=false;rec.failed=false;rec.checked=!!value;rec.reason='직접 선택한 폴더예요.';renderQueue()}}},opener)
 }
+let historyRequest=0
 async function refreshHistory(){
+  const request=++historyRequest,epoch=state.epoch,rootPath=state.root?.path
+  state.historyLoading=true;renderHistory()
   try{
-    const saved=await invoke('move_history'),legacy=read('minfolder.desktop.history:'+state.root?.path,[])
+    const saved=await invoke('move_history');if(epoch!==state.epoch||request!==historyRequest)return
+    const legacy=read('minfolder.desktop.history:'+rootPath,[])
     const old=Array.isArray(legacy)?legacy.filter(h=>h&&typeof h.name==='string'&&typeof h.destinationPath==='string'&&!saved.some(r=>r.sourcePath===h.sourcePath&&r.destinationPath===h.destinationPath)):[]
     state.history=[...saved,...old.map(h=>({...h,canUndo:false,status:h.status+' · 이전 버전 기록'}))].sort((a,b)=>b.time-a.time).slice(0,100);state.historyError=''
-  }catch(e){state.historyError=String(e)}
-  renderHistory()
+  }catch(e){if(epoch!==state.epoch||request!==historyRequest)return;state.historyError=String(e)}
+  state.historyLoading=false;renderHistory()
 }
 function learningControls(){
   $('learn-approvals').checked=learning?.enabled??true
@@ -115,7 +119,7 @@ function renderFolderState(node){
 async function load(node,reset=false){
   if(node.loading)return node.loading
   if(node.done&&!reset)return
-  const epoch=state.epoch,retrying=!!node.error
+  const epoch=state.epoch,retrying=!!node.error,started=performance.now()
   node.error=''
   node.loading=(async()=>{
     try{
@@ -140,7 +144,7 @@ async function load(node,reset=false){
       if(retrying)status(node.name+' 목록을 다시 읽었어요.')
       if(page.skipped)status(`읽지 못한 항목 또는 연결 폴더 ${page.skipped}개를 제외했어요.`)
     }catch(e){if(epoch===state.epoch){node.error=String(e);status('폴더를 읽지 못했어요. '+e)}}
-    finally{node.loading=null;if(epoch===state.epoch)renderFolderState(node)}
+    finally{node.lastReadMs=performance.now()-started;node.loading=null;if(epoch===state.epoch)renderFolderState(node)}
   })()
   renderFolderState(node)
   return node.loading
@@ -152,13 +156,14 @@ async function connect(path){
   if(state.busy||state.closing||state.installing)return
   if(state.queue.length&&!await confirm('분류 대기 목록을 비우고 기준 폴더를 바꿀까요?',{title:'폴더 변경',kind:'warning'}))return
   treeExpansion.cancel();state.quickSuggestion=null;const root=await invoke('connect_root',{path})
-  dragAssist?.stop();viewMemory.pause();sourceView.reset();workspace.reset();state.dropFiles=[];feedback.reset();destinationPicker.close();state.epoch++;mapView.reset();columnView.reset();state.root=root;state.externalSource=null;state.manualDestination=false;state.nodes.clear();state.queue=[];fileSelection.reset()
+  dragAssist?.stop();viewMemory.pause();sourceView.reset();workspace.reset();state.dropFiles=[];feedback.reset();destinationPicker.close();state.epoch++;mapView.reset();columnView.reset();state.root=root;state.externalSource=null;state.manualDestination=false;state.nodes.clear();state.queue=[];state.history=[];state.historyError='';fileSelection.reset()
   const node=makeNode(root,[]);node.opened=true;state.nodes.set(root.id,node);state.selected=root.id;state.source=root.id;viewMemory.begin('desktop:'+root.path)
-  learning=createLearning({scope:'desktop:'+root.path,onError:status});learningControls();await refreshHistory()
+  learning=createLearning({scope:'desktop:'+root.path,onError:status});learningControls()
   try{localStorage.setItem('minfolder.desktop.root',JSON.stringify(path))}catch{}
   $('root-name').textContent=root.name;$('root-name').title=root.path;$('connect').textContent='폴더 변경'
   status('상위 폴더부터 읽고 있어요. 하위 폴더는 필요한 만큼 펼치세요.');render()
   await load(node)
+  void refreshHistory()
   if(node.error){status('기준 폴더를 읽지 못했어요. '+node.error);return}
   const epoch=state.epoch
   await treeExpansion.expand(node,{depth:2,maxFolders:8,initial:true,current:()=>epoch===state.epoch&&!state.busy&&!state.closing})
@@ -202,8 +207,8 @@ async function loadSource(node,reset=false){
 }
 function empty(node,text){node.replaceChildren(element('p',text,'empty'))}
 const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();state.quickSuggestion=null;for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},select:browseMap,onFileOpen:file=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)},onFileDrag:startDrag})
-const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial;if(!initial)for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},isOpen:node=>node.opened&&node.loaded&&!node.error,failed:node=>!!node.error,partial:node=>!node.done,onProgress:progress=>{
- $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
+const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial;if(!initial)for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},isOpen:node=>node.opened&&node.loaded&&!node.error,failed:node=>!!node.error,partial:node=>!node.done,slow:node=>node.lastReadMs>=750,onProgress:progress=>{
+ $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.deferred?'응답이 느려 자동 펼침을 멈췄어요.':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
 viewMemory=createViewMemory({snapshot:()=>({source:state.externalSource?[]:sourceNode()?.relative??[],selected:state.nodes.get(state.selected)?.relative??[],expanded:folderNodes().filter(n=>n.opened).sort((a,b)=>a.relative.length-b.relative.length).map(n=>n.relative),camera:mapView.camera(),filesTop:$('files').scrollTop})})
 let browseMode=read('minfolder.browse-view.v2','map')==='columns'?'columns':'map'
@@ -336,7 +341,7 @@ function updateSummary(){renderTransfer();const n=ready().length,hidden=reviewVi
 function renderHistory(){
   const box=$('history');box.replaceChildren()
   if(state.historyError){empty(box,'이동 기록 확인 필요 · '+state.historyError);box.append(button('다시 읽기',refreshHistory));return}
-  if(!state.history.length){empty(box,'아직 이동한 파일이 없어요.');return}
+  if(!state.history.length){empty(box,state.historyLoading?'이동 기록을 읽는 중…':'아직 이동한 파일이 없어요.');return}
   for(const h of state.history.slice(0,100)){
     const row=element('div',undefined,'history-item');row.append(element('strong',h.name),element('small','원래 위치 · '+h.sourcePath),element('small','이동 위치 · '+h.destinationPath),element('small',h.status+' · '+new Date(h.time).toLocaleString('ko-KR')))
     if(h.canUndo){const undo=button('원래 위치로 되돌리기',()=>undoMove(h));undo.dataset.focusKey='undo:'+h.id;row.append(undo)}
@@ -377,7 +382,7 @@ async function approve(requested){
         const result=await invoke('move_file',{sourceId:rec.file.id,targetId:rec.target})
         const targetPath=state.nodes.get(rec.target)?.relative
         if(targetPath)learning?.learn(rec.file.name,targetPath,result.undoId)
-        learningControls();await refreshHistory()
+        learningControls()
         state.queue=state.queue.filter(r=>r!==rec);ok++
         // Update only known source and destination lists; preserve other expanded branches.
         const source=folderNodes().find(n=>n.path===parentPath(rec.file.path)),target=state.nodes.get(rec.target)

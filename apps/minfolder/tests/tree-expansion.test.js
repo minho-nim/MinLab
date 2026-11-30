@@ -27,3 +27,10 @@ test('repeating a bounded expansion advances past already opened siblings',async
  await expansion.expand(root,{maxFolders:4});assert.equal(reads,10)
  const result=await expansion.expand(root,{maxFolders:4});assert.equal(reads,11);assert.equal(result.limited,false)
 })
+
+test('slow initial reads stop automatic fan-out, while explicit expansion can continue',async()=>{
+ const root=tree(2,8),reads=[]
+ const expansion=createTreeExpansion({read:async n=>reads.push(n),children:n=>n.children,open:n=>n.open=true,slow:n=>n===root})
+ const initial=await expansion.expand(root,{initial:true});assert.equal(reads.length,1);assert.equal(initial.deferred,true);assert.equal(initial.limited,true)
+ const explicit=await expansion.expand(root);assert.equal(explicit.deferred,false);assert.equal(reads.length,10)
+})

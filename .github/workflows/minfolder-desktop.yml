@@ -56,6 +56,8 @@ jobs:
       - name: 실제 Windows 앱 창 시작 확인
         shell: pwsh
         run: ./apps/minfolder/desktop/scripts/smoke-windows.ps1
+        env:
+          MINFOLDER_REVIEW_OUTPUT: ${{ runner.temp }}/minfolder-native-review
       - name: 실제 파일 연결·지도 탐색·이동 승인 취소 및 화면 캡처
         shell: pwsh
         run: ./apps/minfolder/desktop/scripts/review-windows.ps1

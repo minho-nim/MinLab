@@ -1,7 +1,7 @@
-name: MinFolder 10GB 실제 파일 비교
+name: MinFolder 10GB 목록·탐색 시간 비교
 on:
   push:
-    branches: [codex/minfolder-fast-open]
+    branches: [codex/minfolder-052-latency]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 06e546dcf90950444d5fa32fab60aae51e26e5b9
+          ref: minfolder-v0.5.1
           path: baseline
       - uses: actions/setup-node@v4
         with:
@@ -32,7 +32,7 @@ jobs:
         run: |
           New-Item -ItemType Junction -Path baseline/apps/minfolder/desktop/node_modules -Target "$PWD/apps/minfolder/desktop/node_modules"
           Get-PSDrive -PSProvider FileSystem | Select-Object Name,Free,Used
-      - name: 10GB 실제 쓰기 후 공개 0.4.1 측정
+      - name: 10GB 실제 쓰기 후 공개 0.5.1 측정
         run: node apps/minfolder/desktop/bench/run.mjs apps/minfolder/src-tauri/target/debug/examples/perf_probe.exe
         env:
           MINFOLDER_BENCH_APP_ROOT: baseline/apps/minfolder
@@ -40,14 +40,14 @@ jobs:
           MINFOLDER_PERF_DATA: ${{ runner.temp }}/minfolder-perf-data
           MINFOLDER_PERF_LARGE_MIB: '100'
           MINFOLDER_KEEP_PERF_DATA: '1'
-          MINFOLDER_EXPECT_INITIAL_READS: '17'
+          MINFOLDER_EXPECT_INITIAL_READS: '8'
       - name: 동일한 10GB 파일로 개선 버전 측정
         run: node apps/minfolder/desktop/bench/run.mjs apps/minfolder/src-tauri/target/debug/examples/perf_probe.exe
         env:
           MINFOLDER_PERF_OUTPUT: ${{ runner.temp }}/minfolder-latency/after
           MINFOLDER_PERF_DATA: ${{ runner.temp }}/minfolder-perf-data
           MINFOLDER_SKIP_PREPARE: '1'
-          MINFOLDER_EXPECT_INITIAL_READS: '2'
+          MINFOLDER_EXPECT_INITIAL_READS: '8'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

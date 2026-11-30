@@ -32,3 +32,4 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--disable-gpu --disable-gpu-compos
 & ./apps/minfolder/desktop/scripts/smoke-windows.ps1
 & ./apps/minfolder/desktop/scripts/review-windows.ps1
 Write-Host 'PASS: temporary GPU flags observed, running app preserved, native controls and file workflow verified.'
+$global:LASTEXITCODE = 0

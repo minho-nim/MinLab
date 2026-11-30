@@ -36,7 +36,7 @@ for(const mode of ['native','web'])test(`${mode}: 가장자리 자동 이동과 
 test('web: 지도 파일에서 시작한 드래그도 가지를 펼치는 동안 원본 DOM을 유지',async()=>{
  const page=await make('web')
  try{
-  page.on('dialog',d=>d.accept());await begin(page,'web',true);await hover(page,folder(page,'강남케이블공사'));await folder(page,'작업자료').waitFor();assert.equal(await page.locator('.drag-source-retained').count(),1)
+  await page.locator('.map-display-options summary').click();await page.locator('#show-files').check();await page.locator('.map-display-options summary').click();page.on('dialog',d=>d.accept());await begin(page,'web',true);await hover(page,folder(page,'강남케이블공사'));await folder(page,'작업자료').waitFor();assert.equal(await page.locator('.drag-source-retained').count(),1)
   await hover(page,folder(page,'작업자료'));await folder(page,'작업절차서').waitFor();await hover(page,folder(page,'작업절차서'));await page.mouse.up();await page.waitForFunction(()=>document.querySelector('#in-count').textContent.startsWith('2'));assert.equal(await page.locator('.drag-source-retained').count(),0)
  }finally{await page.close()}
 })

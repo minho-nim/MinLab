@@ -1,4 +1,4 @@
-import {layoutFolderMap,fitFolderMap,rememberMapViewport} from '../map-layout.js'
+import {layoutFolderMap,fitSelectedRoute,rememberMapViewport} from '../map-layout.js'
 import {key} from '../core.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {matchesName} from '../name-search.js'
@@ -6,7 +6,7 @@ const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undef
 const button=(text,action,cls)=>{const node=el('button',text,cls);node.type='button';node.onclick=action;return node}
 
 // Keep the original horizontal map independent of filesystem and approval logic.
-export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
+export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=()=>{}}) {
   const $=id=>document.getElementById(id), viewport=$('tree')
   let zoom=10,pan=null,wheel=0,wheelAt=0
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
@@ -40,11 +40,11 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     let remaining=450
     function branch(node){
       const wrap=el('div',undefined,'map-node');remaining--
-      const source=node.id===state.source,target=node.id===state.selected&&node.id!==state.source,chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
+      const source=!state.externalSource&&node.id===state.source,target=node.id===state.selected&&(!source),chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
       if(route)wrap.classList.add('on-route')
       const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':''));card.dataset.folder=node.id
       const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id
-      const toggle=button(node.opened?'−':'+',async()=>{node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
+      const toggle=button(node.opened?'−':'+',async()=>{onToggle(node);node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))
       card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);wrap.append(card)
@@ -71,7 +71,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag}) {
     if(remaining<=0)graph.append(el('p','다른 가지를 접거나 검색해서 범위를 줄여 주세요.','empty'))
     viewport.replaceChildren(graph);layoutFolderMap(graph);restoreViewport();restoreFocus(viewport,focus)
   }
-  $('map-fit').onclick=()=>fitFolderMap(viewport,zoom,changeZoom)
+  $('map-fit').onclick=()=>fitSelectedRoute(viewport,zoom,changeZoom)
   $('zoom-out').onclick=()=>changeZoom(-1);$('zoom-in').onclick=()=>changeZoom(1)
   $('show-files').onchange=render
   $('map-expand').onclick=async()=>{const node=state.nodes.get(state.selected);if(node){node.opened=true;render();await load(node)}}

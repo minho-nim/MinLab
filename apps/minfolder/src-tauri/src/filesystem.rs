@@ -51,6 +51,7 @@ pub struct Workspace {
     tracked: HashMap<String, Tracked>,
     by_path: HashMap<PathBuf, String>,
     iterators: HashMap<String, ReadDir>,
+    source_iterators: HashMap<String, ReadDir>,
 }
 fn error(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -145,8 +146,17 @@ impl Workspace {
         }
         self.recovery_root(&entry.path);
         self.iterators.clear();
+        self.source_iterators.clear();
         self.tracked.retain(|id, _| *id == entry.id);
         self.by_path.retain(|_, id| *id == entry.id);
+        Ok(entry)
+    }
+    /// Attach an explicitly chosen source without resetting destination IDs or recovery scope.
+    pub fn connect_source(&mut self, path: &Path) -> Result<Entry, String> {
+        let entry = self.track(path)?;
+        if entry.kind != "directory" {
+            return Err("원본 폴더를 선택해 주세요.".into());
+        }
         Ok(entry)
     }
     pub fn import_files(&mut self, paths: &[PathBuf]) -> Result<Vec<Entry>, String> {
@@ -194,6 +204,12 @@ impl Workspace {
             done,
             skipped,
         })
+    }
+    pub fn list_source(&mut self, id: &str, reset: bool) -> Result<Page, String> {
+        std::mem::swap(&mut self.iterators, &mut self.source_iterators);
+        let result = self.list(id, reset);
+        std::mem::swap(&mut self.iterators, &mut self.source_iterators);
+        result
     }
     pub fn openable(&self, id: &str, directory: bool) -> Result<PathBuf, String> {
         let path = self.checked(id, if directory { "directory" } else { "file" }, false)?;
@@ -505,6 +521,34 @@ mod tests {
             .unwrap()
             .remove(0);
         (dir, ws, file, target)
+    }
+    #[test]
+    fn attached_source_keeps_destination_and_recovery_scope() {
+        let (dir, mut ws, _file, target) = setup();
+        let source = ws.connect_source(dir.path()).unwrap();
+        let page = ws.list_source(&source.id, true).unwrap();
+        let file = page.entries.iter().find(|e| e.kind == "file").unwrap();
+        let moved = ws.move_file(&file.id, &target.id).unwrap();
+        assert_eq!(fs::read(&moved.destination_path).unwrap(), b"document");
+        assert!(ws.list(&target.id, true).unwrap().entries.iter().any(|e| e.name == file.name));
+    }
+    #[test]
+    fn source_and_map_pagination_are_independent_for_same_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        for n in 0..205 { fs::write(dir.path().join(format!("file-{n}")), b"x").unwrap(); }
+        let mut ws = Workspace::default();
+        let root = ws.connect(dir.path()).unwrap();
+        let source = ws.connect_source(dir.path()).unwrap();
+        let a = ws.list(&root.id, true).unwrap();
+        let b = ws.list_source(&source.id, true).unwrap();
+        assert_eq!(a.entries.len(), 100);
+        assert_eq!(b.entries.len(), 100);
+        let a2 = ws.list(&root.id, false).unwrap();
+        let b2 = ws.list_source(&source.id, false).unwrap();
+        assert_eq!(a2.entries.len(), 100);
+        assert_eq!(b2.entries.len(), 100);
+        assert!(a2.entries.iter().all(|e| !a.entries.iter().any(|old| old.name == e.name)));
+        assert!(b2.entries.iter().all(|e| !b.entries.iter().any(|old| old.name == e.name)));
     }
     #[test]
     fn moves_without_rewriting_contents() {

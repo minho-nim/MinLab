@@ -25,6 +25,10 @@ async fn connect_root(state: tauri::State<'_, Shared>, path: String) -> Result<E
     work(&state, move |ws| ws.connect(&PathBuf::from(path))).await
 }
 #[tauri::command]
+async fn connect_source(state: tauri::State<'_, Shared>, path: String) -> Result<Entry, String> {
+    work(&state, move |ws| ws.connect_source(&PathBuf::from(path))).await
+}
+#[tauri::command]
 async fn import_files(
     state: tauri::State<'_, Shared>,
     paths: Vec<PathBuf>,
@@ -38,6 +42,10 @@ async fn list_directory(
     reset: bool,
 ) -> Result<Page, String> {
     work(&state, move |ws| ws.list(&id, reset)).await
+}
+#[tauri::command]
+async fn list_source_directory(state: tauri::State<'_, Shared>, id: String, reset: bool) -> Result<Page, String> {
+    work(&state, move |ws| ws.list_source(&id, reset)).await
 }
 #[tauri::command]
 async fn move_file(
@@ -104,6 +112,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             connect_root,
+            connect_source,
+            list_source_directory,
             import_files,
             list_directory,
             move_file,

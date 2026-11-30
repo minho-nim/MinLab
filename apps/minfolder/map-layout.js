@@ -38,3 +38,12 @@ export function revealMapFolder(viewport,id){
  if(box.top<area.top+12)viewport.scrollTop+=box.top-area.top-12
  else if(box.bottom>area.top+viewport.clientHeight-12)viewport.scrollTop+=box.bottom-area.top-viewport.clientHeight+12
 }
+
+// An explicit camera action; routine tree updates continue to preserve the user's zoom.
+export function fitSelectedRoute(viewport,zoom,change){
+ const cards=[...viewport.querySelectorAll('.map-node.on-route > .map-folder')]
+ if(!cards.length)return fitFolderMap(viewport,zoom,change)
+ const bounds=()=>{const rects=cards.map(n=>n.getBoundingClientRect());return {left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))}}
+ const b=bounds(),scale=zoom/10,next=Math.max(8,Math.min(12,Math.floor(Math.min((viewport.clientWidth-32)/((b.right-b.left)/scale),(viewport.clientHeight-32)/((b.bottom-b.top)/scale))*10)))
+ change(next-zoom);const target=bounds(),area=viewport.getBoundingClientRect();viewport.scrollLeft+=(target.left+target.right)/2-area.left-viewport.clientWidth/2;viewport.scrollTop+=(target.top+target.bottom)/2-area.top-viewport.clientHeight/2
+}

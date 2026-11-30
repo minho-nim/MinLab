@@ -6,19 +6,19 @@ export function setupWorkspaceLayout({workspace,panes,horizontal,vertical,storag
   function apply(){
     const available=Math.max(350,workspace.clientHeight-fixedHeight)
     const minHeight=mapFirst?200:190,maxHeight=Math.max(minHeight,available-240)
-    settings.height=clamp(settings.height??available*.64,minHeight,maxHeight);settings.width=clamp(settings.width,mapFirst?45:30,mapFirst?76:58)
-    workspace.style.setProperty('--explorer-height',settings.height+'px');panes.style.setProperty('--source-width',settings.width+'%')
-    horizontal.setAttribute('aria-valuenow',String(Math.round(settings.height)));horizontal.setAttribute('aria-valuemax',String(Math.round(maxHeight)))
+    const height=clamp(settings.height??available*.64,minHeight,maxHeight);settings.width=clamp(settings.width,mapFirst?45:30,mapFirst?76:58)
+    workspace.style.setProperty('--explorer-height',height+'px');panes.style.setProperty('--source-width',settings.width+'%')
+    horizontal.setAttribute('aria-valuenow',String(Math.round(height)));horizontal.setAttribute('aria-valuemax',String(Math.round(maxHeight)))
     vertical.setAttribute('aria-valuenow',String(Math.round(settings.width)))
   }
   function save(){try{localStorage.setItem(storageKey,JSON.stringify(settings))}catch{}}
   function finish(e){if(!drag)return;if(drag.handle.hasPointerCapture?.(drag.id))drag.handle.releasePointerCapture(drag.id);drag=null;save()}
   for(const [handle,orientation,min,max]of [[horizontal,'horizontal',mapFirst?200:190,1000],[vertical,'vertical',mapFirst?45:30,mapFirst?76:58]]){
     handle.setAttribute('role','separator');handle.setAttribute('aria-orientation',orientation);handle.setAttribute('aria-valuemin',String(min));handle.setAttribute('aria-valuemax',String(max))
-    handle.onpointerdown=e=>{if(e.button!==0||handle.disabled)return;e.preventDefault();drag={handle,id:e.pointerId,x:e.clientX,y:e.clientY,height:settings.height,width:settings.width};handle.setPointerCapture(e.pointerId)}
+    handle.onpointerdown=e=>{if(e.button!==0||handle.disabled)return;e.preventDefault();drag={handle,id:e.pointerId,x:e.clientX,y:e.clientY,height:parseFloat(workspace.style.getPropertyValue('--explorer-height')),width:settings.width};handle.setPointerCapture(e.pointerId)}
     handle.onpointermove=e=>{if(!drag||drag.handle!==handle||drag.id!==e.pointerId)return;if(orientation==='horizontal')settings.height=drag.height+e.clientY-drag.y;else settings.width=drag.width+(e.clientX-drag.x)/Math.max(1,panes.clientWidth)*100;apply()}
     handle.onpointerup=finish;handle.onpointercancel=finish;handle.onlostpointercapture=()=>{drag=null}
-    handle.onkeydown=e=>{const keys=orientation==='horizontal'?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];if(!keys.includes(e.key))return;e.preventDefault();const sign=e.key===keys[1]?1:-1;if(orientation==='horizontal')settings.height+=sign*12;else settings.width+=sign*2;apply();save()}
+    handle.onkeydown=e=>{const keys=orientation==='horizontal'?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];if(!keys.includes(e.key))return;e.preventDefault();const sign=e.key===keys[1]?1:-1;if(orientation==='horizontal')settings.height=parseFloat(workspace.style.getPropertyValue('--explorer-height'))+sign*12;else settings.width+=sign*2;apply();save()}
   }
   const observer=new ResizeObserver(()=>apply());observer.observe(workspace)
   window.addEventListener('beforeunload',()=>{observer.disconnect();save()},{once:true});apply()

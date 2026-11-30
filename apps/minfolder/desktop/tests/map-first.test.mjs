@@ -8,7 +8,10 @@ let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
 async function make(mode,options={}){const page=await browser.newPage({viewport:{width:1600,height:1000}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',...options});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),mode==='native'?'#file-count':'#in-count');return page}
-async function expand(page,mode){for(const name of ['강남케이블공사','작업자료']){if(mode==='native')await page.getByRole('button',{name:name+' 펼치기',exact:true}).click();else await page.locator('.map-folder').filter({has:page.getByRole('button',{name,exact:true})}).getByRole('button',{name:'하위 항목 펼치기'}).click()}}
+async function expand(page,mode){
+ const project=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'강남케이블공사',exact:true})}).locator('..')
+ for(const name of ['강남케이블공사','작업자료']){const scope=name==='강남케이블공사'?page:project;if(mode==='native'){const toggle=scope.getByRole('button',{name:name+' 펼치기',exact:true});if(await toggle.count())await toggle.click()}else{const toggle=scope.locator('.map-folder').filter({has:page.getByRole('button',{name,exact:true})}).getByRole('button',{name:'하위 항목 펼치기',exact:true});if(await toggle.count())await toggle.click()}}
+}
 for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·이동 취소·재승인·내역·복원`,async()=>{
  const page=await make(mode),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
  try{
@@ -68,12 +71,12 @@ for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스�
   await page.locator('#tree').evaluate(n=>n.scrollLeft=200)
   const before=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(before>0)
   await page.locator('#select-all').check();assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
-  // Select without scrolling the map on behalf of Playwright.
+  // Explicit navigation reveals the destination; subsequent file updates preserve that position.
   await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).evaluate(n=>n.click())
-  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
+  const revealed=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(revealed>=before)
   if(mode==='web')page.once('dialog',d=>d.accept());await page.locator('#move-selected').click()
   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count)
-  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)
+  assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),revealed)
   assert.equal(await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
  }finally{await page.close()}
 })

@@ -100,3 +100,50 @@
 #drag-feedback strong,#drag-feedback span{display:block}#drag-feedback span{font-size:11px;color:var(--muted)}
 .map-workspace .map-folder.drag-hover{outline:2px solid var(--green);outline-offset:3px}.map-workspace .map-folder.drag-blocked{outline:2px dashed var(--muted);outline-offset:3px}
 .drag-source-retained{position:absolute!important;left:0!important;top:0!important;width:0!important;height:0!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
+
+/* Keep the original map/source/destination arrangement and use the whole window. */
+.map-first main.map-workspace,.map-first footer{width:100%;max-width:none}
+.map-secondary{display:flex;align-items:center;gap:12px;min-width:0}
+.map-secondary .workspace-shortcuts{flex:1;min-width:0}.map-secondary .map-toolbar,.map-secondary .map-controls{flex:none;margin:0;font-size:12px;gap:8px}
+.workspace-shortcuts #pins:empty::before{content:none}.map-secondary .shortcuts-label{display:none}
+.map-display-options{position:relative}.map-display-options>summary{cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px;white-space:nowrap;background:var(--card)}
+.map-display-options>div{position:absolute;top:100%;right:0;z-index:30;display:grid;gap:6px;min-width:200px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);box-shadow:0 4px 12px #0001}
+.map-display-options:not([open])>div{display:none}
+.map-search{position:relative;min-width:0}.map-search-results{position:absolute;z-index:40;top:calc(100% + 4px);right:0;width:min(440px,calc(100vw - 48px));max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--card);box-shadow:0 4px 12px #0001;padding:6px}
+.map-search-result{display:block;width:100%;text-align:left;white-space:normal;padding:7px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent;color:var(--ink)}
+.map-search-result strong,.map-search-result small{display:block;overflow-wrap:anywhere}.map-search-result strong{font-size:13px}.map-search-result small{font-size:11px;color:var(--muted)}.map-search-result[aria-selected=true],.map-search-result:hover{background:var(--mint)}
+.source-folder{display:flex;align-items:center;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);gap:8px;font-size:14px}.source-folder button{font-size:12px;min-height:28px}
+.source-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.source-actions button,#source-connect,#source-up{font-size:12px;min-height:28px;padding:3px 8px}
+@media(min-width:900px){
+ .map-workspace .map-panel[data-view=map],.map-workspace.web-balanced .board>.panel[data-view=map]{grid-template-rows:32px 32px minmax(0,1fr)}
+ .map-workspace .map-panel[data-view=columns],.map-workspace.web-balanced .board>.panel[data-view=columns]{grid-template-rows:32px 32px minmax(0,1fr)}
+ .map-secondary .workspace-shortcuts #pins button{max-width:170px}.map-secondary .map-camera{margin-left:0}
+}
+@media(max-width:899px){.map-secondary{flex-wrap:wrap}.map-secondary .workspace-shortcuts{flex-basis:100%}.map-search-results{position:fixed;top:160px;left:16px;right:16px;width:auto}.map-secondary .map-toolbar,.map-secondary .map-controls{flex-wrap:wrap}}
+@media(max-width:899px){.map-secondary .map-toolbar,.map-secondary .map-controls{flex:0 1 100%;width:100%;min-width:0}.map-secondary .map-options{flex-wrap:wrap;min-width:0}}
+
+.source-folder>span{min-width:0;overflow-wrap:anywhere}.source-folder>button{flex:none}
+
+/* Approved tree-first workspace: neutral folders, a clear route and one destination. */
+.map-workspace .map-folder{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;min-height:56px;box-shadow:0 1px 2px rgb(45 55 66 / .02)}
+.map-workspace .map-node.on-route>.map-folder{background:var(--mint);color:var(--green);border-color:var(--folder-connector)}
+.map-workspace .map-folder.is-source{background:var(--card);color:var(--ink)}
+.map-workspace .map-node.on-route>.map-folder.is-destination{background:var(--green);color:var(--card);border-color:var(--green);outline:2px solid var(--green);outline-offset:3px}
+.map-workspace .folder-name,.map-workspace .map-name{font-size:17px;line-height:1.45;padding:11px 12px;font-weight:600;min-height:54px}
+.map-workspace .map-folder .toggle,.map-workspace .map-toggle{color:inherit;border-left:1px solid var(--line);width:32px;min-height:54px;font-size:17px}
+.map-workspace .map-folder.is-destination .toggle,.map-workspace .map-folder.is-destination .map-toggle{border-left-color:#ffffff38}
+.map-role{border:0;padding:2px 5px;background:#ffffff20;font-size:10px;white-space:nowrap;max-width:none;flex:none;text-align:center;line-height:1.35}
+.map-workspace .file-row,.map-workspace .entry:has([data-file-id]){min-height:48px;padding:3px 6px;border-radius:5px;margin:2px 0;border-bottom:1px solid var(--line)}
+.map-workspace .file-row.selected,.map-workspace .entry.selected{background:var(--mint);box-shadow:inset 3px 0 var(--green)}
+.map-workspace .file-label{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;text-align:left}
+.map-workspace .file-label::before,.map-workspace .source-file-name::before{content:attr(data-file-type);display:flex;align-items:center;justify-content:center;width:32px;height:34px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--green);font-size:10px;font-weight:700}
+.map-workspace .file-label::before{grid-row:1/3;grid-column:1}.map-workspace .file-label>div{grid-column:2;min-width:0;overflow-wrap:anywhere}.map-workspace .file-label>div:first-child{font-size:15px;font-weight:500;line-height:1.5}.map-workspace .file-meta{font-size:11px;color:var(--muted);margin:0}
+.map-workspace .source-file-name{display:block;position:relative;min-height:38px;padding:2px 4px 2px 42px;text-align:left;border:0;background:transparent;color:var(--ink);font-size:15px;font-weight:500}.map-workspace .source-file-name::before{position:absolute;left:0;top:2px}
+.file-row input[data-file-id],.entry input[data-file-id]{width:16px;height:16px;flex:none}
+#selected-path{font-size:12px}.transfer-count:has(strong){padding:9px 12px;background:var(--mint);border:1px solid var(--folder-connector);border-radius:6px;line-height:1.5;font-size:13px;color:var(--ink)}
+.transfer-count strong{display:block;font-size:15px;color:var(--green)}.transfer-count small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.map-search-row{display:flex;min-width:0;border-bottom:1px solid var(--line);align-items:center}.map-search-row .map-search-result{flex:1;min-width:0;border-bottom:0!important}.map-search-open{flex:none;font-size:12px;padding:4px 8px;margin:0 4px}
+.tree-expansion-state{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tree-expansion-state:empty{display:none}
+.map-secondary .map-toolbar,.map-secondary .map-controls,.map-secondary .map-options{gap:6px}.map-secondary #map-expand,.map-secondary #map-collapse{font-size:12px;white-space:nowrap;padding:4px 7px}
+@media(max-width:899px){.map-secondary .workspace-shortcuts{flex-wrap:wrap}.tree-expansion-state{white-space:normal}.map-workspace .source-file-name{font-size:14px}}
+.transfer-panel .transfer-path{background:transparent;padding:5px 0;color:var(--ink);font-size:14px;max-height:70px}.destination-parent{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.5}.destination-name{display:block;font-size:16px;line-height:1.5}

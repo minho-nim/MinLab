@@ -12,7 +12,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Diagnostic launch failed' }
 $report = Get-Content (Join-Path $output 'MinFolder-graphics-report.json') -Raw | ConvertFrom-Json
 $app = Get-Process -Id $report.appProcessId
 try {
-    if (-not $report.observedDisableGpu -or -not $report.observedDisableGpuCompositing) { throw 'WebView GPU flags not observed' }
+    if (-not $report.observedDisableGpu -or -not $report.observedDisableGpuCompositing) {
+        # Synthetic runner only: inspect ancestry/quoting without adding command lines to user reports.
+        Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('minfolder.exe','msedgewebview2.exe') } |
+            Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Depth 3 |
+            Set-Content (Join-Path $output 'ci-process-diagnostic.json')
+        throw 'WebView GPU flags not observed'
+    }
     & $launcher $appPath
     if ($LASTEXITCODE -ne 2) { throw 'Launcher must refuse an already running app' }
     $app.Refresh()

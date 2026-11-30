@@ -26,6 +26,8 @@ try {
     try { $gpu = @(Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion) } catch {}
     $observedGpu = $false
     $observedCompositing = $false
+    $webviews = @()
+    $inspectionError = $null
     for ($attempt = 0; $attempt -lt 40; $attempt++) {
         try {
             $processes = @(Get-CimInstance Win32_Process)
@@ -39,7 +41,7 @@ try {
             $webviews = @($processes | Where-Object { $_.ProcessId -in $descendants -and $_.Name -ieq 'msedgewebview2.exe' })
             $observedGpu = [bool]($webviews | Where-Object { $_.CommandLine -match '(?:^|\s)--disable-gpu(?:\s|$)' })
             $observedCompositing = [bool]($webviews | Where-Object { $_.CommandLine -match '(?:^|\s)--disable-gpu-compositing(?:\s|$)' })
-        } catch { break }
+        } catch { $inspectionError = $_.Exception.GetType().Name; break }
         if ($observedGpu -and $observedCompositing -or $app.HasExited) { break }
         Start-Sleep -Milliseconds 250
     }
@@ -54,6 +56,8 @@ try {
         requestedSoftwareRendering = $true
         observedDisableGpu = $observedGpu
         observedDisableGpuCompositing = $observedCompositing
+        observedWebViewCount = $webviews.Count
+        inspectionErrorType = $inspectionError
     }
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $output 'MinFolder-graphics-report.json')
     Write-Host 'MinFolder started with temporary GPU diagnostic flags. Check whether the entire monitor still flashes black.'

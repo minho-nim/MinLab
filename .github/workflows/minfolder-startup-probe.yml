@@ -1,4 +1,4 @@
-name: MinFolder 0.5.2 startup visual timing
+name: MinFolder 0.5.2 first and warm startup timing
 on:
   push:
     branches: [codex/minfolder-startup-052]
@@ -32,6 +32,10 @@ jobs:
           if(-not $exe){throw 'Installed executable missing'}
           $out=Join-Path $env:RUNNER_TEMP 'startup-timeline'
           New-Item -ItemType Directory -Force $out|Out-Null
+          $rootOut=$out
+          foreach($attempt in 1..2){
+          $out=Join-Path $rootOut ('run-'+$attempt)
+          New-Item -ItemType Directory -Force $out|Out-Null
           $measure=[Diagnostics.Stopwatch]::StartNew()
           $p=Start-Process $exe -PassThru
           $frames=@()
@@ -51,9 +55,11 @@ jobs:
             $close=[Diagnostics.Stopwatch]::StartNew()
             if(-not $p.CloseMainWindow()){throw 'Native close request failed'}
             if(-not $p.WaitForExit(15000)){throw 'Process did not exit after native close'}
-            @{version='0.5.2';installerRun=46348389663;scope='Installed Windows app; desktop screenshots without UIAutomation; OS cache uncontrolled';frames=$frames;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'startup.json')
+            @{version='0.5.2';attempt=$attempt;installerRun=46348389663;scope='Installed Windows app; desktop screenshots without UIAutomation; OS cache uncontrolled';frames=$frames;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'startup.json')
           }finally{
             $p.Refresh();if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
+          }
+          Start-Sleep -Seconds 1
           }
       - uses: actions/upload-artifact@v4
         if: always()

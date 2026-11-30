@@ -1,8 +1,54 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-11-30T12:06:23+09:00",
+  "generatedAt": "2026-11-30T12:39:06+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-11-30-minially-period-schedule",
+        "date": "2026-11-30",
+        "title": "기간 일정(끝나는 날, 달력 띠)",
+        "version": "1.26.0",
+        "content": "작업 목적\n여행·출장처럼 며칠 이어지는 일정을 하나로 만들 수 있게 했음. 일정 창에서 '기간'을 고르고 끝나는 날을 정하면 달력에 띠로 보임. Windows 앱 릴리스 뒤 운영 1.26.0 확인(12:38 KST).\n\n주요 변경\n- 일정 창 '하루·기간'과 끝나는 날(최대 92일).\n- 저장은 일정 하나, 화면에서만 날마다 펼쳐 기존 이어 그리기 막대로 띠처럼 보임. 오늘 일정에도 기간 안의 날마다 보임.\n- 기간 안 어느 날을 눌러도 원래 일정이 열리고, 옮기면 끝나는 날도 같이 옮겨지며, 알림은 첫날만.\n- 반복·여러 날짜 등록과는 함께 쓰지 않음. 이전 버전 앱에서는 첫날 하루로 보임(데이터는 그대로).",
+        "reason": "여러 날 일정을 반복으로 흉내 내면 같은 일정이 여러 개로 보이고 고치기 어려워서, 소유자가 시안 5A(날짜를 가로지르는 띠)를 골랐음.",
+        "testResult": "PR #118에서 미니로그 lint·build 통과, 전체 217개 중 1개 실패(새 시험이 앞 시험 상태를 바꿈) → 파일 순서를 바꿔 관련 4개 통과, 새 시험 5개 통과, 답글 저장 오류 고친 뒤 재현 시험 통과. 미니허브 24개, 미니어리 화면 261개·동기화 22개·데스크톱 단위 20개·단위 103개 통과. 1400·390px 가로 넘침·콘솔 오류 없음. CI 통과 뒤 병합.",
+        "nextSteps": "주간 화면 띠, 글·사진으로 넣을 때 기간 읽기는 다음 후보(시안 제시함).",
+        "createdAt": "2026-11-30T12:39:06+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "a8e4533415a5776ae2d15f09a97b4b3d36e795da4a246a2eb2723339582d1790",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/118"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T12:39:06+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-11-30-minially-period-schedule:prompt:request-1",
+        "date": "2026-11-30",
+        "title": "기간 일정",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 앱입니다. 웹·휴대폰·Windows 앱에서 같은 동기화 코드로 쓰고, Windows 앱은 GitHub 릴리스로 업데이트됩니다.\n\n여행이나 출장처럼 며칠 이어지는 일정을 하나로 만들 수 있게 하세요. 일정 창에서 끝나는 날을 고르면 달력에 날짜를 가로지르는 띠로 보여 주고, 기간 안 어느 날을 눌러도 같은 일정을 고치게 하세요.\n\n기존 일정과 동기화 데이터는 그대로 두고, 이전 버전 앱에서도 데이터가 사라지지 않게 하세요.",
+        "outcome": "기간 일정과 달력 띠를 넣음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "6d4e76c359052863a9d20bb06286959876d75c001c8e73534375195b2a6135e6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/118"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T12:39:06+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minially",
@@ -94,6 +140,52 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-11-30T12:06:23+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-11-30-minilog-nudge-gaps-replies-news",
+        "date": "2026-11-30",
+        "title": "문체 알림·AI 사진 표시·지도 자리·댓글 답글 초안·이달의 소식",
+        "version": "0.54.0",
+        "content": "작업 목적\n고친 원고가 5개 쌓이면 문체 다시 맞추기를 알리고, AI로 만든 사진 표시와 장소 지도 자리를 점검·올리기 전 확인에 넣었으며, 댓글 답글 초안과 이달의 글 소식 초안을 만들었음. 운영 반영 확인(12:29 KST).\n\n주요 변경\n- 첫 화면에 '문체 다시 맞추기' 한 줄(5개마다, '나중에'는 다음 5개까지 숨김), 누르면 바로 다듬은 안, 적용은 사람이 함.\n- 사진마다 'AI로 만든 사진' 표시, 원고 점검에 'AI 활용' 표시 문구·장소 지도 자리 '넣기', 한 번에 복사 전 빠진 것 확인.\n- 댓글을 붙여 넣으면 원고 내용으로 답글 초안(말투 3가지, 원고에 없는 내용은 확인 필요), 복사만.\n- 내 글 '이달의 소식': 그달 게시한 글로 메일 소식·이웃 공지 초안, 복사만.",
+        "reason": "소유자가 시안 2A·3A·3B·4A·4B를 골랐음. 앱이 대신 게시·답글·발송하지 않는 원칙은 유지함.",
+        "testResult": "PR #118에서 미니로그 lint·build 통과, 전체 217개 중 1개 실패(새 시험이 앞 시험 상태를 바꿈) → 파일 순서를 바꿔 관련 4개 통과, 새 시험 5개 통과, 답글 저장 오류 고친 뒤 재현 시험 통과. 미니허브 24개, 미니어리 화면 261개·동기화 22개·데스크톱 단위 20개·단위 103개 통과. 1400·390px 가로 넘침·콘솔 오류 없음. CI 통과 뒤 병합.",
+        "nextSteps": "실제 Gemini 호출 확인 필요. 네이버 'AI 활용' 표시 정책 공식 원문 확인 필요.",
+        "createdAt": "2026-11-30T12:39:06+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "407028dd829003fcbfdbff19c3a09946d3e9f399f66679b6d9c647bd1fb06773",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/118"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T12:39:06+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-11-30-minilog-nudge-gaps-replies-news:prompt:request-1",
+        "date": "2026-11-30",
+        "title": "문체 알림·점검·짧은 글 도우미",
+        "prompt": "미니로그는 사진과 경험 메모로 블로그 원고를 만들고 협찬·일정·성과를 사람이 확인하며 관리하는 개인용 블로그 도구입니다. 미니허브와 같은 로그인으로 쓰고, 자동 게시나 자동 답글은 하지 않습니다.\n\n고친 원고가 쌓이면 내 문체를 다시 맞추자고 첫 화면에서 알려 주세요. 원고 점검에는 AI로 만든 사진의 'AI 활용' 표시와 장소 글의 지도 자리를 더하고, 올리기 전에 빠진 것을 한 번 확인하게 하세요. 블로그 댓글을 붙여 넣으면 원고 내용으로 답글 초안을, 그달 게시한 글로 소식 초안을 만들어 주세요.\n\n초안은 복사만 하고 앱이 대신 달거나 보내지 마세요. 원고에 없는 사실은 지어내지 마세요.",
+        "outcome": "문체 알림·AI 사진·지도 자리·답글·소식 초안을 넣음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "f4cc1d1ea6d5005abaea6244ccfba9f5039beab5063d6678fd5780900fd27d8f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/118"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T12:39:06+09:00"
         }
       }
     },

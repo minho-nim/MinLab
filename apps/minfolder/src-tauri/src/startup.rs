@@ -31,6 +31,8 @@ pub(crate) fn complete() {
     STATE.mark_ready();
     #[cfg(windows)]
     native::unhook();
+    #[cfg(windows)]
+    native::trace("ready");
 }
 #[cfg(feature = "desktop")]
 pub(crate) fn watch() {
@@ -40,7 +42,7 @@ pub(crate) fn watch() {
 
 // Wry creates WebView2 before Tauri attaches the normal window event listeners.
 // During that creation it pumps Windows messages, so observe only our own main
-// window's close messages on that thread. No file mutation is allowed until the
+// window's close messages on that thread. No user file mutation is allowed until the
 // frontend registers its normal close guard and calls complete_startup. Once it
 // does, remove these hooks; normal approval/busy/close handling owns the window.
 #[cfg(all(windows, feature = "desktop"))]
@@ -48,7 +50,7 @@ mod native {
     use super::STATE;
     use std::{
         ptr::null_mut,
-        sync::atomic::{AtomicIsize, Ordering},
+        sync::atomic::{AtomicIsize, AtomicUsize, Ordering},
         thread,
         time::Duration,
     };
@@ -59,6 +61,23 @@ mod native {
     static WINDOW: AtomicIsize = AtomicIsize::new(0);
     static CALL_HOOK: AtomicIsize = AtomicIsize::new(0);
     static GET_HOOK: AtomicIsize = AtomicIsize::new(0);
+    static SENT: AtomicUsize = AtomicUsize::new(0);
+    static POSTED: AtomicUsize = AtomicUsize::new(0);
+    pub(super) fn trace(stage: &str) {
+        if let Some(directory) = std::env::var_os("MINFOLDER_STARTUP_TRACE") {
+            let value = format!(
+                "{{\"stage\":\"{}\",\"ready\":{},\"sent\":{},\"posted\":{}}}",
+                stage,
+                STATE.is_ready(),
+                SENT.load(Ordering::Relaxed),
+                POSTED.load(Ordering::Relaxed)
+            );
+            let _ = std::fs::write(
+                std::path::PathBuf::from(directory).join(format!("startup-hook-{stage}.json")),
+                value,
+            );
+        }
+    }
 
     fn startup_close(hwnd: HWND, message: u32, param: WPARAM) {
         if !STATE.is_ready()
@@ -68,10 +87,12 @@ mod native {
         {
             // Explicit close before the app can write files. Avoid waiting for
             // WebView2's initialization to return to Tauri's event loop.
+            trace("close");
             std::process::exit(0);
         }
     }
     unsafe extern "system" fn sent(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        SENT.fetch_add(1, Ordering::Relaxed);
         if code >= 0 && lp != 0 {
             let msg = &*(lp as *const CWPSTRUCT);
             startup_close(msg.hwnd, msg.message, msg.wParam);
@@ -79,6 +100,7 @@ mod native {
         CallNextHookEx(null_mut(), code, wp, lp)
     }
     unsafe extern "system" fn posted(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        POSTED.fetch_add(1, Ordering::Relaxed);
         if code >= 0 && lp != 0 {
             let msg = &*(lp as *const MSG);
             startup_close(msg.hwnd, msg.message, msg.wParam);
@@ -129,6 +151,13 @@ mod native {
                                     return;
                                 }
                                 if !call.is_null() && !get.is_null() {
+                                    trace("installed");
+                                    // Keep the installing thread alive until the
+                                    // frontend takes over normal close handling.
+                                    while !STATE.is_ready() {
+                                        thread::sleep(Duration::from_millis(20));
+                                    }
+                                    unhook();
                                     return;
                                 }
                                 unhook();

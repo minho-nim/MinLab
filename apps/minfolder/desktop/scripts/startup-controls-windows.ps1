@@ -13,6 +13,7 @@ public static class StartupWindow {
 $exe=(Resolve-Path 'apps/minfolder/src-tauri/target/release/minfolder.exe').Path
 $out=$env:MINFOLDER_REVIEW_OUTPUT
 New-Item -ItemType Directory -Force $out|Out-Null
+$env:MINFOLDER_STARTUP_TRACE=$out
 $watch=[Diagnostics.Stopwatch]::StartNew()
 $p=Start-Process $exe -PassThru
 try{
@@ -39,7 +40,7 @@ try{
  $close=[Diagnostics.Stopwatch]::StartNew()
  if(-not $p.CloseMainWindow()){throw 'Native startup close request failed'}
  if(-not $p.WaitForExit(15000)){throw 'Process did not exit after startup close'}
- if($close.Elapsed.TotalMilliseconds -gt 2000){throw 'Startup close waited for WebView initialization'}
- if($p.ExitCode -ne 0){throw "Startup close exit $($p.ExitCode)"}
  @{nativeControlsObservedMs=$observed;nativeCaption=$caption;nativeClose=$systemMenu;nativeMinimize=$minimize;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode;scope='Real release executable, native window controls before frontend handoff, no UIAutomation'}|ConvertTo-Json|Set-Content (Join-Path $out 'startup-controls.json')
+ if($close.Elapsed.TotalMilliseconds -gt 2000){throw "Startup close waited for WebView initialization: $($close.Elapsed.TotalMilliseconds)ms"}
+ if($p.ExitCode -ne 0){throw "Startup close exit $($p.ExitCode)"}
 }finally{$p.Refresh();if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}}

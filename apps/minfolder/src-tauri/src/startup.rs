@@ -52,7 +52,7 @@ mod native {
         ptr::null_mut,
         sync::atomic::{AtomicIsize, AtomicUsize, Ordering},
         thread,
-        time::Duration,
+        time::{Duration, Instant},
     };
     use windows_sys::Win32::{
         Foundation::{BOOL, HWND, LPARAM, LRESULT, WPARAM},
@@ -152,10 +152,32 @@ mod native {
                                 }
                                 if !call.is_null() && !get.is_null() {
                                     trace("installed");
-                                    // Keep the installing thread alive until the
-                                    // frontend takes over normal close handling.
+                                    // Windows can deliver hook callbacks through
+                                    // the installing thread: it must keep pumping
+                                    // messages until normal close handling is ready.
+                                    let tracing =
+                                        std::env::var_os("MINFOLDER_STARTUP_TRACE").is_some();
+                                    let mut sampled = Instant::now();
+                                    let mut message: MSG = std::mem::zeroed();
                                     while !STATE.is_ready() {
-                                        thread::sleep(Duration::from_millis(20));
+                                        while PeekMessageW(
+                                            &mut message,
+                                            null_mut(),
+                                            0,
+                                            0,
+                                            PM_REMOVE,
+                                        ) != 0
+                                        {
+                                            TranslateMessage(&message);
+                                            DispatchMessageW(&message);
+                                        }
+                                        if tracing
+                                            && sampled.elapsed() >= Duration::from_millis(250)
+                                        {
+                                            trace("active");
+                                            sampled = Instant::now();
+                                        }
+                                        thread::sleep(Duration::from_millis(10));
                                     }
                                     unhook();
                                     return;

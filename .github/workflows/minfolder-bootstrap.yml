@@ -1,0 +1,45 @@
+name: MinFolder 0.5.1 검증 서명본 게시
+on:
+  push:
+    branches: [codex/minfolder-release-0.5.1]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/minfolder/src-tauri -> target
+      - name: 승인된 빌드와 게시 대상 확인
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh run view 46328637114 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 46328637114 --json headSha --jq .headSha)" = 272e026fe67504ebe8ae0c68bcdef8d4b71081c9
+          test "$(gh release view minfolder-v0.5.1 --json isDraft --jq .isDraft)" = true
+          test "$(node -p "require('./apps/minfolder/src-tauri/tauri.conf.json').version")" = 0.5.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: MinFolder-Windows-installer
+          path: installer
+          run-id: 46328637114
+          github-token: ${{ github.token }}
+      - name: 설치 파일 체크섬과 기존 공개 키로 서명·버전 검증
+        run: |
+          mkdir release
+          cp installer/MinFolder_0.5.1_x64-setup.exe release/MinFolder-Setup.exe
+          cp .minfolder-release/* release/
+          (cd release && sha256sum --check SHA256SUMS)
+          cargo run --locked --manifest-path apps/minfolder/src-tauri/Cargo.toml --no-default-features --features release-tools --example verify_update -- apps/minfolder/src-tauri/tauri.conf.json release/MinFolder-Setup.exe release/MinFolder-Setup.exe.sig
+      - name: 설치 파일 공개 후 업데이트 채널 갱신
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload minfolder-v0.5.1 release/MinFolder-Setup.exe release/MinFolder-Setup.exe.sig release/latest.json release/SHA256SUMS
+          gh release edit minfolder-v0.5.1 --draft=false --latest
+          gh release upload minfolder-updates release/latest.json --clobber

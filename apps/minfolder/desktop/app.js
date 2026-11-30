@@ -105,11 +105,12 @@ function learningControls(){
   $('learn-approvals').disabled=!learning;$('clear-learning').disabled=!learning
 }
 function makeNode(entry,relative){return {...entry,relative,entries:[],opened:false,loaded:false,done:false,loading:null,error:''}}
-let folderPaint=0,sourcePaint=false,queuePaint=false
-function scheduleFolderPaint(node){
-  sourcePaint ||= sourceNode()?.id===node.id
-  if(folderPaint)return
-  folderPaint=requestAnimationFrame(()=>{folderPaint=0;const source=sourcePaint;sourcePaint=false;const focus=rememberFocus();renderTree();if(source)renderFiles();if(queuePaint){queuePaint=false;renderQueue()}else renderTransfer();applyBusy();restoreFocus(document,focus)})
+let queuePaint=false
+function renderFolderState(node){
+  const focus=rememberFocus();renderTree()
+  if(sourceNode()?.id===node.id)renderFiles()
+  if(queuePaint){queuePaint=false;renderQueue()}else renderTransfer()
+  applyBusy();restoreFocus(document,focus)
 }
 async function load(node,reset=false){
   if(node.loading)return node.loading
@@ -139,9 +140,9 @@ async function load(node,reset=false){
       if(retrying)status(node.name+' 목록을 다시 읽었어요.')
       if(page.skipped)status(`읽지 못한 항목 또는 연결 폴더 ${page.skipped}개를 제외했어요.`)
     }catch(e){if(epoch===state.epoch){node.error=String(e);status('폴더를 읽지 못했어요. '+e)}}
-    finally{node.loading=null;if(epoch===state.epoch)scheduleFolderPaint(node)}
+    finally{node.loading=null;if(epoch===state.epoch)renderFolderState(node)}
   })()
-  scheduleFolderPaint(node)
+  renderFolderState(node)
   return node.loading
 }
 async function connect(path){

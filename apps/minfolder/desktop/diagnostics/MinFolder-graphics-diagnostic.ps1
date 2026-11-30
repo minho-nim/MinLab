@@ -21,7 +21,11 @@ try {
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = (
         "$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS --disable-gpu --disable-gpu-compositing"
     ).Trim()
-    $app = Start-Process -FilePath $AppPath -PassThru
+    $launch = New-Object Diagnostics.ProcessStartInfo
+    $launch.FileName = $AppPath
+    $launch.UseShellExecute = $false
+    $launch.EnvironmentVariables['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+    $app = [Diagnostics.Process]::Start($launch)
     $gpu = @()
     try { $gpu = @(Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion) } catch {}
     $observedGpu = $false

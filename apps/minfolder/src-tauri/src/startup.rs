@@ -56,6 +56,7 @@ mod native {
     };
     use windows_sys::Win32::{
         Foundation::{BOOL, HWND, LPARAM, LRESULT, WPARAM},
+        System::Threading::GetCurrentThreadId,
         UI::WindowsAndMessaging::*,
     };
     static WINDOW: AtomicIsize = AtomicIsize::new(0);
@@ -84,6 +85,11 @@ mod native {
     fn startup_close(hwnd: HWND, message: u32, param: WPARAM) {
         if message == WM_CLOSE || (message == WM_SYSCOMMAND && param & 0xfff0 == SC_CLOSE as usize)
         {
+            if WINDOW.load(Ordering::Acquire) == 0 {
+                // Bind the actual captioned main window on its first close message.
+                // The hooks are already installed before this window is created.
+                unsafe { find(hwnd, std::process::id() as LPARAM); }
+            }
             CLOSE_SEEN.fetch_add(1, Ordering::Relaxed);
             if hwnd as isize != WINDOW.load(Ordering::Acquire) {
                 trace("unmatched-close");
@@ -145,66 +151,44 @@ mod native {
         }
     }
     pub(super) fn watch() {
-        let _ = thread::Builder::new()
+        let ui_thread = unsafe { GetCurrentThreadId() };
+        let (installed, ready) = std::sync::mpsc::sync_channel(0);
+        let worker = thread::Builder::new()
             .name("minfolder-startup-close".into())
-            .spawn(|| {
+            .spawn(move || unsafe {
+                let call = SetWindowsHookExW(WH_CALLWNDPROC, Some(sent), null_mut(), ui_thread);
+                let get = SetWindowsHookExW(WH_GETMESSAGE, Some(posted), null_mut(), ui_thread);
+                CALL_HOOK.store(call as isize, Ordering::Release);
+                GET_HOOK.store(get as isize, Ordering::Release);
+                // Prevent the UI thread from creating/showing its window until
+                // both observers exist. Discovering an already-visible window
+                // leaves a race with an immediate close request.
+                let _ = installed.send(());
+                if call.is_null() || get.is_null() {
+                    trace("install-failed");
+                    unhook();
+                    return;
+                }
+                trace("installed");
+                let tracing = std::env::var_os("MINFOLDER_STARTUP_TRACE").is_some();
+                let mut sampled = Instant::now();
+                let mut message: MSG = std::mem::zeroed();
                 while !STATE.is_ready() {
-                    unsafe {
-                        WINDOW.store(0, Ordering::Release);
-                        EnumWindows(Some(find), std::process::id() as LPARAM);
-                        let hwnd = WINDOW.load(Ordering::Acquire) as HWND;
-                        if !hwnd.is_null() {
-                            let id = GetWindowThreadProcessId(hwnd, null_mut());
-                            if id != 0 {
-                                let call =
-                                    SetWindowsHookExW(WH_CALLWNDPROC, Some(sent), null_mut(), id);
-                                let get =
-                                    SetWindowsHookExW(WH_GETMESSAGE, Some(posted), null_mut(), id);
-                                CALL_HOOK.store(call as isize, Ordering::Release);
-                                GET_HOOK.store(get as isize, Ordering::Release);
-                                if STATE.is_ready() {
-                                    unhook();
-                                    return;
-                                }
-                                if !call.is_null() && !get.is_null() {
-                                    trace("installed");
-                                    // Windows can deliver hook callbacks through
-                                    // the installing thread: it must keep pumping
-                                    // messages until normal close handling is ready.
-                                    let tracing =
-                                        std::env::var_os("MINFOLDER_STARTUP_TRACE").is_some();
-                                    let mut sampled = Instant::now();
-                                    let mut message: MSG = std::mem::zeroed();
-                                    while !STATE.is_ready() {
-                                        while PeekMessageW(
-                                            &mut message,
-                                            null_mut(),
-                                            0,
-                                            0,
-                                            PM_REMOVE,
-                                        ) != 0
-                                        {
-                                            TranslateMessage(&message);
-                                            DispatchMessageW(&message);
-                                        }
-                                        if tracing
-                                            && sampled.elapsed() >= Duration::from_millis(250)
-                                        {
-                                            trace("active");
-                                            sampled = Instant::now();
-                                        }
-                                        thread::sleep(Duration::from_millis(10));
-                                    }
-                                    unhook();
-                                    return;
-                                }
-                                unhook();
-                            }
-                        }
+                    while PeekMessageW(&mut message, null_mut(), 0, 0, PM_REMOVE) != 0 {
+                        TranslateMessage(&message);
+                        DispatchMessageW(&message);
+                    }
+                    if tracing && sampled.elapsed() >= Duration::from_millis(250) {
+                        trace("active");
+                        sampled = Instant::now();
                     }
                     thread::sleep(Duration::from_millis(10));
                 }
+                unhook();
             });
+        if worker.is_ok() {
+            let _ = ready.recv();
+        }
     }
 }
 #[cfg(test)]

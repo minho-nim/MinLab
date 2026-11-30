@@ -5,6 +5,12 @@ try {
         Write-Host 'Close MinFolder normally, then run this diagnostic again. No process was stopped.'
         exit 2
     }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Write-Host 'Run this diagnostic normally, not as administrator. Elevated WebView2 ignores these diagnostic flags.'
+        exit 3
+    }
     if (-not $AppPath) {
         $AppPath = @(
             "$env:LOCALAPPDATA\MinFolder\minfolder.exe"

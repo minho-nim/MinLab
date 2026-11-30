@@ -7,6 +7,21 @@ $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'minfolder-graphics-
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = ''
 $env:MINFOLDER_DIAGNOSTIC_NO_PAUSE = '1'
 $launcher = (Resolve-Path 'apps/minfolder/desktop/diagnostics/MinFolder-graphics-diagnostic.cmd').Path
+$principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    & $launcher $appPath
+    if ($LASTEXITCODE -ne 3) { throw 'Elevated diagnostic must refuse ineffective environment flags' }
+    if (Get-Process minfolder -ErrorAction SilentlyContinue) { throw 'Elevated diagnostic launched an app despite refusal' }
+    [void](New-Item -ItemType Directory -Force -Path $output)
+    @{
+        elevatedRefusalVerified = $true
+        softwareRenderingVerified = $false
+        reason = 'Runner is elevated; WebView2 ignores environment browser flags. A standard-user physical-PC run is required.'
+    } | ConvertTo-Json | Set-Content (Join-Path $output 'diagnostic-validation.json')
+    $global:LASTEXITCODE = 0
+    Write-Host 'PASS: elevated diagnostic refused without launching. Software rendering remains unverified on this elevated runner.'
+    return
+}
 & $launcher $appPath
 if ($LASTEXITCODE -ne 0) { throw 'Diagnostic launch failed' }
 $report = Get-Content (Join-Path $output 'MinFolder-graphics-report.json') -Raw | ConvertFrom-Json

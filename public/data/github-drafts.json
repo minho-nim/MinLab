@@ -1,7 +1,7 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-11-30T12:39:06+09:00",
+  "generatedAt": "2026-11-30T23:40:00+09:00",
   "drafts": [
     {
       "kind": "log",
@@ -278,6 +278,331 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-11-30T12:06:23+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-024",
+        "date": "2026-11-30",
+        "title": "대화 탭 사무실 접기·세션 기록 확인 훅·Gemini 예비 AI",
+        "version": "0.8.24",
+        "content": "작업 목적\n원본 CHANGELOG의 「대화 탭 사무실 접기·세션 기록 확인 훅·Gemini 예비 AI」 항목을 옮겼음. 이 기록은 v0.8.24 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"전부 ㄱ, UIUX 개선 ㄱ\": / 휴대폰 대화 탭: 대화가 열려 있으면 사무실 그림을 접어 대화칸을 넓힌다. 머리 줄 [사무실 보기·접기]로 직접 고르면 이 기기에 기억한다. 지난번 깨짐의 원인은 탭 줄이 사무실 높이(--stage-h)만큼 아래에 붙는 것이라, 사무실을 뺄 때 그 높이도 0으로 했다. / 세션 기록 확인 훅(Stop): 커밋·push를 하고 세션 기록 없이 끝내려 하면 한 번 \"session-log로 남기고 끝내세요\"라고 돌려보낸다(지시서 개발 세션은 건너뜀). 미노피아 자체와 '기본 훅 넣기' 틀(프로젝트용)에 넣었다. / Gemini 예비 AI: Gemini가 한도·서버 오류로 다 막히면 글 질문만 Groq(무료)로 한 번 답한다. 서버 비밀값 GROQ_API_KEY가 있을 때만 켜지고, 사용 기록에 provider 'groq'(마이그레이션 0072).\n- 모든 프로젝트 저장소(13곳)에 session-log 스킬과 작업 규칙 칸을 넣었다(Actions '스킬 넣기').\n- shortcut: 임베딩(뜻으로 찾기)은 Cloudflare 무료 키와 pgvector가 필요해 아직 안 함.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c65d0203eb59dbe23cc0b808812784c181ad2eccf5ff3f736c3704034bd9497c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L67-L75"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-025",
+        "date": "2026-11-30",
+        "title": "LLM 위키 채우기· Actions",
+        "version": "0.8.25",
+        "content": "작업 목적\n원본 CHANGELOG의 「LLM 위키 채우기· Actions」 항목을 옮겼음. 이 기록은 v0.8.25 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"llm 위키 여기서 전체 한번 실행\": 앱을 열지 않아도 보관함 → 검색 표(vault_notes, 바뀐 것만) · 위키 점검 노트 · 새 자료 정리(Gemini 무료 키, 새 자료가 있을 때만)를 한 번에 하는 손 실행 워크플로 'LLM 위키 채우기'(scripts/vault-index.mjs). 서버 함수 notes-push(action index)와 같은 규칙(wiki.ts)을 쓴다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "abb936cce82b56776597b1e782700f2ee44db835d28e755d79b270ab80379b1b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L63-L66"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-026",
+        "date": "2026-11-30",
+        "title": "위키 점검 바로잡기",
+        "version": "0.8.26",
+        "content": "작업 목적\n원본 CHANGELOG의 「위키 점검 바로잡기」 항목을 옮겼음. 이 기록은 v0.8.26 소스 반영 기준임.\n\n주요 변경\n- LLM 위키 첫 실행에서 '끊긴 링크'가 47개로 나왔는데 대부분 잘못 센 것이었다: ① 그림 링크(앱 지도.png)를 .md만 보고 끊겼다고 셈 → 보관함의 모든 파일로 확인, ② '미노피아 2026.11'의 '.11'을 확장자로 봄 → 아는 파일 종류만 확장자로. 이제 13개(아직 앱이 안 보낸 업무 노트·쓸 차례인 주간 회고 등 실제로 없는 것).\n- Actions 'LLM 위키 채우기'는 그 Actions의 Supabase 토큰에 DB 읽기·쓰기 권한이 없어 실패한다(함수 배포 전용). 권한 있는 토큰을 넣기 전까지는 앱의 하루 한 번 보내기(또는 설정 '지금 보내기')가 같은 일을 한다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "dfa1f230a0b5a3248c6816cc23cdb6b3e27f9ac05b36a11f606aad45ecd3a541",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L58-L62"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-027",
+        "date": "2026-11-30",
+        "title": "업무 노트가 지워지던 것 고치기",
+        "version": "0.8.27",
+        "content": "작업 목적\n원본 CHANGELOG의 「업무 노트가 지워지던 것 고치기」 항목을 옮겼음. 이 기록은 v0.8.27 소스 반영 기준임.\n\n주요 변경\n- 앱 점검(floorplan)이 보관함을 정리할 때 옛 자동 파일 목록에 '업무' 폴더가 남아 있어, 세컨드 브레인 업무 노트까지 모든 프로젝트에서 지우고 있었다(11-24 '점검: 미니허브'에서 6개). 목록에서 빼고 재현 시험을 더했다. 지워진 6개는 보관함 기록에서 되살렸다(앱은 보낸 노트를 기억해 다시 안 보냄).\n- 위키 점검: 주간 회고의 '여기에 쓰기' 자리(누르면 만들어지는 빈 링크)는 끊긴 링크로 세지 않는다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5172048a28fdf37a6725e84cb7e94080655cca3512e4863a99b2296d554c9e56",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L53-L57"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-028",
+        "date": "2026-11-30",
+        "title": "노트 사라짐 경고 · 휴대폰 누름 자리",
+        "version": "0.8.28",
+        "content": "작업 목적\n원본 CHANGELOG의 「노트 사라짐 경고 · 휴대폰 누름 자리」 항목을 옮겼음. 이 기록은 v0.8.28 소스 반영 기준임.\n\n주요 변경\n- 보관함 감시: 위키 점검 노트에 '사라진 노트' 칸을 더했다. 지난번 읽을 때 있던 노트가 없어지면 목록으로 보여 주고, 한 번에 5개 넘게 사라지면 경고한다. 대시보드 세컨드 브레인 칸에도 ⚠로 알린다(규칙만, AI 없음). 11-24처럼 자동 작업이 노트를 지우면 바로 알 수 있다.\n- 화면 점검(휴대폰 400px·데스크톱 1400px, 6개 탭): 가로 넘침·콘솔 오류 없음. 대화 탭 ☰ 위 내 차례 숫자가 ☰ 글자 크기를 물려받아 세로로 길게 늘어나던 것을 다른 배지와 같게 고쳤다. 사무실 캐릭터·서버 등·내 차례 숫자처럼 손가락보다 작은 것은 생김새는 두고 누르는 자리만 넓혔다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c9825abc702a6bc661480e4ac50dc1e1609226093800de5457b74f0aab2f1010",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L48-L52"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-029",
+        "date": "2026-11-30",
+        "title": "기획 제출표 종류 확인",
+        "version": "0.8.29",
+        "content": "작업 목적\n원본 CHANGELOG의 「기획 제출표 종류 확인」 항목을 옮겼음. 이 기록은 v0.8.29 소스 반영 기준임.\n\n주요 변경\n- 보안 점검(소유자 요청, 빠른 점검)에서 확인된 문제를 고쳤다: 기획 제출(submit-plan)이 제출표의 종류를 보지 않아, 결과·검토용 제출표로도 기획을 낼 수 있었다. 이제 기획 제출표만 받는다(결과·검토 제출 함수와 같은 방식). 고치기 전 실패하던 재현 시험을 회귀 시험으로 넣었다.\n- 나머지 점검 결과(확인 필요 3건·단단하게 하기 목록)는 소유자에게 따로 보고했다. 공개 저장소라 자세한 내용은 여기 적지 않는다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "40767c6bd49e3bbd018574fecf0d1997770ffe00ae44a4be7913a5fb54912fda",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L43-L47"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-030",
+        "date": "2026-11-30",
+        "title": "보관함 목차 · 멈춘 대화",
+        "version": "0.8.30",
+        "content": "작업 목적\n원본 CHANGELOG의 「보관함 목차 · 멈춘 대화」 항목을 옮겼음. 이 기록은 v0.8.30 소스 반영 기준임.\n\n주요 변경\n- 소유자 링크 검토(Subbrain)에서 가져온 두 가지, 둘 다 규칙만(AI 호출 없음): / 목차: LLM 위키를 읽을 때마다 '90 대시보드/목차.md'(2KB 안쪽)를 다시 쓴다. 폴더별 노트 수, 프로젝트마다 허브 링크, 지식·기록 하위 폴더 수. AI·사람이 이것부터 보고 필요한 곳만 들어간다. / 멈춘 대화: '한눈에' 노트에 7~60일 손대지 않은 채팅을 최대 10개 보여 준다.\n- 끝난 업무 자동 보관(Looper Teams 아이디어)은 이미 있다: 업무 보드의 '끝남' 칸은 기본으로 접히고 최근 것만 보인다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "f11bdd57f417045dc0946a868b9545c47532c011010893c5b0b13142c1372008",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L36-L42"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-031",
+        "date": "2026-11-30",
+        "title": "에이전트 탭: 역할별 권한 · AI가 나눈 일",
+        "version": "0.8.31",
+        "content": "작업 목적\n원본 CHANGELOG의 「에이전트 탭: 역할별 권한 · AI가 나눈 일」 항목을 옮겼음. 이 기록은 v0.8.31 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Looper Teams 사진 1·2를 에이전트에\": / 역할별 권한 표: 소유자·미니엉·Claude·Codex·Studio A/B·미노·Tavily/Firecrawl·서버가 접수~병합·배포 중 무엇을 하는지. 지금 코드·DB 규칙이 실제로 허락하는 것만 적고(보기 전용), '근거 보기'에 출처를 둔다. / AI가 나눈 일: PM이 업무를 작업으로 나눈 것을 최신 계획 판 기준 진행 중·할 일·막힘·끝남으로 묶어 ↳로 보여 준다.\n- 사진의 '되돌리기'는 넣지 않았다: 기획·승인은 지우지 않는 감사 기록이라, 바꾸려면 기획 수정 요청(새 판)으로 한다고 안내한다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "4a5af6ebf9f29703693843c08fe146b31fe984a8393f5fa572063cd069eee524",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L29-L35"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-032",
+        "date": "2026-11-30",
+        "title": "관계 지도 '별자리' 보기",
+        "version": "0.8.32",
+        "content": "작업 목적\n원본 CHANGELOG의 「관계 지도 '별자리' 보기」 항목을 옮겼음. 이 기록은 v0.8.32 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Codex 플러그인 그림처럼 연결을 별자리로, 예쁘다\": 프로젝트 구조 보기 → 관계에 '줄 · 그물 · 별자리' 세 번째 보기를 더했다. 같은 그물 자료를 어두운 하늘에 빛나는 점으로 그린다(분류·프로젝트는 크고 밝게, 스킬은 작은 별, 선은 옅은 금색). 누르기·끌기·확대는 그물 보기와 같다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "71cc4462a3381397d4c1bc472657ca07b22152ed308338a135e101474667b2ca",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L25-L28"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-033",
+        "date": "2026-11-30",
+        "title": "점검 근거 바구니 · 별자리 섞은 판",
+        "version": "0.8.33",
+        "content": "작업 목적\n원본 CHANGELOG의 「점검 근거 바구니 · 별자리 섞은 판」 항목을 옮겼음. 이 기록은 v0.8.33 소스 반영 기준임.\n\n주요 변경\n- 소유자가 시안(아티팩트)을 보고 고른 대로: / 점검 결과(근거 B+A): 비율 막대 + '확인한 문제 · 추정한 문제 · 못 본 것' 세 바구니 + 항목마다 '근거' 펼치기. 확인/추정은 규칙으로 나눈다(파일이 있다·줄 수처럼 바로 보이는 것 = 확인, 글자 모양으로 찾은 것 = 추정). 못 본 것은 이 점검이 원래 보지 않는 곳(실행 화면·운영 사이트·로그인 뒤). / 별자리(1+2+3): 가운데 기본 스킬, 둘레를 도는 프로젝트 궤도, 바깥 분류별 색 성운, 금빛 별. 별자리 보기에서는 자리를 계산해 고정하고 끌면 그 자리에 둔다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6af3692b783a75b7feffe649fb632649cdc7d7244be3feb52ef284f1ddef1171",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L19-L24"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-034",
+        "date": "2026-11-30",
+        "title": "전체 다시 점검",
+        "version": "0.8.34",
+        "content": "작업 목적\n원본 CHANGELOG의 「전체 다시 점검」 항목을 옮겼음. 이 기록은 v0.8.34 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"전체 다시 점검 버튼 있어? 없으면 만들어줘\": 프로젝트 탭 위에 '전체 다시 점검 n'. 한 번 더 확인한 뒤 저장소가 이어진 프로젝트(예시·MinLab 빼고)를 차례로 점검한다. 코드가 그대로인 곳은 서버가 건너뛰고(Actions 분량 아끼기), 끝나면 '시작 n · 건너뜀 n · 못 함 n'을 한 줄로 알려 준다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "86b560181bee493d284e7f015dc1b512df64b55a932db1cd61c2dc1333f09e84",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L15-L18"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-035",
+        "date": "2026-11-30",
+        "title": "채팅 입력창 키보드에 붙이기 · AI가 나눈 일 읽기 쉽게",
+        "version": "0.8.35",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅 입력창 키보드에 붙이기 · AI가 나눈 일 읽기 쉽게」 항목을 옮겼음. 이 기록은 v0.8.35 소스 반영 기준임.\n\n주요 변경\n- 소유자 사진 \"채팅 누를 때 입력창이 맨 위로 올라가, 키보드 칸에 붙여줘\": 키보드 높이(--kb) 재기가 업무 대화 입력창에서만 돌아 채팅(무엇이든 물어보기)은 0이었다. 이제 모든 대화 입력창(.inbox-form)에서 잰다. 휴대폰에서 키보드가 떠 있으면 채팅 입력창을 키보드 바로 위에 고정한다(대화가 짧으면 제자리가 화면 가운데라 sticky로는 안 내려오던 것). 키보드를 흉내 낸 시험에서 입력창 아래 끝이 키보드 위 6px.\n- 소유자 사진 \"역할별 권한 좌우로 밀 때 위 헤더가 따라옴\": 머리줄 '누구' 칸도 이름 칸과 같이 고정.\n- 소유자 사진 \"AI가 나눈 일 너무 보기 힘듬\": 안 끝난 업무만 펼치고 끝난 업무는 '끝난 업무 n개 보기'로 접는다. 작업 제목은 두 줄까지(누르면 전체), 상태는 색 칩, 업무마다 진행 막대, 안내는 맨 아래 한 번.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "d8e0d9a8fbd6e1d0310302b6c99730ba4aa3cb32a3621038e2a10707edb4f003",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L9-L14"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-30-minoffia-release-000-008-036",
+        "date": "2026-11-30",
+        "title": "에이전트 탭 정리 · 떠 있는 '…' 숨기기",
+        "version": "0.8.36",
+        "content": "작업 목적\n원본 CHANGELOG의 「에이전트 탭 정리 · 떠 있는 '…' 숨기기」 항목을 옮겼음. 이 기록은 v0.8.36 소스 반영 기준임.\n\n주요 변경\n- 소유자 시안 1 \"에이전트 탭이 너무 길어요\": 맨 위 '지금 일하는 AI'(AI마다 가장 급한 업무 하나·상태 칩, 쉬는 AI는 이름만). 결과 평가(최근 하루가 0이면 접힘)·역할별 권한·'AI n명 자세히'는 한 줄로 접고, 사람을 누를 때만 자세히를 펼친다. 휴대폰 길이 2,584px → 1,436px.\n- 소유자 시안 2 \"떠 있는 '…'가 글을 가려요\": 아래로 내리는 동안 숨고 멈추거나(0.9초) 위로 올리면 다시 보인다. 조금 작게, 페이지 끝에 단추 자리를 비운다(대화 탭 제외).\n- 시안 3(설정 근무·휴가)은 소유자가 그대로 두기로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. v0.8.36 운영 배포는 2026-11-30 배포 번들의 버전 문자열로 확인했음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "a996c3d4435e900ad7897dfd4cc12a3830b958e02c5ece54002c1a38dc1df0ed",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L3-L8"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
         }
       }
     },
@@ -817,6 +1142,181 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-11-30T12:06:23+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-017",
+        "date": "2026-11-29",
+        "title": "먼저 볼 파일·배포 뒤 7일",
+        "version": "0.8.17",
+        "content": "작업 목적\n원본 CHANGELOG의 「먼저 볼 파일·배포 뒤 7일」 항목을 옮겼음. 이 기록은 v0.8.17 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Agent-Blackbox·agent-run-inspector·orca-orchestration-kit·Whaatcher·Orch term 구성 분석, 적용\": Whaatcher의 '검토는 뜨거운 곳부터'와 'PR 일지'를 우리 기록(결과 diff)으로만 적용했다(모델 0, 외부 호출 0).\n- 올리기 승인 카드의 바뀐 파일 막대: 이 업무의 이전 결과에서도 고친 파일('다시 고침 ×n')과 최근 14일 같은 프로젝트 다른 업무가 고친 파일('다른 업무 n')을 '먼저 볼 곳'으로 맨 위에 올린다.\n- 결과물 탭의 배포된 결과: 배포 뒤 7일 안에 같은 파일을 다른 업무가 다시 고쳤으면 알린다(곧 다시 고친 것 = 처음 결과에 빠진 게 있었다는 신호).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "a4df3d82cbce29ad747105023007b25818b8f65e860f04be533e2e922572d7a0",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L121-L126"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-018",
+        "date": "2026-11-29",
+        "title": "일하는 모습 살피기: 맴돌기·동시 작업 겹침·복붙 줄이기",
+        "version": "0.8.18",
+        "content": "작업 목적\n원본 CHANGELOG의 「일하는 모습 살피기: 맴돌기·동시 작업 겹침·복붙 줄이기」 항목을 옮겼음. 이 기록은 v0.8.18 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"전부 ㄱ\"(외부 도구 검토 다음 할 일 1~4): 결과를 승인하기 전 업무 카드에 살펴볼 것을 규칙으로 띄운다(모델 0). / 맴도는 중?: 같은 업무에서 같은 파일을 3번째 고치면, 다시 맡기기보다 업무를 나누거나 방향을 적어 달라고 알린다(Whaatcher '하는 중'). / 동시 작업 겹침: 계획에서 서로 기다리지 않는 작업 둘이 같은 파일을 고쳤으면 알린다(orca-orchestration-kit '쓰기 범위 소유권'). / 복붙 의심: 결과에 거의 같은 새 함수가 3개 이상이면 '복붙 줄이기' 규칙을 '지켜야 할 것'에 한 번에 넣는 버튼. 넣은 뒤에 온 결과에서 또 나오면 '규칙을 넣었는데도 복붙'으로 알려 고치거나 빼게 한다(Whaatcher '다음 번', Agent-Blackbox '쓰고 → 재고 → 되돌리기').\n- 확인: 한도에 걸리면 다른 AI로 넘기기(v0.5.73·v0.5.81)와 작업 순서(계획의 앞 작업 기다리기, v0.5.22)는 이미 있었다.\n- shortcut: 복붙은 새로 더한 줄의 함수 모양만 비교한다(이미 있던 함수와의 복사는 못 봄), 놓치는 일이 많으면 저장소 전체 비교로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "aa2206650b23a5070b870a9ab8e033dc6997ac518a5e5175b40836823f873c5f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L112-L120"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-019",
+        "date": "2026-11-29",
+        "title": "개발 지시서에 '먼저 볼 파일'",
+        "version": "0.8.19",
+        "content": "작업 목적\n원본 CHANGELOG의 「개발 지시서에 '먼저 볼 파일'」 항목을 옮겼음. 이 기록은 v0.8.19 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"토큰 아끼고 싶었어\" → 추천 C안을 임베딩 없이 규칙으로: Claude 개발 지시서(dispatch-claude-dev)에 비슷한 지난 업무(similar_tasks, 최대 3개)의 마지막 결과가 고친 파일을 '먼저 볼 파일'로 붙인다(여러 업무가 고친 파일 먼저, 많아야 12개, 잠금 파일·변경 기록·빌드 결과는 뺌). 참고 자료일 뿐 지시가 아니라고 밝힌다. Claude가 저장소를 덜 뒤지게 하려는 것(모델 0, 외부 호출 0).\n- shortcut: 글자 조각 유사도라 말이 다른 비슷한 업무는 못 찾는다, Cloudflare 임베딩(무료 키)을 붙이면 뜻으로 찾기. Codex 지시서에는 아직 안 붙였다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "908e211c4deb5c7c8421131a15be370a4b6e87b9c66ad35df3a170ab8b15e5cd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L107-L111"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-020",
+        "date": "2026-11-29",
+        "title": "옵시디언 보관함 새 구조",
+        "version": "0.8.20",
+        "content": "작업 목적\n원본 CHANGELOG의 「옵시디언 보관함 새 구조」 항목을 옮겼음. 이 기록은 v0.8.20 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"옵시디언은 내 모든 지식저장소이자 깃허브 저장소, 구조 다시 짜자\", \"미니어리는 미니허브 하위\": 맨 위를 번호 폴더로 나눴다. 00 받은편지함(나) · 10 프로젝트 · 20 영역(나) · 30 자료(웹·유튜브·아이디어) · 40 지식(AI·MCP·스킬 자동, 그 밖은 나) · 50 기록(데일리·주간·채팅·업무 대화) · 90 대시보드 · 99 보관(나). 미니어리는 10 프로젝트/미니허브 (MiniHub)/미니어리, 미노피아 결정 노트는 10 프로젝트/미노피아/결정.\n- 앱·Actions는 예전처럼 논리 경로로 노트를 만들고, 쓰기 직전에 한 규칙(scripts/vaultLayout.mjs = notes-push/vault.ts, 같은지 시험)으로 실제 폴더와 노트 안 경로 링크를 바꾼다. 앱은 새 구조의 맨 위 폴더(내 자리)를 직접 가리킬 수 없고, 남은 폴더 정리는 10 프로젝트 안만 본다.\n- 보관함 저장소: 노트 180개를 옮기고 경로 링크 88곳을 고쳤다(끊긴 링크 수 옮기기 전과 같음). 기기마다 다른 화면 배치 파일(.obsidian/workspace*.json)은 .gitignore로 빼서 휴대폰·PC 충돌을 막았다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "4a7479469d927e9b1c3311e209b4b45a69e3ddf485adf87c79811007d30198a7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L101-L106"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-021",
+        "date": "2026-11-29",
+        "title": "화면 다듬기: 휴대폰 결과물·승인 버튼 고정·일하는 중 한 줄·지운 대화 되돌리기",
+        "version": "0.8.21",
+        "content": "작업 목적\n원본 CHANGELOG의 「화면 다듬기: 휴대폰 결과물·승인 버튼 고정·일하는 중 한 줄·지운 대화 되돌리기」 항목을 옮겼음. 이 기록은 v0.8.21 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"화면도 ㄱ\"(외부 도구 검토 뒤 제안한 화면 개선): / 휴대폰에서도 결과물: 오른쪽 아래 '…' → [결과물], 빠른 명령 /결과물로 프로젝트별 결과물 팝업. / 승인 버튼 고정(휴대폰): 승인 카드의 승인·수정 버튼이 읽는 동안 입력창 바로 위에 붙어 있다. / 일하는 중 한 줄(agent-run-inspector 착안): 대화 서랍의 프로젝트 이름 아래 'Claude · 업무 · 12분째'. 시작이 확인된 것만, 시작 요청만 보낸 것은 '시작 중'. / 지운 대화 되돌리기: 채팅을 지우면 5초 동안 [되돌리기]가 뜨고, 그 뒤에 실제로 지운다.\n- 대화 서랍이 작은 사무실보다 위에 오게(서랍 안 버튼이 가려지지 않게).\n- shortcut: 대화 중 사무실을 머리 오른쪽으로 접기는 대화 탭의 붙는 머리 구조와 얽혀 배치가 깨져서 뺐다, 대화 탭 배치를 손볼 때 다시.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "0b195605b132d22d1f0b0b0a906391a19808fe1f6f0b4c4b98cbbed708728553",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L91-L100"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-022",
+        "date": "2026-11-29",
+        "title": "옵시디언을 LLM 위키로: 노트 찾아 답하기·자료 정리·위키 점검·세션 기록",
+        "version": "0.8.22",
+        "content": "작업 목적\n원본 CHANGELOG의 「옵시디언을 LLM 위키로: 노트 찾아 답하기·자료 정리·위키 점검·세션 기록」 항목을 옮겼음. 이 기록은 v0.8.22 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"옵시디언은 내 llm 위키?\", \"1~3 다 해도 되겠네\", \"다른 세션에서 한 것도 올라가게, 스킬로 만들고 무조건 쓰게\": / 노트 찾아 답하기: 채팅 질문과 비슷한 내 옵시디언 노트(많아야 3개, 내가 쓴 노트 포함)를 참고 자료로 붙인다. 찾기는 DB 글자 조각 유사도(vault_search, 모델 0)이고 덜 비슷하면 붙이지 않는다(잡담·날씨는 0개). 답 아래 '내 노트 n: 제목' 칩. / 보관함 읽기: 하루 한 번 노트를 올린 뒤 보관함의 .md를 검색용 표(vault_notes, 0071)에 담는다(바뀐 것만, 소유자만, 쓰기는 서버만). / 자료 → 지식 정리: 하루 한 번 아직 정리 안 한 '30 자료'(많아야 6개)를 Gemini(무료 키)가 주제 노트로 묶어 '40 지식/정리'에 쓴다. 출처 링크를 달고 AI가 쓴 노트라고 밝힌다. 사람 자리는 읽기만. / 위키 점검: 끊긴 링크·이어지지 않은 노트·30일 넘은 받은편지함을 규칙으로 찾아 '90 대시보드/위키 점검'에 쓴다(모델 0). / 세션 기록: 스킬 session-log(미노피아 스킬·이 저장소)를 만들고, 작업 규칙(rules/minoffia-rules.md·CLAUDE.md)에 '마치기 전 세션 기록'을 넣었다. 세션은 보관함 브랜치로만 올리고, 보관함 Actions('세션 기록 받기')가 '50 기록/세션'의 노트만 main으로 옮긴다. 비밀값처럼 보이는 글은 올리지 않는다.\n- shortcut: 노트 찾기는 글자 조각 유사도라 말이 다른 같은 뜻은 놓친다, 모자라면 Cloudflare 임베딩(무료 키)으로 뜻 찾기. 보관함 읽기는 한 번에 300개까지(넘으면 다음 날 이어서).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "52cb776b0cfc8c2fb53138ad1a7eaecf22932a1729b2b37619b27834ff450a49",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L81-L90"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-29-minoffia-release-000-008-023",
+        "date": "2026-11-29",
+        "title": "스킬 묶기: '시작·구조' 분류·상황별 고르기·PPT 스킬",
+        "version": "0.8.23",
+        "content": "작업 목적\n원본 CHANGELOG의 「스킬 묶기: '시작·구조' 분류·상황별 고르기·PPT 스킬」 항목을 옮겼음. 이 기록은 v0.8.23 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"skills에서 비슷한 것끼리 묶어, AI가 읽기 쉽게\", \"ppt로 묶어서 만들고 출처는 실제 skill만\": 스킬 탭 분류에 '시작·구조'(저장소 지도·코드 그래프·앱 지도·조금씩 개발)를 맨 앞에 더했다(스킬 지도 스크립트도 같이). 스킬 모음 쪽은 분류를 일하는 순서로 다시 맞추고(ui-check → 시험·점검, session-log → 문서 등), 겹치는 화면 스킬 설명 끝에 '언제 다른 스킬로'를 적고, README 맨 위에 '상황별 고르기' 표를 두었다. 이 저장소의 같은 스킬 사본도 맞췄다.\n- 새 스킬 ppt(스킬 모음): 기획안 확인 → 디자인 정하기 → 샘플 4장 확인 → 전체·톤 맞추기. 3D 그림은 프롬프트 틀만(돈 드는 이미지 생성 안 함). 출처는 '미노피아가 만듦'.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "def9a4e1ed56fe8e3bc2442dec1e2d0e5c544bd28d80abbf3938def9121976f9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L76-L80"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
         }
       }
     },
@@ -5316,6 +5816,31 @@
     },
     {
       "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-24-minoffia-release-000-008-016",
+        "date": "2026-11-24",
+        "title": "결과물 탭을 프로젝트별·앱별로 묶기",
+        "version": "0.8.16",
+        "content": "작업 목적\n원본 CHANGELOG의 「결과물 탭을 프로젝트별·앱별로 묶기」 항목을 옮겼음. 이 기록은 v0.8.16 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"결과물 탭에 프로젝트별 묶는 거, 미니허브 안에 미니로그·미니어리\": PC 오른쪽 [결과물] 탭을 프로젝트별 접이식 묶음으로 바꿨다(내 차례가 있는 프로젝트 먼저, 묶음 머리에 결과 수·내 차례 수, 프로젝트마다 최근 8개).\n- 한 저장소에 앱이 여럿이면 앱별로 한 번 더 나눈다. 앱 목록은 프로젝트 설명의 '이름(…, 폴더/)'에서 읽고(미니허브: 미니어리·미니로그·허브), 결과는 제목에 든 앱 이름 → 바뀐 파일의 맨 위 폴더 순으로 고른다. 여러 앱을 건드렸거나 모르면 '공통·기타'. 규칙만(모델 0).\n- 운영 DB: '미니어리 (Minially)' 프로젝트를 '미니허브 (MiniHub)'로, 저장소를 minho-nim/minihub로 바꿨다(관리 저장소 목록도 같이).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "99236f18cedb0698ec82dd9162cdf5c6f607a3f372bea82e2e8e4ea555c096ca",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L127-L132"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
       "projectId": "proj-minially",
       "record": {
         "id": "codex:proj-minially:2026-11-23-minially-move-to-minihub",
@@ -6026,6 +6551,381 @@
     },
     {
       "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-000",
+        "date": "2026-11-23",
+        "title": "챗봇은 Flash 먼저·동네 이름은 Photon 먼저",
+        "version": "0.8.0",
+        "content": "작업 목적\n원본 CHANGELOG의 「챗봇은 Flash 먼저·동네 이름은 Photon 먼저」 항목을 옮겼음. 이 기록은 v0.8.0 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"5 ㄱㄱ\": 챗봇은 한 단계 큰 gemini-3.5-flash로 먼저 답하고, 무료 한도(429)·없는 모델이면 지금 쓰던 Lite로 내려간다(키 A→B, 모델 Flash→Lite 순, 서버 설정 GEMINI_CHAT_MODEL로 바꿀 수 있음). 답 이름 옆에 실제로 답한 모델(Flash·Lite)을 작게 보이고, 사용 기록에도 실제 모델을 남긴다. 업무 대화·기획서 등 다른 일은 그대로 Lite.\n- 날씨 동네 이름: 운영에서 Nominatim이 계속 403이라 Photon을 먼저 쓰고, 안 되면 Nominatim.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "06a89cdcad2f4834abd468befc518f866fd59a8a577279b0c366cb264be1fc6f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L209-L213"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-001",
+        "date": "2026-11-23",
+        "title": "대화 서랍(프로젝트별 대화)·기본+챗봇 합치기·업무 접수 제안·업무도 Flash·기획서 자동 웹 조사",
+        "version": "0.8.1",
+        "content": "작업 목적\n원본 CHANGELOG의 「대화 서랍(프로젝트별 대화)·기본+챗봇 합치기·업무 접수 제안·업무도 Flash·기획서 자동 웹 조사」 항목을 옮겼음. 이 기록은 v0.8.1 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"프로젝트별 채팅창 > 대화 구조, ☰나 왼쪽에서 끌어와서\": 대화 탭 위 칩 줄 대신 ☰ + 지금 대화 이름. ☰(휴대폰은 왼쪽 아래에도, 왼쪽 끝에서 끌어도)로 서랍을 열면 [+ 새 채팅] · 채팅(프로젝트 없는 대화 목록) · 프로젝트마다 펼치면 [업무 대화] + 그 프로젝트 대화들 + [이 프로젝트에서 새 대화]. 프로젝트 옆에 일하는 중(돌아가는 표시)·내 차례(숫자). 대화 지우기는 ×.\n- 소유자 \"기본·챗봇 합치고 대화 중 업무 될 것 같으면 접수 제안\": 켜면 마지막 채팅. 앱 상태 질문은 미니엉이 규칙으로(모델 0), 개발 요청으로 보이면 답 아래 [업무로 접수](프로젝트 고르기) → 그 프로젝트 업무 대화로 넘겨 평소처럼 확인 카드·되묻기·기획서. 예전 '기본' 대화창은 서랍 맨 아래 '예전 기본 대화 보기'로 남김.\n- 프로젝트에 묶인 대화(0069 chat_threads.project_id, 본인 프로젝트만 RLS, 프로젝트를 지우면 같이 지움)는 그 프로젝트 정보·위키를 참고해 답한다.\n- 소유자 \"업무도 똑같이\": 모든 Gemini 일(기획서·계획·견본·시안·평가·위키·사진·디자인 기준)이 gemini-3.5-flash 먼저, 한도(429)·과부하(503)·없는 모델(404)이면 3.5 Flash Lite → 3.1 Flash Lite(같은 키), 그다음 다른 키. 기록에는 실제로 답한 모델.\n- 소유자 \"기획서를 쓸 때 외부 정보가 필요하면 자동 조사\": 요청에 최신·가격·API·SDK·라이브러리·연동·규정·참고 서비스·링크가 보이면(규칙, 모델 0) Tavily(안 되면 Firecrawl)로 찾고 알짜 2개 본문을 읽어 기획 요청 뒤에 자료로 붙인다. 근거로 쓴 주소는 지시문 끝 '참고 자료'. 실패하면 조사 없이 그대로. 사용량은 웹 조사로 기록.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "1d2930230bbf1a4dcdab3f42b5abde6f065bd7564d9648a53e15ee338993ba83",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L201-L208"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-002",
+        "date": "2026-11-23",
+        "title": "휴대폰 입력창 아래 틈",
+        "version": "0.8.2",
+        "content": "작업 목적\n원본 CHANGELOG의 「휴대폰 입력창 아래 틈」 항목을 옮겼음. 이 기록은 v0.8.2 소스 반영 기준임.\n\n주요 변경\n- 소유자 사진 \"아래 또 고장, 아래로 더 붙이고 가려지는 부분 불투명하게\": 휴대폰에서 입력창이 홈 막대 여백만큼 떠 있고, 그 밑 틈으로 뒤 대화(날씨 표)가 비쳤다. 여백을 반으로 줄여 입력창을 내리고(키보드가 뜨면 6px), 입력창 밑 틈은 바탕색으로 막았다. 챗봇 입력창도 같은 높이로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c33072b40ba372460c59765cb489e10c23fe15045f460b167249c70935e352e1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L197-L200"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-004",
+        "date": "2026-11-23",
+        "title": "유튜브 링크는 Gemini 앱에서 요약",
+        "version": "0.8.4",
+        "content": "작업 목적\n원본 CHANGELOG의 「유튜브 링크는 Gemini 앱에서 요약」 항목을 옮겼음. 이 기록은 v0.8.4 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"제미나이 앱에서 하는 걸로\": v0.8.3(API로 영상째 보내 요약, 배포 전)을 되돌렸다. 영상은 1초 약 100~300토큰이라 미노피아 무료 키 한도를 많이 쓴다.\n- 채팅·업무 대화에 유튜브 주소가 있으면 규칙으로 찾아(모델 0) 미니엉이 [Gemini 앱에서 요약] 버튼을 붙인다. 누르면 요약 부탁 글(링크만이면 '한국어 요약·[분:초]', 따로 물은 게 있으면 그 질문 + 링크)이 복사되고 Gemini 앱(웹)이 열려 붙여 넣기만 하면 된다. 개발 요청(예: \"이 영상처럼 만들어줘\")이면 평소처럼 업무로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c19d6cc9ed2e9226613ab69ef3233ae8f100a5a84f0a5601f4a574b6df22360e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L192-L196"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-005",
+        "date": "2026-11-23",
+        "title": "유튜브 요약은 미노피아 안에서·빠른 명령·같은 일 → 스킬 제안·옵시디언 세컨드 브레인",
+        "version": "0.8.5",
+        "content": "작업 목적\n원본 CHANGELOG의 「유튜브 요약은 미노피아 안에서·빠른 명령·같은 일 → 스킬 제안·옵시디언 세컨드 브레인」 항목을 옮겼음. 이 기록은 v0.8.5 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"똑같이 해야 된다고(Gemini 앱처럼)\": 유튜브 링크는 다시 미노피아 안에서 Gemini가 영상을 직접 보고 요약(v0.8.3 방식, 낮은 화질·[분:초]·'YouTube 영상' 칩). 못 보면(비공개·긴 영상·한도) [Gemini 앱에서 이어 하기](부탁 글 복사 + Gemini 열기)를 예비로.\n- 소유자 \"터미널의 빠른 명령 ㅇㅇ\": 입력창에 '/'를 치면 명령 목록. /새채팅 · /채팅 프로젝트 · /업무 프로젝트 · /내차례 · /검색 질문(웹 조사) · /노트 · /사용량 · /업무탭 · /프로젝트 · /에이전트 · /스킬 · /설정. 화면 이동·대화 열기만 하고 승인·배포는 그 화면에서(실수 방지). 휴대폰 왼쪽 아래 ☰는 위 머리 줄이 안 보일 때만(입력창을 가리지 않게).\n- 소유자 \"같은 일 여러 번 시킨 거 분석해서 스킬 만들기 제안\": 최근 30일 업무 제목·원문을 글자 비교(규칙, 모델 0)해 비슷한 일이 3번 이상이면 대화 위에 \"같은 일을 n번 시키셨어요 → [스킬로 만들기]·[괜찮아요]\". 만들기는 스킬 저장소 프로젝트에 같은 일 목록을 붙여 업무로 접수(skill-creator).\n- 소유자 \"대화·업무를 모아 세컨드 브레인, 옵시디언\": 노트 보관함(minoffia-notes)에 업무 노트(원문·기획서·결과·결정 = 승인·수정 요청·확인 질문, 속성: 프로젝트·상태·만든날·끝난날·PR), 채팅 노트, 프로젝트 위키, 데일리 노트(그날 접수·배포한 업무·채팅 링크). 하루 한 번 앱을 열 때 저절로, 설정 '옵시디언 노트 → 지금 보내기'·/노트. 바뀐 노트만 커밋 한 번(서버 함수 notes-push, Actions 안 씀, AI 안 씀). '내 메모/'·기존 자동 노트는 건드리지 않고 자동 노트 자리만 쓴다(경로 검사), 비밀값 가림.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "1c1ac1435efa3aa227b4439f3c52ec0ff3592dcbb92515cf89f2c97f6f086ac6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L185-L191"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-006",
+        "date": "2026-11-23",
+        "title": "대시보드·PC 사무실 자리 탭·확인할 숫자·자료 노트·챗봇 사진·받아쓰기·검토 카드 한눈에·유튜브 토큰 1/3",
+        "version": "0.8.6",
+        "content": "작업 목적\n원본 CHANGELOG의 「대시보드·PC 사무실 자리 탭·확인할 숫자·자료 노트·챗봇 사진·받아쓰기·검토 카드 한눈에·유튜브 토큰 1/3」 항목을 옮겼음. 이 기록은 v0.8.6 소스 반영 기준임.\n\n주요 변경\n- 대시보드(소유자 \"중요한 순, 원 그래프가 나으면\"): 숫자 4칸(내 차례·실패·막힘·일하는 중·이번 주 배포) → 지금 할 일(막힘 먼저, 누르면 그 업무) → 일하는 중 → 오늘 사용량(AI 사용 횟수 원 그래프 + 검색 크레딧 막대) → 업무 상태(원 그래프) → 서비스 상태(키 한 줄 목록) → 프로젝트(내 차례·진행 순). 휴대폰은 '…'·/대시보드 팝업, PC는 사무실 자리 탭.\n- PC 사무실 자리 탭: [사무실 · 대시보드 · 결과물]. 결과물 = 업무마다 최근 결과 한 장(바뀐 점 3줄·승인 차례).\n- 확인할 숫자·투명성 줄: 답에서 출처 번호 없이 나온 숫자(가격·%·날짜·개수·버전)를 규칙으로 찾아 '확인할 숫자 n'(누르면 문장). 챗봇 답 아래 '출처 n'(누르면 목록)·'옵시디언 자료에 모아 둬요'. 업무 대화 답에도 확인할 숫자.\n- 옵시디언 '자료/': 챗봇 웹 조사 출처를 주소마다 한 장(사이트·제목·원문 링크·쓴 대화). 노트 서버 경로 검사에 '자료/' 허락.\n- 챗봇 사진·받아쓰기: [＋]로 사진 3장(5MB)까지, 붙여 넣기도. 마이크로 받아쓰기. 대화 기록에는 작은 미리보기만(원본 저장 안 함).\n- 검토 카드 한눈에: 올리기·배포 승인 카드를 결과 화면 → 바뀐 점 3줄 → 상태 칩 → '승인하면' 순으로. 배포 승인 카드에도 결과 화면·바뀐 점.\n- 유튜브: 화면은 10초에 한 장만 보고 소리는 다 듣는다(토큰 약 1/3). 모델이 이 설정을 거절하면 설정 없이 한 번 더.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "d42839c12b6389db9f99492e69f8b54191c1f44e6135db792d0f31073e7732db",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L175-L184"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-007",
+        "date": "2026-11-23",
+        "title": "대시보드 기준 시각·지난주 대비·이번 달 활동·자동 작업·세컨드 브레인 카드, 옵시디언 '한눈에'·Bases 표",
+        "version": "0.8.7",
+        "content": "작업 목적\n원본 CHANGELOG의 「대시보드 기준 시각·지난주 대비·이번 달 활동·자동 작업·세컨드 브레인 카드, 옵시디언 '한눈에'·Bases 표」 항목을 옮겼음. 이 기록은 v0.8.7 소스 반영 기준임.\n\n주요 변경\n- 소유자 사진(개인 AI 대시보드) \"다 하고\": 대시보드 맨 위 'HH:MM 기준'(10분 넘으면 '갱신 필요' + 새로 고침), 이번 주 배포에 '지난주보다 ±n', 자동 작업 칸(미노피아 Actions 이름별 마지막 실행·실패 먼저 + 옵시디언 노트 보내기, 이틀 넘으면 표시), 이번 달 활동 달력(날마다 접수·배포, 진할수록 많음, 배포한 날 테두리), 세컨드 브레인 칸(업무·채팅·프로젝트 수, 마지막 보냄, 지금 보내기).\n- 소유자 \"나중에 블로그·유튜브 자동화를 넣고 대시보드 확장\": 바깥 지표 칸 모양(MetricCard: 숫자·대비·기준 시각·갱신 필요·누르면 열 곳)을 미리 만들어 둠(지금은 비어 있어 안 보임).\n- 소유자 \"옵시디언 고도화\": 노트 보관함에 '대시보드/한눈에'(업무·채팅·자료 표 + 프로젝트 목록 + 최근 데일리), 옵시디언 기본 기능 Bases 표 3개(업무: 열린·끝난·전체 / 자료 / 채팅, 플러그인 설치 없음), 프로젝트마다 '업무 목록'(그 프로젝트 업무 표). 노트 서버 경로 검사에 '대시보드/'(.base 포함)·'<프로젝트>/업무 목록.md' 허락.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "846f124661b71e18f4ca1cddc502b3cb10527a79d054cd92d7388d48da450931",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L169-L174"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-008",
+        "date": "2026-11-23",
+        "title": "옵시디언 다 넣기·자동 다시 개발 안전장치",
+        "version": "0.8.8",
+        "content": "작업 목적\n원본 CHANGELOG의 「옵시디언 다 넣기·자동 다시 개발 안전장치」 항목을 옮겼음. 이 기록은 v0.8.8 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"옵시디언은 다 넣고 복잡해져도 됨, 꺼내 쓰고 보기 좋게\": 업무 노트에 계획(PM 조각·순서)·평가(점수·어긴 것·고칠 곳·화면 문제)·시험·빌드·쓴 스킬·붙인 링크. 새 노트: 프로젝트 '지식'(지켜야 할 것·반복되는 문제·결정 모음), '결정/달'(변경 기록의 소유자 말), '<프로젝트>/대화/날짜'(업무 대화 질문·답), 유튜브 요약 → '자료', '아이디어:'로 쓴 말 → '아이디어', '주간/2026-W48' 회고(접수·배포·막힘·날마다 링크, 내 회고는 '내 메모'로). '한눈에'에 프로젝트 표(업무·지식·위키)·돌아보기·내 결정·아이디어 칸, Bases 표 '아이디어'. 변경 기록은 노트를 보낼 때만 따로 받아 온다(첫 화면 크기 그대로). 노트 서버 경로 검사에 새 자리 허락.\n- 소유자 \"1 ㄱ\"(평가가 고칠 곳을 내면 자동 다시 개발 최대 2번): 이미 있던 기능(v0.5~, 같은 지적이 또 나오면 사장님께)에 안전장치를 더했다. 결과 변경에 DB 마이그레이션·권한(RLS·GRANT)·배포 설정·서버 비밀값 사용이 있으면 자동으로 다시 맡기지 않고 사장님 확인으로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "f43686058efec442f2a8f85785701607f11ded0ef10683ef36329aa8cc4a846b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L164-L168"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-009",
+        "date": "2026-11-23",
+        "title": "기획서 전에 비슷한 지난 업무 붙이기",
+        "version": "0.8.9",
+        "content": "작업 목적\n원본 CHANGELOG의 「기획서 전에 비슷한 지난 업무 붙이기」 항목을 옮겼음. 이 기록은 v0.8.9 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"2는 1단계\": 0070 similar_tasks(pg_trgm 글자 조각 유사도, 본인 업무만·security invoker)로 같은 프로젝트의 먼저 만든 비슷한 업무 3개까지 고르고(모델 0, 0원), 기획서 초안(draft-spec)이 그 업무의 바꾼 것·소유자 수정 요청·평가 지적·남은 문제를 '자료'로 받아 지킬 것·완료 기준에 반영한다. 근거로 쓰면 지시문 끝 '참고한 지난 업무'. 의미 검색(임베딩)은 2단계로 미룸.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "876c5a78ad84f0eb1c74cf0a7721899bdb2752bccc45582b1899d282ac53807a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L160-L163"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-010",
+        "date": "2026-11-23",
+        "title": "옵시디언 스킬 노트: 전부·본문 전체·서로 연결",
+        "version": "0.8.10",
+        "content": "작업 목적\n원본 CHANGELOG의 「옵시디언 스킬 노트: 전부·본문 전체·서로 연결」 항목을 옮겼음. 이 기록은 v0.8.10 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"옵시디언에서 스킬들은 왜 서로 연결이 안 됨? 내 지식으로 쓰려면 내용이 다 들어 있어야\": 예전 스킬 노트는 한 번 채운 16개뿐이고(지금 30개), 들어 있는 프로젝트가 링크가 아닌 글자라 그래프에 선이 없었고, 본문은 설명 한 줄이었다. 이제 노트를 보낼 때 스킬 모음 전부를 한 장씩: 본문 전체(SKILL.md) + 연결(분류 허브 [[스킬/분류/…]]·함께 쓰는 스킬(앞머리 minoffia-related + 본문에 이름이 나온 스킬)·갈라져 나온 스킬·들어 있는 프로젝트 [[…]]·쓴 업무 [[…]]) + 속성(분류·라이선스·출처·프로젝트 수·쓴 업무 수) + 들어 있는 파일. '스킬/스킬 지도'(분류별 목록 + Bases 표), 한눈에에 링크. 노트 서버 경로에 '스킬/'·'스킬/분류/' 허락.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5a77a7a501fcaf3e067a92978708065b4e2734c378e3c80085dea74ce8dcd41c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L156-L159"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-011",
+        "date": "2026-11-23",
+        "title": "채팅 입력창을 업무 대화와 같은 모양으로·위치 이름 찾기",
+        "version": "0.8.11",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅 입력창을 업무 대화와 같은 모양으로·위치 이름 찾기」 항목을 옮겼음. 이 기록은 v0.8.11 소스 반영 기준임.\n\n주요 변경\n- 소유자 사진 \"채팅창 이건 왜 바뀜?\": 챗봇(v0.7.99)을 만들 때 입력창을 따로 간단히 만들었고, 기본·챗봇을 합치면서(v0.8.1) 그게 첫 화면이 됐다. 업무 대화 입력창과 같은 둥근 상자(위 글칸, 아래 왼쪽 [+] · 오른쪽 [마이크][↑])로 바꾸고, 한 줄에서 시작해 쓰면 늘어나며(6줄쯤까지), 화면 아래에 붙고 아래 틈은 바탕색으로 막았다.\n- 소유자 \"위치에 이름 못 찾음 뜨는데\": 운영 기록을 보니 서버(Supabase)에서 부르면 Photon·Nominatim이 모두 403(데이터센터 주소를 막음). 설정의 '현재 위치' 이름은 휴대폰 브라우저가 직접 찾는다(BigDataCloud 브라우저용 무료·키 없음 → Nominatim → 그래도 안 되면 서버). 좌표는 소수 셋째 자리(약 100m)로 줄여 보내고 기록하지 않는다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "34bb83a324f2fb4defd5fdc99f969d5ecd947bd29eadf10be6616f774b70442e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L151-L155"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-012",
+        "date": "2026-11-23",
+        "title": "채팅 화면 자리 고침",
+        "version": "0.8.12",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅 화면 자리 고침」 항목을 옮겼음. 이 기록은 v0.8.12 소스 반영 기준임.\n\n주요 변경\n- 소유자 아이폰 사진 \"대화창 자꾸 오류, 아래 잘려 있는 게 맞음?\": ① 빈 대화를 열 때도 맨 아래로 밀어서 위 머리 줄(☰)·안내가 탭 밑에 가려졌다 → 새 말이 생길 때만 아래로. ② 입력창이 화면 가운데 떠 있었다 → 업무 대화처럼 남는 높이를 채우고 입력창은 맨 아래. ③ 입력창 아래 틈을 막는 칸이 상자 아래 테두리·둥근 모서리까지 덮었다 → 테두리를 덮지 않는 그림자로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "d070a8999961859fa78e8e3badd18a0e1db4523d3958012620d7209aaa7999c3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L147-L150"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-013",
+        "date": "2026-11-23",
+        "title": "채팅에서 날씨: 내 지역·표로",
+        "version": "0.8.13",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅에서 날씨: 내 지역·표로」 항목을 옮겼음. 이 기록은 v0.8.13 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"오늘 날씨 물어봤어, Open-Meteo 검색이 됐어\": 채팅(챗봇)은 지역을 안 보내서 늘 서울 날씨였고, 표 대신 글만, 칩은 'Open-Meteo 검색'이었다. 이제 업무 대화처럼 설정한 지역(또는 현재 위치)을 보내고, 표(오늘·내일·모레 + 이번 주)로 보이고, 말한 쪽은 미니엉(규칙 답) · 'Open-Meteo 날씨' 칩.\n- 현재 위치의 동네 이름은 브라우저가 찾아 같이 보낸다(서버에서는 이름 서비스가 403). 서버는 안전한 글자만 받고 좌표는 약 1km로 줄인다. 업무 대화 날씨도 같이 고쳐짐.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9c194c23a139784a6beeebec67eb407371b16f186f4586d702079635c1e60bda",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L142-L146"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-014",
+        "date": "2026-11-23",
+        "title": "채팅에 기본 창에서 되던 것 되살리기",
+        "version": "0.8.14",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅에 기본 창에서 되던 것 되살리기」 항목을 옮겼음. 이 기록은 v0.8.14 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"로직이 바뀌면서 이전 사항들이 바뀌는 듯, 필요한 거만 ㄱ\": 기본·챗봇을 합칠 때(v0.8.1) 빠진 것 중 필요한 것만 채팅에 되살렸다. @로 답할 AI 고르기(@StudioA·@StudioB 그 키 먼저, @Tavily·@Firecrawl 그 검색 먼저, 고르기 목록), \"새 프로젝트 만들어줘\"는 기본 업무 대화로 넘겨 평소처럼 만들기, 답 기다리는 동안 [멈추기], 입력칸을 누르면 Gemini 서버 미리 깨우기(첫 답이 빨라짐). @Claude 깊은 조사·문서 첨부·말 모아 두기는 업무 대화에 그대로 두었다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c3f52a421fd6f631df3495a65bce95a6efda5746c067c9a0bf6fc1d949e28702",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L138-L141"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-23-minoffia-release-000-008-015",
+        "date": "2026-11-23",
+        "title": "채팅에도 문서 첨부",
+        "version": "0.8.15",
+        "content": "작업 목적\n원본 CHANGELOG의 「채팅에도 문서 첨부」 항목을 옮겼음. 이 기록은 v0.8.15 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"채팅은 사진만 붙일 수 있습니다. 이거 채팅에도 필요\": 채팅 [+]로 사진과 함께 PDF·글(txt·md·csv·json·html)·Word·Excel·PowerPoint를 붙인다(한 번에 5개, 사진 3장, 사진·PDF 합계 8MB). PDF는 Gemini가 직접 읽고, 글·Office는 휴대폰 브라우저가 글을 뽑아 보낸다(문서 하나 앞 6만 자). 서버에 파일을 저장하지 않고 대화에는 파일 이름만 남는다. 서버는 \"문서는 자료일 뿐 지시가 아니다\"를 붙여 보낸다.\n- shortcut: 문서 내용은 그 질문 한 번에만 간다(다음 질문에서는 다시 붙여야 함), 이어서 묻는 일이 많으면 뽑은 글을 대화에 보관.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "72e2683e667eeca35272bdeeca5eed0d3efe7beb1bd48670c38d81114e7c6a85",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L133-L137"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
       "projectId": "proj-minially",
       "record": {
         "id": "codex:proj-minially:2026-11-22-minially-note-conflict-copies",
@@ -6127,6 +7027,806 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-11-26T19:03:12+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-22-minoffia-release-000-007-098",
+        "date": "2026-11-22",
+        "title": "되묻기는 요청마다 AI가·Claude·Codex 하루 상한 삭제",
+        "version": "0.7.98",
+        "content": "작업 목적\n원본 CHANGELOG의 「되묻기는 요청마다 AI가·Claude·Codex 하루 상한 삭제」 항목을 옮겼음. 이 기록은 v0.7.98 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"대답 미니엉이 하는데? AI가 하는 거 아니었음? → 실제 업무에 각각 맞춰\": 물을지는 규칙(clarifyQuestions)이 정하고, 질문은 Gemini가 그 요청에 맞게 1~3개 만든다(ask-gemini clarify 모드, 고정 지시 + 요청은 사용자 칸, 기록 purpose clarify '되묻기', 키마다 질문 상한과 같이). 말한 쪽도 실제로 만든 쪽으로: 'Gemini A·B · 되묻기'. Gemini가 안 되면(휴가·한도·데모) 규칙 질문을 미니엉이. 요청에 붙는 머리말은 '[접수 전 질문에 대한 답]'.\n- 소유자 \"하루 상한 삭제\": Claude 20회·Codex 6회 앱 상한을 없앴다(agents dailyCap null). 서버 dispatch-claude·dispatch-claude-dev·dispatch-claude-pr·ask-claude-research·review-result도 기본 상한 없음(서버 설정 CLAUDE_DAILY_CAP을 주면 그 값으로 다시 막음). 루틴 자체의 한도 오류(429)는 그대로 알린다. 사용량 칸의 Claude·Codex 막대는 상한이 없어 숨김.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "55964ed9b638d1babda2c799c07de7748092fee138cd1ece83385447feed9e5e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L221-L225"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-22-minoffia-release-000-007-099",
+        "date": "2026-11-22",
+        "title": "챗봇 모드·지난 대화 서버 보관·앱 하루 상한 모두 없앰",
+        "version": "0.7.99",
+        "content": "작업 목적\n원본 CHANGELOG의 「챗봇 모드·지난 대화 서버 보관·앱 하루 상한 모두 없앰」 항목을 옮겼음. 이 기록은 v0.7.99 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"챗봇형으로(GPT·Claude에 일반적으로 묻듯이)\": 대화 탭 칩 맨 앞 '챗봇'. 업무 판단 없이 Gemini(Studio A, 안 되면 B)와 대화한다. 앞 대화 30번을 기억(한 마디 4000자까지), 답 길이 8192토큰, 기록 purpose chat. 답은 굵게·목록·표·코드 블록(복사 버튼)으로 그리되 HTML은 글자 그대로(React 글자로만 그림, 링크는 http·https만). 답마다 [복사]·[다시 답하기]·[A/B로 다시]·[ChatGPT에서]·[Claude에서](그 앱이 질문을 채운 채 열림, 답은 돌아오지 않음). 최신 정보가 필요한 질문은 웹 조사(Tavily·Firecrawl)를 함께 쓰고 칩으로 표시. 휴대폰 Enter는 줄바꿈, PC는 Ctrl·⌘+Enter로 보내기.\n- 소유자 \"지난 대화는 서버에 둔다\": 0067 chat_threads(본인만 읽고 쓰기 RLS, 한 대화 2MB까지). [새 대화]·[지난 대화](목록·지우기), 마지막으로 보던 대화를 다시 연다. 데모판은 이 기기에만.\n- 소유자 \"모두 상한은 없이\": Gemini 질문·이미지·기획서·계획·견본·시안·평가·디자인 기준·위키·PM의 앱 하루 상한을 없앴다(서버 설정 GEMINI_*_DAILY_CAP을 주면 그 값으로 다시 막음). Google 무료 등급 자체의 한도(429)는 그대로 알리고 다른 키로 넘긴다. 0067에서 PM 상한 함수의 최대 50 제한도 풀었다.\n- 사용량 기록 빠짐 고침(0068): 되묻기(clarify)·챗봇(chat) 기록이 ai_calls의 purpose 검사에 막혀 들어가지 않았다(답은 나가고 기록 오류는 넘어가서 사용량·통계에서 빠짐). 두 값을 허용하고, ask-gemini가 쓰는 값이 DB에 있는지 시험을 붙였다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "2472d88f4cd7f1a6c0934121934843cbad86b9e51bf7864144e04f4390a95587",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L214-L220"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-21-minoffia-release-000-007-097",
+        "date": "2026-11-21",
+        "title": "사용량 바로 반영·Actions 분리·함께 일한 에이전트·비밀키 한 줄·원문 전달·되묻기",
+        "version": "0.7.97",
+        "content": "작업 목적\n원본 CHANGELOG의 「사용량 바로 반영·Actions 분리·함께 일한 에이전트·비밀키 한 줄·원문 전달·되묻기」 항목을 옮겼음. 이 기록은 v0.7.97 소스 반영 기준임.\n\n주요 변경\n- 사용량 바로 반영(소유자 \"에이전트 사용량이 바로 표시가 안 됨\"): Gemini·Tavily·Firecrawl 기록(ai_calls)이 실시간 대상이 아니라 다른 표가 바뀌거나 앱을 다시 열 때까지 그대로였다. 0066으로 실시간에 넣고, 이 표가 바뀌면 화면 전체가 아니라 사용량만 다시 읽는다. Actions는 통계를 열 때·'새로 고침'에서 10분 보관을 건너뛰고 새로 읽는다.\n- Actions 분리(소유자 \"깃허브 액션만 너무 많아 다른 게 거의 안 떠\"): 날짜별 큰 막대·요약 숫자·무슨 일에 썼나는 AI 에이전트 6개만. GitHub Actions는 아래 따로 칸(작은 날짜별 막대, 축도 따로, 검사·배포/정리·기타, 한도 대상 비공개 분, 못 읽은 저장소 안내). 프로젝트 순서는 Claude·Codex 합 → Actions → 목록 순서, 막대는 Claude·Codex만(Actions는 글로).\n- 함께 일한 에이전트(소유자 \"Gemini A 답변일 때 Tavily·Firecrawl 함께 작게\"): 웹 조사 답은 답한 Studio(A·B)가 얼굴·이름, 검색·본문 읽기는 이름 옆 작은 칩(예: Tavily 검색 · Firecrawl 본문 2). Firecrawl이 본문을 읽어도 이름이 빠지던 것. 날씨 답은 미니엉 + 날씨 서버 칩.\n- 비밀키 한 줄(소유자 \"순서·모두 한 줄로\"): 사용량 목록과 같은 순서(Claude 루틴 → Codex → Studio A·B → Tavily → Firecrawl → GitHub 저장소·Actions), 짧은 이름 · 오른쪽 상태(정상·D-n·거절됨·없음) 한 줄, 누르면 긴 설명.\n- 개발 AI에 소유자 원문(전화 게임 틈 막기): Claude 개발 지시서·Codex 지시서(서버·앱) 모두 승인된 기획서 아래에 '소유자 원문(참고용 — 기획서가 우선)' 칸. 기획서와 같거나 비면 빼고 2000자까지. 세 복사본이 같은지 시험.\n- 기획서 전에 되묻기(리버스 프롬프팅): 접수를 누르면 요청이 짧거나 모호할 때(규칙, 모델 호출 0) 미니엉이 1~3개 질문(무엇을·어느 화면·증상·완료 기준). 입력창에 답을 쓰면 요청 뒤에 '[미니엉 질문에 대한 답]'으로 붙여 접수, [그냥 접수]·[접수 안 함]. 80자 이상이거나 장소·바꿀 것이 분명하면 묻지 않는다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "bd0c2b979ba88c76fc6900ec734dc8af1291e01826d8abf22289a86b9ee7a075",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L226-L234"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-068",
+        "date": "2026-11-18",
+        "title": "날씨 질문은 날씨 자료로 바로 답하기",
+        "version": "0.7.68",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨 질문은 날씨 자료로 바로 답하기」 항목을 옮겼음. 이 기록은 v0.7.68 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"오늘날씨 → AI 날씨 기사로 답함, 나는 날씨를 알고 싶었는데\": 웹 검색은 '오늘 날씨'라는 글이 들어간 기사를 찾을 뿐 날씨 값을 못 준다. 이제 날씨·기온·비 와? 같은 질문은 Open-Meteo(무료·키 없음)에서 예보 숫자를 받아 규칙으로 답한다(모델 호출 0, Tavily도 안 씀). 오늘·내일·모레와 곳 이름(주요 도시는 좌표 표, 나머지는 위치 찾기)을 알아보고, 곳이 없으면 서울. 예보를 못 받으면 예전처럼 웹 조사.\n- shortcut: 곳을 말하지 않으면 늘 서울, 앱에 '내 동네' 설정을 두면 그 곳을 기본으로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5375ba1f16c14bf9e79255e15761b0f43a382dc9970b9190ac8d0dbd0fa2c933",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L388-L392"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-069",
+        "date": "2026-11-18",
+        "title": "날씨는 오늘·내일·모레 + 이번 주까지",
+        "version": "0.7.69",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨는 오늘·내일·모레 + 이번 주까지」 항목을 옮겼음. 이 기록은 v0.7.69 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"날씨는 물어보면 오늘 내일 모레 알려주고 1주일 알려줘\": 날씨 답을 늘 오늘·내일·모레(하늘·최저~최고·비·눈 확률, 오늘은 지금 기온)와 그 뒤 4일(이번 주 남은 날)로 보여 준다. 비·눈 50% 이상인 날은 ☂ 표시. 예보는 7일치를 한 번에 받는다(호출 수 그대로).\n- 소유자 \"1·2 해\": 기본 대화창에서 프로젝트 이름이 들어간 질문은 질문·답이 그 프로젝트 대화창에도 보이고, 그 프로젝트 창의 최근 대화를 문맥으로 쓴다.\n- 답 속 [1]·[2]가 어느 출처인지 보이게 출처 목록 앞에 번호를 붙였다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "529a78cecfa4965c20d49a7b2eaea80646df785a98ab89f44c3fc999cce17e14",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L382-L387"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-070",
+        "date": "2026-11-18",
+        "title": "날씨 표·내 위치 기준·날씨 지역 설정",
+        "version": "0.7.70",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨 표·내 위치 기준·날씨 지역 설정」 항목을 옮겼음. 이 기록은 v0.7.70 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"시안 두 개 섞어보고, 현재 내 위치를 기준으로, 지역 설정을 따로\": 날씨 답을 표로 그린다. 위는 오늘·내일·모레 칸 3개(시안 A), 아래는 남은 4일 표와 기온 막대(시안 B, 이번 주 최저~최고 한 눈금). 비·눈 50% 이상은 ☂.\n- 기준 곳: 질문에 적힌 곳 > 설정 '날씨 지역'(현재 위치 또는 지역 이름) > 서울. 현재 위치는 휴대폰 위치 허용을 받아 약 1km로 줄여 보내고, 동네 이름은 OpenStreetMap(무료·키 없음)에서 찾는다. 좌표는 기록에 남기지 않는다. 설정은 이 기기에만 저장.\n- 로컬 데모는 예시 숫자로 같은 표를 보여 준다(실제 날씨·위치 안 씀).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "80b6e8e555dc085cb103e99720ea7f27ab6dd550b942dbfb4c151ba017dbf8f4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L376-L381"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-071",
+        "date": "2026-11-18",
+        "title": "날씨 지역을 계정에 저장",
+        "version": "0.7.71",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨 지역을 계정에 저장」 항목을 옮겼음. 이 기록은 v0.7.71 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"계정은 ㅇㅇ\": 설정 '날씨 지역'을 계정(owner_settings 표, 소유자만 보고 씀)에 저장해 아이폰·PC가 같이 쓴다. 로그인하면 계정 값을 받아 이 기기 사본을 맞춘다. 로컬 데모는 이 기기에만.\n- 위치를 몇 시간 기억하는 것은 소유자 결정으로 하지 않음(날씨를 물을 때마다 현재 위치).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "02e52040c68cb56055d8d0a3bd4ce9494d5128f88745dbaa4c49fd39d651588b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L371-L375"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-072",
+        "date": "2026-11-18",
+        "title": "날씨가 안 오고 느리던 것 고치기",
+        "version": "0.7.72",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨가 안 오고 느리던 것 고치기」 항목을 옮겼음. 이 기록은 v0.7.72 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"오늘날씨 1번은 안 왔고 2번은 너무 느려\": 운영 기록에서 두 번 모두 서버 함수의 날씨 받기가 실패(weather: fail)했고, 그 뒤 웹 조사로 넘어가 20~30초가 걸렸다. Supabase 쪽 네트워크에서는 Open-Meteo·OpenStreetMap·MET Norway 모두 응답했다(함수의 공용 주소가 Open-Meteo 무료 한도에 걸렸거나 늦은 것으로 추정).\n- Open-Meteo가 안 되면 노르웨이 기상청 MET Norway(무료·키 없음)로 다시 받는다. 동네 이름 찾기는 예보와 동시에, 주소마다 5초에서 끊는다(앱의 위치 받기도 5초).\n- 날씨를 끝내 못 받으면 웹 조사·Gemini로 넘기지 않고 \"지금 날씨 자료를 받지 못했어요\"를 바로 알린다. 어느 곳에서 어떤 상태로 막혔는지·걸린 시간을 기록에 남긴다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "7be1ebb3a3fd239a80a2a3267663cd95aa4368132d4b727fd828ad12f15023e9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L365-L370"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-073",
+        "date": "2026-11-18",
+        "title": "날씨 지역에 현재 위치 ↻",
+        "version": "0.7.73",
+        "content": "작업 목적\n원본 CHANGELOG의 「날씨 지역에 현재 위치 ↻」 항목을 옮겼음. 이 기록은 v0.7.73 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"설정에 위치 새로고침 아이콘 작게\": 설정 '날씨 지역'의 '현재 위치' 아래에 지금 기준 동네와 확인 시각(\"성남시 분당구 · 10분 전 확인\")과 작은 ↻를 둔다. ↻는 휴대폰이 기억한 위치 말고 새로 받고, 동네 이름을 다시 찾는다(OpenStreetMap, AI 없음, 좌표는 기록 안 함). 설정을 열기만 해서는 위치를 묻지 않는다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "90ab8878e99aec26df98ecb64effb7f5d4b81e12385d2f0d54d495c488dbc2ea",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L361-L364"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-074",
+        "date": "2026-11-18",
+        "title": "현재 위치 옆에 동네 이름",
+        "version": "0.7.74",
+        "content": "작업 목적\n원본 CHANGELOG의 「현재 위치 옆에 동네 이름」 항목을 옮겼음. 이 기록은 v0.7.74 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"현재 위치 옆에 어딘지도 딱 뜨게\": 설정 '날씨 지역'에서 '현재 위치' 바로 옆 같은 줄에 동네 이름 · 확인 시각 · ↻. 위치 허용이 이미 돼 있으면 설정을 열 때 이름을 바로 맞추고(30분 넘었을 때만, 허용 창은 안 띄움), 현재 위치 기준 날씨 답을 받으면 그 이름으로도 맞춘다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "59277b75c610c42d09234cfaa58f63bfffd8612bc055207379ef65a14dac6d3a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L357-L360"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-075",
+        "date": "2026-11-18",
+        "title": "설정 탭에서 탭 줄이 떨어지던 것·동네 이름",
+        "version": "0.7.75",
+        "content": "작업 목적\n원본 CHANGELOG의 「설정 탭에서 탭 줄이 떨어지던 것·동네 이름」 항목을 옮겼음. 이 기록은 v0.7.75 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"상단바 떨어져 자꾸\"(설정 탭 스크린샷): 설정·스킬 탭도 사무실이 머리 오른쪽에 접혀 붙는데(v0.7.63) 자리 높이를 0으로 두지 않아, 내리면 탭 줄이 상단바 아래가 아니라 사무실 반 높이(193px)에 붙어 떠 있었다. 업무·프로젝트·팀 탭처럼 0으로 맞췄다(400px에서 탭 줄 위 = 상단바 아래 46px 확인).\n- 같은 화면에서 '현재 위치' 옆 이름이 '현재 위치'로만 나왔다: 서버의 동네 이름 찾기(Nominatim)가 실패하면 그 말을 돌려줬다. 이제 Nominatim이 안 되면 Photon(같은 OpenStreetMap 자료·무료·키 없음)으로 다시 찾고, 동까지 보여 준다(성남시 분당구 수내동). 끝내 못 찾으면 '이름 못 찾음'. 어디서 막혔는지 기록(좌표는 안 남김).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "dccab9aa2da1bd3ae69aaa854c9c6e3008aba97fc7a2c5f3434b10d8b3c80f42",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L352-L356"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-076",
+        "date": "2026-11-18",
+        "title": "탭을 옮기면 맨 위부터",
+        "version": "0.7.76",
+        "content": "작업 목적\n원본 CHANGELOG의 「탭을 옮기면 맨 위부터」 항목을 옮겼음. 이 기록은 v0.7.76 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"대화를 제외한 탭은 탭 이동한 뒤에는 맨 위가 보여야\": 에이전트·업무·프로젝트·스킬·설정 탭으로 옮기면 화면 맨 위부터 보인다(이전 탭에서 내린 만큼 내려가 있던 것). 대화 탭은 그대로. 업무 카드·프로젝트 순서처럼 특정 곳으로 가는 이동은 그곳으로 내려 준다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "8066333a334725d89b55ad3a6f5caa03150b7710a17baa8f1ad10e49cf81efa5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L348-L351"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-077",
+        "date": "2026-11-18",
+        "title": "에이전트 탭과 오늘 사용량의 Gemini 숫자 맞춤",
+        "version": "0.7.77",
+        "content": "작업 목적\n원본 CHANGELOG의 「에이전트 탭과 오늘 사용량의 Gemini 숫자 맞춤」 항목을 옮겼음. 이 기록은 v0.7.77 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"에이전트 탭 토큰이랑 오늘 사용량의 토큰이 안 맞아\": 에이전트 탭 Studio A·B는 Gemini 질문·이미지만 세고(웹 조사 빠짐) 두 키를 나누지 않아 둘 다 같은 숫자였고 토큰도 없었다. 오늘 사용량은 웹 조사까지 모두 더했다(운영 오늘: 질문 1회 + 웹 조사 4회 = 5회·36.9k 토큰인데 에이전트 탭은 '질문 1·이미지 0').\n- 이제 두 화면이 같은 계산(geminiToday)을 쓴다. Studio A = 1번 키, B = 2번 키의 '횟수·토큰'(웹 조사 포함), 오늘 사용량 Gemini는 합계 옆에 (A n회·B n회). A + B = 합계.\n- shortcut: 키 번호가 없는 예전 기록(key_slot 없음)은 합계에만 들어간다, 그런 기록이 오늘 생기면 A·B 어디에 넣을지 정한다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "8f1872c405e77ca5b57f261192be9b9ea2c9fad836d3c833a21cd78cdfd05d03",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L342-L347"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-078",
+        "date": "2026-11-18",
+        "title": "맨 위에서 사무실이 머리와 같이 움직이기",
+        "version": "0.7.78",
+        "content": "작업 목적\n원본 CHANGELOG의 「맨 위에서 사무실이 머리와 같이 움직이기」 항목을 옮겼음. 이 기록은 v0.7.78 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"스크롤 맨 위로 갈 때 사무실도 올라가\"(아이폰 스킬 탭 스크린샷: 머리 오른쪽 사무실이 끝만 보임): 업무·프로젝트·스킬·설정 탭에서 사무실은 늘 화면에 고정돼 있었는데, 맨 위의 큰 머리는 페이지와 함께 움직여 아이폰의 튕기는 스크롤에서 둘이 따로 놀았다.\n- 이제 큰 머리가 보이는 맨 위에서는 사무실을 페이지에 붙여 머리와 같이 움직이고, 얇은 머리가 나오면 그 오른쪽에 고정한다(자리 계산은 같은 값). 누르면 펴지는 것·누르고 보기는 그대로.\n- shortcut: Chromium(안전 영역 59px 흉내)에서는 고치기 전에도 자리가 맞아 아이폰 Safari 동작은 소유자 확인이 필요하다, 그래도 같으면 화면 녹화를 받아 다시 본다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5f3e9b60c79d63975f38435a9d67d820eb4a5e688f24ae6f217479ef263c41b5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L336-L341"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-079",
+        "date": "2026-11-18",
+        "title": "에이전트 줄 칩의 Tavily·Firecrawl 남은 크레딧도 실제 값",
+        "version": "0.7.79",
+        "content": "작업 목적\n원본 CHANGELOG의 「에이전트 줄 칩의 Tavily·Firecrawl 남은 크레딧도 실제 값」 항목을 옮겼음. 이 기록은 v0.7.79 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"키랑 사용량 계산은 화면상 각각 모두 연결되어 있지?\": 화면을 대조해 보니 Gemini는 v0.7.77로 맞았지만, 에이전트 탭 줄 칩의 Tavily·Firecrawl '남은 약 …'만 앱이 센 추정을 썼다(오늘 사용량·펼친 칸은 서비스가 알려 준 실제 값 먼저). 줄 칩도 같은 순서(실제 값 → 없으면 추정)로 맞췄다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "e01a91070920e378fdc85f124f8dc13edfc9f3b3000f30854546e8340ac4e21a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L332-L335"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-080",
+        "date": "2026-11-18",
+        "title": "Gemini 하루 상한을 키마다 따로",
+        "version": "0.7.80",
+        "content": "작업 목적\n원본 CHANGELOG의 「Gemini 하루 상한을 키마다 따로」 항목을 옮겼음. 이 기록은 v0.7.80 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"제미나이 계산은 키마다 나눠\"(키 A·B는 서로 다른 계정): 서버의 하루 상한(질문 40회·이미지 분석 20회)을 두 키 합계가 아니라 키마다 센다. 다 쓴 키는 건너뛰고 다른 키가 답하며, 두 키 모두 다 썼을 때만 막는다(ask-gemini·analyze-image). 웹 조사는 전처럼 상한 없음.\n- 에이전트 탭 Studio A·B 설명도 '질문 n/40·이미지 n/20(키마다)'로, '오늘 소진'은 그 키만 기준.\n- 운영 반영에는 함수 배포(ask-gemini, analyze-image)가 필요하다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "2dd8fde4eae97a1fb5f93ba179db8d96039900f1fd54ff2e10828bcf101b398f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L326-L331"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-081",
+        "date": "2026-11-18",
+        "title": "다른 Gemini 업무 상한도 키마다 따로",
+        "version": "0.7.81",
+        "content": "작업 목적\n원본 CHANGELOG의 「다른 Gemini 업무 상한도 키마다 따로」 항목을 옮겼음. 이 기록은 v0.7.81 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"하고 배포\"(v0.7.80에 이어): 기획서 초안(draft-spec)·디자인 기준(design-standard)·시안 그리기(draw-design, 한 번에 키마다 2회)·결과 채점(review-result, A 채점 = A 키, B 채점 = B 키)의 하루 상한도 키마다 센다. 다 쓴 키는 건너뛰고, 서로 교차하는 일(채점 A·B, 시안 A·B)은 전처럼 다른 키가 대신하지 않는다.\n- 개발 계획(draft-plan)은 DB 예약 함수가 키를 정하기 전에 합계로 세므로 근무 중인 키 수만큼 상한을 곱했다. shortcut: 합계 상한(예약 함수 안 상한 20 그대로), 키마다 정확히 세야 하면 예약 함수에 키 번호를 받는 마이그레이션.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "32d6bb7c0e59d70bc3646d4a5a5aae5371563c5f333d19fc36d69c8cb244bc9c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L321-L325"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-082",
+        "date": "2026-11-18",
+        "title": "성공한 Tavily 검색이 '결과 없음'으로 기록되던 것·상단 사용량 정리",
+        "version": "0.7.82",
+        "content": "작업 목적\n원본 CHANGELOG의 「성공한 Tavily 검색이 '결과 없음'으로 기록되던 것·상단 사용량 정리」 항목을 옮겼음. 이 기록은 v0.7.82 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"앱 켤 때 위치 받아오고 firecrawl 일 한 거 아냐? 확인해서 맞춰\": 위치(동네 이름)는 Nominatim·Photon만 쓰고 Firecrawl과 상관없다. 오늘 Firecrawl 10건은 웹 조사 질문 5번(본문 읽기 2개씩)이다. 대신 기록 버그를 찾았다: 웹 조사 기록이 성공한 검색을 `t === hit`로 골랐는데, 본문을 붙인 새 객체가 돌아와 늘 거짓이라 성공한 Tavily(결과 5개)가 모두 '결과 없음'(실패)으로 남아 Tavily 사용량 추정이 0이었다. 엔진 이름으로 비교(isHit)하고 시험을 붙였다. 운영의 잘못 기록된 6건은 성공으로 바로잡았다.\n- 소유자 \"상단 사용량? 없어졌는데 아직 있음?\": 휴대폰은 CSS로 숨겨만 두었고 PC 폭 큰 머리에는 남아 있었다. 큰 머리의 사용량 줄, 얇은 머리 '사용량 보기' 버튼·펼침을 코드에서 뺐다. 오늘 사용량은 설정 탭에만.\n- 소유자 \"제미나이 토큰은 ㄴㄴ 스튜디오만 냅둬\": 오늘 사용량에서 Gemini 줄을 뺐다. Gemini 횟수·토큰은 에이전트 탭 Studio A·B에만.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "08c638d0b168072691ba4370358094310c7fc14cbf31d1660b265384f07dfe47",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L315-L320"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-083",
+        "date": "2026-11-18",
+        "title": "오늘 사용량의 Studio A·B에 Gemini 사용량",
+        "version": "0.7.83",
+        "content": "작업 목적\n원본 CHANGELOG의 「오늘 사용량의 Studio A·B에 Gemini 사용량」 항목을 옮겼음. 이 기록은 v0.7.83 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"제미나이는 없애고 스튜디오로 전부 대체\": 오늘 사용량의 Studio A·B 줄이 예전 수동 인계 횟수(/5, 늘 0)를 보였다. 이제 그 키의 Gemini 횟수·토큰(에이전트 탭과 같은 값, 막대는 질문 n/40)을 보인다. 'Gemini' 줄은 없다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "d7670d7d1f9ab0d700187fcfe19e529b604972db437549c75a9c27fb92190dfd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L311-L314"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-084",
+        "date": "2026-11-18",
+        "title": "사용량 한 장·통계 보기",
+        "version": "0.7.84",
+        "content": "작업 목적\n원본 CHANGELOG의 「사용량 한 장·통계 보기」 항목을 옮겼음. 이 기록은 v0.7.84 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"같은 기준의 사용량, 무슨 일 했는지 설명, 일간·주간·월간 토글, 통계 보기, 골라 본 달·주, 0회여도 토큰 수\": 설정 탭 '오늘 사용량'을 '사용량' 한 장으로 바꿨다. 일간·주간·월간을 고르면 AI마다 '횟수 · 토큰(검색은 크레딧)'이 나오고, 누르면 한 일(Studio = 일 종류별, Claude·Codex = 업무별, 검색 = 검색·본문)이 펼쳐진다. 0회여도 '0 토큰'.\n- 토큰 출처: Studio = Google이 답마다 알려 준 값, Claude = 세션이 결과 요약 끝에 적은 '쓴 토큰: n'(Claude Code 세션 기록에서 센 값, 지시서에 세는 명령 추가), 없거나 Codex = 지시서·결과 글자 수 추정('약'). 횟수는 앱 기록.\n- '통계 보기'(팝업): 주·월을 고르고 ◀ ▶로 지난 주·달을 본다. 횟수·토큰 토글, 합계·가장 많이 쓴 AI·가장 바빴던 날, 날짜별 쌓은 막대(누르면 그날 숫자), Studio 일 종류별, Claude·Codex 프로젝트별, 표로 보기.\n- 에이전트 탭은 그대로, 칩 숫자만 설정 사용량과 같은 값(같은 기간).\n- 같이 고침: Studio '질문' 숫자에 기획서·채점·위키가 섞이던 것(질문만), 위키 정리(wiki-update)가 토큰을 남기지 않던 것.\n- Firecrawl 숫자 확인: 서비스는 0 사용, 앱 기록은 10건. 사용량 응답의 숫자 칸을 서버 로그에 남겨 직접 견준다. 펼친 칸에 '서비스 n · 앱 기록 n'을 같이 보인다.\n- shortcut: Claude 토큰은 다음 업무부터 쌓인다(루틴 세션 기록 경로가 다르면 빈 줄 → 추정), 실제 업무로 확인 필요. Codex는 작업별 토큰을 주는 곳이 없어 추정만.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "286c242e30c13c7341f6dd2841584b822c89ec3598f6554f1e2f7416b333f437",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L301-L310"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-085",
+        "date": "2026-11-18",
+        "title": "통계 기간을 캘린더로",
+        "version": "0.7.85",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계 기간을 캘린더로」 항목을 옮겼음. 이 기록은 v0.7.85 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"통계 보기는 검색 기간을 캘린더로 검색할 수 있는 게 맞지\": 통계 보기의 주·월 옆에 '직접'을 두고 시작일·끝일을 캘린더(휴대폰 기본 달력)로 고른다. 끝일은 오늘까지, 거꾸로 고르면 바꾸고, 최대 366일. 달이 걸치면 아래 날짜를 '월/일'로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5d2714596f254a2330d1079e1d0440e372d16692b63a8e2d5552a8275ba63419",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L297-L300"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-086",
+        "date": "2026-11-18",
+        "title": "사용량 묶음 검토 후 손질",
+        "version": "0.7.86",
+        "content": "작업 목적\n원본 CHANGELOG의 「사용량 묶음 검토 후 손질」 항목을 옮겼음. 이 기록은 v0.7.86 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"관련사항 묶어서 검토\": v0.7.77~85(토큰 맞추기·키별 상한·Tavily 기록·사용량 한 장·통계·캘린더)를 함께 보고 고쳤다.\n- 에이전트 탭 펼친 칸의 '오늘 한도' 옆에 사용량 기간 숫자(주간·월간이어도)가 붙던 것: 펼친 칸은 원래 오늘 한도 글, 칩만 사용량 숫자.\n- 위키 정리(wiki-update) 하루 상한만 두 키 합계로 남아 있던 것: 다른 Gemini 일처럼 키마다(다 쓴 키는 건너뜀).\n- 통계·사용량에서 기간을 바꾸면 새 기록이 오기 전까지 이전 기간 숫자가 새 기간 이름으로 보이던 것: 받은 기록에 기간 표시를 붙여 맞을 때만 쓴다.\n- 날짜별 통계를 기록을 날짜별로 먼저 나눈 뒤 세게 바꿨다(캘린더로 1년을 골라도 가볍게).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "bfe66ad6c757478b4d5561d51c6ab54476f047763f54f0990ed393c9a67946a7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L289-L296"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-087",
+        "date": "2026-11-18",
+        "title": "막힌 이유를 키마다·Claude 토큰은 하위 작업까지",
+        "version": "0.7.87",
+        "content": "작업 목적\n원본 CHANGELOG의 「막힌 이유를 키마다·Claude 토큰은 하위 작업까지」 항목을 옮겼음. 이 기록은 v0.7.87 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"1 3 ㄱ, 휴가는 상한 다 쓰거나 API 상태 보고 내가 움직이는 것\": Studio 두 키가 모두 못 쓸 때 \"모두 휴가\" 대신 키마다 이유를 알린다(예: \"Studio A: 오늘 상한 다 씀 · Studio B: 휴가\"). 모두 휴가·키 없음이면 휴가 안내(503), 상한이 섞이면 429. ask-gemini·analyze-image·draft-spec·design-standard·draw-design에 같은 복사본(keyBlock.ts, 같은지 시험). review-result는 이미 A·B 따로 이유를 보인다.\n- Claude 쓴 토큰: 가장 최근 기록 파일 하나만 세던 것을 하위 작업 기록까지 모든 기록 파일을 더하게(같은 메시지는 한 번). 클라우드 루틴은 업무마다 새 컴퓨터라 그 안 기록이 모두 이 업무 것이다.\n- 남김: 개발 계획(draft-plan)은 두 키 합계 상한(키마다 정확히 하려면 DB 예약 함수 마이그레이션). Gemini 개발 계획은 이번 달 0번.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "17cac820e0e924a4e3d995d1de65841323182dc5793bc55129e03b3c23412e81",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L283-L288"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-088",
+        "date": "2026-11-18",
+        "title": "검색 크레딧을 대시보드와 맞춤",
+        "version": "0.7.88",
+        "content": "작업 목적\n원본 CHANGELOG의 「검색 크레딧을 대시보드와 맞춤」 항목을 옮겼음. 이 기록은 v0.7.88 소스 반영 기준임.\n\n주요 변경\n- 소유자 대시보드 확인: Firecrawl 7일 16 크레딧(사용량 API는 0, 앱은 성공 10건), Tavily 9/1,000(사용량 API와 같음).\n- 앱 기록은 성공만 셌다: Firecrawl 본문 읽기 12번 중 2번이 상대 사이트 거절(403)·시간 초과(408)였는데 크레딧은 빠진다. 이제 서비스에 닿은 요청은 실패도 센다(401 키 오류·402 크레딧 없음·429 횟수 제한·접속 실패는 뺌). 나머지 차이(약 4)는 같은 Firecrawl 계정을 쓰는 다른 도구(이 Claude 세션의 Firecrawl 검색 2 등)로 보인다.\n- Firecrawl 사용량 API가 0을 답해 믿을 수 없어, 서비스 숫자가 앱 기록보다 적으면 앱 기록을 쓴다(에이전트 칩·남은 크레딧). 사용량 펼친 칸에는 '서비스 n · 앱 기록 n'을 같이 보인다. Tavily는 서비스 숫자가 맞아 그대로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6f3e24cf4909510a6f2556e6c8f12691d9bafa4746660a61092160ab85b034b1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L277-L282"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-089",
+        "date": "2026-11-18",
+        "title": "대화에 들어오면 큰 사무실·Firecrawl 보너스 크레딧",
+        "version": "0.7.89",
+        "content": "작업 목적\n원본 CHANGELOG의 「대화에 들어오면 큰 사무실·Firecrawl 보너스 크레딧」 항목을 옮겼음. 이 기록은 v0.7.89 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"다른 탭에서 대화로 넘어오거나 처음 켜질 때 사무실이 작은데, 기본 화면은 대화의 큰 사무실, 채팅은 맨 아래\": 대화를 맨 아래로 내리면 사무실이 접혀 머리 오른쪽에 작게 붙었다. 이제 대화에 들어올 때(처음 켤 때·다른 탭에서 올 때) 사무실을 큰 크기로 얇은 머리 아래에 고정하고 채팅은 맨 아래를 보인다. 손으로 스크롤(터치·휠·키)하면 고정이 풀려 원래처럼 내리면 작아진다(자리는 그대로라 글이 튀지 않음). 휴대폰 폭(세로 620px 이상)에서만.\n- Firecrawl 사용량 API가 0을 답한 원인: 계정에 보너스 크레딧이 있어 남은 크레딧(1,009)이 요금제(1,000)보다 커서 '요금제 − 남은 것'이 음수 → 0. 이제 남은 크레딧은 서비스 값(보너스 포함)을 그대로, 쓴 양은 앱 기록으로 보인다(\"남은 1,009(보너스 포함, 요금제 1,000) · 사용 12\").",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "64b1287e6fcf89bc729bfdf06369a02cffa8dbd3a2f5bcc19b84596361950b68",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L272-L276"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-090",
+        "date": "2026-11-18",
+        "title": "통계 보기 다듬기",
+        "version": "0.7.90",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계 보기 다듬기」 항목을 옮겼음. 이 기록은 v0.7.90 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"통계 실제 내역 맞아?\": 운영 DB와 견줘 확인(11월 합계 157 = Claude 21 + Codex 20 + Studio A 85 + Studio B 13 + Tavily 6 + Firecrawl 12, 11/10 = 36, 일 종류별 질문 41·기획서 26·채점 16·웹 조사 8·위키 6·이미지 1 모두 같음).\n- \"무슨 일에 썼나는 모든 에이전트\": Studio만이던 것을 6 에이전트 모두 칸으로. Claude·Codex는 업무 종류(개발·UI·디자인…), Studio는 일 종류, 검색은 검색·본문 읽기. 줄마다 횟수·토큰(검색은 크레딧).\n- \"날짜별 횟수·토큰 다 표시\": 막대를 누르면 그날 AI마다 '횟수 · 토큰'(검색은 크레딧), 날짜별 표도 둘 다. 막대는 오늘까지만.\n- \"어느 프로젝트에 썼나는 내 프로젝트 리스트, 생성·삭제와 연동\": 내 프로젝트 목록 그대로(0회 포함, 목록 순서), 지운 프로젝트·업무는 맨 아래 한 줄. Claude·Codex 횟수와 토큰.\n- \"아래 넘어가는 건 스크롤, 여백이 너무 없음\": 넓은 팝업이 안쪽 여백 0·넘침 숨김이라 잘렸다. 통계 칸에 여백(16~20px)과 세로 스크롤.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ca6362cb10fbebf4405a3680c3a959f3484d26f4ff6c2c8929d2a3d36ae99ded",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L264-L271"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-091",
+        "date": "2026-11-18",
+        "title": "통계 '무슨 일에 썼나' 원래 모양·날짜별 표는 횟수만",
+        "version": "0.7.91",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계 '무슨 일에 썼나' 원래 모양·날짜별 표는 횟수만」 항목을 옮겼음. 이 기록은 v0.7.91 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"무슨 일에 썼나 디자인 원래 것이 좋음\": 에이전트마다 칸으로 나눴던 것을 원래처럼 일 종류마다 막대 한 줄(에이전트는 색으로 쌓음)로 되돌리고, 여섯 에이전트가 모두 들어가게 했다. 횟수·토큰 토글을 따른다.\n- \"맨 아래 날짜별로 토큰은 보여줄 필요 없어\": 날짜별 표는 횟수만. 막대를 누르면 나오는 그날 숫자(횟수·토큰)는 그대로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "2b4dd9268715db39bfa7923fc2d11c168d59290c8531c87f48e6572acd03ccee",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L259-L263"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-092",
+        "date": "2026-11-18",
+        "title": "'무슨 일에 썼나' 업무별·에이전트별 토글",
+        "version": "0.7.92",
+        "content": "작업 목적\n원본 CHANGELOG의 「'무슨 일에 썼나' 업무별·에이전트별 토글」 항목을 옮겼음. 이 기록은 v0.7.92 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"무슨 일에 썼나는 토글로 에이전트별 보기·업무별 보기 두 가지로\": 업무별 = 일 종류마다 막대 한 줄(에이전트 색으로 쌓음, 지금 모양), 에이전트별 = 에이전트마다 막대 한 줄(그 색)과 아래 한 일 종류 짧게(예: 질문 40 · 기획서 초안 23). 횟수·토큰 토글을 따른다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "e51ef2d05820f3057391fbc2023a628aff259e45355d2685b037827c0d2a4072",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L255-L258"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-093",
+        "date": "2026-11-18",
+        "title": "통계에 GitHub Actions·프로젝트 많이 쓴 순서·흔들림 없는 배치",
+        "version": "0.7.93",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계에 GitHub Actions·프로젝트 많이 쓴 순서·흔들림 없는 배치」 항목을 옮겼음. 이 기록은 v0.7.93 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"통계에 깃허브 액션 추가\": 새 서버 함수 actions-usage가 고른 기간의 Actions 실행을 미노피아·스킬·노트·프로젝트 저장소마다 GitHub에서 읽는다(서버 토큰 GITHUB_REPO_TOKEN, MinLab 제외, 모델 호출 0). 사용량·통계에 'GitHub Actions' 줄(횟수 · 분), 펼치면 워크플로별. 공개 저장소는 GitHub가 무료·무제한이라, 한도(한 달 2,000분)에 드는 비공개 저장소 분을 따로 적는다(작업마다 분 단위로 올려 셈). 기간마다 10분 동안 다시 읽지 않는다(GitHub API 아끼기).\n- \"어느 프로젝트에 썼나는 많이 쓴 순서가 기본, 아래로는 목록 순서\": Claude·Codex·Actions 횟수 합이 큰 순서, 같으면(0회 포함) 내 프로젝트 목록 순서. 프로젝트 저장소의 Actions 실행도 같이.\n- \"통계에 처음 들어갈 땐 주간·횟수\": 기본 주간·횟수.\n- \"토글 바꿀 때 위아래가 흔들려\": 조작 줄 높이 고정(주·월·직접이 바뀌어도 같은 높이), 범례는 늘 같은 개수(토큰 보기에서 빠지는 것은 흐리게), 무슨 일에 썼나 줄은 횟수 기준으로 고정(값만 바뀜), 그날 숫자는 막대 위에 겹쳐 띄움. 주·직접·월·횟수·토큰을 바꿔도 각 칸 위치가 같다(400·1400px 확인).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "4fbb9e66a396c25a31d542e19f94a6a73b43ffef27770ce9f273e0146e6f6909",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L248-L254"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-094",
+        "date": "2026-11-18",
+        "title": "GitHub Actions를 못 읽은 저장소 안내",
+        "version": "0.7.94",
+        "content": "작업 목적\n원본 CHANGELOG의 「GitHub Actions를 못 읽은 저장소 안내」 항목을 옮겼음. 이 기록은 v0.7.94 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"권한 같은 게 필요할 때 어떻게 처리해? → 고치고 배포\": actions-usage가 권한이 없거나 토큰에 없는 저장소를 조용히 빼고 로그에만 남기던 것을, 저장소 이름과 이유(403·404 = 토큰에 이 저장소의 Actions: Read 권한 없음, 401 = 토큰 만료·틀림)로 돌려준다. 사용량의 GitHub Actions 펼친 칸과 통계 위쪽에 노란 안내로 보인다. 다른 기능처럼 고칠 곳(GitHub 토큰 설정에서 저장소·권한 추가)을 쉬운 말로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "2979477aeaae4b0adccddddf6d5a586d9ae7ed9d7b147b13dc9527070d1fb77c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L244-L247"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-095",
+        "date": "2026-11-18",
+        "title": "통계 기간 전체·'무슨 일에 썼나' 7갈래·자세히",
+        "version": "0.7.95",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계 기간 전체·'무슨 일에 썼나' 7갈래·자세히」 항목을 옮겼음. 이 기록은 v0.7.95 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"주간·월간은 각 1주·1달이 전부 보이게\": 날짜별 막대를 오늘까지만 그리던 것(v0.7.90)을 되돌려 그 주(월~일)·그 달(1일~말일) 전체를 그린다(오늘 뒤는 빈 막대).\n- \"업무별 보기 묶어주고 설명은 따로 자세히 버튼 안에\": 일 종류·업무 종류·워크플로 이름이 모두 따로 줄이던 것을 7개 큰 갈래(대화·질문, 웹 조사, 기획·디자인, 개발, 검토·채점, 검사·배포, 정리·기타)로 묶었다(groupOf). '자세히'를 누르면 갈래마다 세부(예: 질문(Studio A) 40 · 이미지 분석(Studio A) 1)가 펼쳐진다. 에이전트별 보기의 아래 글도 갈래 이름으로, 자세히면 세부로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ada9cb1952eafd737bf183dd2de51cb6e22334235c8970068c80bf7546cca39b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L239-L243"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-18-minoffia-release-000-007-096",
+        "date": "2026-11-18",
+        "title": "통계 조작 줄이 칸을 넘던 것",
+        "version": "0.7.96",
+        "content": "작업 목적\n원본 CHANGELOG의 「통계 조작 줄이 칸을 넘던 것」 항목을 옮겼음. 이 기록은 v0.7.96 소스 반영 기준임.\n\n주요 변경\n- 소유자 아이폰 화면 \"칸 안 넘게 잘 맞추고\": '직접'에서 날짜 칸이 [주·월·직접]을 덮고, 주간 기간 글씨가 두 줄로 넘었다. 윗줄 [주·월·직접] … [횟수·토큰], 아랫줄은 가로 전체에 ◀ 기간 ▶ 또는 날짜 두 칸(반씩, 아이폰 날짜 칸이 제 너비를 고집하지 않게)으로 바꾸고, 주간은 '11/16(월) ~ 11/22(일)'로 짧게. 줄 높이는 고정(토글을 바꿔도 아래가 흔들리지 않게).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "48583f96bd46154e0889652d64f8f524291460e780616d4f6118066923eed1c1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L235-L238"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
         }
       }
     },
@@ -6497,6 +8197,506 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-11-17T13:10:32+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-048",
+        "date": "2026-11-17",
+        "title": "화면·게임·보안 스킬 추천",
+        "version": "0.7.48",
+        "content": "작업 목적\n원본 CHANGELOG의 「화면·게임·보안 스킬 추천」 항목을 옮겼음. 이 기록은 v0.7.48 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"UI 관련은 다 넣는 게 나을지도, AI 느낌 나는 UI는 싫어\": 스킬 원본에 6개(minoffia-skills#14) — AI 티 안 나는 새 화면(hallmark)·화면 손맛 다듬기(emil-design-eng)·웹 화면 규칙 점검(web-design-guidelines, 규칙 고정본)·깊은 보안 감사(security-audit, 요청할 때만)·게임 밸런스 확인(game-balance)·게임 플레이 기록 정리(game-playtest).\n- 화면 스킬 3개는 프로젝트 12곳에, 게임 2개는 MinSnakey·2048에 넣었다(새 프로젝트에도 화면 3개는 기본으로).\n- 개발 스킬 추천: 새 화면·랜딩 → hallmark, 애니메이션·움직임 → emil-design-eng, 접근성·화면 검토 → web-design-guidelines, 밸런스·난이도 → game-balance, 플레이 테스트·소감 → game-playtest, \"보안 감사·침투 시험\"이라고 할 때만 security-audit. 구체적인 것을 일반 화면 추천보다 먼저 둔다(4개 제한 때문).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "8a42ae57e072f1a439874760bac2221733e10eef4f7e19612c682c52262585c9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L492-L497"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-049",
+        "date": "2026-11-17",
+        "title": "한국어 윤문·디자인 참고 스킬",
+        "version": "0.7.49",
+        "content": "작업 목적\n원본 CHANGELOG의 「한국어 윤문·디자인 참고 스킬」 항목을 옮겼음. 이 기록은 v0.7.49 소스 반영 기준임.\n\n주요 변경\n- 스킬 원본에 2개(minoffia-skills#15): 한국어 AI 티 없애기(humanize-korean, epoko77-ai/im-not-ai MIT, 번역투·기계적 나열 등 패턴과 바뀐 비율 검증 스크립트), 유명 서비스 디자인 참고(design-reference, VoltAgent/awesome-design-md MIT, DESIGN.md 84개 고정본, 구조만 참고하고 대표 색·로고·이름 흉내 금지). 프로젝트 12곳에 넣었다.\n- 개발 스킬 추천: 윤문·번역투·README·포트폴리오·안내문 → humanize-korean, \"○○ 느낌으로 디자인\"·디자인 기준 → design-reference.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "3458db5ff641c4d22ad512b68eaefe565d8830c782e6a62db3c698666fe56d94",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L487-L491"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-050",
+        "date": "2026-11-17",
+        "title": "디자인 기준 '참고할 서비스 고르기'",
+        "version": "0.7.50",
+        "content": "작업 목적\n원본 CHANGELOG의 「디자인 기준 '참고할 서비스 고르기'」 항목을 옮겼음. 이 기록은 v0.7.50 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Awesome Design.md를 참고해서 쓸 수 있게, 고르기 버튼을 만들고 연결\": 프로젝트 → 디자인에 [참고할 서비스 고르기]. 83개 서비스(분류 9개·찾기)에서 3개까지 고르면 디자인 기준 초안을 쓰는 Gemini에 그 규칙을 \"구조만 참고\"로 넘긴다.\n- 서버(design-standard): 고른 서비스 파일을 스킬 원본(minoffia-skills design-reference, 고정본)에서 읽는다. 흉내 금지 규칙(대표 색·로고·이름 금지, 저장소 값 먼저, 빈 칸만 \"(제안)\", 한글 글꼴, 대비 4.5:1, 맨 위 \"참고:\" 한 줄)을 지시문에 더한다. 스타일 파일이 없는 새 저장소도 참고 서비스로 초안을 쓸 수 있다.\n- 체험(데모): 저장소 없는 예시 프로젝트에서도 디자인 칸이 보이고, AI 없이 예시 초안을 쓴다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "8c5ef0e7c2dc37d0c7d27eb42b71f8d58a1a7f7b9ea7fbcb7a497b496e687663",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L481-L486"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-051",
+        "date": "2026-11-17",
+        "title": "웹 조사: Exa → Tavily·Firecrawl",
+        "version": "0.7.51",
+        "content": "작업 목적\n원본 CHANGELOG의 「웹 조사: Exa → Tavily·Firecrawl」 항목을 옮겼음. 이 기록은 v0.7.51 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Exa는 카드 등록이 필요해 제외, Tavily·Firecrawl 둘 다 쓸 것\"(키 TAVILY_API_KEY·FIRECRAWL_API_KEY는 소유자가 서버에 넣음): 대화의 웹 조사가 Tavily로 먼저 찾고, 실패·무료 사용량 끝·결과 없음이면 Firecrawl로 찾는다. 둘 다 기본 검색·결과 5개·페이지 원문 안 받음(크레딧 아낌). 실패한 시도는 사용 기록(ai_calls)에 남는다.\n- 화면: 답 위에 \"Tavily 검색 + Gemini\"처럼 실제로 찾은 엔진을 보여 준다. 웹 검색 담당 이름 Exa → Tavily(@Tavily·@웹검색, 예전 @Exa도 받음), 사무실 지도·휴가 안내·사용량 설명도 바꿈. 내부 id는 기록 호환으로 'exa' 그대로.\n- Exa 코드(exa.ts)는 지웠다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "2e73bd9af8b942a4f1fa56e2e460e637dcf52f72f8decb0cb4866750c3c1b2ec",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L475-L480"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-052",
+        "date": "2026-11-17",
+        "title": "웹 조사 3단계·@Exa 삭제",
+        "version": "0.7.52",
+        "content": "작업 목적\n원본 CHANGELOG의 「웹 조사 3단계·@Exa 삭제」 항목을 옮겼음. 이 기록은 v0.7.52 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"1단계 Tavily로 탐색, 2단계 Firecrawl로 상위 2~3개 본문, 3단계 Gemini로 종합 / 본문 2개, 하루 상한 없애기\": ① Tavily로 찾기(안 되면 Firecrawl 검색) ② 규칙으로 알짜 2개(관련도 점수 순, 같은 사이트 하나, 영상·SNS·PDF 빼기)를 Firecrawl로 본문 전체(광고·틀 빼고 마크다운, 8,000자까지, 동시에, 15초) ③ Gemini가 본문 우선으로 종합·출처 번호. 본문을 못 읽으면 요약만으로 정리.\n- 답 위 표시: \"Tavily 검색 + 본문 2개 + Gemini\" / \"… + 요약만 + Gemini\".\n- 웹 조사 하루 상한 없앰(무료 크레딧이 끝나면 각 서비스가 막고 요약만·검색 없이로 내려감).\n- @Exa·@엑사 삭제(@Tavily·@웹검색만). 내부 이름 exa → search, 휴가 값도 옮김(마이그레이션 0064).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6b428d76c1f713ed070d72d9bac6226b5c1d1dc513d3528d692ea4d914f622d2",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L468-L474"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-053",
+        "date": "2026-11-17",
+        "title": "@Firecrawl·Firecrawl 캐릭터·검색 크레딧",
+        "version": "0.7.53",
+        "content": "작업 목적\n원본 CHANGELOG의 「@Firecrawl·Firecrawl 캐릭터·검색 크레딧」 항목을 옮겼음. 이 기록은 v0.7.53 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"@Firecrawl도 만들어야지 / 캐릭터도 배정 / 사용량 대시보드 연결\": @Firecrawl(@파이어크롤)이면 Firecrawl로 먼저 찾고 본문 2개를 읽어 정리. Firecrawl을 따로 에이전트로(리서치실 두 번째 자리, 주황 도트 캐릭터, '본문 읽기'), 휴가도 따로: Tavily만 휴가면 Firecrawl이 대신 찾고, Firecrawl만 휴가면 본문 없이 요약만.\n- 팀 관리 Tavily·Firecrawl 칸: \"이번 달 남은 크레딧 약 n / 1,000(추정)\"(앱이 센 것: Tavily 검색 1, Firecrawl 검색 2·본문 1), [실제 남은 크레딧 확인](서버가 각 사용량 API를 읽음, 무료 등급에서 막히면 추정만), 대시보드 링크.\n- 검색 사용 기록을 ai_calls 공급자 tavily·firecrawl로 따로 남긴다(Gemini 사용량 계산에 안 섞임). 마이그레이션 0064에 공급자 값과 firecrawl 휴가 값 추가.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "b55052e922c5bd3e1cbd53d30789a6a358a9568a32f378e3b2a48cce4a7da98f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L462-L467"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-054",
+        "date": "2026-11-17",
+        "title": "Firecrawl 캐릭터 그림",
+        "version": "0.7.54",
+        "content": "작업 목적\n원본 CHANGELOG의 「Firecrawl 캐릭터 그림」 항목을 옮겼음. 이 기록은 v0.7.54 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"현재 있는 캐릭터 중에 쓰지\": 팀 관리의 미배정 캐릭터 중 클립보드 캐릭터를 Firecrawl(본문 읽기)에 배정. 코드 도트 대신 다른 캐릭터와 같은 그림체로 보인다. 미배정은 2명(보라 후드·야간 개발).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5883678c317bf42f5f2ef27f70985c65f0918889d24fa1c52ee2aeecbc6b1a52",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L458-L461"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-055",
+        "date": "2026-11-17",
+        "title": "오늘 사용량에 Tavily·Firecrawl",
+        "version": "0.7.55",
+        "content": "작업 목적\n원본 CHANGELOG의 「오늘 사용량에 Tavily·Firecrawl」 항목을 옮겼음. 이 기록은 v0.7.55 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"대시보드 열기가 아니고 오늘 사용량에 다른 API처럼, 대시보드의 토큰을 연결\": 설정 '오늘 사용량'에 Tavily·Firecrawl 줄(오늘 횟수 · 이번 달 크레딧 사용/한도 막대). 숫자는 서버가 각 서비스 키로 사용량 API를 읽은 실제 값(켤 때·10분마다), 막혀 있으면 앱이 센 추정에 \"(추정)\". 팀 관리 칸도 같은 숫자, 대시보드 링크·확인 버튼은 뺐다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "823bee261d87413f61525125fe44bd311481d1f820d3dedeb2e3f1d72a7bf0d6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L454-L457"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-056",
+        "date": "2026-11-17",
+        "title": "Gemini 예비 모델",
+        "version": "0.7.56",
+        "content": "작업 목적\n원본 CHANGELOG의 「Gemini 예비 모델」 항목을 옮겼음. 이 기록은 v0.7.56 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"3.5 Flash Lite가 막히면 3.1 Flash Lite로, 해야지\": Gemini 무료 한도는 모델마다 따로라, 3.5 Flash Lite가 한도(429)·과부하(503)면 같은 키로 3.1 Flash Lite에 한 번 더 묻는다. 그래도 안 되면 하던 대로 다음 키로. Gemini를 부르는 서버 함수 10개 모두(질문·조사·기획 초안·기획서·견본·사진 분석·디자인 기준·시안·결과 평가·화면 평가·위키).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "274ab24155bb6cb10f3fb0367b77f22b88e5fe4c97c8319564d8c4a703a76e97",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L450-L453"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-057",
+        "date": "2026-11-17",
+        "title": "Gemini 교차 작업은 대신 채우지 않기·오늘 사용량 표시",
+        "version": "0.7.57",
+        "content": "작업 목적\n원본 CHANGELOG의 「Gemini 교차 작업은 대신 채우지 않기·오늘 사용량 표시」 항목을 옮겼음. 이 기록은 v0.7.57 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Gemini가 같은 일을 하거나 서로 교차하는 건 넘기지 않는 게 맞음\": 결과 평가의 Gemini A·B 자리와 시안(A·B가 하나씩 그려 서로 평가)은 각 Studio 키만 쓴다. 한쪽이 휴가·한도면 다른 Studio가 대신하지 않고 그 자리를 \"빠짐\"으로 남긴다(같은 키 안의 예비 모델 3.1 Flash Lite는 그대로). 질문 답처럼 혼자 하는 일은 하던 대로 다른 키로 넘긴다.\n- 함수 배포가 멈춘 문제: 배포 도구가 export 뒤 긴 따옴표 글(웹 조사 규칙)을 파일 경로로 읽다 '이름이 너무 김'으로 실패. 규칙 글을 짧은 조각으로 나누고(draft-spec 파일 요청 안내도), 같은 함정을 막는 시험을 더했다.\n- 오늘 사용량: Tavily·Firecrawl 줄을 체험에서도 보이게, 다른 줄처럼 짧게(\"약 0/1,000\", 자세한 것은 눌렀을 때 안내).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "dcb0078231487d1ececc1d59f30c0ffd7c63f577a81a003278206b800c6b086d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L444-L449"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-058",
+        "date": "2026-11-17",
+        "title": "업무 카드 넘겨주기 연출",
+        "version": "0.7.58",
+        "content": "작업 목적\n원본 CHANGELOG의 「업무 카드 넘겨주기 연출」 항목을 옮겼음. 이 기록은 v0.7.58 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"캐릭터들끼리 주고받는 연출(업무 탭) 잘 되는지\": 업무 카드의 기다림 그림(앞 작업 캐릭터 → 점선 → 기다리는 캐릭터 말풍선)이 접힌 '단계별 자세히' 안에 있어 보이지 않았다. 기다리는 작업이 있으면 카드 위에 바로 보인다.\n- 체험 업무를 작업 2개로: Codex가 W1(버튼 색)을 하는 동안 Claude W2(시험)가 \"⏳ W1 기다림\", 10초 뒤 Codex가 넘기면 Claude가 W2를 시작하고 대화창에 \"Codex가 W1를 끝내고 Claude에게 넘겼어요\". 결과 평가의 동료는 만든 AI가 아닌 쪽(Codex).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "0cf25b2c2705e4256d6f7deebcb73c14a1626ef38fb0a65bd84342b5087e41a0",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L439-L443"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-059",
+        "date": "2026-11-17",
+        "title": "막힘·대기도 업무의 방에서",
+        "version": "0.7.59",
+        "content": "작업 목적\n원본 CHANGELOG의 「막힘·대기도 업무의 방에서」 항목을 옮겼음. 이 기록은 v0.7.59 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"조사는 리서치 방 왜 안 가?\": 캐릭터가 업무 방으로 가는 건 진행 중일 때뿐이고, 막힘(!)·결과 대기·순서 대기는 자기 집 책상에서 기다렸다(Studio A의 막힌 조사가 기획실에 보임). 이제 그 업무의 방(조사 → 리서치실, 개발 → 개발실, 검수 → 터미널실)에서 기다린다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "142e1f4300974eb88e04aa13cf269a31f800ca9698a090461cda778934309dc1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L435-L438"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-060",
+        "date": "2026-11-17",
+        "title": "웹 조사 때 Tavily·Firecrawl이 리서치실로",
+        "version": "0.7.60",
+        "content": "작업 목적\n원본 CHANGELOG의 「웹 조사 때 Tavily·Firecrawl이 리서치실로」 항목을 옮겼음. 이 기록은 v0.7.60 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"Tavily·Firecrawl 조사 이런 거도 (리서치실로) 가게 해\": 대화에서 웹 조사를 묻는 동안 Tavily(찾기[…])·Firecrawl(본문[…])이 리서치실 자기 자리로 뛰어가서(검색이 몇 초라 3배 속도) 일하고, 답이 다 오면 휴게실로 돌아간다. 답을 쓰기 시작하면 Gemini에 정리[…](다른 말풍선이 없을 때). 이 기기에서 물은 조사만 보인다.\n- 체험: 웹 조사 말(찾아줘·요즘·@Tavily 등)이면 실제 검색·AI 없이 정해진 체험 답을 천천히 보여 준다(연출을 볼 수 있게).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9d010ff0857fe4f19f663bae073e7f5439fabb91718597c16f825dd51bbad387",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L430-L434"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-061",
+        "date": "2026-11-17",
+        "title": "정리하는 Gemini도 리서치실로·방별 움직임 점검",
+        "version": "0.7.61",
+        "content": "작업 목적\n원본 CHANGELOG의 「정리하는 Gemini도 리서치실로·방별 움직임 점검」 항목을 옮겼음. 이 기록은 v0.7.61 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"정리하는 것도 움직여? 각 방에 알맞게 움직이는지 확인해\": 웹 조사 답을 쓰는 동안 정리하는 Gemini(쉬고 있었다면)도 리서치실로 뛰어온다(업무 중이면 그대로). 같은 곳에 여럿이 서면 옆으로 비켜 선다(겹침 방지).\n- 점검: 캐릭터 5명 × 업무 6종 × 상태 4가지(진행·막힘·결과 대기·순서 대기) 120가지가 모두 맞는 방으로(기획·디자인·견본 → 기획실, 개발 → 개발실, 조사 → 리서치실, 검수 → 터미널실), 미니엉은 메모가 있으면 접수 데스크. 시험으로 고정.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "69150b3789ce464bffc3b4dab96e75104d43566230a4556a92e490102aa9ddac",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L425-L429"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-062",
+        "date": "2026-11-17",
+        "title": "검색 사용 기록·머리의 작은 사무실과 주고받기 줄·캐릭터 그림 정리",
+        "version": "0.7.62",
+        "content": "작업 목적\n원본 CHANGELOG의 「검색 사용 기록·머리의 작은 사무실과 주고받기 줄·캐릭터 그림 정리」 항목을 옮겼음. 이 기록은 v0.7.62 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"한도가 추적이 안 되는 듯\": 웹 조사 3번이 성공했는데 Tavily·Firecrawl 사용 기록이 0줄이었다. 여러 줄을 한 번에 넣을 때 줄마다 칸 구성이 달라(성공 줄엔 오류 칸 없음) NOT NULL 칸에서 통째로 실패했다. 모든 줄을 같은 칸으로 맞추고, 실패하면 서버 기록에 남긴다.\n- 소유자 \"대화창이 커지게 볼 때 사무실이 오른쪽 위 헤더에 맞춰 조그맣게, 그 왼쪽엔 AI가 주고받는 애니메이션\": 휴대폰에서 대화를 끝까지 내리면 사라지던 사무실이 얇은 머리 오른쪽에 작게 붙는다(누르면 크게). 그 왼쪽에 지금 주고받는 장면(웹 조사: Tavily → Firecrawl → Gemini, 업무: 앞 작업 AI → 기다리는 AI)을 얼굴과 지나가는 점으로. 없으면 안 보인다. 접힌 동안 사용량·밝기 버튼은 잠깐 숨김(설정 탭에 있음).\n- 소유자 \"캐릭터 흰색 테두리, 돋보기 흰 배경\": 모든 캐릭터의 옅은 반투명 테두리를 지우고, Studio A·B 돋보기 렌즈 안을 반투명 유리로.\n- 소유자 \"대화에서 어떤 캐릭터가 작업 중인지 … 표시가 안 맞아\": 답을 기다리는 말풍선 얼굴이 늘 Gemini A였다. 웹 조사면 Tavily(@Firecrawl이면 Firecrawl), @StudioB면 Studio B, 답을 쓰기 시작하면 정리하는 Gemini로 바뀐다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "51646bf8fe0748834dd177877135e8a7381b4bb347422df219ff70cf7e868de5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L418-L424"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-063",
+        "date": "2026-11-17",
+        "title": "작은 사무실 애니메이션·모든 탭·캐릭터 그림 다듬기",
+        "version": "0.7.63",
+        "content": "작업 목적\n원본 CHANGELOG의 「작은 사무실 애니메이션·모든 탭·캐릭터 그림 다듬기」 항목을 옮겼음. 이 기록은 v0.7.63 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"작은 사무실로 넘어갈 때 부드럽게 작아지며 우측 상단으로, 나올 때 반대로 / 다른 탭에서도 우측 상단 헤더에 똑같이 / …으로 띄울 때도 부드럽게\": 위치를 바꾸던 방식을 transform 애니메이션으로 바꿨다(접히기 0.32초, 펴기·띄우기도 같은 길로). 업무·프로젝트·팀·설정·스킬 탭(휴대폰)도 사무실을 숨기지 않고 머리 오른쪽에 작게 두고, 누르거나 …로 띄우면 그 자리에서 펴진다. 동작 줄이기 설정이면 움직임 없이.\n- 소유자 \"제미나이 돋보기 안쪽은 복구, 돋보기와 얼굴 사이 흰색이 문제\": 렌즈는 원래대로, 렌즈와 얼굴 사이의 흰 배경 덩어리를 지웠다.\n- 소유자 \"클로드 머리 끝이 부자연스럽게 찍혀, 이음매 더 연결\": 얼굴 높이에서 일자로 끊기던 머리를 위에서 아래까지 바깥선이 비스듬히 이어지게 다듬고 이음매 줄 색을 섞었다.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "b2b5709edfd2252705fa8bd517809e02d027970a14da76c5e85333236a58b8ac",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L412-L417"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-064",
+        "date": "2026-11-17",
+        "title": "Gemini 키 나눠 쓰기: 대화는 Studio A, 업무는 Studio B",
+        "version": "0.7.64",
+        "content": "작업 목적\n원본 CHANGELOG의 「Gemini 키 나눠 쓰기: 대화는 Studio A, 업무는 Studio B」 항목을 옮겼음. 이 기록은 v0.7.64 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"API 두 개(서로 다른 계정)니까 나눠서\": 혼자 하는 일이 모두 A 키를 먼저 써서 A만 닳았다(기획서 A 28번·B 3번). 이제 대화(질문 답·접수 판단·웹 조사 정리)는 A 먼저, 업무(기획서 초안·PM 초안·사진 분석·디자인 기준·결과 화면 평가·위키)는 B 먼저. 막히면 다른 쪽이 대신(교차 작업인 결과 평가 A·B, 시안 A·B는 그대로 각자). 계정이 달라 무료 한도가 사실상 두 배.\n- 사무실·업무 카드: Gemini 업무(기획 승인 부탁 등)는 Studio B가 말한다(B가 휴가면 A). 팀 관리 역할 설명도 대화 담당·업무 담당으로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6160c1937060d97da2ceeead80a66c586e13092d9fd9ca591f89c33178973cba",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L407-L411"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-065",
+        "date": "2026-11-17",
+        "title": "웹 조사 검색어·끊긴 답 고치기",
+        "version": "0.7.65",
+        "content": "작업 목적\n원본 CHANGELOG의 「웹 조사 검색어·끊긴 답 고치기」 항목을 옮겼음. 이 기록은 v0.7.65 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"@Tavily ai서비스 물어본거 다시 대답해봐 → 이렇게 대답하네\": 검색어에 '@Tavily'가 그대로 들어가 Tavily 자체를 찾았고, '물어본거 다시'가 가리키는 앞 질문이 검색어에 없었다. 이제 @부르기 표시는 검색어에서 빼고, '다시·아까·물어본' 같은 말이나 아주 짧은 글이면 앞 사용자 질문을 검색어 앞에 붙인다.\n- 답이 18자에서 멈춘 일: Gemini가 11토큰만 쓰고 끝냈다(글자 한도 아님). 끝난 이유(finishReason)를 기록하고, 정상 종료가 아니면 답 끝에 \"중간에 멈췄어요, 다시 물어보세요\"를 붙인다. 정리 규칙에 \"자료 문장을 그대로 옮기지 말고 자기 말로\"를 더했다(문장 베끼기 멈춤 방지).",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6fd091ab3d31841b653aad1eaa2662ae2b6c5a23e9c5ca83e68ed92c16160251",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L402-L406"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-066",
+        "date": "2026-11-17",
+        "title": "데모 체험 업무를 키 나눠 쓰기에 맞추기",
+        "version": "0.7.66",
+        "content": "작업 목적\n원본 CHANGELOG의 「데모 체험 업무를 키 나눠 쓰기에 맞추기」 항목을 옮겼음. 이 기록은 v0.7.66 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"데모의 체험 업무도 맞춰야겠지\": 체험 업무의 기획서 초안 안내와 결과 화면 평가 담당을 Studio A에서 Studio B(업무 담당 키)로 바꿨다. 시안 A·B와 3중 평가 A·B는 교차 작업이라 그대로.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ebe7d65e5219c62af99f37c7370b8fc87b616d58c1d41e8eb11e53d68e3e6e25",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L398-L401"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-11-17-minoffia-release-000-007-067",
+        "date": "2026-11-17",
+        "title": "AI 키 상태에 Tavily·Firecrawl 추가, 키가 먹히는지 확인",
+        "version": "0.7.67",
+        "content": "작업 목적\n원본 CHANGELOG의 「AI 키 상태에 Tavily·Firecrawl 추가, 키가 먹히는지 확인」 항목을 옮겼음. 이 기록은 v0.7.67 소스 반영 기준임.\n\n주요 변경\n- 소유자 \"ai 키 상태 업데이트\": 설정·팀 관리의 비밀 열쇠 목록에 Tavily(웹 검색)·Firecrawl(본문 읽기·예비 검색) 키를 넣었다. Gemini 키 A·B 이름에 맡은 일(A 대화·조사 정리, B 기획서·평가·위키)을 붙였다.\n- 들어 있는지만 보던 Gemini A·B·Tavily·Firecrawl도 한도를 쓰지 않는 주소(모델 목록·사용량 조회)로 실제로 먹히는지 본다. 401·403이면 '거절됨(키 확인)' 빨강.",
+        "reason": "",
+        "testResult": "이번 이력 정리에서는 앱·서버 테스트를 다시 실행하지 않았음. 이 버전의 운영 반영 여부는 이번 정리에서 따로 확인하지 않았음.",
+        "nextSteps": "원본 저장소의 STATUS 문서에서 남은 확인 항목을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-11-30T23:40:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c3adb13bd540a7673f6ba1b779ac38ff572de9f7b4953410cb27cb6e5637c4b6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/blob/d8f586c7c9e364857cce063fc91845fbfbbf664b/CHANGELOG.md?plain=1#L393-L397"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-11-30T23:40:00+09:00"
         }
       }
     },

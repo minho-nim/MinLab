@@ -1,0 +1,62 @@
+name: MinFolder 0.5.2 startup visual timing
+on:
+  push:
+    branches: [codex/minfolder-startup-052]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  startup:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MinFolder-Windows-installer
+          path: installer
+          run-id: 46348389663
+          github-token: ${{ github.token }}
+      - name: Install tested build and capture startup without UIAutomation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $install=Join-Path $env:RUNNER_TEMP 'MinFolder-startup-install'
+          $installer=(Get-ChildItem installer/*.exe | Select-Object -First 1).FullName
+          $setup=Start-Process $installer -ArgumentList @('/S',"/D=$install") -Wait -PassThru
+          if($setup.ExitCode -ne 0){throw "Installer exit $($setup.ExitCode)"}
+          Get-Process minfolder -ErrorAction SilentlyContinue | Stop-Process -Force
+          $exe=(Get-ChildItem $install -Recurse -Filter minfolder.exe | Select-Object -First 1).FullName
+          if(-not $exe){throw 'Installed executable missing'}
+          $out=Join-Path $env:RUNNER_TEMP 'startup-timeline'
+          New-Item -ItemType Directory -Force $out|Out-Null
+          $measure=[Diagnostics.Stopwatch]::StartNew()
+          $p=Start-Process $exe -PassThru
+          $frames=@()
+          try {
+            for($i=0;$i -lt 32;$i++){
+              $p.Refresh();if($p.HasExited){throw 'App exited during startup capture'}
+              $elapsed=$measure.Elapsed.TotalMilliseconds
+              $screen=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bitmap=[System.Drawing.Bitmap]::new($screen.Width,$screen.Height)
+              $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
+              $graphics.CopyFromScreen($screen.Location,[System.Drawing.Point]::Empty,$screen.Size)
+              $file=('{0:00}-{1:00000}ms.png' -f $i,[int]$elapsed)
+              $bitmap.Save((Join-Path $out $file));$graphics.Dispose();$bitmap.Dispose()
+              $frames+=@{file=$file;elapsedMs=$elapsed;responding=$p.Responding;hasWindow=($p.MainWindowHandle -ne 0)}
+              Start-Sleep -Milliseconds 250
+            }
+            $close=[Diagnostics.Stopwatch]::StartNew()
+            if(-not $p.CloseMainWindow()){throw 'Native close request failed'}
+            if(-not $p.WaitForExit(15000)){throw 'Process did not exit after native close'}
+            @{version='0.5.2';installerRun=46348389663;scope='Installed Windows app; desktop screenshots without UIAutomation; OS cache uncontrolled';frames=$frames;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'startup.json')
+          }finally{
+            $p.Refresh();if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MinFolder-052-startup-timeline
+          path: ${{ runner.temp }}/startup-timeline

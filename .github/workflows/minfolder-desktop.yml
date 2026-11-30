@@ -73,6 +73,17 @@ jobs:
         with:
           name: MinFolder-Windows-review
           path: ${{ runner.temp }}/minfolder-native-review
+      - name: 임시 GPU 진단 실행 및 파일 작업 검증
+        shell: pwsh
+        run: ./apps/minfolder/desktop/scripts/graphics-diagnostic-windows.ps1
+        env:
+          MINFOLDER_DIAGNOSTIC_OUTPUT: ${{ runner.temp }}/minfolder-graphics-review
+          MINFOLDER_REVIEW_OUTPUT: ${{ runner.temp }}/minfolder-graphics-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MinFolder-graphics-review
+          path: ${{ runner.temp }}/minfolder-graphics-review
       - uses: actions/upload-artifact@v4
         with:
           name: MinFolder-Windows-installer

@@ -15,7 +15,7 @@ jobs:
         with:
           name: MinFolder-Windows-installer
           path: installer
-          run-id: 46348389663
+          run-id: 46350437365
           github-token: ${{ github.token }}
       - name: Install tested build and capture startup without UIAutomation
         shell: pwsh
@@ -55,7 +55,7 @@ jobs:
             $close=[Diagnostics.Stopwatch]::StartNew()
             if(-not $p.CloseMainWindow()){throw 'Native close request failed'}
             if(-not $p.WaitForExit(15000)){throw 'Process did not exit after native close'}
-            @{version='0.5.2';attempt=$attempt;installerRun=46348389663;scope='Installed Windows app; desktop screenshots without UIAutomation; OS cache uncontrolled';frames=$frames;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'startup.json')
+            @{version='0.5.2';attempt=$attempt;installerRun=46350437365;scope='Installed Windows app; desktop screenshots without UIAutomation; OS cache uncontrolled';frames=$frames;closeExitMs=$close.Elapsed.TotalMilliseconds;exitCode=$p.ExitCode} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'startup.json')
           }finally{
             $p.Refresh();if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
           }

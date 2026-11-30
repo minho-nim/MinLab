@@ -55,7 +55,7 @@ try{
    await p.waitForFunction(()=>window.__timing.first!==undefined&&window.__timing.ready!==undefined,null,{timeout:60000});const timing=await p.evaluate(()=>{__observer.disconnect();return __timing});first.push(timing.first);ready.push(timing.ready)
    if(name==='tree-100'){
     const counts=await p.evaluate(()=>__benchCalls.filter(c=>c.cmd==='list_directory').length);assert.equal(counts,Number(process.env.MINFOLDER_EXPECT_INITIAL_READS||8),'initial reads are bounded to the requested visible branches')
-    await p.locator('#map-collapse').click();await p.locator('#show-files').check()
+    await p.locator('#map-collapse').click();await p.locator('.map-display-options>summary').click();await p.locator('#show-files').check();await p.locator('.map-display-options>summary').click()
     await p.evaluate(()=>{window.__expandStart=performance.now();window.__expandBefore=document.querySelectorAll('.map-file').length;[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='공사폴더_099 펼치기').click()})
     await p.waitForFunction(()=>document.querySelectorAll('.map-file').length>=__expandBefore+100,null,{timeout:60000});expand.push(await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now()-__expandStart))))))
    }else assert.equal(await p.locator('#files .file-row').count(),100)

@@ -8,7 +8,7 @@ const button=(text,action,cls)=>{const node=el('button',text,cls);node.type='but
 // Keep the original horizontal map independent of filesystem and approval logic.
 export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=()=>{}}) {
   const $=id=>document.getElementById(id), viewport=$('tree')
-  let zoom=10,pan=null,wheel=0,wheelAt=0
+  let zoom=10,pan=null
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
   function controls(){
     unavailable($('zoom-out'),!state.root||zoom<=5);unavailable($('zoom-in'),!state.root||zoom>=16)
@@ -76,14 +76,6 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=
   $('show-files').onchange=render
   $('map-expand').onclick=async()=>{const node=state.nodes.get(state.selected);if(node){node.opened=true;render();await load(node)}}
   $('map-collapse').onclick=()=>{for(const n of state.nodes.values())n.opened=n.relative.length<2;$('search').value='';render()}
-  viewport.addEventListener('wheel',event=>{
-    if(!state.root||event.ctrlKey||!event.deltaY||pan)return
-    event.preventDefault()
-    const now=performance.now();if(now-wheelAt>170||Math.sign(wheel)!==Math.sign(event.deltaY))wheel=0
-    wheelAt=now;wheel+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?100:1)
-    if(Math.abs(wheel)<26)return
-    const rect=viewport.getBoundingClientRect();changeZoom(wheel<0?1:-1,event.clientX-rect.left,event.clientY-rect.top);wheel=0
-  },{passive:false})
   viewport.addEventListener('mousedown',event=>{if(event.button===1)event.preventDefault()})
   viewport.addEventListener('auxclick',event=>{if(event.button===1)event.preventDefault()})
   viewport.addEventListener('pointerdown',event=>{

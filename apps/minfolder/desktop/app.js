@@ -456,6 +456,7 @@ $('settings-update').onclick=()=>{settingsReturnFocus=false;settings.close();$('
 setupWorkspaceLayout({workspace:document.querySelector('main'),panes:document.querySelector('.work-panels'),horizontal:$('resize-explorer'),vertical:$('resize-source'),storageKey:'minfolder.map-layout.v2',mapFirst:true,fixedHeight:96})
 setBrowseMode(browseMode)
 render()
+document.body.classList.remove('app-starting')
 if(isTauri()){
   const win=getCurrentWindow()
   await win.onCloseRequested(createCloseHandler({

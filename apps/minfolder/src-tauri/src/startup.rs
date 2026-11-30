@@ -63,14 +63,16 @@ mod native {
     static GET_HOOK: AtomicIsize = AtomicIsize::new(0);
     static SENT: AtomicUsize = AtomicUsize::new(0);
     static POSTED: AtomicUsize = AtomicUsize::new(0);
+    static CLOSE_SEEN: AtomicUsize = AtomicUsize::new(0);
     pub(super) fn trace(stage: &str) {
         if let Some(directory) = std::env::var_os("MINFOLDER_STARTUP_TRACE") {
             let value = format!(
-                "{{\"stage\":\"{}\",\"ready\":{},\"sent\":{},\"posted\":{}}}",
+                "{{\"stage\":\"{}\",\"ready\":{},\"sent\":{},\"posted\":{},\"closeSeen\":{}}}",
                 stage,
                 STATE.is_ready(),
                 SENT.load(Ordering::Relaxed),
-                POSTED.load(Ordering::Relaxed)
+                POSTED.load(Ordering::Relaxed),
+                CLOSE_SEEN.load(Ordering::Relaxed)
             );
             let _ = std::fs::write(
                 std::path::PathBuf::from(directory).join(format!("startup-hook-{stage}.json")),
@@ -80,6 +82,13 @@ mod native {
     }
 
     fn startup_close(hwnd: HWND, message: u32, param: WPARAM) {
+        if message == WM_CLOSE || (message == WM_SYSCOMMAND && param & 0xfff0 == SC_CLOSE as usize)
+        {
+            CLOSE_SEEN.fetch_add(1, Ordering::Relaxed);
+            if hwnd as isize != WINDOW.load(Ordering::Acquire) {
+                trace("unmatched-close");
+            }
+        }
         if !STATE.is_ready()
             && hwnd as isize == WINDOW.load(Ordering::Acquire)
             && (message == WM_CLOSE
@@ -112,11 +121,18 @@ mod native {
         GetWindowThreadProcessId(hwnd, &mut owner);
         if owner == pid as u32 && IsWindowVisible(hwnd) != 0 && GetWindow(hwnd, GW_OWNER).is_null()
         {
-            WINDOW.store(hwnd as isize, Ordering::Release);
-            0
-        } else {
-            1
+            let mut title = [0u16; 256];
+            let length = GetWindowTextW(hwnd, title.as_mut_ptr(), title.len() as i32);
+            let caption = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & WS_CAPTION == WS_CAPTION;
+            if caption
+                && length > 0
+                && String::from_utf16_lossy(&title[..length as usize]).starts_with("MinFolder")
+            {
+                WINDOW.store(hwnd as isize, Ordering::Release);
+                return 0;
+            }
         }
+        1
     }
     pub(super) fn unhook() {
         for slot in [&CALL_HOOK, &GET_HOOK] {

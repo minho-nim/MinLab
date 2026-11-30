@@ -49,7 +49,7 @@ function pickTarget(id,opener){
 const dragMime='application/x-minfolder-inbox'
 let dragItem=null
 let dragSerial=0
-let mapZoom=10, pan=null, wheelRemainder=0, wheelAt=0
+let mapZoom=10, pan=null
 const localRead=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
 const localWrite=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 const localKey=()=> 'minfolder.pages.v1:'+S.root?.name
@@ -243,7 +243,7 @@ async function readFolder(path){
         syncIndex()
         if(rootError)S.mapStatus.error=rootError
         renderTree()
-        renderInbox();counts()
+        if(!S.externalSource&&key(path)===key(S.sub))renderInbox();counts()
       }
     }
     return n
@@ -448,18 +448,6 @@ function bindCamera(){
   $('map-fit').onclick=()=>fitSelectedRoute($('tree'),mapZoom,step=>zoomMap(step))
   $('zoom-out').onclick=()=>zoomMap(-1)
   $('zoom-in').onclick=()=>zoomMap(1)
-  viewport.addEventListener('wheel',e=>{
-    if(!S.folders.length||!e.deltaY||e.ctrlKey||pan)return
-    e.preventDefault()
-    const time=performance.now()
-    if(time-wheelAt>170||Math.sign(wheelRemainder)!==Math.sign(e.deltaY))wheelRemainder=0
-    wheelAt=time
-    wheelRemainder+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1)
-    if(Math.abs(wheelRemainder)<26)return
-    const rect=viewport.getBoundingClientRect()
-    zoomMap(wheelRemainder<0?1:-1,e.clientX-rect.left,e.clientY-rect.top)
-    wheelRemainder=0
-  },{passive:false})
   // Suppress native middle-button autoscroll only on the map.
   viewport.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})
   viewport.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})

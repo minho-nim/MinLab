@@ -8,18 +8,20 @@ export function layoutFolderMap(graph){
  function inspect(branch,depth){const children=branch.querySelector(':scope > .map-children');if(!children?.children.length)return;expanded.set(depth,(expanded.get(depth)??0)+1);for(const child of children.children)if(child.classList.contains('map-node'))inspect(child,depth+1)}
  inspect(root,0);if([...expanded.values()].some(n=>n>1))return
  graph.classList.add('compact-map')
- const next=[],edges=[],items=[],gap=32,pad=24,width=220
+ // Measure every card before writing positions; interleaving reads and writes forces layout per folder.
+ const heights=new Map([...graph.querySelectorAll('.map-node')].map(branch=>{const card=branch.querySelector(':scope > .map-folder,:scope > .map-file,:scope > button,:scope > p');return [branch,card?Math.max(40,card.offsetHeight):0]}))
+ const next=[],edges=[],items=[],gap=28,pad=16,width=200
  function walk(branch,depth,parent){
   const card=branch.querySelector(':scope > .map-folder,:scope > .map-file,:scope > button,:scope > p');if(!card)return
-  const y=Math.max(next[depth]??pad,parent?.y??pad),height=Math.max(44,card.offsetHeight),item={card,branch,x:pad+depth*(width+gap),y,height}
-  card.style.left=item.x+'px';card.style.top=y+'px';next[depth]=y+height+10;items.push(item);if(parent)edges.push({parent,item})
+  const y=Math.max(next[depth]??pad,parent?.y??pad),height=heights.get(branch),item={card,branch,x:pad+depth*(width+gap),y,height}
+  card.style.left=item.x+'px';card.style.top=y+'px';next[depth]=y+height+6;items.push(item);if(parent)edges.push({parent,item})
   const children=branch.querySelector(':scope > .map-children');if(children)for(const child of children.children)if(child.classList.contains('map-node'))walk(child,depth+1,item)
  }
  walk(root,0,null)
  const w=Math.max(...items.map(n=>n.x+width))+pad,h=Math.max(...items.map(n=>n.y+n.height))+pad
  graph.style.width=w+'px';graph.style.height=h+'px'
  const svg=document.createElementNS(ns,'svg');svg.classList.add('map-connectors');svg.setAttribute('width',String(w));svg.setAttribute('height',String(h));svg.setAttribute('aria-hidden','true')
- for(const {parent,item}of edges){const path=document.createElementNS(ns,'path'),x1=parent.x+width,y1=parent.y+Math.min(24,parent.height/2),x2=item.x,y2=item.y+Math.min(24,item.height/2),mid=x1+gap/2;path.setAttribute('d',`M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`);path.setAttribute('fill','none');path.setAttribute('stroke',item.branch.classList.contains('on-route')?'var(--green)':'var(--connector)');path.setAttribute('stroke-width',item.branch.classList.contains('on-route')?'2':'1');svg.append(path)}
+ for(const {parent,item}of edges){const path=document.createElementNS(ns,'path'),x1=parent.x+width,y1=parent.y+Math.min(21,parent.height/2),x2=item.x,y2=item.y+Math.min(21,item.height/2),mid=x1+gap/2;path.setAttribute('d',`M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`);path.setAttribute('fill','none');path.setAttribute('stroke',item.branch.classList.contains('on-route')?'var(--green)':'var(--connector)');path.setAttribute('stroke-width',item.branch.classList.contains('on-route')?'2':'1');svg.append(path)}
  graph.prepend(svg)
 }
 export function fitFolderMap(viewport,zoom,change){const graph=viewport.querySelector('.map-graph');if(!graph)return;const rect=graph.getBoundingClientRect(),scale=zoom/10,next=Math.max(8,Math.min(12,Math.floor(Math.min(viewport.clientWidth/(rect.width/scale),viewport.clientHeight/(rect.height/scale))*10)));change(next-zoom);viewport.scrollLeft=0;viewport.scrollTop=0}

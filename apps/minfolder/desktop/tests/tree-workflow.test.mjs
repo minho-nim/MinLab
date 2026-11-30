@@ -51,3 +51,26 @@ for(const mode of ['native','web'])test(`${mode}: automatic recommendation prese
   const accounting=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'공무및회계',exact:true})});assert.equal(await accounting.locator('[aria-expanded]').getAttribute('aria-expanded'),'true');assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
+
+for(const mode of ['native','web'])test(`${mode}: mouse wheel scrolls vertically without changing map zoom`,async()=>{
+ const page=await make(mode,{manyFolders:true})
+ try{
+  const tree=page.locator('#tree');await tree.evaluate(n=>{n.scrollTop=0;n.scrollLeft=0})
+  const zoom=await page.locator('#zoom-level').textContent();await tree.hover();await page.mouse.wheel(0,360)
+  await page.waitForFunction(()=>document.querySelector('#tree').scrollTop>0)
+  assert.equal(await page.locator('#zoom-level').textContent(),zoom)
+  await page.locator('#zoom-in').click();assert.notEqual(await page.locator('#zoom-level').textContent(),zoom)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+test('native: expanding a destination preserves existing source file controls',async()=>{
+ const page=await make('native')
+ try{
+  await page.waitForTimeout(100)
+  await page.evaluate(()=>window.originalSourceControl=document.querySelector('#files .file-label'))
+  await page.locator('.map-folder').getByRole('button',{name:'계약별공사자료',exact:true}).click();await page.locator('#map-expand').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden);await page.waitForTimeout(100)
+  assert.equal(await page.evaluate(()=>originalSourceControl===document.querySelector('#files .file-label')),true,'destination reads must not replace source controls')
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})

@@ -46,7 +46,8 @@ try{
     await page.locator('#zoom-in').click();assert.equal(await page.locator('#zoom-level').textContent(),'110%')
     const rect=await page.locator('#tree').boundingBox()
     await page.mouse.move(rect.x+rect.width/2,rect.y+80);await page.mouse.wheel(0,-120)
-    await page.waitForFunction(()=>document.querySelector('#zoom-level').textContent==='120%')
+    await page.waitForTimeout(100);assert.equal(await page.locator('#zoom-level').textContent(),'110%')
+    await page.locator('#zoom-in').click();assert.equal(await page.locator('#zoom-level').textContent(),'120%')
     assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='list_directory').length),before)
     if(width===400){
       await page.locator('#tree').scrollIntoViewIfNeeded();const r=await page.locator('#tree').boundingBox()

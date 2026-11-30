@@ -31,6 +31,10 @@ export async function setupWindowShell({isBusy,hasPendingWork=()=>false,onError,
   if(!native){$('update-status').textContent='Windows 앱에서 업데이트를 확인할 수 있어요.';return {refresh(){}}}
   const version=await getVersion();toggle.textContent='V.'+version;$('app-version').textContent=version
   await reflect();await win.onResized(()=>void reflect().catch(()=>{}))
+  // Keep the operating system's caption buttons during WebView startup.
+  // Hand off only after our close handler and custom controls are ready to paint.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  try{await win.setTitle(document.title);await win.setDecorations(false)}catch(e){onError('Windows 기본 창 버튼을 유지했어요. '+e)}
   const syncActions=s=>{$('update-install').disabled=!['available','ready'].includes(s.kind)||(s.kind==='ready'&&(isBusy()||hasPendingWork()));$('update-safety-hint').textContent=isBusy()?'파일 이동이 끝난 뒤 설치할 수 있어요.':hasPendingWork()?'대기 중인 분류를 처리하거나 제외한 뒤 설치할 수 있어요.':'설치는 직접 시작하며 파일 이동 중에는 적용하지 않아요.'}
   let lastKind='idle'
   const controller=createUpdateController({

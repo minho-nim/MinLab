@@ -53,6 +53,11 @@ jobs:
       - run: npm --prefix apps/minfolder/desktop run build
       - run: cargo test --locked --manifest-path apps/minfolder/src-tauri/Cargo.toml --no-default-features --lib
       - run: npm --prefix apps/minfolder/desktop run desktop:pack -- -- --locked
+      - name: WebView 초기화 중 Windows 창 조작 확인
+        shell: pwsh
+        run: ./apps/minfolder/desktop/scripts/startup-controls-windows.ps1
+        env:
+          MINFOLDER_REVIEW_OUTPUT: ${{ runner.temp }}/minfolder-native-review
       - name: 실제 Windows 앱 창 시작 확인
         shell: pwsh
         run: ./apps/minfolder/desktop/scripts/smoke-windows.ps1

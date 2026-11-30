@@ -36,7 +36,7 @@ async function pageWithBridge(){
       if(cmd==='plugin:window|is_maximized')return false
       if(cmd==='plugin:window|close')return window.testBridge.emit('tauri://close-requested',null)
       if(cmd==='plugin:window|destroy')return
-      if(['plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
+      if(['plugin:window|set_title','plugin:window|set_decorations','plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
       if(cmd==='plugin:updater|check')return window.testBridge.newVersion?{rid:71,currentVersion:'0.1.0',version:'0.2.0'}:null
       if(cmd==='plugin:updater|download')return 42
       if(cmd==='plugin:updater|install')return
@@ -172,4 +172,15 @@ test('실제 창 닫기 이벤트는 빈 창 종료·대기 목록 취소·승�
   await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='move_file').length),0)
   await page.close()
+})
+
+test('startup caption handoff occurs after close registration and preserves custom window actions',async()=>{
+ const page=await pageWithBridge()
+ try{
+  await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|set_decorations'))
+  const calls=await page.evaluate(()=>testBridge.calls)
+  assert.ok(calls.findIndex(c=>c.cmd==='plugin:event|listen'&&c.args.event==='tauri://close-requested')<calls.findIndex(c=>c.cmd==='plugin:window|set_decorations'))
+  assert.equal(calls.find(c=>c.cmd==='plugin:window|set_decorations').args.value,false)
+  await page.locator('#window-close').click();await page.waitForFunction(()=>testBridge.calls.some(c=>c.cmd==='plugin:window|destroy'))
+ }finally{await page.close()}
 })

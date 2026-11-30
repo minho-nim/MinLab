@@ -56,7 +56,7 @@ export function installDemo(options={}) {
       if(cmd==='plugin:window|is_maximized')return false
       if(cmd==='plugin:window|close'){callbacks[events['tauri://close-requested']]?.({event:'tauri://close-requested',payload:null});return}
       if(cmd==='plugin:window|destroy')return
-      if(['plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
+      if(['plugin:window|set_title','plugin:window|set_decorations','plugin:window|minimize','plugin:window|toggle_maximize','plugin:window|close','plugin:process|restart','prepare_update'].includes(cmd))return
       if(cmd==='plugin:updater|check')return null
       if(cmd==='plugin:event|listen'){events[args.event]=args.handler;return args.handler}
     if(cmd==='plugin:dialog|open')return args.options.directory?(args.options.title==='MinFolder 원본 폴더'?source.path:root.path):null

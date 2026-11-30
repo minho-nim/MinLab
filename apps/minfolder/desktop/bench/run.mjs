@@ -35,6 +35,7 @@ try{
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args={})=>{
      if(cmd==='plugin:app|version')return version;if(cmd==='plugin:window|is_maximized')return false;if(cmd==='plugin:updater|check')return null
      if(cmd==='plugin:event|listen')return args.handler
+     if(cmd==='plugin:window|set_title'||cmd==='plugin:window|set_decorations')return
      if(cmd==='plugin:dialog|open')return window.__benchPath
      if(cmd==='connect_root'||cmd==='list_directory'||cmd==='move_history'){
       const started=performance.now(),response=await fetch('/__benchmark',{method:'POST',body:JSON.stringify({cmd,args})}),value=await response.json();if(!response.ok)throw Error(value.error)

@@ -382,7 +382,7 @@ async function approve(requested){
         const result=await invoke('move_file',{sourceId:rec.file.id,targetId:rec.target})
         const targetPath=state.nodes.get(rec.target)?.relative
         if(targetPath)learning?.learn(rec.file.name,targetPath,result.undoId)
-        learningControls()
+        learningControls();await refreshHistory()
         state.queue=state.queue.filter(r=>r!==rec);ok++
         // Update only known source and destination lists; preserve other expanded branches.
         const source=folderNodes().find(n=>n.path===parentPath(rec.file.path)),target=state.nodes.get(rec.target)

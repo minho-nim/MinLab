@@ -29,6 +29,7 @@ export async function setupWindowShell({isBusy,hasPendingWork=()=>false,onError,
   for(const id of ['window-close','window-minimize','window-maximize'])$(id).disabled=!native
   $('update-check').disabled=!native
   if(!native){$('update-status').textContent='Windows 앱에서 업데이트를 확인할 수 있어요.';return {refresh(){}}}
+  await invoke('complete_startup')
   const version=await getVersion();toggle.textContent='V.'+version;$('app-version').textContent=version
   await reflect();await win.onResized(()=>void reflect().catch(()=>{}))
   // Keep the operating system's caption buttons during WebView startup.

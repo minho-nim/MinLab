@@ -53,6 +53,7 @@ async fn move_file(
     source_id: String,
     target_id: String,
 ) -> Result<Moved, String> {
+    crate::startup::guard_writes()?;
     work(&state, move |ws| ws.move_file(&source_id, &target_id)).await
 }
 #[tauri::command]
@@ -61,10 +62,12 @@ async fn move_history(state: tauri::State<'_, Shared>) -> Result<Vec<MoveRecord>
 }
 #[tauri::command]
 async fn undo_move(state: tauri::State<'_, Shared>, id: String) -> Result<Moved, String> {
+    crate::startup::guard_writes()?;
     work(&state, move |ws| ws.undo_move(&id)).await
 }
 #[tauri::command]
 async fn clear_move_history(state: tauri::State<'_, Shared>) -> Result<(), String> {
+    crate::startup::guard_writes()?;
     work(&state, |ws| ws.clear_move_history()).await
 }
 #[tauri::command]
@@ -81,6 +84,7 @@ async fn open_entry(
 }
 #[tauri::command]
 async fn prepare_update(state: tauri::State<'_, Shared>, installing: bool) -> Result<(), String> {
+    crate::startup::guard_writes()?;
     // This mutex is held for an entire file move: wait for it before freezing new writes.
     work(&state, move |ws| {
         ws.set_installing(installing);
@@ -88,7 +92,10 @@ async fn prepare_update(state: tauri::State<'_, Shared>, installing: bool) -> Re
     })
     .await
 }
+#[tauri::command]
+fn complete_startup() { crate::startup::complete(); }
 pub fn run() {
+    crate::startup::watch();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
@@ -121,7 +128,8 @@ pub fn run() {
             undo_move,
             clear_move_history,
             open_entry,
-            prepare_update
+            prepare_update,
+            complete_startup
         ])
         .run(tauri::generate_context!())
         .expect("MinFolder를 시작하지 못했습니다.");

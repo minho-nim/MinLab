@@ -32,7 +32,8 @@ async function pageWithBridge(){
     window.isTauri=true
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback:fn=>{callbacks[++next]=fn;return next},unregisterCallback:()=>{},invoke:async(cmd,args)=>{
       window.testBridge.calls.push({cmd,args})
-      if(cmd==='plugin:app|version')return '0.1.0'
+      if(cmd==='complete_startup')return
+    if(cmd==='plugin:app|version')return '0.1.0'
       if(cmd==='plugin:window|is_maximized')return false
       if(cmd==='plugin:window|close')return window.testBridge.emit('tauri://close-requested',null)
       if(cmd==='plugin:window|destroy')return

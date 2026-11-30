@@ -1,0 +1,153 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+
+struct Readiness(AtomicBool);
+impl Readiness {
+    const fn new() -> Self {
+        Self(AtomicBool::new(false))
+    }
+    fn is_ready(&self) -> bool {
+        self.0.load(Ordering::Acquire)
+    }
+    fn mark_ready(&self) {
+        self.0.store(true, Ordering::Release);
+    }
+    fn guard_writes(&self) -> Result<(), String> {
+        if self.is_ready() {
+            Ok(())
+        } else {
+            Err("앱을 준비하고 있어요. 잠시 뒤 다시 시도해 주세요.".into())
+        }
+    }
+}
+#[cfg(feature = "desktop")]
+static STATE: Readiness = Readiness::new();
+
+#[cfg(feature = "desktop")]
+pub(crate) fn guard_writes() -> Result<(), String> {
+    STATE.guard_writes()
+}
+#[cfg(feature = "desktop")]
+pub(crate) fn complete() {
+    STATE.mark_ready();
+    #[cfg(windows)]
+    native::unhook();
+}
+#[cfg(feature = "desktop")]
+pub(crate) fn watch() {
+    #[cfg(windows)]
+    native::watch();
+}
+
+// Wry creates WebView2 before Tauri attaches the normal window event listeners.
+// During that creation it pumps Windows messages, so observe only our own main
+// window's close messages on that thread. No file mutation is allowed until the
+// frontend registers its normal close guard and calls complete_startup. Once it
+// does, remove these hooks; normal approval/busy/close handling owns the window.
+#[cfg(all(windows, feature = "desktop"))]
+mod native {
+    use super::STATE;
+    use std::{
+        ptr::null_mut,
+        sync::atomic::{AtomicIsize, Ordering},
+        thread,
+        time::Duration,
+    };
+    use windows_sys::Win32::{
+        Foundation::{BOOL, HWND, LPARAM, LRESULT, WPARAM},
+        UI::WindowsAndMessaging::*,
+    };
+    static WINDOW: AtomicIsize = AtomicIsize::new(0);
+    static CALL_HOOK: AtomicIsize = AtomicIsize::new(0);
+    static GET_HOOK: AtomicIsize = AtomicIsize::new(0);
+
+    fn startup_close(hwnd: HWND, message: u32, param: WPARAM) {
+        if !STATE.is_ready()
+            && hwnd as isize == WINDOW.load(Ordering::Acquire)
+            && (message == WM_CLOSE
+                || (message == WM_SYSCOMMAND && param & 0xfff0 == SC_CLOSE as usize))
+        {
+            // Explicit close before the app can write files. Avoid waiting for
+            // WebView2's initialization to return to Tauri's event loop.
+            std::process::exit(0);
+        }
+    }
+    unsafe extern "system" fn sent(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        if code >= 0 && lp != 0 {
+            let msg = &*(lp as *const CWPSTRUCT);
+            startup_close(msg.hwnd, msg.message, msg.wParam);
+        }
+        CallNextHookEx(null_mut(), code, wp, lp)
+    }
+    unsafe extern "system" fn posted(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        if code >= 0 && lp != 0 {
+            let msg = &*(lp as *const MSG);
+            startup_close(msg.hwnd, msg.message, msg.wParam);
+        }
+        CallNextHookEx(null_mut(), code, wp, lp)
+    }
+    unsafe extern "system" fn find(hwnd: HWND, pid: LPARAM) -> BOOL {
+        let mut owner = 0;
+        GetWindowThreadProcessId(hwnd, &mut owner);
+        if owner == pid as u32 && IsWindowVisible(hwnd) != 0 && GetWindow(hwnd, GW_OWNER).is_null()
+        {
+            WINDOW.store(hwnd as isize, Ordering::Release);
+            0
+        } else {
+            1
+        }
+    }
+    pub(super) fn unhook() {
+        for slot in [&CALL_HOOK, &GET_HOOK] {
+            let handle = slot.swap(0, Ordering::AcqRel);
+            if handle != 0 {
+                unsafe {
+                    UnhookWindowsHookEx(handle as _);
+                }
+            }
+        }
+    }
+    pub(super) fn watch() {
+        let _ = thread::Builder::new()
+            .name("minfolder-startup-close".into())
+            .spawn(|| {
+                while !STATE.is_ready() {
+                    unsafe {
+                        WINDOW.store(0, Ordering::Release);
+                        EnumWindows(Some(find), std::process::id() as LPARAM);
+                        let hwnd = WINDOW.load(Ordering::Acquire) as HWND;
+                        if !hwnd.is_null() {
+                            let id = GetWindowThreadProcessId(hwnd, null_mut());
+                            if id != 0 {
+                                let call =
+                                    SetWindowsHookExW(WH_CALLWNDPROC, Some(sent), null_mut(), id);
+                                let get =
+                                    SetWindowsHookExW(WH_GETMESSAGE, Some(posted), null_mut(), id);
+                                CALL_HOOK.store(call as isize, Ordering::Release);
+                                GET_HOOK.store(get as isize, Ordering::Release);
+                                if STATE.is_ready() {
+                                    unhook();
+                                    return;
+                                }
+                                if !call.is_null() && !get.is_null() {
+                                    return;
+                                }
+                                unhook();
+                            }
+                        }
+                    }
+                    thread::sleep(Duration::from_millis(10));
+                }
+            });
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::Readiness;
+    #[test]
+    fn file_mutation_is_blocked_until_normal_close_handling_is_ready() {
+        let state = Readiness::new();
+        assert!(state.guard_writes().is_err());
+        state.mark_ready();
+        assert!(state.guard_writes().is_ok());
+    }
+}

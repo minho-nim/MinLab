@@ -33,7 +33,8 @@ try{
    await p.addInitScript(version=>{
     localStorage.clear();window.__benchCalls=[];let callback=0;const callbacks={};window.isTauri=true
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args={})=>{
-     if(cmd==='plugin:app|version')return version;if(cmd==='plugin:window|is_maximized')return false;if(cmd==='plugin:updater|check')return null
+     if(cmd==='complete_startup')return
+    if(cmd==='plugin:app|version')return version;if(cmd==='plugin:window|is_maximized')return false;if(cmd==='plugin:updater|check')return null
      if(cmd==='plugin:event|listen')return args.handler
      if(cmd==='plugin:window|set_title'||cmd==='plugin:window|set_decorations')return
      if(cmd==='plugin:dialog|open')return window.__benchPath

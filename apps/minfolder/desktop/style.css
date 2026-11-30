@@ -226,3 +226,5 @@ footer { padding-block: 20px; color: var(--muted); font-size: 11px; }
 
 /* Compose the workspace before its first reveal; keep native window geometry intact. */
 .native-frame.app-starting>main,.native-frame.app-starting>footer{visibility:hidden}
+
+.native-frame .settings-dialog{position:fixed;inset:44px 12px auto auto;margin:0;z-index:110}

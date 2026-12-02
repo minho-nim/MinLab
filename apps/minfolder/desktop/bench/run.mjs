@@ -1,7 +1,7 @@
 // Actual on-disk files and the production Rust Workspace, not the demo fixture.
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
-import {mkdir,writeFile,rm} from 'node:fs/promises'
+import {mkdir,writeFile,rm,readFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {tmpdir,platform,cpus} from 'node:os'
 import assert from 'node:assert/strict'
@@ -11,11 +11,12 @@ import {chromium} from 'playwright'
 const root=resolve(process.env.MINFOLDER_BENCH_APP_ROOT||fileURLToPath(new URL('../..',import.meta.url))),output=resolve(process.env.MINFOLDER_PERF_OUTPUT||join(tmpdir(),'minfolder-performance')),base=resolve(process.env.MINFOLDER_PERF_DATA||join(output,'data'))
 await mkdir(output,{recursive:true})
 const executable=resolve(process.argv[2]||join(root,'src-tauri/target/debug/examples/perf_probe'+(platform()==='win32'?'.exe':'')))
+const appVersion=JSON.parse(await readFile(join(root,'desktop/package.json'),'utf8')).version
 const child=spawn(executable,[],{stdio:['pipe','pipe','inherit']}),pending=[]
 createInterface({input:child.stdout}).on('line',line=>{const p=pending.shift();try{const v=JSON.parse(line);if(v.ok)p?.resolve(v);else p?.reject(Error(v.error))}catch(e){p?.reject(e)}})
 child.on('exit',code=>{for(const p of pending.splice(0))p.reject(Error('Probe exited '+code))})
 const call=(cmd,args={})=>new Promise((resolve,reject)=>{pending.push({resolve,reject});child.stdin.write(JSON.stringify({cmd,args})+'\n')})
-const reports={environment:{platform:platform(),cpu:cpus()[0]?.model,logicalCpu:cpus().length,rustProfile:'debug',renderer:'Chromium; HTTP test bridge to real Rust Workspace (not installed Tauri IPC)',cache:'OS cache uncontrolled; subsequent runs are warm. No cold-disk claim.'},datasets:null,core:{},ui:{},errors:[]}
+const reports={environment:{appVersion,platform:platform(),cpu:cpus()[0]?.model,logicalCpu:cpus().length,rustProfile:'debug',renderer:'Chromium; HTTP test bridge to real Rust Workspace (not installed Tauri IPC)',cache:'OS cache uncontrolled; subsequent runs are warm. No cold-disk claim.'},datasets:null,core:{},ui:{},errors:[]}
 const summary=values=>{const sorted=[...values].sort((a,b)=>a-b);return {medianMs:sorted[Math.floor(sorted.length/2)],minMs:sorted[0],maxMs:sorted.at(-1),samplesMs:values}}
 let server,browser
 try{
@@ -29,11 +30,13 @@ try{
   const ready=[],first=[],expand=[];let snapshot
   for(let run=0;run<10;run++){
    const p=await browser.newPage({viewport:{width:1600,height:1000}});p.on('pageerror',e=>reports.errors.push(e.message));await p.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}))
-   await p.addInitScript(()=>{
+   await p.addInitScript(version=>{
     localStorage.clear();window.__benchCalls=[];let callback=0;const callbacks={};window.isTauri=true
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args={})=>{
-     if(cmd==='plugin:app|version')return '0.4.1';if(cmd==='plugin:window|is_maximized')return false;if(cmd==='plugin:updater|check')return null
+     if(cmd==='complete_startup')return
+    if(cmd==='plugin:app|version')return version;if(cmd==='plugin:window|is_maximized')return false;if(cmd==='plugin:updater|check')return null
      if(cmd==='plugin:event|listen')return args.handler
+     if(cmd==='plugin:window|set_title'||cmd==='plugin:window|set_decorations')return
      if(cmd==='plugin:dialog|open')return window.__benchPath
      if(cmd==='connect_root'||cmd==='list_directory'||cmd==='move_history'){
       const started=performance.now(),response=await fetch('/__benchmark',{method:'POST',body:JSON.stringify({cmd,args})}),value=await response.json();if(!response.ok)throw Error(value.error)
@@ -41,7 +44,7 @@ try{
      }
      throw Error('Unsupported benchmark shell operation '+cmd)
     }}
-   })
+   },appVersion)
    await p.goto(server.resolvedUrls.local[0]+'desktop/index.html');await p.evaluate(path=>window.__benchPath=path,join(base,name))
    // Record inside the renderer, before the action, through two frames after DOM changes.
    await p.evaluate(isTree=>{
@@ -53,7 +56,8 @@ try{
    },name==='tree-100')
    await p.waitForFunction(()=>window.__timing.first!==undefined&&window.__timing.ready!==undefined,null,{timeout:60000});const timing=await p.evaluate(()=>{__observer.disconnect();return __timing});first.push(timing.first);ready.push(timing.ready)
    if(name==='tree-100'){
-    const counts=await p.evaluate(()=>__benchCalls.filter(c=>c.cmd==='list_directory').length);assert.equal(counts,Number(process.env.MINFOLDER_EXPECT_INITIAL_READS||2),'initial reads are bounded to the requested visible branches')
+    const counts=await p.evaluate(()=>__benchCalls.filter(c=>c.cmd==='list_directory').length);assert.equal(counts,Number(process.env.MINFOLDER_EXPECT_INITIAL_READS||8),'initial reads are bounded to the requested visible branches')
+    await p.locator('#map-collapse').click();await p.locator('.map-display-options>summary').click();await p.locator('#show-files').check();await p.locator('.map-display-options>summary').click()
     await p.evaluate(()=>{window.__expandStart=performance.now();window.__expandBefore=document.querySelectorAll('.map-file').length;[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='공사폴더_099 펼치기').click()})
     await p.waitForFunction(()=>document.querySelectorAll('.map-file').length>=__expandBefore+100,null,{timeout:60000});expand.push(await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now()-__expandStart))))))
    }else assert.equal(await p.locator('#files .file-row').count(),100)

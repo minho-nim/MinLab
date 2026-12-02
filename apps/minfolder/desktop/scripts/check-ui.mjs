@@ -31,7 +31,7 @@ try{
     assert.equal(await page.locator('#approve').isDisabled(),true)
     await report(page,errors,`${width}-empty`)
     if(width===400)await page.screenshot({path:`${output}/04-mobile-empty.png`,fullPage:true})
-    await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'window-close');await page.locator('#connect').focus()
+    await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'connect');await page.locator('#connect').focus()
     await page.keyboard.press('Enter')
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 연결 완료'))
     const toggle=page.getByRole('button',{name:'강남케이블공사 펼치기',exact:true});await toggle.focus();await page.keyboard.press('Enter')

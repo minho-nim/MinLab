@@ -1,0 +1,11 @@
+{
+  "version": "0.5.3",
+  "notes": "MinFolder 0.5.3 · 간결 파일 목록, 키보드 탐색, 추천 근거와 후보 표시",
+  "pub_date": "2026-12-06T14:43:10.181Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUTg3YXVTM2lDTmlvMXhyRVcxRTE4MXlldFpvenBnZDNGRnJkejB1SzNFZ3pZeFlnQmJIWWJIWENSeHZZRitMZ1dwdGFsRC84VHdURTJoTm9wMnhqTHVMS1BCUWpzbVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTY4MTg3CWZpbGU6TWluRm9sZGVyXzAuNS4zX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjUuMwoxMmFrempGQi9TZ0ZLMnowck93bDExQzFvTkxocXA1bjhZR0ZIMXJrWHQ2cFhWTzIxV0VDY1A1RWpvdTQyOW5uYUVRa2dLYjR3ck1TTUtDMjF1TnBDdz09Cg==",
+      "url": "https://github.com/minho-nim/MinLab/releases/download/minfolder-v0.5.3/MinFolder-Setup.exe"
+    }
+  }
+}

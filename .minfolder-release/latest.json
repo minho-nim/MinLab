@@ -1,0 +1,11 @@
+{
+  "version": "0.5.2",
+  "notes": "MinFolder 0.5.2 · 탐색 위치 복원, 검색 위치 보기, 목적지 경로, 폴더별 재시도 및 시작·종료 개선",
+  "pub_date": "2026-12-06T06:39:03.364Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUTg3YXVTM2lDTnJxVjJ3QmNmaFBsVE41MDRCVURNMlZ1dENhRFFQWThVMWl4SmVYc0xYSVAyckI4RmRSMEg4d1llb3pTM3FtV0Z5clNOUUI1eTBrV3hWaDZ6WTIrWGcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTM5MTQwCWZpbGU6TWluRm9sZGVyXzAuNS4yX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjUuMgpmdkgxT242cjNEVldSWUZvemxoaE40TXlpWFFqSlVucmdQZ0tKSEptRkdRVisrcDVSZ1IrUGJ0ZndJZWx6KzU5UEdKenpXMEd1eGVyRnlITHdIZWFEQT09Cg==",
+      "url": "https://github.com/minho-nim/MinLab/releases/download/minfolder-v0.5.2/MinFolder-Setup.exe"
+    }
+  }
+}

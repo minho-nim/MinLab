@@ -43,5 +43,5 @@ export function setupWorkspaceKeyboard({map,files,search,sourceSearch,model,curr
  })
  const hint=document.createElement('p');hint.className='keyboard-help';hint.textContent='폴더: ↑↓ 같은 단계 · → 펼침/하위 · ← 접기/상위 · Enter 열기 · Alt+←/→ 이전/다음 · Ctrl+F 검색';document.querySelector('.map-display-options>div')?.append(hint)
  search.setAttribute('aria-keyshortcuts','Control+F');sourceSearch.setAttribute('aria-keyshortcuts','Control+F');map.title=hint.textContent
- return {visit}
+ return {visit,focus}
 }

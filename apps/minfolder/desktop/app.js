@@ -337,7 +337,7 @@ function ready(){return state.queue.filter(r=>!r.failed&&r.checked&&r.target&&st
 function selectedMoveFiles(){return state.dropFiles?.length?state.dropFiles:sourceNode()?.entries.filter(e=>e.kind==='file'&&state.checked.has(e.id))??[]}
 function renderTransfer(){
  const files=selectedMoveFiles(),target=state.nodes.get(state.selected),record=state.quickSuggestion
- const recommendation=transferRecommendation({count:files.length,manual:state.manualDestination,record,matches:!!record?.target&&record.target===target?.id,resolve:path=>{const n=folderNodes().find(n=>key(n.relative)===key(path));return n?{name:n.name,path:n.path,choose:()=>browseMap(n.id)}:null}})
+ const recommendation=transferRecommendation({count:files.length,manual:state.manualDestination,record,matches:!!record?.target&&record.target===target?.id,resolve:path=>{const n=folderNodes().find(n=>key(n.relative)===key(path));return n?{name:n.name,path:n.path,choose:()=>{$('search').value='';browseMap(n.id);navigation?.focus(n.id)}}:null}})
  workspace.render({recommendation,count:files.length,path:target?.path??'',label:target?.relative.join(' › ')||target?.name,valid:!!target&&(!record||state.manualDestination||!record.pending&&record.target===target.id)&&files.every(f=>parentPath(f.path)!==target.path),queued:state.queue.length,names:files.filter(f=>parentPath(f.path)!==target?.path).map(f=>f.name),preview:target?{id:target.id,entries:target.entries,loading:!!target.loading,slow:!!target.readSlow,error:target.error,done:target.done,navigate:e=>browseMap(e.id),openFile:e=>openEntry(e.id,false),more:()=>load(target),retry:()=>load(target,true)}:null})
 }
 async function moveSelected(){

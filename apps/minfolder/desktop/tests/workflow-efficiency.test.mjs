@@ -73,7 +73,7 @@ for(const mode of ['native','web'])test(`${mode}: ambiguous projects show relate
  const name='강남케이블공사_송도케이블공사_작업절차서.docx',page=await make(mode,{extraFile:name})
  try{
   await page.getByRole('checkbox',{name:name+' 선택',exact:true}).check();await page.getByRole('button',{name:'강남케이블공사 보기',exact:true}).waitFor();assert.equal(await page.locator('.recommendation-candidates button').count(),2);assert.equal(await page.locator('#move-selected').isDisabled(),true)
-  await page.getByRole('button',{name:'송도케이블공사 보기',exact:true}).click();assert.match(await page.locator('#transfer-path').textContent(),/송도/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
+  await page.getByRole('button',{name:'송도케이블공사 보기',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.textContent==='송도케이블공사');assert.match(await page.locator('#transfer-path').textContent(),/송도/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: pending recommendation disables stale target and cannot override a later manual choice`,async()=>{

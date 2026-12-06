@@ -28,7 +28,7 @@ export function createLearning({storage=globalThis.localStorage,scope,onError=()
       const choices=new Set(matches.map(x=>JSON.stringify(x.path)))
       if(choices.size!==1)return null
       const path=folders.find(p=>JSON.stringify(p)===[...choices][0]);
-      return path?{path:[...path],reason:'이 폴더에서 승인한 같은 파일명 유형이에요. 위치를 확인해 주세요.'}:null
+      return path?{path:[...path],origin:'approval',reason:'이 폴더에서 승인한 같은 파일명 유형이에요. 위치를 확인해 주세요.'}:null
     }
   }
 }

@@ -13,7 +13,7 @@ export function matchingProjects(filename,folders){
 }
 export function predict(filename, folders) {
   const text = norm(filename.replace(/\.[^.]+$/,''))
-  const pick = (p, reason) => ({ path: p, reason })
+  const pick = (p, reason, candidates=[]) => ({ path:p, reason, origin:'filename', candidates })
   const shared = [
     [/총괄장|정산현황|취합본/u,'총괄장',''],
     [/하도급승낙/u,'공무및회계','하도급승낙신청'],
@@ -38,7 +38,7 @@ export function predict(filename, folders) {
   ]
   const hits=matchingProjects(filename,folders)
   // A single document type and project must both agree before a recommendation.
-  if(hits.length!==1) return pick(null,hits.length?'계약·팀 후보가 여러 개예요.':'파일명에서 계약·팀을 찾지 못했어요.')
+  if(hits.length!==1) return pick(null,hits.length?'계약·팀 후보가 여러 개예요. 하위 위치를 직접 확인하세요.':'파일명에서 계약·팀을 찾지 못했어요.',hits.slice(0,3))
   const types=uses.filter(([re])=>re.test(text))
   if(types.length!==1) return pick(null,types.length?'문서 종류가 여러 개 보여요.':'문서 종류를 찾지 못했어요.')
   const [,group,child]=types[0]

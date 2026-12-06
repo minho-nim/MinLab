@@ -53,7 +53,7 @@ export function installDemo(options={}) {
   window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args)=>{
     window.demo.calls.push({cmd,args})
     if(cmd==='complete_startup')return
-    if(cmd==='plugin:app|version')return '0.5.2'
+    if(cmd==='plugin:app|version')return '0.5.3'
       if(cmd==='plugin:window|is_maximized')return false
       if(cmd==='plugin:window|close'){callbacks[events['tauri://close-requested']]?.({event:'tauri://close-requested',payload:null});return}
       if(cmd==='plugin:window|destroy')return

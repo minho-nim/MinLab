@@ -113,6 +113,13 @@ try{
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
  $recommended=$false;for($i=0;$i -lt 60;$i++){if(@((Names)|Where-Object {$_ -like '파일명 추천*'}).Count -gt 0){$recommended=$true;break};Start-Sleep -Milliseconds 100}
  if(-not $recommended){throw 'Automatic filename route was not revealed'};Capture '03-auto-recommended'
+ $evidence=@((Names)|Where-Object {$_ -like '*파일명 규칙 추천*'}).Count -gt 0
+ if(-not $evidence){throw 'Filename recommendation evidence missing'}
+ $density=Named $window '파일 목록 보기';if(-not $density){throw 'Source density control missing'}
+ $density.SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep -Milliseconds 300
+ if(-not (Named $window '크기')){throw 'Compact source columns missing'}
+ Capture '03-compact-recommendation'
+
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';$document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Start-Sleep -Milliseconds 500
  Click-ButtonName '강남케이블공사';Capture '03-project-selected';Click-ButtonName '하위 2단계 펼치기'
  for($i=0;$i -lt 60 -and (Named $window '펼침 중지');$i++){Start-Sleep -Milliseconds 100}
@@ -133,5 +140,5 @@ try{
  $ok=[ReviewWin]::GetDlgItem($dialog,1);[void][ReviewWin]::Send($ok,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
  $ready=$false;for($i=0;$i -lt 60;$i++){if(Named $window '외부문서.txt 선택'){$ready=$true;break};Start-Sleep -Milliseconds 100};if(-not $ready){throw 'Separate source not loaded'}
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
- @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;automaticRecommendation=$recommended;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
+ @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

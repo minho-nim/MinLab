@@ -23,7 +23,7 @@ export function installDemo(options={}) {
     const e={id,name:spec.name,path,kind,size:spec.size??0,modified:String(BigInt(options.sourceDates?(spec.name.endsWith('.xlsx')?1795392000000:spec.name.endsWith('.pdf')?1750000000000:1700000000000):1795392000000)*1000000n),relative}
     entries.set(id,e)
     const handle={name:e.name,kind,id,identity:e.path,queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',isSameEntry:async other=>other?.identity?other.identity===e.path:other?.id===id,
-      values:async function*(){if(options.delay)await new Promise(r=>setTimeout(r,options.delay));if(window.demoFiles)window.demoFiles.reads++;for(const child of children.get(id)??[])yield handles.get(child.id)},
+      values:async function*(){window.demoFiles?.readLog.push(e.name);if(window.demoFiles?.delays.has(e.name))await new Promise(r=>setTimeout(r,window.demoFiles.delays.get(e.name)));if(window.demoFiles?.failures.has(e.name))throw new DOMException('연결이 끊어졌어요.','NotReadableError');if(options.delay)await new Promise(r=>setTimeout(r,options.delay));if(window.demoFiles)window.demoFiles.reads++;for(const child of children.get(id)??[])yield handles.get(child.id)},
       getDirectoryHandle:async name=>find(name,'directory'),getFileHandle:async(name,options)=>{try{return find(name,'file')}catch(e){if(!options?.create)throw e;const created=make({name,size:0},path,[...relative,name]);children.get(id).push(created);return handles.get(created.id)}},
       createWritable:async()=>({write:async payload=>{e.contents=new Uint8Array(await payload.arrayBuffer());e.size=e.contents.length;e.modifiedMS=Date.now()},close:async()=>{},abort:async()=>{}}),
       removeEntry:async name=>{const list=children.get(id),index=list.findIndex(c=>c.name===name);if(index<0)throw new DOMException('Not found','NotFoundError');list.splice(index,1)},
@@ -44,7 +44,7 @@ export function installDemo(options={}) {
       op.onsuccess?.()
     });return op
   }
-  window.demoFiles={reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
+  window.demoFiles={readLog:[],delays:new Map(),failures:new Set(),reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
   if(options.mode==='web')return
   const callbacks={},events={};let callback=0
   const moveHistory=[]
@@ -65,6 +65,7 @@ export function installDemo(options={}) {
     if(cmd==='connect_root')return structuredClone(root)
     if(cmd==='connect_source')return structuredClone(source)
     if(cmd==='list_directory'||cmd==='list_source_directory'){
+      const name=entries.get(args.id)?.name;window.demoFiles.readLog.push(name);if(demoFiles.delays.has(name))await new Promise(r=>setTimeout(r,demoFiles.delays.get(name)));if(demoFiles.failures.has(name))throw '연결이 끊어졌어요.'
       if(options.delay)await new Promise(r=>setTimeout(r,options.delay))
       if(options.error)throw '공유폴더 접근 권한을 확인해 주세요.'
       return {entries:structuredClone(children.get(args.id)??[]),done:true,skipped:0}

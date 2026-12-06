@@ -1,4 +1,5 @@
 import {layoutFolderMap,fitSelectedRoute,rememberMapViewport} from '../map-layout.js'
+import {folderReadBadge} from '../folder-read-state.js'
 import {key} from '../core.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {matchesName} from '../name-search.js'
@@ -12,7 +13,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
   function controls(){
     unavailable($('zoom-out'),!state.root||zoom<=5);unavailable($('zoom-in'),!state.root||zoom>=16)
-    unavailable($('map-expand'),!state.root);unavailable($('map-collapse'),!state.root)
+    unavailable($('map-collapse-selected'),!state.nodes.has(state.selected));unavailable($('map-expand'),!state.root);unavailable($('map-collapse'),!state.root)
     $('zoom-level').textContent=zoom*10+'%'
   }
   function changeZoom(step,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
@@ -47,7 +48,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=
       const toggle=button(node.opened?'−':'+',async()=>{onToggle(node);node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))
-      card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);wrap.append(card)
+      card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);folderReadBadge(card,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>{if(!state.busy&&!state.closing&&!state.installing)void load(node,true)},busy:state.busy||state.closing||state.installing});wrap.append(card)
       if(node.opened||q){
         const children=el('div',undefined,'map-children')
         const folders=[...new Map([...(node.priorDirectories??[]),...node.entries.filter(e=>e.kind==='directory')].map(e=>[e.id,e])).values()]
@@ -60,7 +61,7 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=
           name.dataset.focusKey='map-file:'+file.id;name.title=file.path+' · 클릭해서 열기 · 끌어서 이동';name.onpointerdown=e=>onFileDrag(e,file);card.append(name);leaf.append(card);children.append(leaf)
         }
         if(node.error){const error=el('div',undefined,'map-node');error.append(el('p','읽기 실패 · '+node.error,'empty'));children.append(error)}
-        if(!node.done){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 보기',()=>load(node),'map-more'));children.append(more)}
+        if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 보기',()=>load(node),'map-more'));children.append(more)}
         if(children.childNodes.length)wrap.append(children)
       }
       return wrap

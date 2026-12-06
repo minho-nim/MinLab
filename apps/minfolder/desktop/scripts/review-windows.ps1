@@ -101,7 +101,10 @@ try{
  [void][ReviewWin]::SendMessage($edit,0x000C,[IntPtr]::Zero,$root)
  Capture '01-real-picker'
  $ok=[ReviewWin]::GetDlgItem($dialog,1);if($ok -eq [IntPtr]::Zero){throw 'Native Select Folder button missing'}
+ $connectionWatch=[Diagnostics.Stopwatch]::StartNew()
  [void][ReviewWin]::Send($ok,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
+ $firstSourceMs=$null;for($i=0;$i -lt 100;$i++){if(Named $window '강남케이블공사_작업절차서_20261129.docx 선택'){$firstSourceMs=$connectionWatch.Elapsed.TotalMilliseconds;break};Start-Sleep -Milliseconds 100}
+ if($null -eq $firstSourceMs){throw 'First source listing was not displayed'}
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
  for($page=0;$page -lt 3 -and (Named $window '다음 100개 읽기');$page++){Invoke-Name '다음 100개 읽기'};Capture '02-all-100-files'
@@ -130,5 +133,5 @@ try{
  $ok=[ReviewWin]::GetDlgItem($dialog,1);[void][ReviewWin]::Send($ok,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
  $ready=$false;for($i=0;$i -lt 60;$i++){if(Named $window '외부문서.txt 선택'){$ready=$true;break};Start-Sleep -Milliseconds 100};if(-not $ready){throw 'Separate source not loaded'}
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
- @{version='0.5.0';candidateBuild=$true;automaticRecommendation=$recommended;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
+ @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;automaticRecommendation=$recommended;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

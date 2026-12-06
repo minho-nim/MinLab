@@ -54,3 +54,16 @@ for(const mode of ['native','web'])test(`${mode}: 이름이 같은 다른 기준
   const b=await make(mode,context,{rootParent:'D:'});assert.equal(await b.locator('#pins button').count(),0);assert.equal(await b.locator('#zoom-level').textContent(),'100%');assert.equal(await b.locator('#transfer-path').textContent().then(t=>t.includes('작업절차서')),false)
  }finally{await context.close()}
 })
+
+for(const mode of ['native','web'])test(`${mode}: restore reads the saved route before unrelated initial branches`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#map-collapse').click()
+  await page.locator('.map-folder').getByRole('button',{name:'공무및회계',exact:true}).click()
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  await page.reload()
+  await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('공무및회계'))
+  assert.equal(await page.evaluate(()=>demoFiles.readLog.includes('계약별공사자료')),false)
+  assert.ok(await page.evaluate(()=>demoFiles.readLog.includes('공무및회계')))
+ }finally{await page.close()}
+})

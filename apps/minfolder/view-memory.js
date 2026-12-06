@@ -18,5 +18,5 @@ export function createViewMemory({snapshot,storage,host=globalThis.window,docume
  for(const type of ['click','input','change','pointerup','wheel','scroll'])document?.addEventListener(type,changed,{capture:true,passive:true})
  host?.addEventListener('pagehide',flush);host?.addEventListener('beforeunload',flush)
  document?.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()})
- return {begin,restore,pause,changed,flush}
+ return {begin,restore,pause,changed,flush,get hasSaved(){return !!pending&&restoring}}
 }

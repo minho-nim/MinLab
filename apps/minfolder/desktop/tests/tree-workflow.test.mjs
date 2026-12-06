@@ -74,3 +74,53 @@ test('native: expanding a destination preserves existing source file controls',a
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
+
+for(const mode of ['native','web'])test(`${mode}: selected-branch collapse preserves other open branches and the source`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('.map-folder').getByRole('button',{name:'계약별공사자료',exact:true}).click()
+  await page.locator('#map-expand').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden)
+  await page.locator('#map-collapse-selected').click()
+  const project=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'계약별공사자료',exact:true})})
+  const accounting=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'공무및회계',exact:true})})
+  assert.equal(await project.locator('[aria-expanded]').getAttribute('aria-expanded'),'false')
+  assert.equal(await accounting.locator('[aria-expanded]').getAttribute('aria-expanded'),'true')
+  assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: search distinguishes duplicate filenames, locates without moving and keeps selection`,async()=>{
+ const page=await make(mode,{destinationFiles:true}),file='강남케이블공사_작업절차서_1123.docx'
+ try{
+  await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check()
+  await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'))
+  assert.match(await page.locator('#transfer-full-path').textContent(),/업무자료.*계약별공사자료.*작업절차서/)
+  await page.locator('#search').fill(file)
+  const rows=page.locator('#map-search-results .map-search-row');assert.equal(await rows.count(),2)
+  const nested=rows.filter({hasText:'상위 폴더 ·'}).filter({hasText:'작업자료'})
+  await nested.getByRole('button',{name:file+' 지도에서 위치 보기',exact:true}).click()
+  assert.equal(await page.locator('#search').inputValue(),'')
+  assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)
+  assert.match(await page.locator('#transfer-full-path').textContent(),/작업절차서$/)
+  assert.equal(await page.evaluate(()=>window.demo?demo.calls.filter(c=>c.cmd==='move_file').length:openedDocuments.length),0)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: slow failed folder stays local and can be retried without losing other branches`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.evaluate(()=>{demoFiles.delays.set('계약별공사자료',1600);demoFiles.failures.add('계약별공사자료')})
+  await page.locator('.map-folder').getByRole('button',{name:'계약별공사자료',exact:true}).click();await page.locator('#refresh').click();await page.locator('#refresh').click()
+  const folder=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'계약별공사자료',exact:true})})
+  await folder.getByText('응답 대기 중',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>demoFiles.readLog.filter(n=>n==='계약별공사자료').length),2,'repeated refresh shares one pending request')
+  await page.locator('.map-folder').getByRole('button',{name:'공무및회계',exact:true}).click()
+  assert.match(await page.locator('#transfer-path').textContent(),/공무및회계/)
+  await folder.getByRole('button',{name:'이 폴더 다시 읽기',exact:true}).waitFor()
+  await page.evaluate(()=>{demoFiles.delays.clear();demoFiles.failures.clear()})
+  await folder.getByRole('button',{name:'이 폴더 다시 읽기',exact:true}).click()
+  await page.waitForFunction(()=>![...document.querySelectorAll('.map-folder')].some(n=>n.textContent.includes('연결 확인 필요')))
+  assert.match(await page.locator('#transfer-path').textContent(),/공무및회계/)
+  assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})

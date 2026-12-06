@@ -1,6 +1,6 @@
 // Navigation assistance only: never queues, approves, or moves files.
 export function createDragAssist({viewport,folderAt,describe,expand,isBusy,delay=650}){
- const feedback=document.createElement('div');feedback.id='drag-feedback';feedback.hidden=true;feedback.setAttribute('aria-hidden','true');const title=document.createElement('strong'),hint=document.createElement('span');feedback.append(title,hint);document.body.append(feedback)
+ const feedback=document.createElement('div');feedback.id='drag-feedback';feedback.hidden=true;feedback.setAttribute('aria-hidden','true');const title=document.createElement('strong'),hint=document.createElement('span');const path=document.createElement('small');path.className='drag-target-path';feedback.append(title,path,hint);document.body.append(feedback)
  let point=null,hover=null,frame=0,last=0,scrolled=false
  function clear(){for(const node of viewport.querySelectorAll('.drag-hover,.drag-blocked'))node.classList.remove('drag-hover','drag-blocked')}
  function stop({resetNativeScroll=false}={}){
@@ -26,7 +26,8 @@ export function createDragAssist({viewport,folderAt,describe,expand,isBusy,delay
    if(hover?.id!==info.id)hover={id:info.id,at:now,attempted:false}
    if(!info.opened&&!hover.attempted&&now-hover.at>=delay){hover.attempted=true;Promise.resolve(expand(info.id)).catch(()=>{})}
   }else hover=null
-  title.textContent=(point.count?point.count+'개 ':'파일 ')+point.operation+(info?' → '+info.name:'')
+  title.textContent=(point.count?'파일 '+point.count+'개 ':'파일 ')+point.operation+(info?' → '+info.name:'')
+  path.textContent=info?.path??'';path.hidden=!info?.path
   hint.textContent=info?.canDrop===false?'현재 위치 · 다른 폴더를 고르세요.':info&&!info.opened&&inside&&viewport.contains(card)?'잠시 멈추면 하위 폴더가 펼쳐져요.':info?'놓은 뒤 승인하면 처리해요.':'목적지 폴더 위에 놓으세요.'
   feedback.hidden=false;feedback.style.left=Math.max(8,Math.min(innerWidth-360,point.x+14))+'px';feedback.style.top=Math.max(8,Math.min(innerHeight-68,point.y+14))+'px'
   if(point&&inside)frame=requestAnimationFrame(tick)

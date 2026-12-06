@@ -1,10 +1,11 @@
+import {folderReadBadge} from './folder-read-state.js'
 import {matchesName} from './name-search.js'
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 const button=(text,run)=>{const b=el('button',text);b.type='button';b.onclick=run;return b}
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
-export function createColumnView({viewport,getData,select,load,query,decorateFolder,pickResult}){
+export function createColumnView({viewport,getData,select,load,query,decorateFolder,pickResult,openFile}){
   const pages=new Map();let lastPath='',lastLeft=0
   function render(){
     const active=document.activeElement?.dataset.focusKey,priorColumns=viewport.querySelector('.folder-columns')
@@ -31,7 +32,7 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
         total++;if(shown>=RESULTS)return;shown++
         const row=button('',()=>pickResult({entry,parent,kind}));row.className='folder-result';row.disabled=busy
         row.dataset.focusKey='result:'+entry.id;row.append(el('span',kind==='directory'?'폴더':'파일','folder-kind'),el('strong',entry.name),el('small',parent.path))
-        row.title='이 위치의 파일 목록 보기 · '+parent.path;results.append(row)
+        row.title='지도에서 위치 보기 · '+parent.path;const wrap=el('div',undefined,'folder-result-row');wrap.append(row);if(kind==='file'&&openFile){const launch=button('열기',()=>{if(!busy)void openFile({entry,parent,kind})});launch.disabled=busy;launch.className='column-file-open';launch.setAttribute('aria-label',entry.name+' 열기');wrap.append(launch)}results.append(wrap)
       }
       for(const node of nodes.values()){
         if(node.id!==root.id)add(node,nodes.get(node.parent)??root,'directory')
@@ -60,7 +61,7 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
         if((page+1)*PAGE<folders.length)controls.append(button('다음',()=>{pages.set(node.id,page+1);render()}))
         else if(!node.done&&!node.error){const more=button(node.loading?'읽는 중…':'더 읽기',()=>load(node.id));more.disabled=busy||!!node.loading;controls.append(more)}
         for(const b of controls.querySelectorAll('button'))b.disabled=busy||!!node.loading
-        col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
+        folderReadBadge(heading,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy});col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
       }
       viewport.append(columns)
       for(const list of columns.querySelectorAll('[data-column]'))list.scrollTop=scrolls.get(list.dataset.column)??0

@@ -1,3 +1,4 @@
+import {observeFolderRead,folderReadBadge} from './folder-read-state.js'
 import {createTreeExpansion} from './tree-expansion.js'
 import {fileType,openWebFile} from './file-display.js'
 import {setupMapSearch} from './map-search.js'
@@ -25,8 +26,8 @@ const busySet=b=>{S.busy=b;learningControls();renderHistory();for(const id of ['
 let sequence=0,learning=null,viewMemory=null,dragAssist=null
 const undoEntries=new Map()
 const S={externalSource:null,root:null,scanId:0,scanning:false,entries:new Map(),folders:[],filesByDir:new Map(),mapStatus:null,lookup:new Map(),expanded:new Set(),selected:null,sub:[],inbox:[],queue:[],pins:[],history:[],skip:[],busy:false,checked:new Set()}
-const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.denied?node.task:readFolder(node.path),children:node=>node.children.map(p=>S.entries.get(key(p))).filter(Boolean),open:(node,{initial})=>{const id=key(node.path);S.expanded.add(id);if(initial)S.initialExpanded.add(id);else for(let i=0;i<=node.path.length;i++)S.initialExpanded.delete(key(node.path.slice(0,i)))},isOpen:node=>S.expanded.has(key(node.path))&&node.loaded&&!node.denied,failed:node=>node.denied,partial:node=>!node.done,onProgress:progress=>{
- $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
+const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.denied?node.task:readFolder(node.path),children:node=>node.children.map(p=>S.entries.get(key(p))).filter(Boolean),open:(node,{initial})=>{const id=key(node.path);S.expanded.add(id);if(initial)S.initialExpanded.add(id);else for(let i=0;i<=node.path.length;i++)S.initialExpanded.delete(key(node.path.slice(0,i)))},isOpen:node=>S.expanded.has(key(node.path))&&node.loaded&&!node.denied,failed:node=>node.denied,partial:node=>!node.done,slow:node=>node.lastReadMs>=750,onProgress:progress=>{
+ $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.deferred?'응답이 느려 자동 펼침을 멈췄어요.':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
 const workspace=createMapWorkspace({isBusy:()=>S.busy||S.preparing,onMove:moveSelected,onHistory:()=>feedback.showHistory(true)})
 const feedback=setupFeedback({onHistory:()=>renderHistory()})
@@ -57,11 +58,12 @@ const pinKey=()=> 'minfolder.web.pins:'+S.pinScope
 let browseMode=localRead('minfolder.browse-view.v2','map')==='columns'?'columns':'map'
 const columnView=createColumnView({viewport:$('folder-explorer'),query:()=>$('search').value,
   getData:()=>{
-    const nodes=new Map([...S.entries].map(([id,n])=>[id,{id,name:n.path.at(-1)??S.root?.name,path:parts(S.root,n.path),parent:n.path.length?key(n.path.slice(0,-1)):null,children:n.children.map(key),files:n.files.map(h=>({id:key([...n.path,h.name]),name:h.name})),loaded:n.loaded,done:n.done,loading:!!n.task,error:n.denied?'이 위치의 접근 권한을 확인해 주세요.':''}]))
+    const nodes=new Map([...S.entries].map(([id,n])=>[id,{id,name:n.path.at(-1)??S.root?.name,path:parts(S.root,n.path),parent:n.path.length?key(n.path.slice(0,-1)):null,children:n.children.map(key),files:n.files.map(h=>({id:key([...n.path,h.name]),name:h.name,handle:h})),loaded:n.loaded,done:n.done,loading:!!n.task,readSlow:!!n.readSlow,error:n.denied?'이 위치의 접근 권한을 확인해 주세요.':''}]))
     return {nodes,root:nodes.get(key([])),selected:key(S.selected??[]),busy:S.busy}
   },select:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)},
   load:(id,reset)=>{const n=S.entries.get(id);if(n)return reset?refreshBranch(n.path):readFolder(n.path)},
   decorateFolder:(b,n)=>bindDrop(b,S.entries.get(n.id).path),
+  openFile:({entry})=>openMapFile(entry.handle),
   pickResult:({entry,parent,kind})=>{$('search').value='';const n=S.entries.get(kind==='directory'?entry.id:parent.id);if(n){browseMap(n.path)}}
 })
 function setBrowseMode(mode){dragAssist?.stop();
@@ -205,9 +207,10 @@ function syncIndex(){
     unreadable:S.entries.size-entries.length,limited:entries.some(n=>n.loaded&&!n.done)}
 }
 async function readFolder(path){
-  const n=S.entries.get(key(path)), generation=S.scanId
+  const n=S.entries.get(key(path)), generation=S.scanId,started=performance.now()
   if(!n||n.done||n.denied)return n
   if(n.task)return n.task
+  const finishRead=observeFolderRead(n,()=>{renderTree();if(!S.externalSource&&key(path)===key(S.sub))renderInbox()},()=>generation===S.scanId&&S.entries.get(key(path))===n)
   n.task=(async()=>{
     try{
       n.iterator??=n.handle.values()[Symbol.asyncIterator]()
@@ -231,13 +234,13 @@ async function readFolder(path){
       }
     }catch(e){
       if(generation!==S.scanId||S.entries.get(key(path))!==n)return n
-      n.denied=true
+      n.denied=true;n.error=e.message
       if(!path.length){
         S.mapStatus={error:e.message}
         msg('기준 폴더를 읽지 못했어요. 접근 권한을 확인하거나 다시 연결해 주세요.')
       }else msg(parts(S.root,path)+' · 접근할 수 없어 제외했어요.')
     }finally{
-      n.task=null
+      finishRead();n.lastReadMs=performance.now()-started;n.task=null
       if(generation===S.scanId&&S.entries.get(key(path))===n){
         const rootError=!path.length&&n.denied&&S.mapStatus?.error
         syncIndex()
@@ -265,7 +268,7 @@ async function initializeMap(){
   const root=cacheNode([],S.root)
   await readFolder([])
   if(gen!==S.scanId)return
-  if(!root.denied)await treeExpansion.expand(root,{depth:2,maxFolders:8,initial:true,current:()=>gen===S.scanId&&!S.busy&&!S.preparing})
+  if(!root.denied&&!viewMemory.hasSaved)await treeExpansion.expand(root,{depth:2,maxFolders:8,initial:true,current:()=>gen===S.scanId&&!S.busy&&!S.preparing})
   if(gen!==S.scanId)return
   S.scanning=false
   await viewMemory.restore(restoreNavigation)
@@ -287,7 +290,13 @@ function invalidateTarget(rec){
   rec.target=null;rec.targetHandle=null;rec.auto=false;rec.failed=true;rec.checked=false
   rec.reason='저장 폴더가 바뀌었거나 접근할 수 없어요. 위치를 다시 골라 주세요.'
 }
-async function refreshBranch(path){
+const branchRefreshes=new Map()
+function refreshBranch(path){
+ const id=S.scanId+':'+key(path)
+ if(branchRefreshes.has(id))return branchRefreshes.get(id)
+ const task=refreshBranchOnce(path).finally(()=>branchRefreshes.delete(id));branchRefreshes.set(id,task);return task
+}
+async function refreshBranchOnce(path){
   const root=S.root, gen=S.scanId, id=key(path)
   if(!root)return
   const prior=S.entries.get(id)
@@ -469,19 +478,19 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
   $('use-folder').disabled=!S.root||S.selected===null||S.busy||S.preparing
   const ready=!!S.root && !!S.folders.length
   if(browseMode==='columns'){columnView.render();renderPins();$('map-hint').textContent='열을 따라 폴더를 여세요. 검색은 불러온 이름만 대상으로 하며 초성·여러 낱말을 지원해요.';return}
-  for(const id of ['map-expand','map-collapse','show-files'])$(id).disabled=!ready
+  for(const id of ['map-expand','map-collapse','map-collapse-selected','show-files'])$(id).disabled=!ready
   updateZoomControls(ready)
   if(!ready){
     const hint=S.mapStatus?.error?'저장 폴더에 접근할 수 없어요. 저장 폴더를 다시 연결해 주세요.':(S.root?'저장 폴더를 읽고 있어요.':'저장 폴더를 연결하면 실제 폴더 구조가 여기에 나타나요.')
     $('map-hint').textContent=hint
-    empty($('tree'),hint);$('target').textContent='';renderPins();return
+    empty($('tree'),hint);if(S.root&&S.entries.get(key([]))?.denied)$('tree').append(button('기준 폴더 다시 읽기',()=>refreshBranch([])));$('target').textContent='';renderPins();return
   }
   const q=$('search').value.trim()
   const showFiles=$('show-files').checked
   const m=S.mapStatus
   $('map-hint').textContent='폴더 '+(S.folders.length-1)+'개 · 파일 '+m.fileCount+'개'+(m.limited?' · 큰 폴더는 더 보기로 추가 표시':'')+(m.excluded?' · 규칙으로 제외 '+m.excluded+'개':'')+(m.unreadable?' · 접근 불가 제외 '+m.unreadable+'개':'')+(S.scanning?' · 하위 폴더 읽는 중':'')+' · 파일을 폴더 상자에 놓으면 승인 목록으로 보내요.'
   const branches=new Map()
-  for(const [id,n] of S.entries)if(!n.denied)branches.set(id,n.children.filter(p=>S.lookup.has(key(p))))
+  for(const [id,n] of S.entries)branches.set(id,n.children.filter(p=>S.entries.has(key(p))))
   const fileMatch=name=>matchesName(name,$('search').value)
   const inSearch=new Set()
   if(q){
@@ -501,7 +510,7 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
     const files=showFiles?(S.filesByDir.get(id)||[]).filter(name=>matchingFolder||fileMatch(name)):[]
     const record=S.entries.get(id)
     const more=record&&!record.done&&!record.denied
-    const hasChildren=!!(nodes.length||files.length||more)
+    const hasChildren=!!(nodes.length||files.length||more||record?.denied)
     const opened=!!q||S.expanded.has(id)
     const branch=el('div',null,'map-node')
     const card=el('div',null,'map-folder')
@@ -525,7 +534,7 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
       toggle.setAttribute('aria-expanded',opened)
       card.append(toggle)
     }
-    bindDrop(card,p)
+    folderReadBadge(card,{loading:!!record?.task,slow:!!record?.readSlow,error:record?.denied?(record.error||'접근 권한이나 연결을 확인해 주세요.'):'',retry:()=>{if(!S.busy&&!S.preparing)void refreshBranch(p)},busy:S.busy||S.preparing});bindDrop(card,p)
     branch.append(card)
     if(opened&&hasChildren){
       const childList=el('div',null,'map-children')
@@ -642,6 +651,7 @@ async function readSource(path,reset=false){
  if(node.task){await node.task;if(S.externalSource!==session)return;return reset?readSource(path,true):node}
  if(reset){node.iterator=null;node.files=[];node.children=[];node.done=false;node.loaded=false;node.denied=false;node.listPage=0}
  if(node.done||node.denied)return node
+ const finishRead=observeFolderRead(node,renderInbox,()=>S.externalSource===session)
  node.task=(async()=>{
   try{
    node.iterator??=node.handle.values()[Symbol.asyncIterator]();let count=0
@@ -652,7 +662,7 @@ async function readSource(path,reset=false){
     else if(entry.kind==='directory'){const next=[...path,entry.name];node.children.push(next);if(!session.nodes.has(key(next)))session.nodes.set(key(next),{path:next,handle:entry,children:[],files:[],iterator:null,done:false,loaded:false,denied:false,task:null,listPage:0})}
    }
    node.loaded=true;node.files.sort((a,b)=>order(a.name,b.name));node.children.sort((a,b)=>order(a.at(-1),b.at(-1)))
-  }catch(e){node.denied=true;msg('원본 폴더를 읽지 못했어요. '+e.message)}finally{node.task=null;if(S.externalSource===session){S.inbox=sourceListing()?.files??[];renderInbox();counts()}}
+  }catch(e){node.denied=true;msg('원본 폴더를 읽지 못했어요. '+e.message)}finally{finishRead();node.task=null;if(S.externalSource===session){S.inbox=sourceListing()?.files??[];renderInbox();counts()}}
   return node
  })();return node.task
 }
@@ -678,7 +688,7 @@ function renderInbox(){
   $('in-back').disabled=S.busy
   if(!S.root){empty($('inbox'),'기준 폴더를 연결하면 여기에서 파일을 선택하고 이동할 수 있어요.');return}
   if(sourceListing()?.denied){empty($('inbox'),'원본 폴더를 읽지 못했어요. 연결과 권한을 확인해 주세요.');$('inbox').append(button('다시 읽기',()=>S.externalSource?readSource(S.sub,true):refreshBranch(S.sub)));return}
-  if(!sourceListing()?.loaded){empty($('inbox'),'선택한 폴더를 읽는 중이에요.');return}
+  if(!sourceListing()?.loaded){empty($('inbox'),sourceListing()?.readSlow?'원본 폴더 응답 대기 중 · 다른 가지는 계속 탐색할 수 있어요.':'선택한 폴더를 읽는 중이에요.');return}
   const frag=document.createDocumentFragment()
   const listing=sourceListing()
   for(const item of inboxPage()){
@@ -773,7 +783,7 @@ function ready(){return S.queue.filter(q=>!q.failed&&q.checked&&eligible(q))}
 function renderTransfer(){
  const pending=S.dropRecs?.filter(r=>S.queue.includes(r))??[],n=pending.length||S.checked.size,path=S.selected,listing=path!==null?S.entries.get(key(path)):null
  const valid=!!S.root&&path!==null&&n>0&&(pending.length?pending.every(r=>!sameDestination(r,path)):S.externalSource||key(S.sub)!==key(path))
- workspace.render({count:n,path:S.root&&path!==null?parts(S.root,path):'',label:path!==null?(path.join(' › ')||S.root?.name):'',valid,operation:pending.length&&pending.every(r=>r.kind==='copy')?'복사':'이동',queued:S.queue.length,names:!valid?[]:pending.length?pending.map(r=>r.name):S.inbox.filter(h=>S.checked.has(fileId(h))).map(h=>h.name),preview:listing?{id:'folder:'+key(path),entries:[...listing.children.map(p=>({name:p.at(-1),kind:'directory',path:p})),...listing.files],loading:!!listing.task,error:listing.denied?'접근 권한이나 연결 상태를 확인하세요.':'',done:listing.done,navigate:e=>browseMap(e.path),openFile:openMapFile,more:()=>readFolder(path),retry:()=>refreshBranch(path)}:null})
+ workspace.render({count:n,path:S.root&&path!==null?parts(S.root,path):'',label:path!==null?(path.join(' › ')||S.root?.name):'',valid,operation:pending.length&&pending.every(r=>r.kind==='copy')?'복사':'이동',queued:S.queue.length,names:!valid?[]:pending.length?pending.map(r=>r.name):S.inbox.filter(h=>S.checked.has(fileId(h))).map(h=>h.name),preview:listing?{id:'folder:'+key(path),entries:[...listing.children.map(p=>({name:p.at(-1),kind:'directory',path:p})),...listing.files],loading:!!listing.task,slow:!!listing.readSlow,error:listing.denied?'접근 권한이나 연결 상태를 확인하세요.':'',done:listing.done,navigate:e=>browseMap(e.path),openFile:openMapFile,more:()=>readFolder(path),retry:()=>refreshBranch(path)}:null})
 }
 async function moveSelected(){
  if(S.busy||S.preparing||!S.root||S.selected===null)return
@@ -899,16 +909,16 @@ $('save-exclusions').onclick=()=>{
   msg('제외 규칙을 저장했어요. 지정한 이름은 지도와 분류 목록에서 제외해요.')
 }
 $('refresh').onclick=async()=>{
-  if(!S.root||S.busy)return
-  const path=S.selected??S.sub
-  busySet(true)
+  if(!S.root||S.busy||S.preparing)return
+  const path=S.selected??S.sub,generation=S.scanId
   msg(parts(S.root,path)+' · 바로 아래 목록을 갱신하는 중')
-  try{await refreshBranch(path);if(S.entries.get(key(path))?.loaded&&!S.entries.get(key(path))?.denied)msg(parts(S.root,path)+' · 목록 확인 완료')}
-  finally{workspace.stop();feedback.stop();busySet(false)}
+  await refreshBranch(path)
+  if(generation===S.scanId&&!S.busy&&key(S.selected??S.sub)===key(path)&&S.entries.get(key(path))?.loaded&&!S.entries.get(key(path))?.denied)msg(parts(S.root,path)+' · 목록 확인 완료')
 };$('search').oninput=()=>{treeExpansion.cancel();for(const n of S.entries.values())n.viewPage=0;renderTree()}
 $('show-files').onchange=()=>renderTree()
 $('map-expand').onclick=()=>{if(S.busy||S.preparing)return;S.quickSuggestion=null;const node=S.entries.get(key(S.selected??[])),gen=S.scanId;if(node){$('search').value='';void treeExpansion.expand(node,{current:()=>gen===S.scanId&&!S.busy&&!S.preparing})}}
 $('map-collapse').onclick=()=>{if(S.busy||S.preparing)return;treeExpansion.cancel();S.quickSuggestion=null;S.expanded=new Set([key([])]);$('search').value='';renderTree()}
+$('map-collapse-selected').onclick=()=>{if(S.busy||S.preparing||S.selected===null)return;treeExpansion.cancel();S.quickSuggestion=null;for(const n of S.entries.values())if(within(n.path,S.selected)){S.expanded.delete(key(n.path));S.initialExpanded?.delete(key(n.path))}$('search').value='';renderTree()}
 $('map-stop').onclick=()=>{treeExpansion.cancel();S.quickSuggestion=null}
 $('pin').onclick=()=>{
   if(S.selected===null)return
@@ -938,14 +948,14 @@ bindDrop($('drop'),null)
 bindDrop($('transfer-panel'),()=>S.selected)
 dragAssist=createDragAssist({viewport:$('tree'),isBusy:()=>S.busy||S.preparing,folderAt:(x,y)=>document.elementFromPoint(x,y)?.closest('[data-folder]'),describe:id=>{
  const path=S.lookup.get(id),node=S.entries.get(id);if(!path||!node)return null
- return {id,name:path.slice(-2).join(' › ')||S.root.name,opened:S.expanded.has(id),canDrop:!dragItem||(dragItem.items??[dragItem]).every(f=>(f.sourceContext?.scope??S.pinScope)!==S.pinScope||key(f.parent)!==id)}
+ return {id,name:path.at(-1)||S.root.name,path:parts(S.root,path),opened:S.expanded.has(id),canDrop:!dragItem||(dragItem.items??[dragItem]).every(f=>(f.sourceContext?.scope??S.pinScope)!==S.pinScope||key(f.parent)!==id)}
 },expand:id=>{const path=S.lookup.get(id);if(!path||S.busy||S.preparing||S.expanded.has(id))return;$('search').value='';expand(path)}})
 document.addEventListener('dragover',event=>{if(!accepts(event)||S.busy||S.preparing)return;dragAssist.move(event.clientX,event.clientY,{count:dragItem?.items?.length||event.dataTransfer?.items?.length||0,operation:dragItem?'이동':'복사'})},true)
 document.addEventListener('drop',()=>{dragAssist.stop();requestAnimationFrame(()=>{if(!dragItem){renderTree();renderInbox()}})},true)
 document.addEventListener('dragend',()=>{dragAssist.stop({resetNativeScroll:true});dragItem=null;renderTree();renderInbox()})
 document.addEventListener('dragleave',event=>{if(!event.relatedTarget&&(event.clientX<=0||event.clientY<=0||event.clientX>=innerWidth||event.clientY>=innerHeight))dragAssist.stop()})
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dragItem){dragAssist.stop();dragItem=null;renderTree();renderInbox()}})
-setupMapSearch({input:$('search'),isBusy:()=>S.busy||S.preparing,getTargets:()=>[...S.entries.values()].flatMap(n=>[{id:key(n.path),path:parts(S.root,n.path),name:n.path.at(-1)??S.root?.name??'',kind:'directory'},...n.files.map(f=>({id:key(n.path),handle:f,name:f.name,path:parts(S.root,[...n.path,f.name]),kind:'file'}))]),choose:async target=>{treeExpansion.cancel();S.manualDestination=true;S.quickSuggestion=null;const path=S.lookup.get(target.id);if(path){await reveal(path);revealMapFolder($('tree'),target.id);if(target.kind==='file')msg('파일이 있는 폴더를 표시했어요. 원본 파일 선택은 유지됩니다.')}},openFile:target=>{if(S.busy||S.preparing)return;const root=S.root;void openWebFile(target.handle,{report:msg,valid:()=>S.root===root&&!S.busy&&!S.preparing})}})
+setupMapSearch({input:$('search'),isBusy:()=>S.busy||S.preparing,getTargets:()=>[...S.entries.values()].flatMap(n=>[{id:key(n.path),path:parts(S.root,n.path),parentPath:parts(S.root,n.path.slice(0,-1)),name:n.path.at(-1)??S.root?.name??'',kind:'directory'},...n.files.map(f=>({id:key(n.path),handle:f,name:f.name,path:parts(S.root,[...n.path,f.name]),parentPath:parts(S.root,n.path),kind:'file'}))]),choose:async target=>{treeExpansion.cancel();S.manualDestination=true;S.quickSuggestion=null;const path=S.lookup.get(target.id);if(path){await reveal(path);revealMapFolder($('tree'),target.id);if(target.kind==='file')msg('파일이 있는 폴더를 표시했어요. 원본 파일 선택은 유지됩니다.')}},openFile:target=>{if(S.busy||S.preparing)return;const root=S.root;void openWebFile(target.handle,{report:msg,valid:()=>S.root===root&&!S.busy&&!S.preparing})}})
 viewMemory=createViewMemory({snapshot:()=>({source:S.externalSource?[]:S.sub,selected:S.selected??[],expanded:[...S.expanded].map(id=>S.entries.get(id)?.path).filter(Array.isArray).sort((a,b)=>a.length-b.length),camera:{zoom:mapZoom,left:$('tree').scrollLeft,top:$('tree').scrollTop},filesTop:$('inbox').scrollTop})})
 bindCamera()
 $('approve').onclick=approve

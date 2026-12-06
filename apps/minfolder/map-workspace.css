@@ -163,3 +163,51 @@
 #drag-feedback .drag-target-path{display:block;font-size:10px;color:var(--muted);max-height:42px;overflow:hidden}
 .map-secondary #map-collapse-selected{font-size:12px;white-space:nowrap;padding:4px 7px}
 @media(min-width:900px){.destination-location{max-height:96px}.map-secondary .map-options{gap:4px}}
+
+/* Optional dense file rows keep the existing type size and pane arrangement. */
+.source-toolbar{grid-template-columns:minmax(60px,1fr) 100px 110px 88px}
+.source-file-head{display:none}.source-file-title{display:block;min-width:0}.source-file-name .file-size,.source-file-name .file-modified{font-size:11px;color:var(--muted);margin-right:6px}
+.recommendation-evidence{margin-top:4px;font-size:11px;font-weight:400;line-height:1.4;color:var(--muted)}.recommendation-evidence>b{font-size:11px;font-weight:600;color:var(--green);margin-right:5px}.recommendation-evidence>span{font-size:11px}
+.recommendation-candidates{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.recommendation-candidates button{font-size:11px;min-height:26px;padding:2px 6px}
+.keyboard-help{font-size:11px;line-height:1.5;color:var(--muted);margin:0;white-space:normal}
+@media(min-width:900px){
+ .source-compact .source-file-head{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 142px 64px 40px;gap:8px;font-size:11px;color:var(--muted);background:var(--card);padding:3px 4px;border-bottom:1px solid var(--line)}
+ .source-compact .map-workspace .file-row,.source-compact .map-workspace .entry:has([data-file-id]){min-height:30px;padding:0 4px;margin:1px 0;gap:6px}
+ .source-compact .map-workspace .file-label{display:grid;grid-template-columns:26px minmax(0,1fr) 142px 64px;gap:6px;min-height:28px;padding:1px 2px;align-items:center}
+ .source-compact .map-workspace .file-label::before{grid-row:1;grid-column:1;width:26px;height:22px}
+ .source-compact .map-workspace .file-label>div:first-child{grid-column:2;grid-row:1;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+ .source-compact .map-workspace .file-meta{display:contents}.source-compact .meta-separator{display:none}
+ .source-compact .file-label .file-modified{grid-column:3;grid-row:1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+ .source-compact .file-label .file-size{grid-column:4;grid-row:1;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+ .source-compact .map-workspace .file-row>button:last-child{min-height:28px;font-size:11px;padding:2px 5px}
+ .source-compact .map-workspace .source-file-name{display:grid;grid-template-columns:minmax(0,1fr) 142px 64px;gap:6px;min-height:28px;align-items:center;padding-left:30px}
+ .source-compact .map-workspace .source-file-name::before{width:26px;height:22px;top:3px}
+ .source-compact .source-file-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.source-compact .source-file-name .file-modified,.source-compact .source-file-name .file-size{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+}
+@media(max-width:899px){.source-toolbar{grid-template-columns:1fr 1fr 1fr}.source-toolbar input{grid-column:1/-1}.source-toolbar input,.source-toolbar select{min-height:44px;height:44px}}
+/* Let long evidence/path sections shrink independently without covering folder buttons. */
+.transfer-panel{display:flex;flex-direction:column;gap:4px}
+.transfer-panel .transfer-heading{flex:none}.transfer-panel .destination-location{flex:0 1 auto;min-height:18px;max-height:96px}
+.transfer-panel .destination-contents{flex:1 1 48px;min-height:32px;max-height:none}
+.transfer-panel .transfer-count{flex:0 1 auto;min-height:20px;max-height:112px;overflow:auto}
+.transfer-panel #move-selected,.transfer-panel progress,.transfer-panel .transfer-message,.transfer-panel .destination-conflicts{flex:none}.transfer-panel #move-selected{margin-top:0}
+
+/* Narrow custom pane widths keep file names usable; metadata remains available in basic view. */
+.files-panel,.selected-files{container-type:inline-size;container-name:source-files}
+@media(min-width:900px){
+@container source-files (max-width:480px){
+ .source-toolbar{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}
+ .source-compact .map-workspace .file-label{grid-template-columns:26px minmax(0,1fr) 64px}
+ .source-compact .file-label .file-modified,.source-compact .source-file-name .file-modified,.source-compact .source-file-head>span:nth-child(2){display:none}
+ .source-compact .file-label .file-size{grid-column:3}.source-compact .map-workspace .source-file-name{grid-template-columns:minmax(0,1fr) 64px}
+ .source-compact .source-file-head{grid-template-columns:minmax(0,1fr) 64px 40px}
+}
+@container source-files (max-width:340px){
+ .source-compact .map-workspace .file-label{grid-template-columns:26px minmax(0,1fr)}.source-compact .map-workspace .source-file-name{grid-template-columns:minmax(0,1fr)}
+ .source-compact .file-label .file-size,.source-compact .source-file-name .file-size,.source-compact .source-file-head>span:nth-child(3){display:none}.source-compact .source-file-head{grid-template-columns:minmax(0,1fr) 40px}
+}
+
+}
+
+.source-compact .file-label::before,.source-compact .source-file-name::before{white-space:nowrap}
+.source-file-head>span:nth-child(2),.source-file-head>span:nth-child(3){text-align:right}

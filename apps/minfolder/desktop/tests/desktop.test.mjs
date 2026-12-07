@@ -80,7 +80,7 @@ async function waitForSuggestion(page){
 }
 test('파일 열기는 기본 프로그램 요청으로 전달하고 이동은 승인 이후에만 수행',async()=>{
   const page=await pageWithBridge()
-  await page.locator('.file-label').click()
+  await page.locator('.file-label').dblclick()
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='open_entry').length),1)
   await waitForSuggestion(page)
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='move_file').length),0)

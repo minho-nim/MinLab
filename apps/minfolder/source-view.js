@@ -45,12 +45,12 @@ export function createSourceView({native=false,onChange,isBusy}){
   files:files=>filterSourceFiles(files,options(),native||files.every(f=>metadata.has(f))?modified:()=>null),modified,dateLabel:file=>!native&&!metadata.has(file)?'수정일 확인 중…':formatModified(modified(file)),options,
   resetFilter(){search.value='';type.value='all';change();search.focus()},
   render(args){
-   last=args;const {files,shown,selected,visibleIds,done=true,loading=false}=args;
+   last=args;const {files,shown,selected,visibleIds,done=true,loading=false,selectedNames=[]}=args;
    for(const control of [search,type,order,density]){control.disabled=isBusy()||source===null;control.dataset.unavailable=String(source===null)}
    const hidden=selected.size-[...visibleIds].filter(id=>selected.has(id)).length
    const count=document.getElementById('selection-count');count.textContent=selected.size+'개 선택'+(hidden?` · 목록 밖 ${hidden}개 포함`:'');count.classList.toggle('has-hidden',hidden>0)
    const known=native?files.length:files.filter(f=>metadata.has(f)).length
-   summary.textContent=`읽은 파일 ${files.length}개 중 ${shown}개 표시`+(!done?' · 다음 항목은 추가로 읽어 주세요.':'')+(loading?' · 목록 읽는 중…':order.value==='modified'&&!native&&known<files.length?` · 수정일 확인 ${known}/${files.length}`:failed?` · 수정일 확인 불가 ${failed}개`:hidden?` · 이동 시 목록 밖 선택 ${hidden}개도 포함`:' · Shift 범위 선택 · ↑↓ 이동 · Space 선택 · Enter 열기')
+   summary.textContent=(selectedNames.length?`선택: ${selectedNames[0]}${selectedNames.length>1?' 외 '+(selectedNames.length-1)+'개':''} · `:'')+`읽은 파일 ${files.length}개 중 ${shown}개 표시`+(!done?' · 다음 항목은 추가로 읽어 주세요.':'')+(loading?' · 목록 읽는 중…':order.value==='modified'&&!native&&known<files.length?` · 수정일 확인 ${known}/${files.length}`:failed?` · 수정일 확인 불가 ${failed}개`:hidden?` · 이동 시 목록 밖 선택 ${hidden}개도 포함`:' · Shift 범위 선택 · ↑↓ 이동 · Space 선택 · 더블클릭/Enter 열기')
    summary.title=summary.textContent;void dates(files)
   },empty(container){const p=el('p','검색·종류에 맞는 파일이 없어요.');p.className='empty';const b=el('button','검색·필터 초기화');b.type='button';b.onclick=()=>api.resetFilter();container.append(p,b)}
  };return api

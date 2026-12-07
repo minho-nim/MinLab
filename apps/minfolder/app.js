@@ -1,3 +1,4 @@
+import {bindFileActivation} from './file-activation.js'
 import {setupWorkspaceKeyboard} from './workspace-keyboard.js'
 import {transferRecommendation} from './recommendation-feedback.js'
 import {observeFolderRead,folderReadBadge} from './folder-read-state.js'
@@ -40,7 +41,7 @@ const fileSelection=createSelection({get:()=>S.checked,set:value=>S.checked=valu
 function reflectFileSelection(){
   fileSelection.reflect($('select-all'),inboxPage().filter(h=>h.kind==='file').map(fileId),S.busy)
   renderTransfer()
-  const listing=sourceListing();sourceView.render({files:S.inbox,shown:inboxPage().filter(h=>h.kind==='file').length,selected:S.checked,visibleIds:new Set(inboxPage().filter(h=>h.kind==='file').map(fileId)),done:listing?.done??true,loading:!!listing?.task})
+  const listing=sourceListing();sourceView.render({selectedNames:S.inbox.filter(f=>S.checked.has(fileId(f))).map(f=>f.name),files:S.inbox,shown:inboxPage().filter(h=>h.kind==='file').length,selected:S.checked,visibleIds:new Set(inboxPage().filter(h=>h.kind==='file').map(fileId)),done:listing?.done??true,loading:!!listing?.task})
   $('clear-selection').disabled=S.busy||S.preparing||!S.checked.size
   $('in-all').disabled=S.busy||S.preparing||!S.checked.size
   $('in-all').textContent=S.checked.size?`선택 ${S.checked.size}개 추천`:'목적지 추천'
@@ -65,6 +66,7 @@ const columnView=createColumnView({viewport:$('folder-explorer'),query:()=>$('se
   },select:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)},
   load:(id,reset)=>{const n=S.entries.get(id);if(n)return reset?refreshBranch(n.path):readFolder(n.path)},
   decorateFolder:(b,n)=>bindDrop(b,S.entries.get(n.id).path),
+  selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),
   openFile:({entry})=>openMapFile(entry.handle),
   pickResult:({entry,parent,kind})=>{$('search').value='';const n=S.entries.get(kind==='directory'?entry.id:parent.id);if(n){browseMap(n.path)}}
 })
@@ -547,8 +549,8 @@ function renderTree(){viewMemory?.changed();const restoreViewport=rememberMapVie
         if(item.path){childList.append(makeNode(item.path));continue}
         remaining--
         const fileBranch=el('div',null,'map-node')
-        const file=button(item.name,()=>{const handle=record?.files.find(h=>h.name===item.name);if(handle)openMapFile(handle)})
-        file.className='map-file';file.title=parts(S.root,[...p,item.name])+' · 클릭해서 열기 · 끌어서 이동'
+        const file=button(item.name,()=>{});const handle=record?.files.find(h=>h.name===item.name);bindFileActivation(file,{select:()=>selectMapFile(handle,p),open:()=>handle&&openMapFile(handle),available:()=>!S.busy&&!S.preparing})
+        file.className='map-file';file.title=parts(S.root,[...p,item.name])+' · 더블클릭 또는 Enter 열기 · 끌어서 이동'
         bindInternalDrag(file,{name:item.name,parent:p,sourceContext:{root:S.root,scope:S.pinScope}})
         fileBranch.append(file);childList.append(fileBranch)
       }
@@ -592,6 +594,13 @@ function select(p){
   for(let i=0;i<p.length;i++)S.expanded.add(key(p.slice(0,i)))
   renderTree()
   const n=S.entries.get(key(p));if(n&&!n.loaded)void readFolder(p)
+}
+function selectMapFile(file,path){
+ if(!file||!path||S.busy||S.preparing)return
+ const changed=!!S.externalSource||key(S.sub)!==key(path)
+ if(changed){S.externalSource=null;S.sub=[...path];S.inbox=S.entries.get(key(path))?.files??[];fileSelection.reset();sourceView.reset();renderInbox()}
+ S.manualDestination=false
+ if(!S.checked.has(fileId(file)))fileSelection.toggle(fileId(file),true)
 }
 function useSource(p){if(!S.root||S.busy)return;S.externalSource=null;S.prepareToken=(S.prepareToken??0)+1;S.preparing=false;S.dropRecs=[];fileSelection.reset();S.sub=[...p];S.inbox=[];renderInbox();void loadInbox()}
 function renderPins(){
@@ -702,7 +711,7 @@ function renderInbox(){
     }else{
       const path=[...S.sub],b=button('분류',()=>queueInternal(item,path,null));b.disabled=S.busy
       const check=el('input');check.type='checkbox';check.dataset.fileId=fileId(item);check.checked=S.checked.has(fileId(item));check.disabled=S.busy;check.setAttribute('aria-label',item.name+' 선택');check.onclick=e=>fileSelection.toggle(fileId(item),check.checked,e.shiftKey)
-      row.classList.toggle('selected',check.checked);const name=button(item.name,()=>openSourceFile(item));name.dataset.fileType=fileType(item.name);name.dataset.openFile=fileId(item);name.className='source-file-name';name.title=item.name;name.textContent='';name.append(el('span',item.name,'source-file-title'));if(sourceView.compact()){const date=el('small',sourceView.modified(item)===null?'—':sourceView.dateLabel(item),'file-modified'),size=el('small',sourceView.sizeLabel(item),'file-size');date.title='웹 파일 정보는 최근 수정순을 선택하면 확인해요.';name.append(date,size)}else if(sourceView.options().sort==='modified'){const date=el('small',sourceView.dateLabel(item),'source-file-meta');name.append(date)}
+      row.classList.toggle('selected',check.checked);const name=button(item.name,()=>{});bindFileActivation(name,{select:e=>{if(!S.checked.has(fileId(item))||e.shiftKey)fileSelection.toggle(fileId(item),true,e.shiftKey)},open:()=>openSourceFile(item),available:()=>!S.busy&&!S.preparing});name.dataset.fileType=fileType(item.name);name.dataset.openFile=fileId(item);name.className='source-file-name';name.title=item.name;name.textContent='';name.append(el('span',item.name,'source-file-title'));if(sourceView.compact()){const date=el('small',sourceView.modified(item)===null?'—':sourceView.dateLabel(item),'file-modified'),size=el('small',sourceView.sizeLabel(item),'file-size');date.title='웹 파일 정보는 최근 수정순을 선택하면 확인해요.';name.append(date,size)}else if(sourceView.options().sort==='modified'){const date=el('small',sourceView.dateLabel(item),'source-file-meta');name.append(date)}
       bindInternalDrag(row,{handle:item,parent:path,sourceContext:currentSource()});row.append(check,name,b)
     }
     frag.append(row)

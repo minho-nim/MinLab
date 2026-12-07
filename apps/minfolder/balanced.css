@@ -97,7 +97,7 @@
  .balanced-workspace .review-panel>.heading,.balanced-workspace .results>.heading{flex-wrap:wrap;height:auto;align-content:center}
  .balanced-workspace .review-panel>.heading h2,.balanced-workspace .results>.heading h2{font-size:13px}
  .balanced-workspace .review-filters{gap:0;flex-wrap:nowrap}.balanced-workspace .review-filters button{font-size:9px;padding:2px 4px}
- .balanced-workspace .map-panel[data-view=columns]{grid-template-rows:28px 26px minmax(0,1fr) 16px;gap:4px}
+ .balanced-workspace .map-panel:is([data-view=columns],[data-view=graph],[data-view=tiles]){grid-template-rows:28px 26px minmax(0,1fr) 16px;gap:4px}
  .balanced-workspace .map-panel[data-view=map]{grid-template-rows:28px 26px 28px minmax(0,1fr) 16px;gap:4px}
  .balanced-workspace .map-help{display:none}.browse-context{margin:0}
  .web-balanced .board>.panel{grid-template-rows:28px 26px minmax(0,1fr) 16px;gap:4px}.web-balanced .board>.panel[data-view=map]{grid-template-rows:28px 26px 28px minmax(0,1fr) 16px}
@@ -113,7 +113,7 @@
  .review-filters button{min-height:36px;font-size:10px}.browse-context{flex-wrap:wrap}.browse-context>span{flex-basis:100%}.completion button{min-height:36px}
 }
 @media(min-width:900px){
- .balanced-workspace .map-panel[data-view=columns],.web-balanced .board>.panel{grid-template-rows:28px minmax(0,1fr) 16px}
+ .balanced-workspace .map-panel:is([data-view=columns],[data-view=graph],[data-view=tiles]),.web-balanced .board>.panel{grid-template-rows:28px minmax(0,1fr) 16px}
  .balanced-workspace .map-panel[data-view=map],.web-balanced .board>.panel[data-view=map]{grid-template-rows:28px 28px minmax(0,1fr) 16px}
  .browse-context{flex:none;margin-left:auto}.browse-context #browse-path{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
  .folder-crumbs>small{font-size:10px;color:var(--muted)}
@@ -128,7 +128,7 @@
 .history-filters-hidden{visibility:hidden}
 @media(min-width:900px){
  .balanced-workspace .map-panel,.web-balanced .board>.panel{padding:8px}
- .balanced-workspace .map-panel[data-view=columns],.web-balanced .board>.panel{grid-template-rows:28px minmax(0,1fr)}
+ .balanced-workspace .map-panel:is([data-view=columns],[data-view=graph],[data-view=tiles]),.web-balanced .board>.panel{grid-template-rows:28px minmax(0,1fr)}
  .balanced-workspace .map-panel[data-view=map],.web-balanced .board>.panel[data-view=map]{grid-template-rows:28px 28px minmax(0,1fr)}
  .balanced-workspace .search-scope{display:none}
  .balanced-workspace .folder-explorer{grid-template-rows:24px minmax(0,1fr)}

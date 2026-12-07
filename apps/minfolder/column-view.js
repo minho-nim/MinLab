@@ -7,7 +7,7 @@ const button=(text,run)=>{const b=el('button',text);b.type='button';b.onclick=ru
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
-export function createColumnView({viewport,getData,select,load,query,decorateFolder,pickResult,selectFile,openFile}){
+export function createColumnView({viewport,getData,select,load,query,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
   const pages=new Map();let lastPath='',lastLeft=0
   function render(){
     const active=document.activeElement?.dataset.focusKey,priorColumns=viewport.querySelector('.folder-columns')
@@ -53,7 +53,7 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
         for(const {entry:child,kind} of items.slice(page*PAGE,(page+1)*PAGE)){
           if(kind==='file'){
             const b=button('',()=>{});b.className='column-file';b.disabled=busy;b.title=child.name;b.dataset.focusKey='column-file:'+child.id;b.dataset.fileType=fileType(child.name)
-            b.append(el('small',fileType(child.name),'file-type'),el('span',child.name));bindFileActivation(b,{select:()=>selectFile?.({entry:child,parent:node,kind}),open:()=>openFile?.({entry:child,parent:node,kind}),available:()=>!busy});list.append(b);continue
+            b.append(el('small',fileType(child.name),'file-type'),el('span',child.name));bindFileActivation(b,{select:()=>selectFile?.({entry:child,parent:node,kind}),open:()=>openFile?.({entry:child,parent:node,kind}),available:()=>!busy});decorateFile?.(b,child,node);list.append(b);continue
           }
           const b=button('',()=>select(child.id));b.className='column-folder';b.disabled=busy;b.title=child.path
           b.dataset.focusKey='column-folder:'+child.id;b.dataset.folder=child.id

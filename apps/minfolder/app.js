@@ -10,7 +10,7 @@ import {createDragAssist} from './drag-assist.js'
 import {createSourceView} from './source-view.js'
 import {createViewMemory,safeFolderPath} from './view-memory.js'
 import {layoutFolderMap,fitSelectedRoute,rememberMapViewport,revealMapFolder} from './map-layout.js'
-import {createMapWorkspace,withPinRemoval,pinLabel} from './map-workspace.js'
+import {showWorkspaceView,createMapWorkspace,withPinRemoval,pinLabel} from './map-workspace.js'
 import {createSelection} from './selection.js'
 import {createDestinationPicker} from './destination-picker.js'
 import {setupFeedback} from './workspace-feedback.js'
@@ -80,8 +80,7 @@ const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';
 const tileView=createFolderTiles({viewport:tileViewport,decorateFile:(button,entry,parent)=>bindInternalDrag(button,{handle:entry.handle,parent:S.entries.get(parent.id).path,sourceContext:{root:S.root,scope:S.pinScope}}),getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
 function setBrowseMode(mode){dragAssist?.stop();
   browseMode=mode;$('tree').closest('.panel').querySelector('.heading h2').textContent=mode==='columns'?'탐색기':mode==='graph'?'관계 그래프':mode==='tiles'?'폴더 타일':'폴더 지도';localWrite('minfolder.browse-view.v2',mode)
-  $('tree').hidden=mode!=='map';$('folder-explorer').hidden=mode!=='columns';relationshipViewport.hidden=mode!=='graph';tileViewport.hidden=mode!=='tiles'
-  $('tree').closest('.panel').dataset.view=mode
+  showWorkspaceView($('tree').closest('.panel'),mode,{map:$('tree'),columns:$('folder-explorer'),graph:relationshipViewport,tiles:tileViewport})
   for(const n of document.querySelectorAll('.map-controls,.map-gesture'))n.hidden=mode!=='map'
   $('view-columns').setAttribute('aria-pressed',String(mode==='columns'));$('view-map').setAttribute('aria-pressed',String(mode==='map'));$('view-graph').setAttribute('aria-pressed',String(mode==='graph'));$('view-tiles').setAttribute('aria-pressed',String(mode==='tiles'))
   renderTree()

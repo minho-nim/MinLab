@@ -219,3 +219,7 @@
 .transfer-file-names{list-style:none;max-height:62px;overflow:auto}
 .transfer-file-names li{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:16px}
 .transfer-panel.hot .transfer-drop-hint,.transfer-panel.hot .transfer-file-names{background:var(--mint);outline:1px solid var(--green)}
+
+@media (prefers-reduced-motion: no-preference){
+  .transfer-drop-hint,.transfer-file-names,.view-mode button,.folder-tile-card,.explorer-pane{transition:background-color 140ms ease,border-color 140ms ease}
+}

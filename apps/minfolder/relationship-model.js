@@ -3,7 +3,16 @@ import {matchesName} from './name-search.js'
 const stop=new Set(['자료','업무자료','계약별공사자료','문서','공사','프로젝트','파일','최종','수정','완료','검토','사본','복사본','final','copy','data','files','documents','docs','최종본','수정본','검토본','완료본','확정본','원본','복사','일반문서','문서자료','공통자료','미분류','기타','업무','보고서','회의자료','참고자료','양식','사진','스캔','메모','report','template','temp','tmp','backup'])
 const types=[['위험성평가',/위험성평가/],['작업절차서',/작업절차서/],['견적서',/견적/],['계약서',/계약서/],['회의록',/회의록/],['세금계산서',/세금계산서/],['대금지급',/대금지급/],['정산',/정산/],['안전서류',/안전서류/],['작업자료',/작업자료/]]
 const stem=name=>name.replace(/\.[a-z0-9]{1,8}$/i,'')
-const fileNameKey=name=>name.normalize('NFKC').toLowerCase().trim().replace(/[\s_.-]+/gu,' ')
+const fileNameKey=name=>name.normalize('NFKC').toLowerCase().trim()
+ .replace(/[\s_.-]+/gu,' ').replace(/(?<=[가-힣]) (?=[가-힣])/gu,'')
+// Keep dates and unmarked numbers: they can identify a contract or reporting period.
+const revisionSuffix=/(?:[\s_.-]+(?:v(?:er)?[\s_.-]*\d+(?:\.\d+)*|rev[\s_.-]*\d+(?:\.\d+)*|최종본?|수정본|검토본|확정본|복사본|사본|final|copy))+$/iu
+const naturalTitles=new Intl.Collator('ko',{numeric:true})
+function documentTitle(name){
+ const original=stem(name).normalize('NFKC').trim()
+ const base=original.replace(revisionSuffix,'')
+ return {original,base,key:fileNameKey(base)}
+}
 const tokens=name=>name.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).map(norm).filter(t=>t.length>=2&&!/^\d+(?:년|월|일|차)?$|^v\d+$/u.test(t)&&!stop.has(t)&&! /^(?:최종|수정|검토|완료|확정|사본|복사)(?:본|파일)?\d*$/u.test(t))
 const typeFor=name=>types.find(([,pattern])=>pattern.test(name))?.[0]
 const projectSuffix=/(?:케이블공사|설비공사|공사|프로젝트|현장)$/u
@@ -80,8 +89,18 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
   node.group=node.project?.name??'단서 없음'
   if(node.project)addTo(projectGroups,node.project.id,node)
   if(node.kind!=='file')continue
-  const name=stem(node.name),title=fileNameKey(name),compact=title.replaceAll(' ',''),type=typeFor(compact)
-  if(minStrength<=2&&!node.project&&tokens(name).length&&type!==compact)addTo(titleGroups,title,node)
+  const type=typeFor(norm(stem(node.name)))
+  if(minStrength<=2){
+   const title=documentTitle(node.name)
+   if(tokens(title.base).length){
+    const compact=title.key.replaceAll(' ','')
+    const generic=typeFor(compact)===compact||compact==='견적'
+    const scope=generic?['folder',node.parent.id]:['project',node.project?.id??null]
+    // Bare document types can match explicit variants in the same folder.
+    // Exact bare names are handled by the opt-in document-type rule below.
+    addTo(titleGroups,JSON.stringify([...scope,title.key]),{node,title,generic})
+   }
+  }
   if(minStrength<=1&&type)addTo(typeGroups,JSON.stringify([node.parent.id,type]),node)
  }
  const edges=[],degree=new Map(),pairs=new Set(),hubs=new Set()
@@ -128,10 +147,16 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
  // Supplemental matches form a single chain.
  for(const group of titleGroups.values()){
   if(group.length<2)continue
-  const label=stem(group[0].name)
-  for(const [i,node] of group.entries()){
-   node.group=label
-   if(i)link(group[i-1],node,2,'같은 파일명 ‘'+label+'’','name')
+  if(group[0].generic&&!group.some(({title})=>title.base!==title.original))continue
+  group.sort((a,b)=>naturalTitles.compare(a.title.original,b.title.original))
+  const label=group[0].title.base
+  for(const [i,{node,title}] of group.entries()){
+   if(!node.project)node.group=label
+   if(!i)continue
+   const prior=group[i-1]
+   const sameName=fileNameKey(prior.title.original)===fileNameKey(title.original)
+   const reason=sameName?`같은 파일명 ‘${label}’`:`같은 문서명 ‘${label}’ · 버전·상태 표기만 다름`
+   link(prior.node,node,2,reason,'name')
   }
  }
  for(const group of typeGroups.values()){

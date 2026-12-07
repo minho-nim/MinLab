@@ -7,7 +7,7 @@ const colors={dark:['#92b2d0','#7699bb','#a4bdd2','#7c9fbf','#9ab1c6','#87a5bf']
 export function createRelationshipView({viewport,getData,isBusy=()=>getData().busy,query,selectFile,openFile,selectFolder,dropFile,dropOnFolder,readMore}){
  viewport.className='relationship-view';viewport.setAttribute('aria-label','파일·폴더 관계 그래프')
  const tools=el('div');tools.className='relationship-tools';const criteria=el('span','업무 폴더와 파일명'),label=el('label','연결 기준 '),strength=el('select');strength.setAttribute('aria-label','관계 연결 기준')
- for(const [value,name]of [[2,'업무 폴더·같은 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
+ for(const [value,name]of [[2,'업무 폴더·비슷한 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
  const nearLabel=el('label'),near=el('input');near.type='checkbox';near.setAttribute('aria-label','선택 주변만 보기');nearLabel.append(near,document.createTextNode(' 선택 주변만'))
  const namesLabel=el('label'),names=el('input');names.type='checkbox';names.setAttribute('aria-label','주요 이름표 보기');namesLabel.append(names,document.createTextNode(' 이름표'))
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경');for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}

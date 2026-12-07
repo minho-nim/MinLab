@@ -78,3 +78,31 @@ test('physical project branches follow the closest displayed ancestor and filena
  const {nodes}=layoutRelationships(graph)
  assert.ok(nodes.every(node=>Number.isFinite(node.x)&&Number.isFinite(node.y)))
 })
+
+test('file variants link inside a project without crossing project, date or work number boundaries', () => {
+ const input=data([
+  folder('project','송도공사','root',[
+   file('original','공사021_점검 표_2026-12-07_v01.xlsx'),
+   file('revision','공사021_점검표_2026-12-07_rev2.pdf'),
+   file('final','공사021_점검표_2026-12-07_최종본.pdf'),
+   file('other-date','공사021_점검표_2026-12-08_v02.xlsx'),
+   file('other-work','공사022_점검표_2026-12-07_v02.xlsx'),
+  ]),
+  folder('different','평택공사','root',[file('other-project','공사021_점검표_2026-12-07_v02.xlsx')]),
+ ])
+ const edges=buildRelationships(input).edges.filter(edge=>edge.kind==='name')
+ assert.equal(edges.length,2)
+ assert.deepEqual(new Set(edges.flatMap(edge=>[edge.source,edge.target])),new Set(['f:original','f:revision','f:final']))
+ assert.ok(edges.every(edge=>/버전·상태 표기/.test(edge.reason)))
+ assert.equal(buildRelationships(input,{minStrength:3}).edges.some(edge=>edge.kind==='name'),false)
+})
+
+test('generic document types only connect as versions within the same folder', () => {
+ const input=data([
+  folder('first','정리 1','root',[file('a','견적서.xlsx'),file('b','견적서_v02.pdf'),file('generic','보고서_최종본.pdf')]),
+  folder('second','정리 2','root',[file('c','견적서_v03.pdf'),file('generic-other','보고서_v02.pdf')]),
+ ])
+ const edges=buildRelationships(input).edges.filter(edge=>edge.kind==='name')
+ assert.equal(edges.length,1)
+ assert.deepEqual(new Set([edges[0].source,edges[0].target]),new Set(['f:a','f:b']))
+})

@@ -108,7 +108,9 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     $('outlook-relocate').hidden = !linked
     $('outlook-detail-empty').hidden = true
     detail.hidden = false
-    for (const row of list.children) row.setAttribute('aria-pressed', String(row.dataset.id === mail.entryId))
+    for (const button of list.querySelectorAll('[data-id]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.id === mail.entryId))
+    }
   }
 
   function render() {
@@ -118,7 +120,8 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
       ? '마지막 읽기 ' + new Date(data.refreshedAt).toLocaleString('ko-KR')
         + (data.limited ? ' · 최근 최대 100개 항목' : '')
       : ''
-    $('outlook-refresh').disabled = !data.source
+    $('outlook-connect').hidden = !!data.source
+    $('outlook-refresh').hidden = $('outlook-settings-open').hidden = modePicker.hidden = !data.source
     $('outlook-clear').disabled = !data.source
     $('outlook-save-rule').disabled = !data.source
     list.replaceChildren()
@@ -129,31 +132,59 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     const related = [...all.values()].filter(mail => isLinked(mail, folder))
     const label = related.length ? `관련 메일 ${related.length}` : '관련 메일'
     launch.textContent = $('outlook-tab-active').textContent = label
-    $('outlook-settings-open').textContent = data.source ? 'Outlook 설정' : 'Outlook 연결'
     let mails
     if (mode === 'review') mails = data.messages.filter(mail => !data.folders.some(item => isLinked(mail, item)))
     else if (mode === 'all') mails = data.messages
     else mails = related
     for (const mail of mails) {
-      const row = document.createElement('button')
-      row.type = 'button'
-      row.dataset.id = mail.entryId
-      row.setAttribute('aria-pressed', 'false')
+      const row = document.createElement('div')
+      row.className = 'outlook-row'
+      const select = document.createElement('button')
+      select.type = 'button'
+      select.dataset.id = mail.entryId
+      select.setAttribute('aria-pressed', 'false')
       const title = document.createElement('strong')
       title.textContent = mail.subject || '(제목 없음)'
       const summary = document.createElement('small')
       summary.textContent = [mail.sender, new Date(mail.received).toLocaleDateString('ko-KR')].filter(Boolean).join(' · ')
-      row.append(title, summary)
-      row.onclick = () => showDetail(mail)
-      row.ondblclick = () => openOriginal(mail)
-      row.onkeydown = event => {
+      select.append(title, summary)
+      select.onclick = () => showDetail(mail)
+      select.ondblclick = () => openOriginal(mail)
+      select.onkeydown = event => {
         if (event.key !== 'Enter') return
         event.preventDefault()
         showDetail(mail)
         void openOriginal(mail)
       }
+      row.append(select)
+      if (mode !== 'related') {
+        if (isLinked(mail, folder)) {
+          const badge = document.createElement('small')
+          badge.className = 'outlook-row-action'
+          badge.textContent = '연결됨'
+          row.append(badge)
+        } else {
+          const link = document.createElement('button')
+          link.type = 'button'
+          link.className = 'outlook-row-action'
+          link.textContent = '이 업무에 연결'
+          link.setAttribute('aria-label', `${title.textContent} · 이 업무에 연결`)
+          link.onclick = () => {
+            const index = [...list.children].indexOf(row)
+            const scroll = list.scrollTop
+            void run(() => changeLink(mail, true)).then(() => {
+              list.scrollTop = scroll
+              const next = list.children[index] ?? list.lastElementChild
+              const focus = next?.querySelector(mode === 'review' ? 'button.outlook-row-action' : '[data-id]') ?? modePicker
+              focus.focus()
+            })
+          }
+          row.append(link)
+        }
+      }
       list.append(row)
     }
+    $('outlook-browse-mail').hidden = mode !== 'related' || mails.length > 0 || !data.messages.length
     $('outlook-empty').hidden = mails.length > 0
     $('outlook-empty').textContent = !data.source ? 'Outlook에서 읽을 메일 폴더를 연결하세요.'
       : mode === 'review' ? '확인할 메일이 없어요.'
@@ -170,7 +201,8 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   function updateAvailability() {
     const disabled = busy || !context?.enabled
     launch.disabled = disabled
-    for (const id of ['outlook-controls', 'outlook-detail', 'outlook-settings-open', 'outlook-mode']) {
+    for (const id of ['outlook-controls', 'outlook-detail', 'outlook-settings-open', 'outlook-mode',
+      'outlook-connect', 'outlook-refresh', 'outlook-browse-mail']) {
       $(id).disabled = disabled
     }
     list.inert = disabled
@@ -262,7 +294,12 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   }
   $('outlook-settings-close').onclick = () => dialog.close()
   modePicker.onchange = render
-  $('outlook-pick').onclick = () => run(async () => {
+  $('outlook-browse-mail').onclick = () => {
+    modePicker.value = 'all'
+    render()
+    list.querySelector('[data-id]')?.focus()
+  }
+  const chooseSource = () => run(async () => {
     status('Outlook의 폴더 선택 창을 확인해 주세요.')
     const source = await request('pick')
     if (!source) return status('폴더 선택을 취소했어요.')
@@ -270,11 +307,19 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     if (!same && data.source && !await confirm('원본 폴더를 바꾸면 이 기준 폴더의 메일 연결과 목록이 초기화돼요. 바꿀까요?')) {
       return status('기존 연결을 유지했어요.')
     }
-    if (!same) commit({...empty(), source})
+    if (!same) {
+      commit({...empty(), source})
+      modePicker.value = 'all'
+    }
     syncInputs()
     render()
     await refresh()
   })
+  $('outlook-connect').onclick = async () => {
+    await chooseSource()
+    if (showingMail && data.source) (list.querySelector('[data-id]') ?? $('outlook-refresh')).focus()
+  }
+  $('outlook-pick').onclick = chooseSource
   $('outlook-refresh').onclick = () => run(refresh)
   $('outlook-clear').onclick = () => run(async () => {
     if (!await confirm('이 기준 폴더의 메일 목록·규칙·연결을 지울까요?')) return
@@ -291,13 +336,14 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     status(Object.values(rule).some(Boolean) ? '조건을 저장하고 목록에 적용했어요.' : '자동 연결 조건을 지웠어요.')
   })
   $('outlook-original').onclick = () => selected && openOriginal(selected)
-  $('outlook-toggle').onclick = () => run(() => {
-    if (!selected) return
-    const folder = current()
-    const linked = isLinked(selected, folder)
-    updateFolders(withLink(folder, selected, !linked))
+  function changeLink(mail, linked) {
+    updateFolders(withLink(current(), mail, linked))
     render()
-    status(linked ? '이 업무의 연결만 해제했어요.' : '이 업무에 메일을 연결했어요.')
+    status(linked ? '이 업무에 메일을 연결했어요.' : '이 업무의 연결만 해제했어요.')
+  }
+
+  $('outlook-toggle').onclick = () => run(() => {
+    if (selected) changeLink(selected, !isLinked(selected, current()))
   })
   $('outlook-relocate').onclick = () => {
     if (!selected || busy || !context?.enabled || !isLinked(selected, current())) return

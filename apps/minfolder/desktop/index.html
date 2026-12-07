@@ -15,12 +15,14 @@
   <div class="outlook-heading">
     <div class="outlook-actions"><button id="outlook-close" type="button">파일</button><button id="outlook-tab-active" type="button" aria-pressed="true">관련 메일</button></div>
     <div class="outlook-actions">
-      <select id="outlook-mode" aria-label="메일 보기"><option value="related">이 업무의 관련 메일</option><option value="review">확인 필요 · 미연결</option><option value="all">최근 읽은 메일 전체</option></select>
-      <button id="outlook-settings-open" aria-haspopup="dialog">Outlook 설정</button>
+      <select id="outlook-mode" aria-label="메일 보기" hidden><option value="related">이 업무의 관련 메일</option><option value="review">확인 필요 · 미연결</option><option value="all">최근 읽은 메일 전체</option></select>
+      <button id="outlook-connect" class="primary">Outlook 연결</button>
+      <button id="outlook-refresh" hidden>메일 새로 읽기</button>
+      <button id="outlook-settings-open" aria-haspopup="dialog" hidden>Outlook 설정</button>
     </div>
   </div>
   <p id="outlook-path" class="hint"></p>
-  <p id="outlook-empty" class="hint"></p>
+  <div class="outlook-actions"><p id="outlook-empty" class="hint"></p><button id="outlook-browse-mail" hidden>최근 메일 보기</button></div>
   <div id="outlook-list"></div>
   <p id="outlook-status" role="status"></p>
 </section>
@@ -47,7 +49,7 @@
   <p id="outlook-settings-path" class="hint"></p>
   <fieldset id="outlook-controls">
     <div class="outlook-actions">
-      <button id="outlook-pick">Outlook 폴더 선택</button><button id="outlook-refresh">메일 새로 읽기</button><button id="outlook-clear">메일 정보 지우기</button>
+      <button id="outlook-pick">Outlook 폴더 변경</button><button id="outlook-clear">메일 정보 지우기</button>
     </div>
     <p id="outlook-source"></p><p id="outlook-updated" class="hint"></p>
     <details>

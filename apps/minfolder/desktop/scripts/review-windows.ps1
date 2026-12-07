@@ -162,7 +162,7 @@ try{
  if(@((Names)|Where-Object {$_ -like '*읽은 항목*개*표시*'}).Count -eq 0){throw 'Relationship graph summary missing'}
  Capture '09-relationship-graph'
  Click-ButtonName '폴더 타일';Start-Sleep -Milliseconds 400
- if(@((Names)|Where-Object {$_ -like '*상자는 파일 수 비율*'}).Count -eq 0){throw 'Folder tile count summary missing'}
+ if(@((Names)|Where-Object {$_ -like '*폴더 이름순*'}).Count -eq 0){throw 'Folder tile count summary missing'}
  Capture '10-folder-tiles'
  if((Get-ChildItem $root -File).Count -ne 100){throw 'View switching modified source files'}
  @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')

@@ -29,3 +29,24 @@ test('real project folders become high-degree hubs without inventing nodes or as
  assert.ok(hub.hub&&hub.degree>=40);assert.ok(graph.nodes.every(n=>n.entry.id===n.id.slice(2)));assert.ok(graph.edges.every(e=>/송도/.test(e.reason)))
  const layout=layoutRelationships(graph,{width:1800,height:360}),cloud=layout.nodes.filter(n=>n.kind==='file'),xs=cloud.map(n=>n.x),ys=cloud.map(n=>n.y),ratio=(Math.max(...xs)-Math.min(...xs))/(Math.max(...ys)-Math.min(...ys));assert.ok(ratio>.65&&ratio<1.5,'Communities remain round: '+ratio);assert.ok(layout.nodes.find(n=>n.id===hub.id).radius>cloud[0].radius)
 })
+
+test('project aliases must be exact and unambiguous, and ancestor terms cannot join unrelated project groups',()=>{
+ const input=data([
+  folder('contracts','계약별공사자료','root'),
+  folder('first','송도케이블공사','contracts',[file('a','2026_SK_일일점검.xlsx')]),
+  folder('second','송도설비공사','contracts',[file('b','2026_SK_월간점검.xlsx')])
+ ],[file('ambiguous','송도_견적서.xlsx'),file('partial','송도설비공사팀_견적서.xlsx'),file('exact','송도설비공사_견적서.xlsx')])
+ const graph=buildRelationships(input)
+ assert.equal(graph.edges.length,3)
+ assert.ok(graph.edges.some(e=>e.source==='d:second'&&e.target==='f:exact'))
+ assert.equal(graph.nodes.find(n=>n.id==='f:ambiguous').degree,0)
+ assert.equal(graph.nodes.find(n=>n.id==='f:partial').degree,0)
+})
+
+test('same file name can connect across folders while common words and document types alone are insufficient',()=>{
+ const graph=buildRelationships(data([
+  folder('first','정리 1','root',[file('a','ATDT_정기점검.xlsx'),file('x','ATDT_강남회의록.xlsx'),file('z1','2025 연간 운영계획.xlsx'),file('r1','보고서.xlsx')]),
+  folder('second','정리 2','root',[file('b','ATDT_정기점검.pdf'),file('y','ATDT_수원회의록.xlsx'),file('z2','2026 연간 운영계획.pdf'),file('r2','보고서.pdf')])
+ ]),{minStrength:1})
+ assert.deepEqual(graph.edges.map(e=>[e.source,e.target,e.strength]),[['f:a','f:b',2]])
+})

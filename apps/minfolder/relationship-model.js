@@ -1,55 +1,115 @@
 import {norm} from './core.js'
 import {matchesName} from './name-search.js'
-const stop=new Set(['자료','업무자료','계약별공사자료','문서','공사','프로젝트','파일','최종','수정','완료','검토','사본','복사본','final','copy','data','files','documents','docs','최종본','수정본','검토본','완료본','확정본','원본','복사','일반문서','문서자료','공통자료','미분류','기타','temp','tmp','backup'])
+const stop=new Set(['자료','업무자료','계약별공사자료','문서','공사','프로젝트','파일','최종','수정','완료','검토','사본','복사본','final','copy','data','files','documents','docs','최종본','수정본','검토본','완료본','확정본','원본','복사','일반문서','문서자료','공통자료','미분류','기타','업무','보고서','회의자료','참고자료','양식','사진','스캔','메모','report','template','temp','tmp','backup'])
 const types=[['위험성평가',/위험성평가/],['작업절차서',/작업절차서/],['견적서',/견적/],['계약서',/계약서/],['회의록',/회의록/],['세금계산서',/세금계산서/],['대금지급',/대금지급/],['정산',/정산/],['안전서류',/안전서류/],['작업자료',/작업자료/]]
-const tokens=name=>name.replace(/\.[a-z0-9]{1,8}$/i,'').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).map(norm).filter(t=>t.length>=2&&!/^\d+(?:년|월|일|차)?$/.test(t)&&!/^v\d+$/.test(t)&&!stop.has(t)&&! /^(?:최종|수정|검토|완료|확정|사본|복사)(?:본|파일)?\d*$/.test(t))
-// No filesystem access or file contents. The graph explains literal name/path matches.
+const stem=name=>name.replace(/\.[a-z0-9]{1,8}$/i,'')
+const fileNameKey=name=>name.normalize('NFKC').toLowerCase().trim().replace(/[\s_.-]+/gu,' ')
+const tokens=name=>name.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).map(norm).filter(t=>t.length>=2&&!/^\d+(?:년|월|일|차)?$|^v\d+$/u.test(t)&&!stop.has(t)&&! /^(?:최종|수정|검토|완료|확정|사본|복사)(?:본|파일)?\d*$/u.test(t))
+const typeFor=name=>types.find(([,pattern])=>pattern.test(name))?.[0]
+const projectSuffix=/(?:케이블공사|설비공사|공사|프로젝트|현장)$/u
+const projectContainer=/^(?:계약별공사(?:자료)?|공사별(?:자료)?|프로젝트(?:별|자료)?|현장별(?:자료)?)$/u
+function addTo(index,key,item){
+ if(!index.has(key))index.set(key,[])
+ index.get(key).push(item)
+}
+
+// Match names and known project folders in the cache. File contents are never read.
 export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
- const {nodes:folders,root}=data;if(!root)return {nodes:[],edges:[],total:0,limited:false}
- const pathOf=node=>{const parts=[];const seen=new Set();for(let n=node;n&&n.id!==root.id&&!seen.has(n.id);n=folders.get(n.parent)){seen.add(n.id);parts.unshift(n.name)}return parts}
- const projects=[]
- for(const n of folders.values())if(n.id!==root.id&&!stop.has(norm(n.name))){const parent=folders.get(n.parent);if(/(?:공사|프로젝트|현장|팀)$/u.test(n.name)||parent&&/계약별|프로젝트|공사별|현장별/i.test(parent.name))projects.push(n.name)}
- const projectTerms=[...new Set(projects)].map(label=>{const full=norm(label);return {label,full,short:full.replace(/(?:케이블공사|설비공사|공사|프로젝트|팀)$/u,'')}})
+ const {nodes:folders,root}=data
+ if(!root)return {nodes:[],edges:[],total:0,limited:false}
+ const projects=new Map(),terms=new Map()
+ for(const folder of folders.values()){
+  const full=norm(folder.name),short=full.replace(projectSuffix,'')
+  if(folder.id===root.id||short.length<2||!tokens(short).length||typeFor(full)===full)continue
+  if(!projectSuffix.test(full)&&!projectContainer.test(norm(folders.get(folder.parent)?.name??'')))continue
+  projects.set(folder.id,folder)
+  addTo(terms,full,folder)
+  if(short!==full&&(/^[가-힣]{2,}$/u.test(short)||short.length>=4))addTo(terms,short,folder)
+ }
+ const folderProjects=new Map()
+ function projectOf(folder){
+  if(folderProjects.has(folder.id))return folderProjects.get(folder.id)
+  const ancestors=[]
+  let current=folder
+  while(current&&current.id!==root.id&&!projects.has(current.id)&&!folderProjects.has(current.id)){
+   ancestors.push(current.id)
+   current=folders.get(current.parent)
+  }
+  const project=current&&(projects.get(current.id)??folderProjects.get(current.id))
+  for(const id of ancestors)folderProjects.set(id,project)
+  return project
+ }
+ function byFileName(name){
+  const found=new Set()
+  for(const token of new Set([...tokens(stem(name)),norm(stem(name))])){
+   const matches=terms.get(token)
+   if(matches)for(const folder of matches)found.add(folder)
+  }
+  return found.size===1?[...found][0]:undefined
+ }
  const directories=[],files=[];let total=0,matched=0
  for(const folder of folders.values()){
-  const path=pathOf(folder)
-  if(folder.id!==root.id){total++;if(matchesName(folder.name+' '+folder.path,query)){matched++;if(directories.length<limit)directories.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,parts:path})}}
-  for(const entry of folder.files??[]){total++;if(matchesName(entry.name+' '+folder.path,query)){matched++;if(files.length<limit)files.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,parts:path})}}
+  const pathMatchesName=!query||matchesName(folder.name+' '+folder.path,query)
+  const project=projectOf(folder)
+  if(folder.id!==root.id){
+   total++
+   if(pathMatchesName){matched++;directories.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,project})}
+  }
+  for(const entry of folder.files??[]){
+   total++
+   if(query&&!matchesName(entry.name+' '+folder.path,query))continue
+   matched++
+   if(files.length<limit)files.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,project:project??byFileName(entry.name)})
+  }
  }
- const projectNames=new Set(projectTerms.map(p=>p.full))
- directories.sort((a,b)=>Number(projectNames.has(norm(b.name)))-Number(projectNames.has(norm(a.name)))||a.parts.length-b.parts.length)
+ directories.sort((a,b)=>Number(projects.has(b.entry.id))-Number(projects.has(a.entry.id)))
  const budget=files.length?Math.min(directories.length,Math.ceil(limit*.3)):limit
- const candidates=[...directories.slice(0,budget),...files.slice(0,limit-budget)];if(candidates.length<limit)candidates.push(...directories.slice(budget,budget+limit-candidates.length))
- const index=new Map()
+ const candidates=[...directories.slice(0,budget),...files.slice(0,limit-budget)]
+ if(candidates.length<limit)candidates.push(...directories.slice(budget,budget+limit-candidates.length))
+ const projectGroups=new Map(),titleGroups=new Map(),typeGroups=new Map()
  for(const node of candidates){
-  const own=norm(node.name.replace(/\.[a-z0-9]+$/i,'')),context=node.parts.map(norm),topics=new Map()
-  for(const {label:project,full,short} of projectTerms){if(full.length>=2&&(own.includes(full)||short.length>=2&&own.includes(short)||context.includes(full)))topics.set('project:'+full,{strength:3,reason:'공사·프로젝트명 ‘'+project+'’ 일치',label:project})}
-  for(const word of tokens(node.name))if(!types.some(([label])=>norm(label)===word))topics.set('name:'+word,{strength:2,reason:'이름 키워드 ‘'+word+'’ 일치',label:word})
-  for(const part of node.parts)for(const word of tokens(part)){if(word.length<3||types.some(([,re])=>re.test(word)))continue;topics.set('name:'+word,{strength:2,reason:'파일명·폴더 경로의 ‘'+word+'’ 일치',label:word})}
-  for(const [label,re]of types)if(re.test(own))topics.set('type:'+label,{strength:1,reason:'문서 종류 ‘'+label+'’ 일치',label})
-  node.group=[...topics].find(([k,v])=>k.startsWith('project:')&&v.strength>=minStrength)?.[1].label??[...topics.values()].find(v=>v.strength>=minStrength)?.label??'단서 없음'
-  node.topics=topics
-  for(const [key,info]of topics){if(info.strength<minStrength)continue;if(!index.has(key))index.set(key,[]);index.get(key).push(node)}
+  node.group=node.project?.name??'단서 없음'
+  if(node.project)addTo(projectGroups,node.project.id,node)
+  if(node.kind!=='file')continue
+  const name=stem(node.name),title=fileNameKey(name),compact=title.replaceAll(' ',''),type=typeFor(compact)
+  if(minStrength<=2&&!node.project&&tokens(name).length&&type!==compact)addTo(titleGroups,title,node)
+  if(minStrength<=1&&type)addTo(typeGroups,JSON.stringify([node.parent.id,type]),node)
  }
- const pairs=new Map(),hubs=new Set(),primaryHubs=new Map()
- const connect=(a,b,info)=>{if(a.id===b.id)return;const key=[a.id,b.id].sort().join('\n'),old=pairs.get(key);if(!old||old.strength<info.strength)pairs.set(key,{source:a.id,target:b.id,strength:info.strength,reason:info.reason})}
- for(const [key,group]of [...index].sort((a,b)=>b[1][0].topics.get(b[0]).strength-a[1][0].topics.get(a[0]).strength)){
+ const edges=[],degree=new Map(),pairs=new Set(),hubs=new Set()
+ function link(a,b,strength,reason){
+  const key=[a.id,b.id].sort().join('\n')
+  if(a===b||pairs.has(key))return
+  pairs.add(key);edges.push({source:a.id,target:b.id,strength,reason})
+  for(const node of [a,b])degree.set(node.id,(degree.get(node.id)??0)+1)
+ }
+ for(const group of projectGroups.values()){
+  const project=group[0].project
+  const hub=group.find(node=>node.entry===project)??group[0]
+  for(const node of group)link(hub,node,3,'공사·프로젝트명 ‘'+project.name+'’ 일치')
+  if(group.length>=4)hubs.add(hub.id)
+ }
+ // One project hub per group. Supplemental matches form a single chain.
+ for(const group of titleGroups.values()){
   if(group.length<2)continue
-  const info=group[0].topics.get(key)
-  if(info.strength<3&&primaryHubs.has(group[0].group)&&group.every(n=>n.group===group[0].group)){for(let i=0;i<group.length-1;i+=2)connect(group[i],group[i+1],info);continue}
-  const hub=group.find(n=>n.kind==='directory'&&norm(n.name)===norm(info.label))??group.find(n=>n.kind==='directory')??group[0]
-  if(group.length>=3){hubs.add(hub.id);if(group.every(n=>n.group===group[0].group))primaryHubs.set(group[0].group,hub.id)}
-  for(const node of group)connect(hub,node,info)
-  // Peer links share the same real topic; geometry never invents an association.
-  if(group.length>3)for(let i=1;i<group.length-1;i+=2)connect(group[i],group[i+1],info)
+  const label=stem(group[0].name)
+  for(const [i,node] of group.entries()){
+   node.group=label
+   if(i)link(group[i-1],node,2,'같은 파일명 ‘'+label+'’')
+  }
  }
- const degree=new Map(),edges=[]
- for(const edge of [...pairs.values()].sort((a,b)=>b.strength-a.strength)){
-  if(edges.length>=limit*3)break
-  if(!hubs.has(edge.source)&&(degree.get(edge.source)??0)>=5||!hubs.has(edge.target)&&(degree.get(edge.target)??0)>=5)continue
-  edges.push(edge);for(const id of [edge.source,edge.target])degree.set(id,(degree.get(id)??0)+1)
+ for(const group of typeGroups.values()){
+  if(group.length<2)continue
+  const label=typeFor(norm(stem(group[0].name)))
+  for(const [i,node] of group.entries()){
+   if(!node.project&&node.group==='단서 없음')node.group=label
+   if(i)link(group[i-1],node,1,'같은 폴더의 문서 종류 ‘'+label+'’')
+  }
  }
- for(const node of candidates){node.degree=degree.get(node.id)??0;node.hub=hubs.has(node.id)&&node.degree>=3}
+ for(const node of candidates){
+  node.groupKey=node.project?.id??node.group
+  node.degree=degree.get(node.id)??0
+  node.hub=hubs.has(node.id)
+ }
  return {nodes:candidates,edges,total,limited:matched>limit}
 }
 // Static circle packing in viewport pixels keeps communities round at every aspect ratio.
@@ -57,14 +117,14 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
 export function layoutRelationships(model,{width=1000,height=460}={}){
  width=Math.max(240,width);height=Math.max(100,height)
  const nodes=model.nodes.map(n=>({...n})),groups=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
- for(const n of nodes)if(n.degree>0){if(!groups.has(n.group))groups.set(n.group,{name:n.group,members:[]});groups.get(n.group).members.push(n)}
+ for(const n of nodes)if(n.degree>0){if(!groups.has(n.groupKey))groups.set(n.groupKey,{name:n.group,members:[]});groups.get(n.groupKey).members.push(n)}
  const communities=[...groups.values()].sort((a,b)=>b.members.length-a.members.length)
  for(const [i,g]of communities.entries()){
   g.radius=Math.min(height*.4,width*.2,Math.max(28,14+Math.sqrt(g.members.length)*10))
   g.x=width/2+(i?Math.cos(i*2.39996)*width*.29:0);g.y=height/2+(i?Math.sin(i*2.39996)*height*.23:0)
   g.hub=[...g.members].sort((a,b)=>Number(b.hub)-Number(a.hub)||b.degree-a.degree)[0]
  }
- for(let iteration=0;iteration<100;iteration++){
+ for(let iteration=0;iteration<36;iteration++){
   for(let i=0;i<communities.length;i++)for(let j=i+1;j<communities.length;j++){
    const a=communities[i],b=communities[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=a.radius+b.radius+24
    if(d<gap){const f=(gap-d)/d*.3;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
@@ -75,7 +135,7 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
   g.hub.x=g.x;g.hub.y=g.y
   const leaves=g.members.filter(n=>n!==g.hub)
   for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
-  for(let iteration=0;iteration<30;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
+  for(let iteration=0;iteration<16;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
    const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy)
    if(d<10){const f=(10-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
   }

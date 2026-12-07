@@ -253,15 +253,15 @@ const relationshipViewport=document.createElement('div');relationshipViewport.id
 const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),isBusy:()=>state.busy||state.closing||state.installing,dropFile:node=>recommendDroppedFiles([node.entry]),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
 const tileView=createFolderTiles({viewport:tileViewport,decorateFile:(button,file)=>button.onpointerdown=event=>startDrag(event,file),getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
-function setBrowseMode(mode){dragAssist?.stop();
+function setBrowseMode(mode,paint=true){dragAssist?.stop();
   browseMode=mode;$('tree').closest('.panel').querySelector('.heading h2').textContent=mode==='columns'?'탐색기':mode==='graph'?'관계 그래프':mode==='tiles'?'폴더 타일':'폴더 지도';try{localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(mode))}catch{}
   const panel=$('tree').closest('.map-panel')
   showWorkspaceView(panel,mode,{map:$('tree'),columns:$('folder-explorer'),graph:relationshipViewport,tiles:tileViewport})
   panel.querySelector('.map-toolbar').hidden=mode!=='map';panel.querySelector('.map-help').hidden=mode!=='map'
   $('view-columns').setAttribute('aria-pressed',String(mode==='columns'));$('view-map').setAttribute('aria-pressed',String(mode==='map'));$('view-graph').setAttribute('aria-pressed',String(mode==='graph'));$('view-tiles').setAttribute('aria-pressed',String(mode==='tiles'))
-  renderTree()
+  if(paint)renderTree(true)
 }
-function renderTree(){viewMemory?.changed();$('browse-path').textContent='선택 폴더 · '+(state.nodes.get(state.selected)?.path??'폴더를 연결하세요.');$('browse-path').title=state.nodes.get(state.selected)?.path??'';renderPins();if(browseMode==='columns')columnView.render();else if(browseMode==='graph')relationshipView.render();else if(browseMode==='tiles')tileView.render();else mapView.render()}
+function renderTree(immediate=false){viewMemory?.changed();$('browse-path').textContent='선택 폴더 · '+(state.nodes.get(state.selected)?.path??'폴더를 연결하세요.');$('browse-path').title=state.nodes.get(state.selected)?.path??'';renderPins();if(browseMode==='columns')columnView.render();else if(browseMode==='graph')immediate===true?relationshipView.render():relationshipView.requestRender();else if(browseMode==='tiles')tileView.render();else mapView.render()}
 let renderedSource=null
 function renderFiles(){
   const box=$('files'),node=sourceNode(),scroll=renderedSource===node?.id?box.scrollTop:0;renderedSource=node?.id
@@ -510,7 +510,7 @@ settings.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();
 document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target)&&!e.target.closest('#settings-open,#open-settings')){settingsReturnFocus=false;settings.close()}})
 $('settings-update').onclick=()=>{settingsReturnFocus=false;settings.close();$('window-version').click()}
 setupWorkspaceLayout({workspace:document.querySelector('main'),panes:document.querySelector('.work-panels'),horizontal:$('resize-explorer'),vertical:$('resize-source'),storageKey:'minfolder.map-layout.v2',mapFirst:true,fixedHeight:96})
-setBrowseMode(browseMode)
+setBrowseMode(browseMode,false)
 render()
 document.body.classList.remove('app-starting')
 if(isTauri()){
@@ -533,5 +533,8 @@ if(isTauri()){
     if(payload.type==='drop'){externalDragCount=0;dragAssist.stop();clearHot();if(folder||area)void importPaths(payload.paths,folder?.dataset.folder??'',!folder&&area?.id==='transfer-panel');else status('폴더 상자 또는 파일 분류 영역에 놓아 주세요.')}
   })
   const saved=read('minfolder.desktop.root',null)
-  if(saved)try{await connect(saved)}catch(e){status('기억한 폴더에 접근하지 못했어요. 폴더를 다시 연결해 주세요. '+e)}
+  if(saved)requestAnimationFrame(()=>setTimeout(()=>{
+    if(state.root||state.connecting||state.closing)return
+    void connect(saved).catch(e=>status('기억한 폴더에 접근하지 못했어요. 폴더를 다시 연결해 주세요. '+e))
+  },0))
 }else{shell=await setupWindowShell({isBusy:()=>false,onError:status,onInstallState:()=>{}});status('Windows 앱에서 폴더 연결과 실제 이동을 사용할 수 있어요. 현재 화면은 미리보기예요.');$('connect').disabled=true;$('add-files').disabled=true}

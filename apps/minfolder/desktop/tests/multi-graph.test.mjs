@@ -52,7 +52,7 @@ for(const mode of ['native','web']){
 }
 for(const mode of ['native','web'])test(`${mode}: folder tiles show cached file counts, mark unread folders and preserve source on navigation`,async()=>{
  const page=await make(mode);try{
- const before=await reads(page);await page.locator('#view-tiles').click();assert.equal(await reads(page),before);assert.match(await page.locator('.folder-tile-info').textContent(),/읽은 파일 3개/);assert.match(await page.locator('.folder-tile-unread').textContent(),/아직 읽지 않음/)
+ const before=await reads(page);await page.locator('#view-tiles').click();assert.equal(await reads(page),before);assert.match(await page.locator('.folder-tile-info').textContent(),/읽은 파일 3개/);assert.match(await page.locator('.folder-tile-unread').first().textContent(),/아직 읽지 않음/)
  await page.locator('#folder-tiles').getByRole('button',{name:file,exact:true}).click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)
  const target=page.locator('.folder-tile-board').getByRole('button').filter({hasText:'계약별공사자료'});await target.first().click();assert.equal(await page.locator('.folder-tile-tools [aria-current]').textContent(),'계약별공사자료');assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)
  await page.getByRole('button',{name:'상위 폴더',exact:true}).click();assert.equal(await page.locator('.folder-tile-tools [aria-current]').textContent(),'업무자료');assert.deepEqual(page.errors,[])
@@ -83,7 +83,7 @@ for(const mode of ['native','web'])test(`${mode}: reference-style constellations
  await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');const panes=page.locator('.explorer-pane')
  for(let i=0;i<3;i++){await panes.nth(i).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await panes.nth(i).locator('.column-folder').filter({hasText:['강남케이블공사','송도케이블공사','평택설비공사'][i]}).click()}
  await panes.nth(3).locator('.column-folder').filter({hasText:'공무및회계'}).click();await page.locator('#refresh').click();await page.locator('#view-graph').click()
- const readCount=await reads(page);assert.equal(await page.getByLabel('그래프 배경',{exact:true}).inputValue(),'light');assert.ok(await page.locator('.relation-node.hub').count()>=4);assert.ok(await page.locator('.relation-node').count()>=200);assert.ok(await page.locator('.relation-node').count()<=220)
+ const readCount=await reads(page);assert.equal(await page.getByLabel('그래프 배경',{exact:true}).inputValue(),'light');assert.ok(await page.locator('.relation-node.hub').count()>=3);assert.equal(await page.locator('.relation-node.hub[aria-label="공무및회계"]').count(),0);assert.ok(await page.locator('.relation-node').count()>=150);assert.ok(await page.locator('.relation-node').count()<=220)
  const dot=page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first();assert.equal(await dot.locator('text').isVisible(),false);await dot.locator('.relation-dot').hover();assert.equal(await dot.locator('text').isVisible(),true);await page.mouse.move(5,5)
  const before=await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor);await page.getByLabel('그래프 배경',{exact:true}).selectOption('dark');assert.equal(await page.locator('#relation-graph').getAttribute('data-appearance'),'dark');assert.equal(await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor),before);assert.equal(await reads(page),readCount)
  await page.getByLabel('그래프 배경',{exact:true}).selectOption('light');await page.setViewportSize({width:1400,height:1000});await page.locator('#resize-explorer').focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowDown');await page.waitForTimeout(100)
@@ -167,5 +167,32 @@ for(const mode of ['native','web'])test(`${mode}: an unavailable directory repor
   await retry.click()
   await left.getByText('빈 폴더예요.',{exact:true}).waitFor()
   assert.deepEqual(await page.evaluate(start=>demoFiles.readLog.slice(start),prior),['작업심의'])
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(`${mode}: graph camera stops at content boundaries and tiles read in name order`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-graph').click()
+  const graph=page.locator('#relation-graph svg')
+  const home=(await graph.getAttribute('viewBox')).split(' ').map(Number)
+  const sweep=()=>graph.evaluate(svg=>{
+   for(let i=0;i<32;i++)svg.dispatchEvent(new WheelEvent('wheel',{deltaY:1000,deltaX:1000,cancelable:true}))
+   return svg.getAttribute('viewBox').split(' ').map(Number)
+  })
+  assert.deepEqual(await sweep(),home)
+  await page.getByRole('button',{name:'관계 그래프 확대',exact:true}).click()
+  const [x,y,width,height]=await sweep()
+  assert.ok(x>0&&y>0)
+  assert.ok(Math.abs(x+width-home[2])<.001&&Math.abs(y+height-home[3])<.001)
+  assert.deepEqual(await sweep(),[x,y,width,height])
+  await page.locator('#view-tiles').click()
+  const tiles=await page.locator('.folder-tile-card').evaluateAll(nodes=>nodes.map(n=>({
+   name:n.querySelector('strong').textContent,width:n.offsetWidth,height:n.offsetHeight
+  })))
+  assert.ok(tiles.length>=3)
+  assert.deepEqual(tiles.map(t=>t.name),tiles.map(t=>t.name).sort(new Intl.Collator('ko',{numeric:true}).compare))
+  assert.ok(tiles.every(t=>t.height===tiles[0].height&&Math.abs(t.width-tiles[0].width)<=1))
+  assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

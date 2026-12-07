@@ -61,3 +61,8 @@
 @media(max-width:600px){.view-mode{flex-wrap:wrap;max-width:100%}.folder-tile-view{height:400px;grid-template-rows:auto minmax(0,1fr) auto 24px}.folder-tile-tools{flex-wrap:wrap}.folder-tile-tools>span{font-size:10px}.folder-tile-tools nav button,.folder-tile-tools>button{min-height:40px}.folder-tile>button,.folder-tile-file-list button,.folder-tile-unread button{min-height:40px}}
 
 .folder-tile-tools{grid-row:1}.folder-tile-board{grid-row:2}.folder-tile-unread{grid-row:3}.folder-tile-info{grid-row:4}
+
+.relation-edge{stroke:var(--muted)}.relation-edge.related,.relation-edge:hover{stroke:var(--green);stroke-width:1.7}
+
+.relation-node .relation-hit.relation-hit{fill:transparent;stroke:none}
+@media(max-width:600px){.relationship-surface svg{min-width:1000px}}

@@ -44,7 +44,7 @@ export function installDemo(options={}) {
       op.onsuccess?.()
     });return op
   }
-  window.demoFiles={readLog:[],delays:new Map(),failures:new Set(),reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
+  window.demoFiles={readLog:[],delays:new Map(),failures:new Set(),reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},addFolderFile(folderName,name){const parent=[...entries.values()].find(e=>e.kind==='directory'&&e.name===folderName);if(!parent)throw new Error('Fixture folder missing');const entry=make({name,size:4096},parent.path,[...parent.relative,name]);children.get(parent.id).push(entry);return entry},entries,children}
   if(options.mode==='web')return
   const callbacks={},events={};let callback=0
   const moveHistory=[]

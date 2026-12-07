@@ -30,14 +30,17 @@ for(const mode of ['native','web']){
  test(`${mode}: graph reads no files, explains relationships and selects a file for recommendation`,async()=>{
  const page=await make(mode);try{
  const before=await reads(page);await page.locator('#view-graph').click();await page.locator('.relation-node').first().waitFor();assert.equal(await reads(page),before);assert.ok(await page.locator('.relation-edge').count()>0);assert.ok(await page.locator('.relation-node').count()<=220)
- await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.match(await page.locator('.relationship-info').textContent(),/연결 이유/)
+ const position=await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).getAttribute('transform');await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.match(await page.locator('.relationship-info').textContent(),/연결 이유/);assert.equal(await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform'),position)
  await page.getByLabel('선택 주변만 보기',{exact:true}).check();const local=await page.locator('.relation-node').count();await page.getByLabel('선택 주변만 보기',{exact:true}).uncheck();assert.ok(await page.locator('.relation-node').count()>=local)
  const old=await page.locator('#relation-graph svg').getAttribute('viewBox');await page.getByRole('button',{name:'관계 그래프 확대',exact:true}).click();assert.notEqual(await page.locator('#relation-graph svg').getAttribute('viewBox'),old);await page.getByRole('button',{name:'전체 보기',exact:true}).click();assert.equal(await page.locator('#relation-graph svg').getAttribute('viewBox'),old)
  await page.getByLabel('관계 연결 기준',{exact:true}).selectOption('3');assert.match(await page.locator('.relationship-info').textContent(),/공사·프로젝트명/);assert.deepEqual(page.errors,[])
  }finally{await page.close()}})
  test(`${mode}: four-pane and graph fit 1400 and 400 px screens`,async()=>{
  const page=await make(mode);try{
- await page.evaluate(()=>{for(const project of ['강남케이블공사','송도케이블공사','평택설비공사','공무및회계'])for(const doc of ['견적서','계약서','회의록','위험성평가','작업절차서','정산'])demoFiles.addRootFile(project+'_'+doc+'.xlsx')});await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelectorAll('#files [data-file-id],#inbox [data-file-id]').length===27);await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');const panes=page.locator('.explorer-pane');await panes.nth(0).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await panes.nth(1).locator('.column-folder').filter({hasText:'공무및회계'}).click()
+ await page.evaluate(()=>{for(const project of ['강남케이블공사','송도케이블공사','평택설비공사','공무및회계'])for(const doc of ['견적서','계약서','회의록','위험성평가','작업절차서','정산'])demoFiles.addFolderFile(project,project+'_'+doc+'.xlsx')});await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');const panes=page.locator('.explorer-pane')
+ for(let i=0;i<3;i++){await panes.nth(i).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await panes.nth(i).locator('.column-folder').filter({hasText:['강남케이블공사','송도케이블공사','평택설비공사'][i]}).click()}
+ await panes.nth(3).locator('.column-folder').filter({hasText:'공무및회계'}).click()
+
  for(const view of ['columns','graph','tiles']){await page.locator('#view-'+view).click();for(const width of [1400,400]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(width===1400)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight),false);if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-'+view+'-'+width+'.png',fullPage:width<900})}}}assert.deepEqual(page.errors,[])
  }finally{await page.close()}})
 }
@@ -53,5 +56,11 @@ test('web: asynchronous reads retain the dragged explorer file DOM until approva
  const page=await make('web');try{
  await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('2');const panes=page.locator('.explorer-pane');await panes.nth(1).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await page.evaluate(()=>demoFiles.delays.set('강남케이블공사',650));await panes.nth(1).locator('.column-folder').filter({hasText:'강남케이블공사'}).click()
  const from=panes.nth(0).locator('.column-file').filter({hasText:file});await from.evaluate(n=>window.draggedExplorerFile=n);const dt=await page.evaluateHandle(()=>new DataTransfer());await from.dispatchEvent('dragstart',{dataTransfer:dt});await page.waitForTimeout(800);assert.equal(await page.evaluate(()=>draggedExplorerFile.isConnected),true);await from.dispatchEvent('dragend');assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: maximizing another pane preserves independent file-list scroll`,async()=>{
+ const page=await make(mode);try{
+ await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');const panes=page.locator('.explorer-pane'),list=panes.nth(0).locator('.folder-column-list').first();const offset=await list.evaluate(n=>{n.scrollTop=40;return n.scrollTop});assert.ok(offset>0)
+ await panes.nth(1).getByRole('button',{name:'패널 2 크게 보기',exact:true}).click();await panes.nth(1).getByRole('button',{name:'패널 2 분할 복원',exact:true}).click();assert.equal(await list.evaluate(n=>n.scrollTop),offset);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

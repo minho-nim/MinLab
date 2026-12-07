@@ -77,9 +77,12 @@ function Click-ButtonName([string]$Name){
   }
   $current=[System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($current)
  }
+ # WebView text may lack InvokePattern while still exposing usable screen bounds.
+ $r=$el.Current.BoundingRectangle
+ if(-not $r.IsEmpty -and $r.Width -gt 0 -and $r.Height -gt 0 -and -not [double]::IsInfinity($r.X)){Click-Control $el;return}
  # Fixed 1920x1080 review fixture, captured immediately before these actions.
  # Some WebView2 text labels have no AX bounds; click the visible card from that fixture.
- $points=@{'강남케이블공사'=@(650,248);'작업자료'=@(900,380);'작업절차서'=@(1170,446);'하위 2단계 펼치기'=@(1635,173)}
+ $points=@{'강남케이블공사'=@(650,248);'작업자료'=@(900,380);'작업절차서'=@(1170,446);'하위 2단계 펼치기'=@(1635,173);'탐색기'=@(710,122);'지도'=@(756,122);'관계 그래프'=@(813,122);'폴더 타일'=@(886,122)}
  if(-not $points.ContainsKey($Name)){throw "Control bounds missing: $Name"}
  Write-Output "Fixture click: $Name";$point=$points[$Name];[ReviewWin]::Click($point[0],$point[1]);Start-Sleep -Milliseconds 400
 }

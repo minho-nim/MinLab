@@ -75,7 +75,7 @@ const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()
   pickResult:({entry,parent,kind})=>{$('search').value='';const n=S.entries.get(kind==='directory'?entry.id:parent.id);if(n){browseMap(n.path)}}
 })
 const relationshipViewport=document.createElement('div');relationshipViewport.id='relation-graph';relationshipViewport.hidden=true;$('folder-explorer').after(relationshipViewport)
-const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
+const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),isBusy:()=>S.busy||S.preparing,query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
 const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
 const tileView=createFolderTiles({viewport:tileViewport,getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
 function setBrowseMode(mode){dragAssist?.stop();

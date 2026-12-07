@@ -65,7 +65,7 @@
 
 /* Relationship constellations: reference-inspired hubs, fine edges and quiet labels. */
 .relationship-view[data-appearance=dark]{--graph-bg:#10151e;--graph-ink:#e2e8f1;--graph-muted:#aeb9ca;--graph-edge:#a2afc2;--graph-opacity:.24}
-.relationship-view[data-appearance=light]{--graph-bg:var(--card);--graph-ink:var(--ink,#26313b);--graph-muted:var(--muted);--graph-edge:#66768a;--graph-opacity:.24}
+.relationship-view[data-appearance=light]{--graph-bg:var(--card);--graph-ink:var(--ink,#26313b);--graph-muted:var(--muted);--graph-edge:#9fb6c8;--graph-opacity:.55}
 .relationship-view .relationship-surface{background:var(--graph-bg);border-radius:0 0 4px 4px}
 .relationship-view .relation-edge{stroke:var(--graph-edge);stroke-width:.65;opacity:var(--graph-opacity);cursor:help}.relationship-view .relation-edge.related,.relationship-view .relation-edge.hover-related,.relationship-view .relation-edge:hover{stroke:var(--edge-color);stroke-width:1.05;opacity:.85}
 .relationship-view .relation-node .relation-dot{fill:var(--node-color);stroke:var(--graph-bg);stroke-width:.5}.relationship-view .relation-node.directory:not(.hub) .relation-dot{fill:var(--graph-bg);stroke:var(--node-color);stroke-width:1.25}.relationship-view .relation-node.hub .relation-dot{stroke:var(--node-color);stroke-width:1}
@@ -77,3 +77,5 @@
 .relationship-tools{gap:7px}.relationship-tools select[aria-label="그래프 배경"]{width:auto;flex:none}
 
 .relationship-view .relation-node{pointer-events:bounding-box}.relationship-view .relation-node text{pointer-events:bounding-box}
+
+.relationship-view[data-appearance=light] .relation-group{fill:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot,.relationship-view[data-appearance=light] .relation-node.selected .relation-selection{stroke:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot{fill:var(--green)}.relationship-view[data-appearance=light] .relation-edge.related,.relationship-view[data-appearance=light] .relation-edge.hover-related{stroke:var(--green)}

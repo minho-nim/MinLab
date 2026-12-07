@@ -1,5 +1,7 @@
 # MinFolder | MinLab 내장 앱
 
+단계별 후속 개발은 [개발 실행서](DEVELOPMENT-PLAN.md)를 기준으로 진행합니다. 시작 프롬프트, 구현 순서, 기본 결정, 완료 기준, 검증 명령과 진행표가 포함되어 있습니다. [Outlook 메일 구상](outlook-mail-plan.md)은 아직 구현 전인 연동 요구사항입니다.
+
 이 ZIP의 파일을 MinLab 저장소의 apps/minfolder 안에 직접 올립니다. 배포 설정은 그대로 둡니다.
 공개 주소는 https://minho-nim.github.io/MinLab/apps/minfolder/ 입니다.
 

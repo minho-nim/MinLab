@@ -156,7 +156,8 @@ pub fn run() {
             clear_move_history,
             open_entry,
             prepare_update,
-            complete_startup
+            complete_startup,
+            crate::outlook::outlook_request
         ])
         .run(tauri::generate_context!())
         .expect("MinFolder를 시작하지 못했습니다.");

@@ -5,7 +5,7 @@
 <section class="workspace-bar" aria-label="기준 폴더 연결"><div><h1>업무 자료지도</h1><p>파일명으로 추천받고, 확인한 파일만 옮기세요.</p></div><div class="connection"><div><small>기준 폴더</small><strong id="root-name">폴더를 연결해 주세요</strong></div><button id="connect">폴더 연결</button></div><div class="titlebar-actions"><button id="settings-open" aria-haspopup="dialog" aria-controls="settings">설정</button><button id="window-version" aria-label="버전 및 업데이트 열기">V.0.6.1</button></div></section>
 <p id="status" role="status" aria-live="polite">기준 폴더를 연결하세요. 탐색기에서 놓은 파일도 승인 후 실제 이동합니다.</p>
 <section class="panel map-panel" aria-labelledby="map-title">
-<div class="heading"><h2 id="map-title">폴더 지도</h2><div class="view-mode" role="group" aria-label="탐색 보기"><button id="view-columns" type="button" aria-pressed="false">탐색기</button><button id="view-map" type="button" aria-pressed="true">지도</button><button id="view-graph" type="button" aria-pressed="false">관계 그래프</button><button id="view-tiles" type="button" aria-pressed="false">폴더 타일</button></div><div class="heading-actions"><label class="sr" for="search">불러온 폴더·파일 검색</label><input id="search" type="search" placeholder="읽은 이름·초성 검색"><button id="refresh">선택 폴더 새로고침</button></div><div class="browse-context"><span id="browse-path">선택 폴더 · 폴더를 연결하세요.</span><button id="use-folder">여기를 원본으로 보기</button></div></div>
+<div class="heading"><h2 id="map-title">폴더 지도</h2><div class="view-mode" role="group" aria-label="탐색 보기"><button id="view-columns" type="button" aria-pressed="false">탐색기</button><button id="view-map" type="button" aria-pressed="true">지도</button><button id="view-graph" type="button" aria-pressed="false">관계 그래프</button><button id="view-tiles" type="button" aria-pressed="false">폴더 타일</button></div><div class="heading-actions"><label class="sr" for="search">불러온 폴더·파일 검색</label><input id="search" type="search" placeholder="읽은 이름·초성 검색"><button id="refresh">선택 폴더 새로고침</button></div><div class="browse-context"><span id="browse-path">선택 폴더 · 폴더를 연결하세요.</span><button id="outlook-links-open" aria-haspopup="dialog" disabled hidden>관련 메일</button><button id="use-folder">여기를 원본으로 보기</button></div></div>
 <div class="map-toolbar"><div class="map-options"><label><input id="show-files" type="checkbox" checked> 파일도 보기</label><button id="map-fit" title="최소 80%로 맞춥니다. 넘치는 부분은 지도를 이동해 확인하세요.">지도 맞춤</button><button id="map-expand">선택 폴더 펼치기</button><button id="map-collapse">기본 3단계 보기</button></div><div class="map-camera" role="group" aria-label="지도 확대 및 축소"><button id="zoom-out" aria-label="지도 축소">−</button><output id="zoom-level" aria-live="polite">100%</output><button id="zoom-in" aria-label="지도 확대">+</button></div></div>
 <div id="tree" aria-label="폴더와 파일의 연결 지도"></div><div id="folder-explorer" hidden></div><p class="search-scope">아직 펼치지 않은 폴더는 검색에 포함되지 않아요.</p><p class="map-help">휠로 위아래 스크롤 · +/−로 확대·축소 · 휠 버튼을 누른 채 끌어 이동 · 폴더 클릭으로 내용 확인 · 이동 버튼 또는 드래그 후 승인</p>
 </section>
@@ -15,4 +15,31 @@
 </div>
 </main><footer>내 PC에서만 파일 처리 · 같은 이름의 파일은 덮어쓰지 않아요.</footer>
 <dialog id="app-info" aria-labelledby="app-info-title"><div class="dialog-heading"><h2 id="app-info-title"><img src="./icon.png" alt="" width="32" height="32">MinFolder <span id="app-version">0.6.1</span></h2><button id="close-info" aria-label="버전 창 닫기">×</button></div><p id="update-status" role="status">업데이트를 자동으로 확인합니다.</p><progress id="update-progress" max="100" hidden></progress><label class="update-preference"><input id="auto-updates" type="checkbox" checked> 자동 확인·다운로드</label><p id="update-safety-hint" class="hint">설치는 직접 시작하며 파일 이동 중에는 적용하지 않아요.</p><button id="open-settings">앱 설정 열기</button><div class="update-actions"><button id="update-check">업데이트 확인</button><button id="update-install" disabled>설치 후 재시작</button></div></dialog><dialog id="settings" class="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">설정</h2><button id="settings-close" aria-label="설정 닫기">×</button></div><section class="learning-settings"><h3>승인 기록으로 추천</h3><label><input id="learn-approvals" type="checkbox" checked> 이 기준 폴더에서 승인한 파일명 기억</label><p id="learn-count" class="hint"></p><button id="clear-learning">추천 기록 지우기</button></section><section class="folder-settings"><h3>폴더 표시</h3><p class="hint">시스템 파일·임시 파일·연결 폴더는 기본으로 제외해요. 원본은 지우지 않아요.</p><div class="pinbar"><button id="pin-current">탐색 폴더 고정</button><div id="pins"></div></div></section><section><h3>앱 업데이트</h3><p class="hint">현재 버전과 다운로드·설치 상태를 확인하세요.</p><button id="settings-update">버전 및 업데이트 열기</button></section></dialog><div id="drag-label" hidden></div>
+<dialog id="outlook-links" aria-labelledby="outlook-title">
+  <div class="dialog-heading"><h2 id="outlook-title">관련 메일</h2><button id="outlook-close" aria-label="관련 메일 닫기">×</button></div>
+  <p id="outlook-path" class="hint"></p>
+  <fieldset id="outlook-controls">
+    <div class="outlook-actions">
+      <button id="outlook-pick">Outlook 폴더 선택</button><button id="outlook-refresh">메일 새로 읽기</button><button id="outlook-clear">메일 정보 지우기</button>
+    </div>
+    <p id="outlook-source"></p><p id="outlook-updated" class="hint"></p>
+    <details>
+      <summary>이 업무 폴더의 자동 연결 조건</summary>
+      <p class="hint">입력한 조건을 모두 포함한 메일을 연결합니다. 빈 조건은 건너뜁니다.</p>
+      <div class="outlook-rules">
+        <label>제목 <input id="outlook-rule-subject" maxlength="160"></label>
+        <label>보낸 사람 주소 <input id="outlook-rule-sender" maxlength="160"></label>
+        <label>첨부파일명 <input id="outlook-rule-attachment" maxlength="160"></label>
+        <button id="outlook-save-rule">조건 저장·적용</button>
+      </div>
+    </details>
+    <label class="outlook-mode">보기 <select id="outlook-mode"><option value="related">이 업무의 관련 메일</option><option value="review">확인 필요 · 전체 미연결 메일</option><option value="all">최근 읽은 메일 전체</option></select></label>
+    <p id="outlook-empty" class="hint"></p><div id="outlook-list"></div>
+    <section id="outlook-detail" aria-labelledby="outlook-subject" hidden>
+      <strong id="outlook-subject"></strong><p id="outlook-metadata"></p><p id="outlook-attachments"></p>
+      <div class="outlook-actions"><button id="outlook-original">Outlook에서 열기</button><button id="outlook-toggle">이 업무에 연결</button></div>
+    </section>
+  </fieldset>
+  <p id="outlook-status" role="status"></p>
+</dialog>
 </body></html>

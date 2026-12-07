@@ -53,6 +53,14 @@ Write-Output ([ReviewWin]::WideDesktop());Start-Sleep -Milliseconds 500
 $out=$env:MINFOLDER_REVIEW_OUTPUT;New-Item -ItemType Directory -Force $out|Out-Null
 function Capture([string]$Name){Start-Sleep -Milliseconds 400;$r=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$b=[System.Drawing.Bitmap]::new($r.Width,$r.Height);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($r.Location,[System.Drawing.Point]::Empty,$r.Size);$b.Save((Join-Path $out ($Name+'.png')));$g.Dispose();$b.Dispose()}
 function Named($Root,[string]$Name){$Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))}
+function Wait-Named($Root,[string]$Name){
+ for($attempt=0;$attempt -lt 30;$attempt++){
+  $control=Named $Root $Name
+  if($control -and -not $control.Current.IsOffscreen){return $control}
+  Start-Sleep -Milliseconds 150
+ }
+ throw "Control did not become available: $Name"
+}
 function Invoke-Name([string]$Name){
  Write-Output "Invoke: $Name"
  $found=$script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))
@@ -145,12 +153,12 @@ try{
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
  # Validate the new views inside the real packaged WebView, preserving selected source files.
  Click-ButtonName '탐색기'
- $panes=Named $window '탐색 패널 수';if(-not $panes){throw 'Explorer pane count control missing'}
+ $panes=Wait-Named $window '탐색 패널 수'
  $panes.SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep -Milliseconds 400
- if(-not (Named $window '패널 4 크게 보기')){throw 'Four explorer panes were not created'}
+ $null=Wait-Named $window '패널 4 크게 보기'
  Capture '08-four-pane-explorer'
  Click-ButtonName '관계 그래프';Start-Sleep -Milliseconds 400
- if(-not (Named $window '관계 연결 기준')){throw 'Relationship graph controls missing'}
+ $null=Wait-Named $window '관계 연결 기준'
  if(@((Names)|Where-Object {$_ -like '*읽은 항목*개*표시*'}).Count -eq 0){throw 'Relationship graph summary missing'}
  Capture '09-relationship-graph'
  Click-ButtonName '폴더 타일';Start-Sleep -Milliseconds 400

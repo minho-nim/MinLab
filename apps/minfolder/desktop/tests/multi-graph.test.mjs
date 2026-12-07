@@ -134,6 +134,14 @@ for(const mode of ['native','web'])test(`${mode}: dropping on the recommendation
   await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'))
   assert.equal(await panel.getByRole('list',{name:'이동 대상 파일'}).textContent(),file)
   assert.match(await panel.locator('#recommendation-evidence').textContent(),/파일명 규칙 추천/)
+  await page.setViewportSize({width:900,height:600})
+  const fit=await panel.evaluate(node=>{
+   const panelBottom=node.getBoundingClientRect().bottom
+   const reason=node.querySelector('#recommendation-evidence').getBoundingClientRect()
+   const action=node.querySelector('#move-selected').getBoundingClientRect()
+   return {reasonBottom:reason.bottom,reasonHeight:reason.height,actionTop:action.top,actionBottom:action.bottom,panelBottom}
+  })
+  assert.ok(fit.reasonHeight>0&&fit.reasonBottom<=fit.actionTop&&fit.actionBottom<=fit.panelBottom,JSON.stringify(fit))
   assert.equal(dialogs,0)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>['move_file','plugin:dialog|message'].includes(c.cmd)).length),0)
   assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3)

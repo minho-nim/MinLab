@@ -59,12 +59,15 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button','추천 위치'),history=element('button','이동 내역 · 되돌리기')
  recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>open(false);history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
  return {openReview:()=>open(false),openHistory:()=>open(true),
-  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[],recommendation=null}){preview(listing,valid?names:[])
-   const fileKey=JSON.stringify(names)
+  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[],showFileNames=false,recommendation=null}){preview(listing,valid?names:[])
+   const displayedNames=showFileNames?names:[]
+   panel.classList.toggle('has-drop-files',displayedNames.length>0)
+   const fileKey=JSON.stringify(displayedNames)
+   dropHint.hidden=selected>0
    if(fileKey!==shownFiles){
     shownFiles=fileKey
-    selectedFiles.replaceChildren();selectedFiles.hidden=!names.length;dropHint.hidden=names.length>0
-    for(const name of names){const item=element('li',name);item.title=name;selectedFiles.append(item)}
+    selectedFiles.replaceChildren();selectedFiles.hidden=!displayedNames.length;dropHint.hidden=selected>0
+    for(const name of displayedNames){const item=element('li',name);item.title=name;selectedFiles.append(item)}
     if(names.length)pulse(selectedFiles,[{opacity:.65,backgroundColor:'var(--mint)'},{opacity:1,backgroundColor:'var(--paper)'}],200)
    }
    if(target!==shownDestination){

@@ -225,8 +225,20 @@
 }
 
 /* Keep the recommendation readable when the destination preview has a long file list. */
-.transfer-panel.has-selection .transfer-count{flex:0 0 auto;max-height:112px}
-.transfer-panel.has-selection .destination-location{flex:none}
-.transfer-panel.has-selection .destination-full-path{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.transfer-panel.has-selection .destination-contents{min-height:0}
-.transfer-panel.has-selection .transfer-count small{margin-top:1px}
+.transfer-panel.has-drop-files .transfer-count{flex:0 0 auto;max-height:112px}
+.transfer-panel.has-drop-files .destination-location{flex:none}
+.transfer-panel.has-drop-files .destination-full-path{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.transfer-panel.has-drop-files .destination-contents{min-height:0}
+.transfer-panel.has-drop-files .transfer-count small{margin-top:1px}
+@media (min-width:900px) and (max-height:720px){
+  .transfer-panel.has-drop-files{gap:4px}
+  .transfer-panel .transfer-count:has(#recommendation-evidence)>strong,
+  .transfer-panel .transfer-count:has(#recommendation-evidence)>small{display:none}
+  .transfer-panel .recommendation-evidence{margin-top:0}
+  .transfer-panel.has-drop-files .destination-parent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:900px) and (max-height:720px){
+  .map-workspace .transfer-panel.has-drop-files{gap:3px;padding:6px}
+  .transfer-panel.has-drop-files .transfer-path{padding-block:2px}
+  .transfer-panel.has-drop-files .destination-contents{display:none}
+}

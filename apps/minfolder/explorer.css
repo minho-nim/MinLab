@@ -79,3 +79,32 @@
 .relationship-view .relation-node{pointer-events:bounding-box}.relationship-view .relation-node text{pointer-events:bounding-box}
 
 .relationship-view[data-appearance=light] .relation-group{fill:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot,.relationship-view[data-appearance=light] .relation-node.selected .relation-selection{stroke:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot{fill:var(--green)}.relationship-view[data-appearance=light] .relation-edge.related,.relationship-view[data-appearance=light] .relation-edge.hover-related{stroke:var(--green)}
+
+.explorer-pane-grid[data-count="3"]:not(.is-maximized)>.explorer-pane:last-child{grid-column:1/-1}
+.explorer-pane .folder-crumbs-compact{display:grid;grid-template-columns:28px minmax(0,1fr);overflow:hidden}
+.folder-crumbs-compact button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.single-folder-columns{display:block;overflow:hidden}
+.single-folder-columns .folder-column{width:100%;min-width:0;max-width:none;height:100%;grid-template-rows:minmax(0,1fr) 20px auto;border:0}
+.single-folder-columns .column-folder>span:nth-child(2),.single-folder-columns .column-file>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.folder-tile-content{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;min-width:0}
+.folder-tile-content .folder-tile-board{grid-row:auto}
+.folder-tile-files-panel{min-height:0;min-width:0;font-size:11px;border:1px solid var(--line);border-radius:5px;background:var(--card);align-self:start}
+.folder-tile-files-panel summary{cursor:pointer;padding:6px 8px;white-space:nowrap}
+.folder-tile-files-panel[open]{width:clamp(145px,22vw,310px);height:100%;display:flex;flex-direction:column}
+.folder-tile-files-panel[open] .folder-tile-file-list{flex:1;min-height:0}
+.folder-tile-card{justify-content:center;align-items:flex-start;gap:4px;text-align:left;padding:6px 10px;border-radius:5px;white-space:normal}
+.folder-tile-card strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.folder-tile-card span{font-size:11px;color:var(--muted)}
+.folder-tile-unread button{max-width:min(260px,65vw);overflow:hidden;text-overflow:ellipsis}
+.relationship-view .relation-node{cursor:grab;touch-action:none}
+.relationship-view .relation-node:active{cursor:grabbing}
+.relationship-view .relation-node{pointer-events:visiblePainted}
+.relationship-view .relation-node .relation-selection,.relationship-view .relation-node text{pointer-events:none}
+.folder-tile-content.files-only .folder-tile-board{display:none}
+.folder-tile-content.files-only .folder-tile-files-panel{grid-column:1/-1;width:100%}
+.explorer-workspace .single-folder-columns .folder-column{grid-template-rows:minmax(0,1fr) 20px auto}
+.single-folder-columns .folder-column>h3{display:none}
+.single-folder-columns .folder-column-list{grid-row:1}
+.single-folder-columns .column-count{grid-row:2}
+.single-folder-columns .column-pages{grid-row:3}

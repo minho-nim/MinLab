@@ -9,13 +9,20 @@ let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
 const file='강남케이블공사_작업절차서_1123.docx'
-async function make(mode){const page=await browser.newPage({viewport:{width:1400,height:900}});page.setDefaultTimeout(8000);page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));await page.route('**/@vite/client',r=>r.fulfill({contentType:'text/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',destinationFiles:true});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden&&document.querySelectorAll('#files [data-file-id],#inbox [data-file-id]').length===3);return page}
+async function make(mode,reducedMotion='reduce'){const page=await browser.newPage({viewport:{width:1400,height:900},reducedMotion});page.setDefaultTimeout(8000);page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));await page.route('**/@vite/client',r=>r.fulfill({contentType:'text/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',destinationFiles:true});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(()=>document.querySelector('#map-stop').hidden&&document.querySelectorAll('#files [data-file-id],#inbox [data-file-id]').length===3);return page}
 const reads=page=>page.evaluate(()=>window.demo?demo.calls.filter(c=>c.cmd==='list_directory').length:demoFiles.reads)
 for(const mode of ['native','web']){
  test(`${mode}: four independent panes retain paths searches and maximize without duplicate reads`,async()=>{
  const page=await make(mode);try{
  await page.locator('#view-columns').click();const before=await reads(page);await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');assert.equal(await page.locator('.explorer-pane').count(),4);assert.equal(await reads(page),before)
  const panes=page.locator('.explorer-pane');await panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'}).click();assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장');assert.equal(await panes.nth(0).locator('[aria-current=location]').textContent(),'업무자료')
+ assert.equal(await panes.nth(0).locator('.folder-column').count(),1)
+ assert.ok(await panes.nth(0).locator('.folder-column-list').evaluate(n=>n.clientHeight>=72),'A split pane leaves space for several rows')
+ await panes.nth(0).getByRole('searchbox').focus()
+ const logStart=await page.evaluate(()=>demoFiles.readLog.length)
+ await page.locator('#refresh').click()
+ await page.waitForFunction(start=>demoFiles.readLog.slice(start).includes('업무자료'),logStart)
+
  await panes.nth(0).getByRole('searchbox').fill('xlsx');assert.equal(await panes.nth(0).locator('.folder-result').count(),1);assert.equal(await panes.nth(1).locator('.folder-result').count(),0)
  await panes.nth(1).getByRole('button',{name:'패널 2 크게 보기',exact:true}).click();assert.equal(await page.locator('.explorer-pane:visible').count(),1);await panes.nth(1).getByRole('button',{name:'패널 2 분할 복원',exact:true}).click();assert.equal(await page.locator('.explorer-pane:visible').count(),4)
  await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('2');assert.equal(await page.locator('.explorer-pane').count(),2);assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장');assert.equal(await page.getByLabel('탐색 패널 수',{exact:true}).locator('option').count(),4);assert.deepEqual(page.errors,[])
@@ -24,7 +31,7 @@ for(const mode of ['native','web']){
  const page=await make(mode);try{
  await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('2');const panes=page.locator('.explorer-pane'),from=panes.nth(0).locator('.column-file').filter({hasText:file}),to=panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'});let confirms=0
  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.on('dialog',d=>{confirms++;void d.dismiss()})
- if(mode==='native'){const a=await from.boundingBox(),b=await to.boundingBox();await page.mouse.move(a.x+50,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+50,b.y+b.height/2,{steps:12});await page.mouse.up();await page.waitForFunction(()=>demo.calls.some(c=>c.cmd==='plugin:dialog|message'))}else{await from.dragTo(to);await page.waitForFunction(()=>document.querySelector('#queue').textContent.includes('강남케이블공사'))}
+ if(mode==='native'){await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();const a=await from.boundingBox(),b=await to.boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12});await page.mouse.up();await page.waitForFunction(()=>demo.calls.some(c=>c.cmd==='plugin:dialog|message'))}else{await from.dragTo(to);await page.waitForFunction(()=>document.querySelector('#queue').textContent.includes('강남케이블공사'))}
  assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3);if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0);else assert.equal(confirms,1);assert.deepEqual(page.errors,[])
  }finally{await page.close()}})
  test(`${mode}: graph reads no files, explains relationships and selects a file for recommendation`,async()=>{
@@ -82,5 +89,53 @@ for(const mode of ['native','web'])test(`${mode}: reference-style constellations
  const before=await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor);await page.getByLabel('그래프 배경',{exact:true}).selectOption('dark');assert.equal(await page.locator('#relation-graph').getAttribute('data-appearance'),'dark');assert.equal(await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor),before);assert.equal(await reads(page),readCount)
  await page.getByLabel('그래프 배경',{exact:true}).selectOption('light');await page.setViewportSize({width:1400,height:1000});await page.locator('#resize-explorer').focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowDown');await page.waitForTimeout(100)
  if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/reference-constellation-'+mode+'.png',fullPage:false})}assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(`${mode}: dragging a graph node moves its neighbors without selecting a file`,async()=>{
+ const page=await make(mode,'no-preference')
+ try{
+  await page.locator('#view-graph').click()
+  const dot=page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first()
+  await dot.locator('.relation-dot').hover()
+  const id=await dot.getAttribute('data-relation-node')
+  const neighborId=await page.locator('.relation-edge').evaluateAll((edges,id)=>{
+   const link=edges.find(e=>e.dataset.source===id||e.dataset.target===id)
+   return link.dataset.source===id?link.dataset.target:link.dataset.source
+  },id)
+  const neighbor=page.locator('.relation-node').filter({has:page.locator('.relation-dot')}).and(page.locator('[data-relation-node='+JSON.stringify(neighborId)+']'))
+  const start=await dot.getAttribute('transform'),nearStart=await neighbor.getAttribute('transform')
+  const box=await dot.locator('.relation-dot').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+95,y+30,{steps:10})
+  await page.waitForFunction(({id,nearStart})=>[...document.querySelectorAll('.relation-node')].find(n=>n.dataset.relationNode===id)?.getAttribute('transform')!==nearStart,{id:neighborId,nearStart})
+  await page.mouse.up()
+  assert.notEqual(await dot.getAttribute('transform'),start)
+  assert.equal(await dot.getAttribute('aria-pressed'),'false')
+  assert.equal(await page.locator('#files [data-file-id]:checked,#inbox [data-file-id]:checked').count(),0)
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(`${mode}: dropping on the recommendation panel shows file, destination and reason before approval`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-columns').click()
+  const from=page.locator('.column-file').filter({hasText:file})
+  const panel=page.locator('#transfer-panel')
+  let dialogs=0
+  page.on('dialog',dialog=>{dialogs++;void dialog.dismiss()})
+  if(mode==='native'){
+   await from.scrollIntoViewIfNeeded()
+   const start=await from.boundingBox(),end=await panel.boundingBox()
+   await page.mouse.move(start.x+start.width/2,start.y+start.height/2)
+   await page.mouse.down()
+   await page.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:12})
+   await page.mouse.up()
+  }else await from.dragTo(panel)
+  await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'))
+  assert.equal(await panel.getByRole('list',{name:'이동 대상 파일'}).textContent(),file)
+  assert.match(await panel.locator('#recommendation-evidence').textContent(),/파일명 규칙 추천/)
+  assert.equal(dialogs,0)
+  if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>['move_file','plugin:dialog|message'].includes(c.cmd)).length),0)
+  assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3)
  }finally{await page.close()}
 })

@@ -7,7 +7,7 @@ const button=(text,run)=>{const b=el('button',text);b.type='button';b.onclick=ru
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
-export function createColumnView({viewport,getData,select,load,query,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
+export function createColumnView({viewport,getData,select,load,query,compact=()=>false,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
   const pages=new Map();let lastPath='',lastLeft=0
   function render(){
     const active=document.activeElement?.dataset.focusKey,priorColumns=viewport.querySelector('.folder-columns')
@@ -16,13 +16,19 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
     const {root,selected,nodes,busy}=getData(),q=query().trim()
     viewport.replaceChildren();viewport.classList.add('folder-explorer')
     if(!root){viewport.append(el('p','폴더를 연결하면 상위·하위 폴더를 나란히 탐색할 수 있어요.','empty'));return}
-    const current=nodes.get(selected)??root,chain=[]
+    const current=nodes.get(selected)??root,chain=[],singleFolder=compact()
     for(let n=current;n;n=nodes.get(n.parent))chain.unshift(n)
-    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','탐색 중인 목적지 경로');crumbs.append(el('small','목적지 ·'))
-    for(const [i,node] of chain.entries()){
+    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','탐색 중인 목적지 경로');if(singleFolder){
+      crumbs.classList.add('folder-crumbs-compact');crumbs.title=current.path
+      const parent=nodes.get(current.parent),up=button('↑',()=>select(parent.id));up.disabled=busy||!parent;up.setAttribute('aria-label','상위 폴더');crumbs.append(up)
+    }else crumbs.append(el('small','목적지 ·'))
+    for(const [i,node] of (singleFolder?[current]:chain).entries()){
       if(i)crumbs.append(el('span','›'))
       const b=button(node.name,()=>select(node.id));b.disabled=busy;b.dataset.focusKey='crumb:'+node.id
-      if(node.id===current.id)b.setAttribute('aria-current','location')
+      if(node.id===current.id){
+        b.setAttribute('aria-current','location')
+        if(singleFolder){b.dataset.folder=node.id;decorateFolder?.(b,node)}
+      }
       crumbs.append(b)
     }
     viewport.append(crumbs)
@@ -46,7 +52,8 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
       viewport.append(results)
     }else{
       const columns=el('div',undefined,'folder-columns');columns.setAttribute('aria-label','탐색기')
-      for(const node of chain){
+      if(singleFolder)columns.classList.add('single-folder-columns')
+      for(const node of singleFolder?[current]:chain){
         const col=el('section',undefined,'folder-column'),heading=el('h3',node.name);col.setAttribute('aria-label',node.name+' 폴더와 파일')
         const list=el('div',undefined,'folder-column-list');list.dataset.column=node.id
         const folders=node.children.map(id=>nodes.get(id)).filter(Boolean),items=[...folders.map(entry=>({entry,kind:'directory'})),...node.files.map(entry=>({entry,kind:'file'}))],page=Math.min(pages.get(node.id)??0,Math.max(0,Math.ceil(items.length/PAGE)-1))
@@ -67,7 +74,8 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
         if((page+1)*PAGE<items.length)controls.append(button('다음',()=>{pages.set(node.id,page+1);render()}))
         else if(!node.done&&!node.error){const more=button(node.loading?'읽는 중…':'더 읽기',()=>load(node.id));more.disabled=busy||!!node.loading;controls.append(more)}
         for(const b of controls.querySelectorAll('button'))b.disabled=busy||!!node.loading
-        folderReadBadge(heading,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy});col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
+        if(singleFolder)heading.classList.add('sr')
+        folderReadBadge(singleFolder?controls:heading,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy});col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
       }
       viewport.append(columns)
       for(const list of columns.querySelectorAll('[data-column]'))list.scrollTop=scrolls.get(list.dataset.column)??0

@@ -213,3 +213,9 @@
 .source-file-head>span:nth-child(2),.source-file-head>span:nth-child(3){text-align:right}
 
 .destination-entry>button:not(.destination-file-open){flex:1}.destination-entry>.destination-file-open{flex:none;font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+
+.transfer-drop-hint,.transfer-file-names{flex:none;margin:0;padding:5px 7px;border-radius:4px;background:var(--paper);font-size:11px;color:var(--ink)}
+.transfer-drop-hint{border:1px dashed var(--line);color:var(--muted)}
+.transfer-file-names{list-style:none;max-height:62px;overflow:auto}
+.transfer-file-names li{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:16px}
+.transfer-panel.hot .transfer-drop-hint,.transfer-panel.hot .transfer-file-names{background:var(--mint);outline:1px solid var(--green)}

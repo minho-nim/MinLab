@@ -110,6 +110,12 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(Shared::default())
         .setup(|app| {
+            #[cfg(windows)]
+            if let (Some(window), Some(icon)) =
+                (app.get_webview_window("main"), app.default_window_icon())
+            {
+                let _ = window.set_icon(icon.clone());
+            }
             let directory = app.path().app_local_data_dir()?;
             let state = app.state::<Shared>();
             if let Ok(mut ws) = state.lock() {

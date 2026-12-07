@@ -223,3 +223,10 @@
 @media (prefers-reduced-motion: no-preference){
   .transfer-drop-hint,.transfer-file-names,.view-mode button,.folder-tile-card,.explorer-pane{transition:background-color 140ms ease,border-color 140ms ease}
 }
+
+/* Keep the recommendation readable when the destination preview has a long file list. */
+.transfer-panel.has-selection .transfer-count{flex:0 0 auto;max-height:112px}
+.transfer-panel.has-selection .destination-location{flex:none}
+.transfer-panel.has-selection .destination-full-path{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.transfer-panel.has-selection .destination-contents{min-height:0}
+.transfer-panel.has-selection .transfer-count small{margin-top:1px}

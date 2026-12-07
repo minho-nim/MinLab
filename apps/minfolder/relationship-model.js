@@ -10,12 +10,16 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
  const projects=[]
  for(const n of folders.values())if(n.id!==root.id&&!stop.has(norm(n.name))){const parent=folders.get(n.parent);if(/(?:공사|프로젝트|현장|팀)$/u.test(n.name)||parent&&/계약별|프로젝트|공사별|현장별/i.test(parent.name))projects.push(n.name)}
  const projectTerms=[...new Set(projects)].map(label=>{const full=norm(label);return {label,full,short:full.replace(/(?:케이블공사|설비공사|공사|프로젝트|팀)$/u,'')}})
- const candidates=[];let total=0,matched=0
+ const directories=[],files=[];let total=0,matched=0
  for(const folder of folders.values()){
   const path=pathOf(folder)
-  if(folder.id!==root.id){total++;if(matchesName(folder.name+' '+folder.path,query)&&++matched&&candidates.length<limit)candidates.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,parts:path})}
-  for(const entry of folder.files??[]){total++;if(matchesName(entry.name+' '+folder.path,query)&&++matched&&candidates.length<limit)candidates.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,parts:path})}
+  if(folder.id!==root.id){total++;if(matchesName(folder.name+' '+folder.path,query)){matched++;if(directories.length<limit)directories.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,parts:path})}}
+  for(const entry of folder.files??[]){total++;if(matchesName(entry.name+' '+folder.path,query)){matched++;if(files.length<limit)files.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,parts:path})}}
  }
+ const projectNames=new Set(projectTerms.map(p=>p.full))
+ directories.sort((a,b)=>Number(projectNames.has(norm(b.name)))-Number(projectNames.has(norm(a.name)))||a.parts.length-b.parts.length)
+ const budget=files.length?Math.min(directories.length,Math.ceil(limit*.3)):limit
+ const candidates=[...directories.slice(0,budget),...files.slice(0,limit-budget)];if(candidates.length<limit)candidates.push(...directories.slice(budget,budget+limit-candidates.length))
  const index=new Map()
  for(const node of candidates){
   const own=norm(node.name.replace(/\.[a-z0-9]+$/i,'')),context=node.parts.map(norm),topics=new Map()
@@ -27,25 +31,59 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
   node.topics=topics
   for(const [key,info]of topics){if(info.strength<minStrength)continue;if(!index.has(key))index.set(key,[]);index.get(key).push(node)}
  }
- const pairs=new Map()
- for(const [key,group]of index){if(group.length<2)continue;for(let i=0;i<group.length;i++)for(const step of [1,2]){const a=group[i],b=group[(i+step)%group.length];if(a===b)continue;const pair=[a.id,b.id].sort().join('\n'),info=a.topics.get(key),old=pairs.get(pair);if(!old||old.strength<info.strength)pairs.set(pair,{source:a.id,target:b.id,strength:info.strength,reason:info.reason})}}
- // Bound both the layout and visual density, even when hundreds share a project.
+ const pairs=new Map(),hubs=new Set(),primaryHubs=new Map()
+ const connect=(a,b,info)=>{if(a.id===b.id)return;const key=[a.id,b.id].sort().join('\n'),old=pairs.get(key);if(!old||old.strength<info.strength)pairs.set(key,{source:a.id,target:b.id,strength:info.strength,reason:info.reason})}
+ for(const [key,group]of [...index].sort((a,b)=>b[1][0].topics.get(b[0]).strength-a[1][0].topics.get(a[0]).strength)){
+  if(group.length<2)continue
+  const info=group[0].topics.get(key)
+  if(info.strength<3&&primaryHubs.has(group[0].group)&&group.every(n=>n.group===group[0].group)){for(let i=0;i<group.length-1;i+=2)connect(group[i],group[i+1],info);continue}
+  const hub=group.find(n=>n.kind==='directory'&&norm(n.name)===norm(info.label))??group.find(n=>n.kind==='directory')??group[0]
+  if(group.length>=3){hubs.add(hub.id);if(group.every(n=>n.group===group[0].group))primaryHubs.set(group[0].group,hub.id)}
+  for(const node of group)connect(hub,node,info)
+  // Peer links share the same real topic; geometry never invents an association.
+  if(group.length>3)for(let i=1;i<group.length-1;i+=2)connect(group[i],group[i+1],info)
+ }
  const degree=new Map(),edges=[]
- for(const edge of [...pairs.values()].sort((a,b)=>b.strength-a.strength)){if((degree.get(edge.source)??0)>=5||(degree.get(edge.target)??0)>=5)continue;edges.push(edge);for(const id of [edge.source,edge.target])degree.set(id,(degree.get(id)??0)+1)}
+ for(const edge of [...pairs.values()].sort((a,b)=>b.strength-a.strength)){
+  if(edges.length>=limit*3)break
+  if(!hubs.has(edge.source)&&(degree.get(edge.source)??0)>=5||!hubs.has(edge.target)&&(degree.get(edge.target)??0)>=5)continue
+  edges.push(edge);for(const id of [edge.source,edge.target])degree.set(id,(degree.get(id)??0)+1)
+ }
+ for(const node of candidates){node.degree=degree.get(node.id)??0;node.hub=hubs.has(node.id)&&node.degree>=3}
  return {nodes:candidates,edges,total,limited:matched>limit}
 }
-export function layoutRelationships(model){
- const nodes=model.nodes.map((n,i)=>({...n,x:500+Math.cos(i*2.39996)*Math.sqrt(i+1)*20,y:230+Math.sin(i*2.39996)*Math.sqrt(i+1)*12})),groups=[...new Set(nodes.map(n=>n.group))]
- const indices=new Map(nodes.map((n,i)=>[n.id,i])),springs=model.edges.map(e=>[indices.get(e.source),indices.get(e.target)])
- const cols=Math.max(1,Math.ceil(Math.sqrt(groups.length*2))),rows=Math.max(1,Math.ceil(groups.length/cols))
- const anchors=new Map(groups.map((g,i)=>[g,{x:(i%cols+.5)*1000/cols,y:(Math.floor(i/cols)+.5)*460/rows}]))
- const offsets=new Map()
- for(const n of nodes){const i=offsets.get(n.group)??0;offsets.set(n.group,i+1);const a=anchors.get(n.group),r=12+Math.sqrt(i)*18;n.x=a.x+Math.cos(i*2.39996)*r;n.y=a.y+Math.sin(i*2.39996)*r*.7}
- for(let iteration=0;iteration<70;iteration++){
-  const delta=nodes.map(()=>({x:0,y:0}))
-  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+5,f=45/d2;delta[i].x+=dx*f;delta[i].y+=dy*f;delta[j].x-=dx*f;delta[j].y-=dy*f}
-  for(const [i,j] of springs){const a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,f=.025;delta[i].x+=dx*f;delta[i].y+=dy*f;delta[j].x-=dx*f;delta[j].y-=dy*f}
-  for(let i=0;i<nodes.length;i++){const n=nodes[i],anchor=anchors.get(n.group);n.x=Math.max(30,Math.min(940,n.x+Math.max(-12,Math.min(12,delta[i].x+(anchor.x-n.x)*.06))));n.y=Math.max(25,Math.min(430,n.y+Math.max(-12,Math.min(12,delta[i].y+(anchor.y-n.y)*.06))))}
+// Static circle packing in viewport pixels keeps communities round at every aspect ratio.
+// No perpetual physics/render loop runs while the application is idle.
+export function layoutRelationships(model,{width=1000,height=460}={}){
+ width=Math.max(240,width);height=Math.max(100,height)
+ const nodes=model.nodes.map(n=>({...n})),groups=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+ for(const n of nodes)if(n.degree>0){if(!groups.has(n.group))groups.set(n.group,{name:n.group,members:[]});groups.get(n.group).members.push(n)}
+ const communities=[...groups.values()].sort((a,b)=>b.members.length-a.members.length)
+ for(const [i,g]of communities.entries()){
+  g.radius=Math.min(height*.4,width*.2,Math.max(28,14+Math.sqrt(g.members.length)*10))
+  g.x=width/2+(i?Math.cos(i*2.39996)*width*.29:0);g.y=height/2+(i?Math.sin(i*2.39996)*height*.23:0)
+  g.hub=[...g.members].sort((a,b)=>Number(b.hub)-Number(a.hub)||b.degree-a.degree)[0]
  }
- return {nodes,edges:model.edges,total:model.total,limited:model.limited}
+ for(let iteration=0;iteration<100;iteration++){
+  for(let i=0;i<communities.length;i++)for(let j=i+1;j<communities.length;j++){
+   const a=communities[i],b=communities[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=a.radius+b.radius+24
+   if(d<gap){const f=(gap-d)/d*.3;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
+  }
+  for(const g of communities){g.x=clamp(g.x,g.radius+20,width-g.radius-20);g.y=clamp(g.y,g.radius+20,height-g.radius-20)}
+ }
+ for(const g of communities){
+  g.hub.x=g.x;g.hub.y=g.y
+  const leaves=g.members.filter(n=>n!==g.hub)
+  for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
+  for(let iteration=0;iteration<30;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
+   const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy)
+   if(d<10){const f=(10-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
+  }
+ }
+ const orphans=nodes.filter(n=>!n.degree)
+ for(const [i,n]of orphans.entries()){
+  for(let attempt=0;attempt<50;attempt++){const seed=i+attempt*17+1;n.x=24+((seed*.61803398875)%1)*(width-48);n.y=24+((seed*.41421356237)%1)*(height-48);if(!communities.some(g=>Math.hypot(n.x-g.x,n.y-g.y)<g.radius+16))break}
+ }
+ for(const n of nodes){n.x=clamp(n.x,20,width-20);n.y=clamp(n.y,20,height-20);n.radius=n.hub?Math.min(15,6+Math.sqrt(n.degree)*1.3):n.kind==='directory'?4:2.4+Math.min(1.1,n.degree*.16)}
+ return {nodes,edges:model.edges,total:model.total,limited:model.limited,width,height,communities:communities.map(g=>({name:g.name,x:g.x,y:g.y,radius:g.radius,count:g.members.length,hub:g.hub.id}))}
 }

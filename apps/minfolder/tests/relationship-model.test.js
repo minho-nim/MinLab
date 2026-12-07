@@ -59,3 +59,22 @@ test('all cached items are reachable in non-overlapping pages, including directo
  assert.deepEqual(pages.map(page=>page.nodes.length),[220,220,50])
  assert.equal(new Set(pages.flatMap(page=>page.nodes.map(node=>node.id))).size,490)
 })
+
+test('physical project branches follow the closest displayed ancestor and filename matches stay distinct', () => {
+ const graph=buildRelationships(data([
+  folder('project','송도공사','root'),
+  folder('work','작업자료','project'),
+  folder('procedure','작업절차서','work',[file('stored','작업절차서.pdf')]),
+  folder('safety','안전서류','project',[file('safety-file','위험성평가.xlsx')]),
+ ],[file('inbox','송도_견적서.xlsx')]))
+ assert.deepEqual(graph.edges.map(({source,target,kind})=>[source,target,kind]),[
+  ['d:project','d:work','folder'],
+  ['d:work','d:procedure','folder'],
+  ['d:project','d:safety','folder'],
+  ['d:project','f:inbox','project'],
+  ['d:procedure','f:stored','folder'],
+  ['d:safety','f:safety-file','folder'],
+ ])
+ const {nodes}=layoutRelationships(graph)
+ assert.ok(nodes.every(node=>Number.isFinite(node.x)&&Number.isFinite(node.y)))
+})

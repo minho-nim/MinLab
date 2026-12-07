@@ -40,7 +40,13 @@ export function createRelationshipMotion({layout, paint, enabled}) {
     if (current !== graph) {
       graph = current
       const index = new Map(nodes.map(node => [node.id, node]))
-      links = edges.map(edge => ({a: index.get(edge.source), b: index.get(edge.target)}))
+      links = edges.map(edge => {
+        const a = index.get(edge.source), b = index.get(edge.target)
+        const sameGroup = a.groupKey === b.groupKey
+        const length = !sameGroup ? 156 : edge.kind === 'folder' && !a.projectCenter ? 37 : edge.kind === 'project' ? 69 : 52
+        const stiffness = edge.kind === 'type' ? .014 : edge.kind === 'project' ? .022 : .034
+        return {a, b, length, stiffness}
+      })
       activeNodes = nodes.filter(node => node.degree > 0)
     }
     const spread = Math.max(.5, Math.min(1.25, Math.sqrt(width * height / Math.max(1, nodes.length) / 3700)))
@@ -48,12 +54,12 @@ export function createRelationshipMotion({layout, paint, enabled}) {
       node.vx = (node.vx ?? 0) * .76
       node.vy = (node.vy ?? 0) * .76
     }
-    for (const {a, b} of links) {
+    for (const {a, b, length, stiffness} of links) {
       const dx = b.x - a.x, dy = b.y - a.y
       const distance = Math.max(1, Math.hypot(dx, dy))
-      const desired = (a.groupKey === b.groupKey ? 52 : 156) * spread
+      const desired = length * spread
       const extension = Math.max(-65, Math.min(65, distance - desired))
-      push(a, b, dx / distance, dy / distance, extension * .034 * heat)
+      push(a, b, dx / distance, dy / distance, extension * stiffness * heat)
     }
 
     const cellSize = 90, cells = new Map()
@@ -112,9 +118,9 @@ export function createRelationshipMotion({layout, paint, enabled}) {
     },
     release(node) {
       held = null
-      node.anchorX = node.x * .7 + node.anchorX * .3
-      node.anchorY = node.y * .7 + node.anchorY * .3
-      wake(.9)
+      node.anchorX = node.x
+      node.anchorY = node.y
+      wake(.68)
     }
   }
 }

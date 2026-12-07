@@ -85,25 +85,53 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
   if(minStrength<=1&&type)addTo(typeGroups,JSON.stringify([node.parent.id,type]),node)
  }
  const edges=[],degree=new Map(),pairs=new Set(),hubs=new Set()
- function link(a,b,strength,reason){
+ function link(a,b,strength,reason,kind){
   const key=[a.id,b.id].sort().join('\n')
   if(a===b||pairs.has(key))return
-  pairs.add(key);edges.push({source:a.id,target:b.id,strength,reason})
+  pairs.add(key);edges.push({source:a.id,target:b.id,strength,reason,kind})
   for(const node of [a,b])degree.set(node.id,(degree.get(node.id)??0)+1)
+ }
+ const depths=new Map([[root.id,0]])
+ function folderDepth(folder){
+  if(!folder)return 0
+  if(!depths.has(folder.id))depths.set(folder.id,folderDepth(folders.get(folder.parent))+1)
+  return depths.get(folder.id)
  }
  for(const group of projectGroups.values()){
   const project=group[0].project
-  const hub=group.find(node=>node.entry===project)??group[0]
-  for(const node of group)link(hub,node,3,'공사·프로젝트명 ‘'+project.name+'’ 일치')
+  const directories=new Map(group.filter(node=>node.kind==='directory').map(node=>[node.entry.id,node]))
+  const hub=directories.get(project.id)
+    ?? [...directories.values()].sort((a,b)=>folderDepth(a.entry)-folderDepth(b.entry))[0]
+    ?? group[0]
+  for(const node of group){
+   if(node===hub)continue
+   let ancestor=node.parent
+   let visibleParent
+   while(ancestor&&projectOf(ancestor)?.id===project.id){
+    visibleParent=directories.get(ancestor.id)
+    if(visibleParent)break
+    ancestor=folders.get(ancestor.parent)
+   }
+   if(visibleParent){
+    const location=visibleParent.entry.id===node.parent.id?'상위 폴더':'표시된 상위 폴더'
+    link(visibleParent,node,3,`‘${project.name}’ · ${location} ‘${visibleParent.name}’`,'folder')
+   }else{
+    const reason=projectOf(node.parent)?.id===project.id
+      ? `같은 업무 폴더 ‘${project.name}’`
+      : `파일명의 공사·프로젝트명 ‘${project.name}’ 일치`
+    link(hub,node,3,reason,'project')
+   }
+  }
+  hub.projectCenter=true
   if(group.length>=4&&hub.entry===project)hubs.add(hub.id)
  }
- // One project hub per group. Supplemental matches form a single chain.
+ // Supplemental matches form a single chain.
  for(const group of titleGroups.values()){
   if(group.length<2)continue
   const label=stem(group[0].name)
   for(const [i,node] of group.entries()){
    node.group=label
-   if(i)link(group[i-1],node,2,'같은 파일명 ‘'+label+'’')
+   if(i)link(group[i-1],node,2,'같은 파일명 ‘'+label+'’','name')
   }
  }
  for(const group of typeGroups.values()){
@@ -111,7 +139,7 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
   const label=typeFor(norm(stem(group[0].name)))
   for(const [i,node] of group.entries()){
    if(!node.project&&node.group==='단서 없음')node.group=label
-   if(i)link(group[i-1],node,1,'같은 폴더의 문서 종류 ‘'+label+'’')
+   if(i)link(group[i-1],node,1,'같은 폴더의 문서 종류 ‘'+label+'’','type')
   }
  }
  for(const node of candidates){
@@ -127,11 +155,13 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
  width=Math.max(240,width);height=Math.max(100,height)
  const nodes=model.nodes.map(n=>({...n})),groups=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
  for(const n of nodes)if(n.degree>0){if(!groups.has(n.groupKey))groups.set(n.groupKey,{name:n.group,members:[]});groups.get(n.groupKey).members.push(n)}
+ const children=new Map()
+ for(const edge of model.edges)if(edge.kind==='folder'||edge.kind==='project')addTo(children,edge.source,edge.target)
  const communities=[...groups.values()].sort((a,b)=>b.members.length-a.members.length)
  for(const [i,g]of communities.entries()){
   g.radius=Math.min(height*.4,width*.2,Math.max(28,14+Math.sqrt(g.members.length)*10))
   g.x=width/2+(i?Math.cos(i*2.39996)*width*.29:0);g.y=height/2+(i?Math.sin(i*2.39996)*height*.23:0)
-  g.hub=[...g.members].sort((a,b)=>Number(b.hub)-Number(a.hub)||b.degree-a.degree)[0]
+  g.hub=[...g.members].sort((a,b)=>Number(!!b.projectCenter)-Number(!!a.projectCenter)||b.degree-a.degree)[0]
  }
  for(let iteration=0;iteration<36;iteration++){
   for(let i=0;i<communities.length;i++)for(let j=i+1;j<communities.length;j++){
@@ -143,7 +173,27 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
  for(const g of communities){
   g.hub.x=g.x;g.hub.y=g.y
   const leaves=g.members.filter(n=>n!==g.hub)
-  for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
+  const branches=(children.get(g.hub.id)??[]).map(id=>{
+   const queue=[id],members=[]
+   for(const item of queue){members.push(item);queue.push(...(children.get(item)??[]))}
+   return members
+  })
+  if(branches.some(branch=>branch.length>1)){
+   const byId=new Map(leaves.map(node=>[node.id,node]))
+   let offset=.4
+   for(const branch of branches){
+    const span=2*Math.PI*branch.length/leaves.length
+    for(const [i,id] of branch.entries()){
+     const node=byId.get(id)
+     const angle=offset+span*(branch.length===1||i===0?.5:(i-1+.5)/(branch.length-1))
+     const ring=g.radius*(branch.length===1?.68:i===0?.38:.7+((i*.618)%1)*.26)
+     node.x=g.x+Math.cos(angle)*ring;node.y=g.y+Math.sin(angle)*ring
+    }
+    offset+=span
+   }
+  }else{
+   for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
+  }
   for(let iteration=0;iteration<16;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
    const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy)
    if(d<10){const f=(10-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}

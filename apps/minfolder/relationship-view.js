@@ -6,8 +6,8 @@ const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2
 const colors={dark:['#92b2d0','#7699bb','#a4bdd2','#7c9fbf','#9ab1c6','#87a5bf'],light:['#456a8a','#6083a0','#7994aa','#547792','#6c879d','#4c718e']}
 export function createRelationshipView({viewport,getData,isBusy=()=>getData().busy,query,selectFile,openFile,selectFolder,dropFile,dropOnFolder,readMore}){
  viewport.className='relationship-view';viewport.setAttribute('aria-label','파일·폴더 관계 그래프')
- const tools=el('div');tools.className='relationship-tools';const criteria=el('span','프로젝트와 파일명'),label=el('label','연결 기준 '),strength=el('select');strength.setAttribute('aria-label','관계 연결 기준')
- for(const [value,name]of [[2,'프로젝트·같은 파일명'],[3,'프로젝트 일치만'],[1,'같은 폴더의 문서 종류 포함']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
+ const tools=el('div');tools.className='relationship-tools';const criteria=el('span','업무 폴더와 파일명'),label=el('label','연결 기준 '),strength=el('select');strength.setAttribute('aria-label','관계 연결 기준')
+ for(const [value,name]of [[2,'업무 폴더·같은 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
  const nearLabel=el('label'),near=el('input');near.type='checkbox';near.setAttribute('aria-label','선택 주변만 보기');nearLabel.append(near,document.createTextNode(' 선택 주변만'))
  const namesLabel=el('label'),names=el('input');names.type='checkbox';names.setAttribute('aria-label','주요 이름표 보기');namesLabel.append(names,document.createTextNode(' 이름표'))
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경');for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
@@ -121,8 +121,8 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const linesByNode=new Map()
   for(const edge of layout.edges){
    if(!visible.has(edge.source)||!visible.has(edge.target))continue
-   const a=byId.get(edge.source),b=byId.get(edge.target),line=svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'relation-edge'+(edge.source===selected||edge.target===selected?' related':''),'vector-effect':'non-scaling-stroke'})
-   line.style.setProperty('--edge-color',nodeColor(a));line.dataset.reason=edge.reason;line.dataset.source=edge.source;line.dataset.target=edge.target;const title=svg('title');title.textContent=edge.reason;line.append(title)
+   const a=byId.get(edge.source),b=byId.get(edge.target),line=svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'relation-edge relation-edge-'+edge.kind+(edge.source===selected||edge.target===selected?' related':''),'vector-effect':'non-scaling-stroke'})
+   line.style.setProperty('--edge-color',nodeColor(a));line.dataset.kind=edge.kind;line.dataset.reason=edge.reason;line.dataset.source=edge.source;line.dataset.target=edge.target;const title=svg('title');title.textContent=edge.reason;line.append(title)
    line.addEventListener('click',()=>{info.textContent='연결 이유: '+edge.reason});line.addEventListener('pointerenter',()=>{info.textContent='연결 이유: '+edge.reason});line.addEventListener('pointerleave',()=>{info.textContent=baseInfo});picture.append(line)
    for(const id of [edge.source,edge.target]){
     if(!linesByNode.has(id))linesByNode.set(id,[])
@@ -177,7 +177,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
   baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 전체 보기에서 다음 항목 확인':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):' · 큰 점은 프로젝트 중심 · Ctrl+휠로 확대·축소')
   showRelations(chosen,incident,byId,!!data.busy)
-  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake();if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
+  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }
  function changePage(delta){page+=delta;zoom=1;panX=panY=0;clearSelection()}
  previous.onclick=()=>changePage(-1);next.onclick=()=>changePage(1)

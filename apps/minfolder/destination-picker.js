@@ -26,5 +26,5 @@ export function createDestinationPicker({isBusy,native=false}){
     if(current.allowEmpty){const b=document.createElement('button');b.type='button';b.textContent='목적지 지정 해제';b.disabled=isBusy();b.onclick=()=>{if(isBusy())return;const value=current;shut();value.choose('')};list.append(b)}
   }
   search.oninput=render
-  return {open({getTargets,choose,allowEmpty=true},from){if(isBusy())return;current={getTargets,choose,allowEmpty};opener=from;openerKey=from?.dataset.focusKey;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
+  return {open({getTargets,choose,allowEmpty=true,title:label='목적지 찾기'},from){if(isBusy())return;title.textContent=label;current={getTargets,choose,allowEmpty};opener=from;openerKey=from?.dataset.focusKey;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
 }

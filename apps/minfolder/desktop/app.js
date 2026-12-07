@@ -35,15 +35,6 @@ const button=(text,action,cls)=>{const n=element('button',text,cls);n.type='butt
 const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 let shell=null,learning=null,viewMemory=null,dragAssist=null,navigation=null
 const state={root:null,nodes:new Map(),selected:null,source:null,queue:[],checked:new Set(),busy:false,closing:false,installing:false,suppressClickUntil:0,history:[],epoch:0,drag:null,externalSource:null}
-const outlookLinks = setupOutlookLinks({
-  invoke,
-  isNative: isTauri(),
-  selectedFolder: () => {
-    const folder = state.nodes.get(state.selected)
-    return folder && {root: state.root.path, path: folder.path}
-  },
-  confirm: message => confirm(message, {title: '관련 메일', kind: 'warning'}),
-})
 const excluded=new Set(['desktop.ini','thumbs.db','ehthumbs.db','.ds_store','$recycle.bin','system volume information'])
 const hidden=e=>excluded.has(e.name.toLowerCase())||e.name.startsWith('~$')
 const status=text=>{$('status').textContent=text;$('status').title=text}
@@ -51,6 +42,22 @@ const folderNodes=()=>[...state.nodes.values()]
 const workspace=createMapWorkspace({native:true,isBusy:()=>state.busy||state.closing||state.installing,onMove:moveSelected,onHistory:()=>feedback.showHistory(true)})
 const feedback=setupFeedback({onHistory:()=>void refreshHistory()})
 const destinationPicker=createDestinationPicker({native:true,isBusy:()=>state.busy||state.closing||state.installing})
+const outlookLinks = setupOutlookLinks({
+  invoke,
+  isNative: isTauri(),
+  confirm: message => confirm(message, {title: '관련 메일', kind: 'warning'}),
+  pickFolder: ({from, choose}) => destinationPicker.open({
+    title: '메일 연결 위치 변경',
+    allowEmpty: false,
+    getTargets: () => folderNodes()
+      .filter(node => node.path !== from)
+      .map(node => ({id: node.id, label: node.relative.join(' › ') || node.name, path: node.path})),
+    choose: id => {
+      const folder = state.nodes.get(id)
+      if (folder) choose(folder.path)
+    },
+  }, $('outlook-relocate')),
+})
 const sourceView=createSourceView({native:true,isBusy:()=>state.busy||state.closing||state.installing,onChange:metadata=>{const focus=rememberFocus();if(!metadata)$('files').scrollTop=0;renderFiles();applyBusy();restoreFocus(document,focus)}})
 const sourceFiles=()=>sourceNode()?.entries.filter(e=>e.kind==='file')??[]
 const visibleFiles=()=>sourceView.files(sourceFiles())
@@ -387,7 +394,12 @@ function ready(){return state.queue.filter(r=>!r.failed&&r.checked&&r.target&&st
 function selectedMoveFiles(){return state.dropFiles?.length?state.dropFiles:sourceNode()?.entries.filter(e=>e.kind==='file'&&state.checked.has(e.id))??[]}
 function renderTransfer(){
  const files=selectedMoveFiles(),target=state.nodes.get(state.selected),record=state.quickSuggestion
- outlookLinks?.setAvailable(!!target && !state.busy && !state.closing && !state.installing)
+ outlookLinks?.setContext({
+   root: state.root?.path,
+   path: target?.path,
+   fileCount: sourceFiles().length,
+   enabled: !!target && !state.busy && !state.closing && !state.installing,
+ })
  const recommendation=transferRecommendation({count:files.length,manual:state.manualDestination,record,matches:!!record?.target&&record.target===target?.id,resolve:path=>{const n=folderNodes().find(n=>key(n.relative)===key(path));return n?{name:n.name,path:n.path,choose:()=>{$('search').value='';browseMap(n.id);navigation?.focus(n.id)}}:null}})
  workspace.render({recommendation,showFileNames:!!state.dropFiles?.length,count:files.length,path:target?.path??'',label:target?.relative.join(' › ')||target?.name,valid:!!target&&(!record||state.manualDestination||!record.pending&&record.target===target.id)&&files.every(f=>parentPath(f.path)!==target.path),queued:state.queue.length,names:files.map(f=>f.name),preview:target?{id:target.id,entries:target.entries,loading:!!target.loading,slow:!!target.readSlow,error:target.error,done:target.done,navigate:e=>browseMap(e.id),openFile:e=>openEntry(e.id,false),more:()=>load(target),retry:()=>load(target,true)}:null})
 }
@@ -425,7 +437,7 @@ async function undoMove(record){
   }catch(e){status('되돌리지 못했어요. '+e)}
   finally{await refreshHistory();state.busy=false;render()}
 }
-function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.titlebar-actions,#app-info,#settings,#move-confirmation,#outlook-links'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
+function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.titlebar-actions,#app-info,#settings,#move-confirmation,#outlook-links,#outlook-pane,#outlook-details-pane,.outlook-tab'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
 function render(){const focus=rememberFocus();renderTree();renderFiles();renderQueue();renderHistory();applyBusy();restoreFocus(document,focus)}
 const confirmMoves=createMoveConfirmation()
 async function approve(requested){
@@ -475,7 +487,10 @@ async function moveFolderFromField(sourceId,targetId){
     if(!await confirmMoves([{name:source.name,from:source.path,to,directory:true}],0))return
     const result=await invoke('move_folder',{sourceId,targetId})
     let mailWarning = ''
-    try { relocateMailFolders(state.root.path, result.sourcePath, result.destinationPath) }
+    try {
+      relocateMailFolders(state.root.path, result.sourcePath, result.destinationPath)
+      outlookLinks?.invalidate()
+    }
     catch { mailWarning = ' · 메일 연결 경로를 갱신하지 못했어요.' }
     const parent=folderNodes().find(node=>key(node.relative)===key(source.relative.slice(0,-1)))
     const movedPaths=[source.path+'\\',source.path+'/']

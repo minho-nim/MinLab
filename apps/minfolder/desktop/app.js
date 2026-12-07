@@ -1,3 +1,5 @@
+import {createFolderTiles} from '../folder-tiles.js'
+import {bindFileActivation} from '../file-activation.js'
 import {setupWorkspaceKeyboard} from '../workspace-keyboard.js'
 import {transferRecommendation} from '../recommendation-feedback.js'
 import {observeFolderRead} from '../folder-read-state.js'
@@ -20,7 +22,8 @@ import {key, norm, predict, matchingProjects} from '../core.js'
 import {createMapView} from './map-view.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {setupWindowShell} from './window-shell.js'
-import {createColumnView} from '../column-view.js'
+import {createExplorerWorkspace} from '../explorer-workspace.js'
+import {createRelationshipView} from '../relationship-view.js'
 import {createCloseHandler} from './lifecycle.js'
 import {createReviewView} from '../review-view.js'
 import {setupWorkspaceLayout} from '../workspace-layout.js'
@@ -44,7 +47,7 @@ const fileSelection=createSelection({get:()=>state.checked,set:value=>state.chec
 function reflectFileSelection(){
   const ids=visibleFiles().map(e=>e.id)
   fileSelection.reflect($('select-all'),ids,state.busy||state.closing||state.installing)
-  sourceView.render({files:sourceFiles(),shown:visibleFiles().length,selected:state.checked,visibleIds:new Set(ids),done:sourceNode()?.done??true})
+  sourceView.render({selectedNames:sourceFiles().filter(f=>state.checked.has(f.id)).map(f=>f.name),files:sourceFiles(),shown:visibleFiles().length,selected:state.checked,visibleIds:new Set(ids),done:sourceNode()?.done??true})
   $('clear-selection').dataset.unavailable=String(!state.checked.size)
   $('recommend-all').dataset.unavailable=String(!state.checked.size)
   $('recommend-all').textContent=state.checked.size?`선택 ${state.checked.size}개 추천`:'추천 위치';renderTransfer()
@@ -160,7 +163,7 @@ async function connect(path){
   if(state.busy||state.closing||state.installing)return
   if(state.queue.length&&!await confirm('분류 대기 목록을 비우고 기준 폴더를 바꿀까요?',{title:'폴더 변경',kind:'warning'}))return
   treeExpansion.cancel();state.quickSuggestion=null;const root=await invoke('connect_root',{path})
-  dragAssist?.stop();viewMemory.pause();sourceView.reset();workspace.reset();state.dropFiles=[];feedback.reset();destinationPicker.close();state.epoch++;mapView.reset();columnView.reset();state.root=root;state.externalSource=null;state.manualDestination=false;state.nodes.clear();state.queue=[];state.history=[];state.historyError='';fileSelection.reset()
+  dragAssist?.stop();viewMemory.pause();sourceView.reset();workspace.reset();state.dropFiles=[];feedback.reset();destinationPicker.close();state.epoch++;mapView.reset();columnView.reset();relationshipView.reset();tileView.reset();state.root=root;state.externalSource=null;state.manualDestination=false;state.nodes.clear();state.queue=[];state.history=[];state.historyError='';fileSelection.reset()
   const node=makeNode(root,[]);node.opened=true;state.nodes.set(root.id,node);state.selected=root.id;state.source=root.id;viewMemory.begin('desktop:'+root.path)
   learning=createLearning({scope:'desktop:'+root.path,onError:status});learningControls()
   try{localStorage.setItem('minfolder.desktop.root',JSON.stringify(path))}catch{}
@@ -209,31 +212,44 @@ async function loadSource(node,reset=false){
   }catch(e){if(state.externalSource===session)node.error=String(e)}finally{finishRead();node.loading=null;if(state.externalSource===session&&state.epoch===epoch)renderFiles()}
  })();renderFiles();return node.loading
 }
+function selectMapFile(file,parent){
+ if(!file||state.busy||state.closing||state.installing)return
+ const node=parent??folderNodes().find(n=>n.entries.some(e=>e.id===file.id));if(!node)return
+ if(state.externalSource||state.source!==node.id){state.externalSource=null;state.source=node.id;state.dropFiles=[];fileSelection.reset();sourceView.reset();renderFiles()}
+ state.manualDestination=false
+ if(state.checked.size!==1||!state.checked.has(file.id)){fileSelection.reset();fileSelection.toggle(file.id,true)}else void recommendSelection()
+}
 function empty(node,text){node.replaceChildren(element('p',text,'empty'))}
-const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();state.quickSuggestion=null;for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},select:browseMap,onFileOpen:file=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)},onFileDrag:startDrag})
+const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();state.quickSuggestion=null;for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},select:browseMap,onFileOpen:file=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)},onFileSelect:selectMapFile,onFileDrag:startDrag})
 const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial;if(!initial)for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},isOpen:node=>node.opened&&node.loaded&&!node.error,failed:node=>!!node.error,partial:node=>!node.done,slow:node=>node.lastReadMs>=750,onProgress:progress=>{
  $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.deferred?'응답이 느려 자동 펼침을 멈췄어요.':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
 viewMemory=createViewMemory({snapshot:()=>({source:state.externalSource?[]:sourceNode()?.relative??[],selected:state.nodes.get(state.selected)?.relative??[],expanded:folderNodes().filter(n=>n.opened).sort((a,b)=>a.relative.length-b.relative.length).map(n=>n.relative),camera:mapView.camera(),filesTop:$('files').scrollTop})})
-let browseMode=read('minfolder.browse-view.v2','map')==='columns'?'columns':'map'
-const columnView=createColumnView({viewport:$('folder-explorer'),query:()=>$('search').value,
+let browseMode=['columns','graph','tiles'].includes(read('minfolder.browse-view.v2','map'))?read('minfolder.browse-view.v2','map'):'map'
+const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()=>$('search').value,
   getData:()=>{
     const byPath=new Map(folderNodes().map(n=>[key(n.relative),n.id]))
     const nodes=new Map(folderNodes().map(n=>[n.id,{...n,parent:n.relative.length?byPath.get(key(n.relative.slice(0,-1))):null,children:n.entries.filter(e=>e.kind==='directory').map(e=>e.id),files:n.entries.filter(e=>e.kind==='file')}]))
     return {nodes,root:nodes.get(state.root?.id),selected:state.selected,busy:state.busy||state.installing}
   },select:browseMap,load:(id,reset)=>{const n=state.nodes.get(id);if(n)return load(n,reset)},
+  selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),
+  decorateFile:(b,file)=>b.onpointerdown=e=>startDrag(e,file),
   openFile:({entry})=>openEntry(entry.id,false),
   pickResult:({entry,parent,kind})=>{$('search').value='';browseMap(kind==='directory'?entry.id:parent.id)}
 })
+const relationshipViewport=document.createElement('div');relationshipViewport.id='relation-graph';relationshipViewport.hidden=true;$('folder-explorer').after(relationshipViewport)
+const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),isBusy:()=>state.busy||state.closing||state.installing,query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
+const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
+const tileView=createFolderTiles({viewport:tileViewport,getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 function setBrowseMode(mode){dragAssist?.stop();
-  browseMode=mode;try{localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(mode))}catch{}
-  $('tree').hidden=mode==='columns';$('folder-explorer').hidden=mode!=='columns'
+  browseMode=mode;$('tree').closest('.panel').querySelector('.heading h2').textContent=mode==='columns'?'탐색기':mode==='graph'?'관계 그래프':mode==='tiles'?'폴더 타일':'폴더 지도';try{localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(mode))}catch{}
+  $('tree').hidden=mode!=='map';$('folder-explorer').hidden=mode!=='columns';relationshipViewport.hidden=mode!=='graph';tileViewport.hidden=mode!=='tiles'
   const panel=$('tree').closest('.map-panel');panel.dataset.view=mode
-  panel.querySelector('.map-toolbar').hidden=mode==='columns';panel.querySelector('.map-help').hidden=mode==='columns'
-  $('view-columns').setAttribute('aria-pressed',String(mode==='columns'));$('view-map').setAttribute('aria-pressed',String(mode==='map'))
+  panel.querySelector('.map-toolbar').hidden=mode!=='map';panel.querySelector('.map-help').hidden=mode!=='map'
+  $('view-columns').setAttribute('aria-pressed',String(mode==='columns'));$('view-map').setAttribute('aria-pressed',String(mode==='map'));$('view-graph').setAttribute('aria-pressed',String(mode==='graph'));$('view-tiles').setAttribute('aria-pressed',String(mode==='tiles'))
   renderTree()
 }
-function renderTree(){viewMemory?.changed();$('browse-path').textContent='선택 폴더 · '+(state.nodes.get(state.selected)?.path??'폴더를 연결하세요.');$('browse-path').title=state.nodes.get(state.selected)?.path??'';renderPins();if(browseMode==='columns')columnView.render();else mapView.render()}
+function renderTree(){viewMemory?.changed();$('browse-path').textContent='선택 폴더 · '+(state.nodes.get(state.selected)?.path??'폴더를 연결하세요.');$('browse-path').title=state.nodes.get(state.selected)?.path??'';renderPins();if(browseMode==='columns')columnView.render();else if(browseMode==='graph')relationshipView.render();else if(browseMode==='tiles')tileView.render();else mapView.render()}
 let renderedSource=null
 function renderFiles(){
   const box=$('files'),node=sourceNode(),scroll=renderedSource===node?.id?box.scrollTop:0;renderedSource=node?.id
@@ -255,7 +271,7 @@ function renderFiles(){
   for(const file of visibleFiles()){
     const row=element('div',undefined,'file-row'), check=element('input');check.type='checkbox';check.dataset.focusKey='file-check:'+file.id;check.checked=state.checked.has(file.id);check.setAttribute('aria-label',file.name+' 선택')
     check.dataset.fileId=file.id;check.onclick=e=>fileSelection.toggle(file.id,check.checked,e.shiftKey);row.classList.toggle('selected',check.checked)
-    const label=element('button',undefined,'file-label');label.type='button';label.dataset.focusKey='file-open:'+file.id;label.title='클릭해서 열기 · 끌어서 이동';label.onclick=()=>{if(Date.now()>state.suppressClickUntil)void openEntry(file.id,false)};label.dataset.fileType=fileType(file.name);label.title=file.name+' · 클릭해서 열기 · 끌어서 이동';const meta=element('div',undefined,'file-meta'),date=element('span',formatModified(sourceView.modified(file)),'file-modified'),size=element('span',sourceView.sizeLabel(file),'file-size');date.title=date.textContent;meta.append(size,element('span',' · ','meta-separator'),date);label.append(element('div',file.name),meta);label.onpointerdown=e=>startDrag(e,file)
+    const label=element('button',undefined,'file-label');label.type='button';label.dataset.focusKey='file-open:'+file.id;label.title='더블클릭 또는 Enter 열기 · 끌어서 이동';bindFileActivation(label,{select:e=>{if(!state.checked.has(file.id)||e.shiftKey)fileSelection.toggle(file.id,true,e.shiftKey)},open:()=>openEntry(file.id,false),available:()=>!state.busy&&!state.closing&&!state.installing&&Date.now()>state.suppressClickUntil});label.dataset.fileType=fileType(file.name);label.title=file.name+' · 더블클릭 또는 Enter 열기 · 끌어서 이동';const meta=element('div',undefined,'file-meta'),date=element('span',formatModified(sourceView.modified(file)),'file-modified'),size=element('span',sourceView.sizeLabel(file),'file-size');date.title=date.textContent;meta.append(size,element('span',' · ','meta-separator'),date);label.append(element('div',file.name),meta);label.onpointerdown=e=>startDrag(e,file)
     const add=button('분류',()=>{addFiles([file]);workspace.openReview()});add.dataset.focusKey='file-sort:'+file.id;row.append(check,label,add);box.append(row)
   }
   if(!visibleFiles().length){if(sourceFiles().length)sourceView.empty(box);else box.append(element('p',node.loading?(node.readSlow?'폴더 응답 대기 중 · 다른 가지는 계속 탐색할 수 있어요.':'읽는 중…'):'표시할 파일이 없어요.','empty'))}
@@ -438,6 +454,8 @@ $('connect').onclick=chooseRoot;$('add-files').onclick=chooseFiles;$('approve').
 $('search').oninput=()=>{treeExpansion.cancel();renderTree()}
 $('view-columns').onclick=()=>setBrowseMode('columns')
 $('view-map').onclick=()=>setBrowseMode('map')
+$('view-graph').onclick=()=>setBrowseMode('graph')
+$('view-tiles').onclick=()=>setBrowseMode('tiles')
 $('map-expand').onclick=()=>{if(state.busy||state.closing||state.installing)return;state.quickSuggestion=null;const node=state.nodes.get(state.selected??state.root?.id);if(node){$('search').value='';void treeExpansion.expand(node,{current:()=>state.nodes.get(node.id)===node&&!state.busy&&!state.closing&&!state.installing})}}
 $('map-collapse').onclick=()=>{if(state.busy||state.closing||state.installing)return;treeExpansion.cancel();state.quickSuggestion=null;for(const node of state.nodes.values())node.opened=node.id===state.root?.id;$('search').value='';renderTree()}
 $('map-collapse-selected').onclick=()=>{if(state.busy||state.closing||state.installing)return;const branch=state.nodes.get(state.selected);if(!branch)return;treeExpansion.cancel();state.quickSuggestion=null;for(const n of folderNodes())if(branch.relative.every((v,i)=>n.relative[i]===v)){n.opened=false;n.initialOpened=false}$('search').value='';renderTree()}

@@ -44,7 +44,7 @@ export function installDemo(options={}) {
       op.onsuccess?.()
     });return op
   }
-  window.demoFiles={readLog:[],delays:new Map(),failures:new Set(),reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},entries,children}
+  window.demoFiles={readLog:[],delays:new Map(),failures:new Set(),reads:0,fileReads:[],addRootFile(name){const entry=make({name,size:4096},root.path,[name]);children.get(root.id).push(entry);return entry},addFolderFile(folderName,name){const parent=[...entries.values()].find(e=>e.kind==='directory'&&e.name===folderName);if(!parent)throw new Error('Fixture folder missing');const entry=make({name,size:4096},parent.path,[...parent.relative,name]);children.get(parent.id).push(entry);return entry},entries,children}
   if(options.mode==='web')return
   const callbacks={},events={};let callback=0
   const moveHistory=[]
@@ -53,7 +53,7 @@ export function installDemo(options={}) {
   window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},transformCallback(fn){callbacks[++callback]=fn;return callback},unregisterCallback(){},invoke:async(cmd,args)=>{
     window.demo.calls.push({cmd,args})
     if(cmd==='complete_startup')return
-    if(cmd==='plugin:app|version')return '0.5.3'
+    if(cmd==='plugin:app|version')return '0.6.0'
       if(cmd==='plugin:window|is_maximized')return false
       if(cmd==='plugin:window|close'){callbacks[events['tauri://close-requested']]?.({event:'tauri://close-requested',payload:null});return}
       if(cmd==='plugin:window|destroy')return

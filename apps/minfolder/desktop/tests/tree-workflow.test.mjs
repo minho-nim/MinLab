@@ -30,7 +30,7 @@ for(const mode of ['native','web'])test(`${mode}: one selected filename reveals 
  try{
   await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).waitFor()
   assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.equal(await page.locator('#workspace-tools').isVisible(),false);assert.equal(await page.locator('#queue .balance-row').count(),0)
-  await page.locator('#destination-contents').getByRole('button',{name:'2026년_업무지침_검토완료.pdf',exact:true}).click()
+  await page.locator('#destination-contents').getByRole('button',{name:'2026년_업무지침_검토완료.pdf 열기',exact:true}).click()
   await page.locator('#search').fill('강남케이블공사_작업절차서_1123');await page.locator('#map-search-results').getByRole('button',{name:file+' 열기',exact:true}).first().click()
   if(mode==='native'){assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),2);assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)}else{assert.equal(await page.evaluate(()=>openedDocuments.length),2);assert.ok(await page.evaluate(()=>openedDocuments.every(x=>x.url.startsWith('blob:'))))}
   assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)

@@ -1,3 +1,4 @@
+import {bindFileActivation} from '../file-activation.js'
 import {layoutFolderMap,fitSelectedRoute,rememberMapViewport} from '../map-layout.js'
 import {folderReadBadge} from '../folder-read-state.js'
 import {key} from '../core.js'
@@ -7,7 +8,7 @@ const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undef
 const button=(text,action,cls)=>{const node=el('button',text,cls);node.type='button';node.onclick=action;return node}
 
 // Keep the original horizontal map independent of filesystem and approval logic.
-export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=()=>{}}) {
+export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileDrag,onToggle=()=>{}}) {
   const $=id=>document.getElementById(id), viewport=$('tree')
   let zoom=10,pan=null
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
@@ -57,8 +58,8 @@ export function createMapView({state,load,select,onFileOpen,onFileDrag,onToggle=
           if(remaining<=0)break
           if(q&&!matchesName(file.name,q)&&!matchesName(state.root.name,q)&&!node.relative.some(n=>matchesName(n,q)))continue
           remaining--
-          const leaf=el('div',undefined,'map-node'),card=el('div',undefined,'map-file'),name=button(file.name,()=>onFileOpen(file),'map-file-name')
-          name.dataset.focusKey='map-file:'+file.id;name.title=file.path+' · 클릭해서 열기 · 끌어서 이동';name.onpointerdown=e=>onFileDrag(e,file);card.append(name);leaf.append(card);children.append(leaf)
+          const leaf=el('div',undefined,'map-node'),card=el('div',undefined,'map-file'),name=button(file.name,()=>{},'map-file-name');bindFileActivation(name,{select:()=>onFileSelect(file,node),open:()=>onFileOpen(file),available:()=>!state.busy&&!state.closing&&!state.installing&&Date.now()>state.suppressClickUntil})
+          name.dataset.focusKey='map-file:'+file.id;name.title=file.path+' · 더블클릭 또는 Enter 열기 · 끌어서 이동';name.onpointerdown=e=>onFileDrag(e,file);card.append(name);leaf.append(card);children.append(leaf)
         }
         if(node.error){const error=el('div',undefined,'map-node');error.append(el('p','읽기 실패 · '+node.error,'empty'));children.append(error)}
         if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 보기',()=>load(node),'map-more'));children.append(more)}

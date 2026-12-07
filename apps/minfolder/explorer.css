@@ -26,3 +26,56 @@
 .folder-result strong{font-size:12px;overflow-wrap:anywhere;font-weight:600}.folder-result small{grid-column:2;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.folder-kind{font-size:10px;color:var(--muted);padding-top:2px}
 .folder-explorer button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 @media(max-width:600px){.column-folder,.folder-crumbs button,.view-mode button{min-height:44px}.folder-explorer{grid-template-rows:48px minmax(0,1fr)}.view-mode{margin-block:4px}}
+
+.column-file{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;text-align:left;padding:7px 6px;font-size:12px;white-space:normal}
+.column-file>span{min-width:0;overflow-wrap:anywhere}.file-type{flex:none;font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:2px}
+[data-file-highlight=true]{background:var(--mint)!important;color:var(--green)}
+@media(max-width:600px){.column-file{min-height:44px}}
+/* Independent explorer panes keep their own scroll, path and search. */
+#folder-explorer.explorer-workspace{height:100%;min-height:0;display:grid;grid-template-rows:30px minmax(0,1fr);gap:4px;border:0;border-radius:0;background:transparent}
+.explorer-workspace-tools{display:flex;align-items:center;gap:12px;min-width:0;font-size:11px}.explorer-workspace-tools select{font-size:11px;padding:2px 6px;min-height:26px}.explorer-workspace-tools small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explorer-pane-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;min-height:0;min-width:0;overflow:hidden}
+.explorer-pane-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-pane-grid[data-count="3"],.explorer-pane-grid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.explorer-pane-grid.is-maximized{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.explorer-pane{display:grid;grid-template-rows:28px minmax(0,1fr);min-height:0;min-width:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--card)}.explorer-pane.active{border-color:var(--green)}.explorer-pane[hidden]{display:none}
+.explorer-pane-heading{display:flex;align-items:center;gap:6px;padding:1px 6px;background:var(--paper);min-width:0}.explorer-pane-heading strong{font-size:10px;white-space:nowrap;font-weight:600}.explorer-pane-heading button{font-size:10px;padding:2px 6px;min-height:24px;flex:none}.explorer-pane-heading input[type=search]{width:100%!important;min-width:0;flex:1;font-size:11px;padding:2px 5px;min-height:24px}
+.explorer-pane-content.folder-explorer{height:100%;border:0;border-radius:0;grid-template-rows:28px minmax(0,1fr)}
+.explorer-pane-grid[data-count="1"] .explorer-pane-heading{display:none}.explorer-pane-grid[data-count="1"] .explorer-pane{grid-template-rows:minmax(0,1fr)}
+.relationship-view{display:grid;grid-template-rows:30px minmax(0,1fr) 22px;min-height:0;min-width:0;height:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.relationship-tools{display:flex;align-items:center;gap:8px;min-width:0;padding:2px 6px;border-bottom:1px solid var(--line);font-size:11px}.relationship-tools>span{margin-right:auto;color:var(--muted)}.relationship-tools label{display:flex;align-items:center;gap:3px;white-space:nowrap}.relationship-tools select,.relationship-tools button{font-size:11px;padding:2px 6px;min-height:26px}.relationship-tools input{margin:0}
+.relationship-surface{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}.relationship-surface svg{display:block;width:100%;height:100%;min-height:0;touch-action:pan-y;user-select:none}
+.relation-node{cursor:pointer;outline:none}
+.relationship-info{margin:0;padding:3px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:600px){#folder-explorer.explorer-workspace{height:420px;grid-template-rows:44px minmax(0,1fr)}.explorer-workspace-tools select{min-height:40px}.explorer-workspace-tools small{display:none}.explorer-pane-heading{padding:2px;gap:3px}.explorer-pane-heading strong{display:none}.explorer-pane-heading input[type=search]{font-size:11px}.explorer-pane-content.folder-explorer{grid-template-rows:36px minmax(0,1fr)}.relationship-view{height:400px;grid-template-rows:auto minmax(0,1fr) 24px}.relationship-tools{flex-wrap:wrap}.relationship-tools>span{display:none}.relationship-tools select,.relationship-tools button{min-height:40px}.relationship-surface svg{min-width:1000px}}
+#folder-explorer[hidden],#relation-graph[hidden]{display:none}
+
+.explorer-pane-grid:not([data-count="1"]) .folder-column{max-width:none}.explorer-pane-grid:not([data-count="1"]) .column-folder,.explorer-pane-grid:not([data-count="1"]) .column-file{padding-block:3px;min-height:24px}
+.folder-tile-view{height:100%;min-height:0;min-width:0;display:grid;grid-template-rows:30px minmax(0,1fr) auto 22px;gap:4px;overflow:hidden}
+.folder-tile-tools{display:flex;align-items:center;gap:8px;min-width:0;font-size:11px}.folder-tile-tools>button{flex:none;padding:3px 7px;font-size:11px;min-height:26px}.folder-tile-tools>span{margin-left:auto;white-space:nowrap;color:var(--muted)}.folder-tile-tools nav{display:flex;overflow:auto;min-width:0}.folder-tile-tools nav button{flex:none;font-size:11px;background:transparent;border:0;padding:3px 5px;min-height:26px}.folder-tile-tools [aria-current]{font-weight:700;color:var(--green)}
+.folder-tile-board,.folder-tile-nested{min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--paper)}.folder-tile-board>.empty{padding:14px}
+.folder-tile{position:absolute;min-height:0;min-width:0;border:2px solid var(--card);overflow:hidden;display:flex;flex-direction:column;background:var(--mint)}.folder-tile:nth-child(2n){background:var(--paper)}.folder-tile:nth-child(3n){background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.folder-tile>button{flex:none;display:block;text-align:left;min-height:24px;padding:4px 7px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;border-radius:0;background:transparent;color:var(--ink,#26313b)}.folder-tile>button.folder-tile-large{height:100%;white-space:normal;overflow-wrap:anywhere}.folder-tile>button:hover,.folder-tile>button:focus-visible{background:var(--mint);outline:2px solid var(--green);outline-offset:-2px}.folder-tile-nested{flex:1}
+.folder-tile-files>strong{display:block;font-size:11px;padding:4px 7px}.folder-tile-file-list{overflow:auto;min-height:0;flex:1}.folder-tile-file-list button{display:block;width:100%;text-align:left;padding:5px 7px;font-size:11px;border:0;border-radius:0;background:transparent;white-space:normal;overflow-wrap:anywhere;min-height:28px}.folder-tile-file-list button:hover{background:var(--mint)}.folder-tile-file-list small{font-size:10px;color:var(--muted);padding:4px;display:block}
+.folder-tile-unread{display:flex;gap:4px;overflow:auto;max-height:34px;min-width:0}.folder-tile-unread:empty{display:none}.folder-tile-unread button{flex:none;font-size:11px;min-height:28px;padding:3px 6px}.folder-tile-info{font-size:10px;color:var(--muted);margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#folder-tiles[hidden]{display:none}
+@media(max-width:600px){.view-mode{flex-wrap:wrap;max-width:100%}.folder-tile-view{height:400px;grid-template-rows:auto minmax(0,1fr) auto 24px}.folder-tile-tools{flex-wrap:wrap}.folder-tile-tools>span{font-size:10px}.folder-tile-tools nav button,.folder-tile-tools>button{min-height:40px}.folder-tile>button,.folder-tile-file-list button,.folder-tile-unread button{min-height:40px}}
+
+.folder-tile-tools{grid-row:1}.folder-tile-board{grid-row:2}.folder-tile-unread{grid-row:3}.folder-tile-info{grid-row:4}
+
+
+
+/* Relationship constellations: reference-inspired hubs, fine edges and quiet labels. */
+.relationship-view[data-appearance=dark]{--graph-bg:#10151e;--graph-ink:#e2e8f1;--graph-muted:#aeb9ca;--graph-edge:#a2afc2;--graph-opacity:.24}
+.relationship-view[data-appearance=light]{--graph-bg:var(--card);--graph-ink:var(--ink,#26313b);--graph-muted:var(--muted);--graph-edge:#9fb6c8;--graph-opacity:.55}
+.relationship-view .relationship-surface{background:var(--graph-bg);border-radius:0 0 4px 4px}
+.relationship-view .relation-edge{stroke:var(--graph-edge);stroke-width:.65;opacity:var(--graph-opacity);cursor:help}.relationship-view .relation-edge.related,.relationship-view .relation-edge.hover-related,.relationship-view .relation-edge:hover{stroke:var(--edge-color);stroke-width:1.05;opacity:.85}
+.relationship-view .relation-node .relation-dot{fill:var(--node-color);stroke:var(--graph-bg);stroke-width:.5}.relationship-view .relation-node.directory:not(.hub) .relation-dot{fill:var(--graph-bg);stroke:var(--node-color);stroke-width:1.25}.relationship-view .relation-node.hub .relation-dot{stroke:var(--node-color);stroke-width:1}
+.relationship-view .relation-node .relation-selection{fill:none;stroke:var(--node-color);stroke-width:1.3;opacity:0}.relationship-view .relation-node.selected .relation-selection,.relationship-view .relation-node:focus-visible .relation-selection{opacity:.85}
+.relationship-view .relation-node .relation-hit{fill:transparent;stroke:none}.relationship-view .relation-node text{display:none;fill:var(--graph-ink);stroke:var(--graph-bg);stroke-width:3px;font-size:12px;paint-order:stroke;pointer-events:none;font-weight:400}
+.relationship-view .relation-node.selected text,.relationship-view .relation-node.is-hovered text,.relationship-view .relation-node:focus-visible text,.relationship-view .show-names .relation-node .name-candidate{display:block}.relationship-view .relation-node.selected text{font-weight:650}
+.relationship-view .relation-group{font-size:12px;font-weight:500;fill:var(--graph-muted);stroke:var(--graph-bg);stroke-width:3px;paint-order:stroke;pointer-events:none}.relationship-view .relationship-empty{font-size:13px;fill:var(--graph-muted)}
+.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.hub){opacity:.35}.relationship-view .has-hover .relation-edge:not(.hover-related):not(.related){opacity:.08}.relationship-view .has-hover .relation-node.is-hovered{opacity:1}
+.relationship-tools{gap:7px}.relationship-tools select[aria-label="그래프 배경"]{width:auto;flex:none}
+
+.relationship-view .relation-node{pointer-events:bounding-box}.relationship-view .relation-node text{pointer-events:bounding-box}
+
+.relationship-view[data-appearance=light] .relation-group{fill:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot,.relationship-view[data-appearance=light] .relation-node.selected .relation-selection{stroke:var(--green)}.relationship-view[data-appearance=light] .relation-node.selected .relation-dot{fill:var(--green)}.relationship-view[data-appearance=light] .relation-edge.related,.relationship-view[data-appearance=light] .relation-edge.hover-related{stroke:var(--green)}

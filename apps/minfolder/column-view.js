@@ -1,3 +1,5 @@
+import {bindFileActivation} from './file-activation.js'
+import {fileType} from './file-display.js'
 import {folderReadBadge} from './folder-read-state.js'
 import {matchesName} from './name-search.js'
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -5,7 +7,7 @@ const button=(text,run)=>{const b=el('button',text);b.type='button';b.onclick=ru
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
-export function createColumnView({viewport,getData,select,load,query,decorateFolder,pickResult,openFile}){
+export function createColumnView({viewport,getData,select,load,query,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
   const pages=new Map();let lastPath='',lastLeft=0
   function render(){
     const active=document.activeElement?.dataset.focusKey,priorColumns=viewport.querySelector('.folder-columns')
@@ -43,22 +45,26 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
       if(total>RESULTS)results.append(el('p',`앞의 ${RESULTS}건을 표시합니다. 검색어를 추가해 범위를 줄여 주세요.`,'empty'))
       viewport.append(results)
     }else{
-      const columns=el('div',undefined,'folder-columns');columns.setAttribute('aria-label','가로 열 폴더 탐색')
+      const columns=el('div',undefined,'folder-columns');columns.setAttribute('aria-label','탐색기')
       for(const node of chain){
-        const col=el('section',undefined,'folder-column'),heading=el('h3',node.name);col.setAttribute('aria-label',node.name+' 하위 폴더')
+        const col=el('section',undefined,'folder-column'),heading=el('h3',node.name);col.setAttribute('aria-label',node.name+' 폴더와 파일')
         const list=el('div',undefined,'folder-column-list');list.dataset.column=node.id
-        const folders=node.children.map(id=>nodes.get(id)).filter(Boolean),page=Math.min(pages.get(node.id)??0,Math.max(0,Math.ceil(folders.length/PAGE)-1))
-        for(const child of folders.slice(page*PAGE,(page+1)*PAGE)){
+        const folders=node.children.map(id=>nodes.get(id)).filter(Boolean),items=[...folders.map(entry=>({entry,kind:'directory'})),...node.files.map(entry=>({entry,kind:'file'}))],page=Math.min(pages.get(node.id)??0,Math.max(0,Math.ceil(items.length/PAGE)-1))
+        for(const {entry:child,kind} of items.slice(page*PAGE,(page+1)*PAGE)){
+          if(kind==='file'){
+            const b=button('',()=>{});b.className='column-file';b.disabled=busy;b.title=child.name;b.dataset.focusKey='column-file:'+child.id;b.dataset.fileType=fileType(child.name)
+            b.append(el('small',fileType(child.name),'file-type'),el('span',child.name));bindFileActivation(b,{select:()=>selectFile?.({entry:child,parent:node,kind}),open:()=>openFile?.({entry:child,parent:node,kind}),available:()=>!busy});decorateFile?.(b,child,node);list.append(b);continue
+          }
           const b=button('',()=>select(child.id));b.className='column-folder';b.disabled=busy;b.title=child.path
           b.dataset.focusKey='column-folder:'+child.id;b.dataset.folder=child.id
           b.setAttribute('aria-pressed',String(chain.some(n=>n.id===child.id)))
           b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));decorateFolder?.(b,child);list.append(b)
         }
         if(node.error){list.append(el('p','폴더를 읽지 못했어요. '+node.error,'empty'));list.append(button('다시 읽기',()=>load(node.id,true)))}
-        else if(!folders.length)list.append(el('p',node.loading||!node.loaded?'읽는 중…':'하위 폴더가 없어요.','empty'))
+        else if(!items.length)list.append(el('p',node.loading||!node.loaded?'읽는 중…':'빈 폴더예요.','empty'))
         const controls=el('div',undefined,'column-pages')
         if(page>0)controls.append(button('이전',()=>{pages.set(node.id,page-1);render()}))
-        if((page+1)*PAGE<folders.length)controls.append(button('다음',()=>{pages.set(node.id,page+1);render()}))
+        if((page+1)*PAGE<items.length)controls.append(button('다음',()=>{pages.set(node.id,page+1);render()}))
         else if(!node.done&&!node.error){const more=button(node.loading?'읽는 중…':'더 읽기',()=>load(node.id));more.disabled=busy||!!node.loading;controls.append(more)}
         for(const b of controls.querySelectorAll('button'))b.disabled=busy||!!node.loading
         folderReadBadge(heading,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy});col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
@@ -73,7 +79,7 @@ export function createColumnView({viewport,getData,select,load,query,decorateFol
   }
   viewport.addEventListener('keydown',e=>{
     if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
-    const list=e.target.closest('.folder-column-list'),buttons=list&&[...list.querySelectorAll('.column-folder:not(:disabled)')]
+    const list=e.target.closest('.folder-column-list'),buttons=list&&[...list.querySelectorAll('.column-folder:not(:disabled),.column-file:not(:disabled)')]
     if(!buttons?.length)return
     const index=buttons.indexOf(document.activeElement);if(index<0)return
     e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(e.key==='ArrowDown'?1:-1)))

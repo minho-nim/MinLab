@@ -217,6 +217,7 @@ for(const mode of ['native','web'])test(`${mode}: graph can reveal every loaded 
 test('native: moving a folder in the explorer field requires a distinct approval',async()=>{
  const page=await make('native')
  try{
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 연결 완료'))
   await page.locator('#view-columns').click()
   const source=page.locator('.column-folder').filter({hasText:'계약별공사자료'}).first()
   const target=page.locator('.column-folder').filter({hasText:'총괄장'}).first()
@@ -235,6 +236,7 @@ test('native: moving a folder in the explorer field requires a distinct approval
   assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_folder').length),0)
   await dialog.getByRole('button',{name:'취소',exact:true}).click()
   await dialog.waitFor({state:'hidden'})
+  await page.waitForFunction(()=>!document.querySelector('#view-columns').disabled)
   await drag()
   await dialog.getByRole('button',{name:'이동 승인',exact:true}).click()
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 이동 완료'))

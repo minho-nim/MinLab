@@ -21,7 +21,6 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
  const content=el('div',undefined,'folder-tile-content');content.append(board,filesPanel)
  viewport.append(toolbar,content,info)
  let renderedScope=null
- filesPanel.addEventListener('toggle',()=>{if(!viewport.hidden)render()})
  function navigate(id){if(getData().busy)return;scope=id;selectFolder(id);render()}
  function render(){
   const data=getData();if(rootId!==data.root?.id){rootId=data.root?.id;scope=rootId}

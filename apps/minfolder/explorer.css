@@ -66,3 +66,5 @@
 
 .relation-node .relation-hit.relation-hit{fill:transparent;stroke:none}
 @media(max-width:600px){.relationship-surface svg{min-width:1000px}}
+
+.relation-node text{font-size:var(--graph-label-size,11px);stroke-width:var(--graph-text-outline,2px)}.relation-group{font-size:var(--graph-group-size,12px);stroke-width:var(--graph-group-outline,2.5px)}

@@ -610,7 +610,7 @@ function selectMapFile(file,path){
  const changed=!!S.externalSource||key(S.sub)!==key(path)
  if(changed){S.externalSource=null;S.sub=[...path];S.inbox=S.entries.get(key(path))?.files??[];fileSelection.reset();sourceView.reset();renderInbox()}
  S.manualDestination=false
- if(!S.checked.has(fileId(file)))fileSelection.toggle(fileId(file),true)
+ if(S.checked.size!==1||!S.checked.has(fileId(file))){fileSelection.reset();fileSelection.toggle(fileId(file),true)}else void recommendSelection()
 }
 function useSource(p){if(!S.root||S.busy)return;S.externalSource=null;S.prepareToken=(S.prepareToken??0)+1;S.preparing=false;S.dropRecs=[];fileSelection.reset();S.sub=[...p];S.inbox=[];renderInbox();void loadInbox()}
 function renderPins(){

@@ -41,7 +41,7 @@ for(const mode of ['native','web']){
  for(let i=0;i<3;i++){await panes.nth(i).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await panes.nth(i).locator('.column-folder').filter({hasText:['강남케이블공사','송도케이블공사','평택설비공사'][i]}).click()}
  await panes.nth(3).locator('.column-folder').filter({hasText:'공무및회계'}).click()
 
- for(const view of ['columns','graph','tiles']){await page.locator('#view-'+view).click();for(const width of [1400,400]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(width===1400)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight),false);if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-'+view+'-'+width+'.png',fullPage:width<900})}}}assert.deepEqual(page.errors,[])
+ for(const view of ['columns','graph','tiles']){await page.locator('#view-'+view).click();for(const width of [1400,1920,400]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(width>=1400)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight),false);if(view==='graph'&&width>=1400){await page.waitForFunction(()=>{const n=document.querySelector('.relation-node text');return n&&Math.abs(parseFloat(getComputedStyle(n).fontSize)*n.getScreenCTM().a-12)<.5});}if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/'+mode+'-'+view+'-'+width+'.png',fullPage:width<900})}}}assert.deepEqual(page.errors,[])
  }finally{await page.close()}})
 }
 for(const mode of ['native','web'])test(`${mode}: folder tiles show cached file counts, mark unread folders and preserve source on navigation`,async()=>{
@@ -62,5 +62,12 @@ for(const mode of ['native','web'])test(`${mode}: maximizing another pane preser
  const page=await make(mode);try{
  await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('4');const panes=page.locator('.explorer-pane'),list=panes.nth(0).locator('.folder-column-list').first();const offset=await list.evaluate(n=>{n.scrollTop=40;return n.scrollTop});assert.ok(offset>0)
  await panes.nth(1).getByRole('button',{name:'패널 2 크게 보기',exact:true}).click();await panes.nth(1).getByRole('button',{name:'패널 2 분할 복원',exact:true}).click();assert.equal(await list.evaluate(n=>n.scrollTop),offset);assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+for(const mode of ['native','web'])test(`${mode}: upper file click focuses one file and explicitly requests its recommendation again`,async()=>{
+ const page=await make(mode);try{
+ await page.locator('#select-all').check();await page.locator('#view-graph').click();await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.locator('#files [data-file-id]:checked,#inbox [data-file-id]:checked').count(),1)
+ await page.locator('#view-map').click();await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/)
+ await page.locator('#view-graph').click();await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.match(await page.locator('#recommendation-evidence').textContent(),/파일명 규칙 추천/);if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file'||c.cmd==='open_entry').length),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

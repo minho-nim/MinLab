@@ -13,10 +13,15 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경');for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
  try{appearance.value=localStorage.getItem('minfolder.graph-appearance')==='dark'?'dark':'light'}catch{}
  const zoomOut=el('button','−'),zoomIn=el('button','+'),fit=el('button','전체 보기');zoomOut.type=zoomIn.type=fit.type='button';zoomOut.setAttribute('aria-label','관계 그래프 축소');zoomIn.setAttribute('aria-label','관계 그래프 확대');tools.append(criteria,label,nearLabel,namesLabel,appearance,zoomOut,zoomIn,fit)
- const surface=el('div');surface.className='relationship-surface';const picture=svg('svg',{viewBox:'0 0 1000 460',role:'group','aria-label':'이름·경로가 관련된 자료'});surface.append(picture)
+ const surface=el('div');surface.className='relationship-surface';const picture=svg('svg',{viewBox:'0 0 1000 460',role:'group','aria-label':'이름·경로가 관련된 자료'});const relations=el('aside');relations.className='relationship-neighbors';relations.hidden=true
+ relations.setAttribute('aria-label','선택 항목과 직접 연결된 자료')
+ const relationName=el('strong'),closeRelations=el('button','×');closeRelations.type='button';closeRelations.setAttribute('aria-label','선택 해제')
+ const relationList=el('ul');const relationHeader=el('div');relationHeader.append(relationName,closeRelations)
+ relations.append(relationHeader,relationList);surface.append(picture,relations)
  const info=el('p','읽은 항목만 표시 · 파일 본문은 읽지 않아요.');info.className='relationship-info';info.setAttribute('role','status');viewport.append(tools,surface,info)
  let signature='',layoutOptions='',layout={nodes:[],edges:[],communities:[],width:1000,height:460},selected=null,zoom=1,panX=0,panY=0,pan=null,baseInfo='',rootId=null
  const colorIds=new Map()
+ let detailsKey=''
  let geometry=[],gesture=null,suppressClick=false
  const motion=createRelationshipMotion({
   layout:()=>layout,
@@ -30,19 +35,47 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
 
  function nodeColor(node){if(!node.degree)return appearance.value==='dark'?'#8993a4':'#687486';if(!colorIds.has(node.group))colorIds.set(node.group,colorIds.size%colors.dark.length);return colors[appearance.value][colorIds.get(node.group)]}
  function camera(){picture.setAttribute('viewBox',`${panX} ${panY} ${layout.width/zoom} ${layout.height/zoom}`);const busy=isBusy();zoomIn.disabled=busy||zoom>=2.5;zoomOut.disabled=busy||zoom<=.6}
+ function choose(node){
+  if(isBusy())return
+  selected=node.id
+  if(node.kind==='file')selectFile({entry:node.entry,parent:node.parent,kind:'file'})
+  else selectFolder(node.entry.id)
+  render()
+ }
+ function clearSelection(){selected=null;render()}
+ closeRelations.onclick=clearSelection
+ function showRelations(chosen,incident,byId,busy){
+  relations.hidden=!chosen;surface.classList.toggle('with-neighbors',!!chosen)
+  if(!chosen){detailsKey='';relationList.replaceChildren();return}
+  const key=JSON.stringify([chosen.id,busy,incident])
+  if(detailsKey===key)return
+  detailsKey=key
+  relationName.textContent=chosen.name+' · '+incident.length+'개 연결'
+  relationName.title=chosen.path
+  closeRelations.disabled=busy
+  relationList.replaceChildren(...incident.map(edge=>{
+   const node=byId.get(edge.source===chosen.id?edge.target:edge.source)
+   const item=el('li'),button=el('button',node.name),reason=el('small',edge.reason)
+   button.type='button';button.disabled=busy;button.title=node.path
+   button.onclick=()=>{choose(node);picture.querySelector(`[data-relation-node="${CSS.escape(node.id)}"]`)?.focus({preventScroll:true})}
+   item.append(button,reason);return item
+  }))
+  if(!incident.length)relationList.append(el('li','연결 기준에 해당하는 자료가 없어요.'))
+ }
  function render(){
-  const data=getData(),q=query().trim(),width=Math.max(240,picture.clientWidth||surface.clientWidth||1000),height=Math.max(100,surface.clientHeight||460)
+  const data=getData(),q=query().trim(),width=Math.max(matchMedia('(max-width: 600px)').matches?1000:240,surface.clientWidth||1000),height=Math.max(100,surface.clientHeight||460)
   if(rootId!==data.root?.id){rootId=data.root?.id;colorIds.clear()}
   viewport.dataset.appearance=appearance.value;picture.classList.toggle('show-names',names.checked);picture.classList.remove('has-hover')
-  const options=JSON.stringify([data.root?.id,strength.value,q,width,height]),key=JSON.stringify([options,[...data.nodes.values()].map(n=>[n.id,n.name,n.parent,n.files.map(f=>[f.id,f.name])])])
+  const options=JSON.stringify([data.root?.id,strength.value,q]),key=JSON.stringify([options,width,height,[...data.nodes.values()].map(n=>[n.id,n.name,n.parent,n.files.map(f=>[f.id,f.name])])])
   let changed=false
   if(signature!==key){
    motion.stop();gesture=null;changed=true
-   const prior=selected&&options===layoutOptions?new Map(layout.nodes.map(n=>[n.id,n])):new Map();signature=key;layoutOptions=options
+   const keepPositions=options===layoutOptions&&Math.abs(width-layout.width)<90&&Math.abs(height-layout.height)<90
+   const prior=keepPositions?new Map(layout.nodes.map(n=>[n.id,n])):new Map();signature=key;layoutOptions=options
    layout=layoutRelationships(buildRelationships(data,{minStrength:Number(strength.value),query:q}),{width,height})
-   for(const node of layout.nodes){const old=prior.get(node.id);if(old){node.x=old.x;node.y=old.y}}
+   for(const node of layout.nodes){const old=prior.get(node.id);if(old){node.x=old.x;node.y=old.y;node.anchorX=old.anchorX;node.anchorY=old.anchorY}}
    for(const node of layout.nodes)if(!prior.has(node.id))for(let attempt=0;attempt<4;attempt++)for(const old of prior.values()){const dx=node.x-old.x||.5,dy=node.y-old.y||.5,d=Math.hypot(dx,dy),minimum=(node.radius??4)+(old.radius??4)+12;if(d<minimum){node.x=Math.max(20,Math.min(width-20,node.x+dx/d*(minimum-d)));node.y=Math.max(20,Math.min(height-20,node.y+dy/d*(minimum-d)))}}
-   for(const node of layout.nodes){node.anchorX=node.x;node.anchorY=node.y}
+   for(const node of layout.nodes){node.anchorX??=node.x;node.anchorY??=node.y}
    if(!layout.nodes.some(n=>n.id===selected))selected=null
   }
   picture.classList.toggle('has-selection',selected!==null)
@@ -73,8 +106,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    g.append(title,svg('circle',{r:Math.max(6,node.radius+2),class:'relation-hit'}),svg('circle',{r:node.radius,class:'relation-dot','vector-effect':'non-scaling-stroke'}),svg('circle',{r:node.radius+4,class:'relation-selection','vector-effect':'non-scaling-stroke'}))
    let textName=node.name;if(node.kind==='file'&&textName.startsWith(node.group))textName=textName.slice(node.group.length).replace(/^[_ .-]+/,'')||node.name;if(textName.length>28)textName=textName.slice(0,27)+'…'
    const labelWidth=[...textName].reduce((sum,c)=>sum+(/[가-힣]/.test(c)?12:6),0),left=node.x+node.radius+labelWidth+10>width?-labelWidth-node.radius-7:node.radius+7
-   const text=svg('text',{x:left,y:4,class:labels++<16?'name-candidate':''});text.textContent=textName;g.append(text)
-   const choose=()=>{if(isBusy())return;selected=node.id;if(node.kind==='file')selectFile({entry:node.entry,parent:node.parent,kind:'file'});else selectFolder(node.entry.id);render()}
+   const text=svg('text',{x:left,y:4,class:node.hub&&labels++<8?'name-candidate':''});text.textContent=textName;g.append(text)
    geometry.push(()=>{g.setAttribute('transform',`translate(${node.x},${node.y})`);text.setAttribute('x',node.x+node.radius+labelWidth+10>width?-labelWidth-node.radius-7:node.radius+7)})
    g.addEventListener('pointerdown',event=>{
     if(event.button!==0||isBusy())return
@@ -82,21 +114,31 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
     const point=graphPoint(event)
     if(point)gesture={node,pointer:event.pointerId,startX:event.clientX,startY:event.clientY,offsetX:node.x-point.x,offsetY:node.y-point.y,moved:false}
    })
-   g.addEventListener('pointerenter',()=>{if(!gesture)motion.stop()},{once:true})
-   g.addEventListener('click',event=>{if(event.detail<2)choose()});g.addEventListener('dblclick',()=>{if(!isBusy()&&node.kind==='file')openFile({entry:node.entry,parent:node.parent,kind:'file'})})
-   g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(event.repeat)return;if(event.key==='Enter'&&node.kind==='file'){if(!isBusy())openFile({entry:node.entry,parent:node.parent,kind:'file'})}else choose()}})
+   g.addEventListener('click',event=>{if(event.detail<2)choose(node)});g.addEventListener('dblclick',()=>{if(!isBusy()&&node.kind==='file')openFile({entry:node.entry,parent:node.parent,kind:'file'})})
+   g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(event.repeat)return;if(event.key==='Enter'&&node.kind==='file'){if(!isBusy())openFile({entry:node.entry,parent:node.parent,kind:'file'})}else choose(node)}})
    g.addEventListener('pointerenter',()=>{g.classList.add('is-hovered');picture.classList.add('has-hover');for(const line of lines)line.classList.toggle('hover-related',line.dataset.source===node.id||line.dataset.target===node.id);if(!selected)info.textContent=node.name+' · '+node.path})
    g.addEventListener('pointerleave',()=>{g.classList.remove('is-hovered');picture.classList.remove('has-hover');for(const line of lines)line.classList.remove('hover-related');info.textContent=baseInfo})
    picture.append(g)
   }
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
   baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${layout.limited?' · 최대 220개':''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):' · 큰 점은 연결이 많은 허브 · 색은 관련 자료 묶음 · 점을 끌어 배치 조절')
-  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed&&!selected)motion.wake(24);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
+  showRelations(chosen,incident,byId,!!data.busy)
+  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake();if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }
  strength.onchange=near.onchange=names.onchange=render
  appearance.onchange=()=>{try{localStorage.setItem('minfolder.graph-appearance',appearance.value)}catch{}render()}
- zoomIn.onclick=()=>{zoom=Math.min(2.5,zoom+.2);camera()};zoomOut.onclick=()=>{zoom=Math.max(.6,zoom-.2);camera()};fit.onclick=()=>{zoom=1;panX=panY=0;signature='';layoutOptions='';render()}
- picture.addEventListener('wheel',event=>{if(event.ctrlKey||isBusy()||!rootId)return;event.preventDefault();panY+=event.deltaY/zoom;panX+=event.deltaX/zoom;camera()},{passive:false})
+ zoomIn.onclick=()=>{zoom=Math.min(2.5,zoom+.2);camera()};zoomOut.onclick=()=>{zoom=Math.max(.6,zoom-.2);camera()};fit.onclick=()=>{zoom=1;panX=panY=0;clearSelection()}
+ picture.addEventListener('wheel',event=>{
+  if(isBusy()||!rootId)return
+  event.preventDefault()
+  if(event.ctrlKey){
+   const point=graphPoint(event),next=Math.min(2.5,Math.max(.6,zoom*Math.exp(-event.deltaY*.002)))
+   if(!point)return
+   panX=point.x-(point.x-panX)*zoom/next;panY=point.y-(point.y-panY)*zoom/next;zoom=next
+  }else{panY+=event.deltaY/zoom;panX+=event.deltaX/zoom}
+  camera()
+ },{passive:false})
+ viewport.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected&&!isBusy()){event.preventDefault();clearSelection();fit.focus()}})
  picture.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('.relation-node')||isBusy())return;pan={x:event.clientX,y:event.clientY,left:panX,top:panY};picture.setPointerCapture(event.pointerId)})
  picture.addEventListener('click',event=>{
   if(!suppressClick)return
@@ -122,9 +164,9 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
     motion.stop();dropFile?.(node);return
    }
    motion.release(node)
-  }
+  }else motion.wake(.25)
  })
- window.addEventListener('pointerup',event=>{if(gesture?.pointer===event.pointerId&&!gesture.moved)gesture=null})
+ window.addEventListener('pointerup',event=>{if(gesture?.pointer===event.pointerId&&!gesture.moved){gesture=null;motion.wake(.25)}})
  const observer=new ResizeObserver(()=>{if(!viewport.hidden)render()});observer.observe(surface)
  return {render,reset(){motion.stop();gesture=null;signature='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
 }

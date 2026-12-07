@@ -41,3 +41,22 @@ input[type=checkbox],progress { accent-color: var(--green); }
 .primary { background: var(--green); border-color: var(--green); color: var(--card); }
 .primary:hover:not(:disabled) { background: var(--folder-hover); border-color: var(--folder-hover); color: var(--card); }
 #app-info::backdrop,.settings-dialog::backdrop,.destination-dialog::backdrop,.workspace-tools::backdrop { background: rgb(45 55 66 / .25); }
+
+#move-confirmation {
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 36px));
+  max-height: calc(100dvh - 36px);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line, #d8d4cc);
+  border-radius: 10px;
+  padding: 20px;
+}
+#move-confirmation[open] { display: flex; flex-direction: column; gap: 12px; }
+#move-confirmation::backdrop { background: rgb(26 37 50 / 38%); }
+#move-confirmation h2, #move-confirmation p { margin: 0; }
+.move-confirmation-rows { overflow: auto; padding: 0; margin: 0; list-style: none; }
+.move-confirmation-rows li { padding: 9px 4px; border-top: 1px solid var(--line, #d8d4cc); overflow-wrap: anywhere; }
+.move-confirmation-rows dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 5px 0 0; font-size: .9em; }
+.move-confirmation-rows dd { margin: 0; user-select: text; }
+#move-confirmation form { display: flex; justify-content: flex-end; gap: 8px; }

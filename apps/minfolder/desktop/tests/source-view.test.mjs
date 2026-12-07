@@ -16,10 +16,13 @@ for(const mode of ['native','web'])test(`${mode}: 종류 필터·보이는 전�
   await list.filter({hasText:'강남케이블공사'}).locator('input').check();await page.locator('#source-type').selectOption('pdf')
   assert.equal(await list.count(),1);assert.match(await list.textContent(),/평택/);assert.match(await page.locator('#selection-count').textContent(),/목록 밖 1개 포함/)
   await page.locator('#select-all').check();assert.match(await page.locator('#selection-count').textContent(),/2개 선택/);await page.locator('#select-all').uncheck();assert.match(await page.locator('#selection-count').textContent(),/1개 선택/)
-  await target(page);let confirmation=''
-  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.once('dialog',async d=>{confirmation=d.message();await d.dismiss()})
-  await page.locator('#move-selected').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
-  if(mode==='native'){confirmation=await page.evaluate(()=>JSON.stringify(demo.calls.filter(c=>c.cmd==='plugin:dialog|message').at(-1).args));assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)}
+  await target(page)
+  await page.locator('#move-selected').click()
+  await page.locator('#move-confirmation[open]').waitFor()
+  const confirmation=await page.locator('#move-confirmation').textContent()
+  await page.locator('#move-confirmation button[value=cancel]').click()
+  await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   assert.match(confirmation,/목록 밖 선택 1개/)
   await page.locator('#clear-selection').click();await page.locator('#source-search').fill('찾을수없는파일');assert.equal(await list.count(),0);await page.getByRole('button',{name:'검색·필터 초기화',exact:true}).click();assert.equal(await list.count(),3);assert.match(await page.locator('#selection-count').textContent(),/0개 선택/)
  }finally{await page.close()}

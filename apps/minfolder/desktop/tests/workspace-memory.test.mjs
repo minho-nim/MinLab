@@ -67,3 +67,20 @@ for(const mode of ['native','web'])test(`${mode}: restore reads the saved route 
   assert.ok(await page.evaluate(()=>demoFiles.readLog.includes('공무및회계')))
  }finally{await page.close()}
 })
+
+for(const mode of ['native','web'])test(`${mode}: four explorer folders and active pane survive restart`,async()=>{
+ const page=await make(mode,browser,{retainView:true})
+ try{
+  await page.locator('#view-columns').click()
+  await page.getByLabel('탐색 패널 수').selectOption('4')
+  const panes=page.locator('.explorer-pane')
+  for(const [index,folder] of ['총괄장','계약별공사자료','공무및회계'].entries()){
+   await panes.nth(index).locator('.column-folder').filter({hasText:folder}).click()
+  }
+  await panes.nth(1).getByRole('searchbox').focus()
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  await page.reload()
+  await page.waitForFunction(()=>[...document.querySelectorAll('.explorer-pane [aria-current]')].map(n=>n.textContent).join('/')==='총괄장/계약별공사자료/공무및회계/업무자료')
+  assert.equal(await panes.nth(1).evaluate(n=>n.classList.contains('active')),true)
+ }finally{await page.close()}
+})

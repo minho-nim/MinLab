@@ -1,3 +1,4 @@
+import {createMoveConfirmation} from '../move-confirmation.js'
 import {createFolderTiles} from '../folder-tiles.js'
 import {bindFileActivation} from '../file-activation.js'
 import {setupWorkspaceKeyboard} from '../workspace-keyboard.js'
@@ -67,7 +68,7 @@ function renderPins(){
   $('search').value='';browseMap(node.id)
  });b.title=[state.root?.path,...path].join('\\');b.dataset.focusKey='pin:'+key(path);box.append(withPinRemoval(b,()=>{try{localStorage.setItem(pinKey(),JSON.stringify(pinnedPaths().filter(p=>key(p)!==key(path))));renderPins()}catch{status('고정 폴더를 저장하지 못했어요.')}},()=>state.busy||state.closing||state.installing))}
 }
-async function findFolder(path,current,budget){
+async function findFolder(path,current,budget,nearest=false){
  if(!safeFolderPath(path))return null
  let node=state.nodes.get(state.root?.id)
  for(const name of path){
@@ -75,13 +76,23 @@ async function findFolder(path,current,budget){
   for(let page=0;node&&!child&&!node.done&&!node.error&&budget.left>0&&page<3;page++){
    budget.left--;await load(node);if(!current())return null;child=node.entries.find(e=>e.kind==='directory'&&e.name===name)
   }
-  node=state.nodes.get(child?.id);if(!node||!current())return null
+  if(!current())return null
+  const next=state.nodes.get(child?.id);if(!next)return nearest?node:null
+  node=next
  }
+ if(nearest&&node&&current()){if(!node.loaded&&!node.error)void load(node);return node}
  if(node&&!node.loaded&&budget.left>0){budget.left--;await load(node)}
  return current()&&node?.loaded&&!node.error?node:null
 }
 async function restoreNavigation(saved,current){
- const budget={left:32},source=await findFolder(saved.source,current,budget),selected=await findFolder(saved.selected,current,budget)
+ const budget={left:32}
+ const restorePanes=saved.panes?.folders.length>1
+ if(restorePanes)columnView.restore({folders:saved.panes.folders.map(()=>null),active:saved.panes.active})
+ const paneTasks=restorePanes?saved.panes.folders.map(async(path,i)=>{
+  const node=await findFolder(path,current,{left:32},true)
+  if(current())columnView.restoreFolder(i,node?.id)
+ }):[]
+ const [source,selected]=await Promise.all([ findFolder(saved.source,current,{left:32}), findFolder(saved.selected,current,{left:32}) ])
  for(const path of saved.expanded){if(!current())return;await findFolder(path,current,budget)}
  if(!current())return
  const opened=new Set(saved.expanded.map(key))
@@ -89,6 +100,7 @@ async function restoreNavigation(saved,current){
  if(source)state.source=source.id;if(selected){state.selected=selected.id;state.manualDestination=selected.relative.length>0}
  render();mapView.restoreCamera(saved.camera);$('files').scrollTop=saved.filesTop
  if(!source||!selected)status('일부 이전 폴더를 찾지 못해 접근 가능한 위치부터 표시했어요.')
+ await Promise.all(paneTasks)
 }
 
 function pickTarget(id,opener){
@@ -224,7 +236,7 @@ const mapView=createMapView({state,load,onToggle:node=>{treeExpansion.cancel();s
 const treeExpansion=createTreeExpansion({read:node=>node.loaded&&!node.error?node.loading:load(node),children:node=>node.entries.filter(e=>e.kind==='directory').map(e=>state.nodes.get(e.id)).filter(Boolean),open:(node,{initial})=>{node.opened=true;node.initialOpened=initial;if(!initial)for(const parent of folderNodes())if(parent.relative.every((v,i)=>node.relative[i]===v))parent.initialOpened=false},isOpen:node=>node.opened&&node.loaded&&!node.error,failed:node=>!!node.error,partial:node=>!node.done,slow:node=>node.lastReadMs>=750,onProgress:progress=>{
  $('map-stop').hidden=!progress.running;$('tree-expansion-state').textContent=progress.running?`펼치는 중 · ${progress.visited}개`:progress.cancelled?'펼침 중지':progress.deferred?'응답이 느려 자동 펼침을 멈췄어요.':progress.errors?'일부 폴더 접근 확인 필요':progress.limited?'읽은 범위까지 표시했어요.':'';renderTree()
 }})
-viewMemory=createViewMemory({snapshot:()=>({source:state.externalSource?[]:sourceNode()?.relative??[],selected:state.nodes.get(state.selected)?.relative??[],expanded:folderNodes().filter(n=>n.opened).sort((a,b)=>a.relative.length-b.relative.length).map(n=>n.relative),camera:mapView.camera(),filesTop:$('files').scrollTop})})
+viewMemory=createViewMemory({snapshot:()=>({source:state.externalSource?[]:sourceNode()?.relative??[],selected:state.nodes.get(state.selected)?.relative??[],expanded:folderNodes().filter(n=>n.opened).sort((a,b)=>a.relative.length-b.relative.length).map(n=>n.relative),camera:mapView.camera(),filesTop:$('files').scrollTop,panes:columnView.positions(id=>state.nodes.get(id)?.relative)})})
 let browseMode=['columns','graph','tiles'].includes(read('minfolder.browse-view.v2','map'))?read('minfolder.browse-view.v2','map'):'map'
 const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()=>$('search').value,
   getData:()=>{
@@ -401,17 +413,19 @@ async function undoMove(record){
   }catch(e){status('되돌리지 못했어요. '+e)}
   finally{await refreshHistory();state.busy=false;render()}
 }
-function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.titlebar-actions,#app-info,#settings'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
+function applyBusy(){for(const node of document.querySelectorAll('button,input,select'))if(!node.closest('.titlebar-actions,#app-info,#settings,#move-confirmation'))node.disabled=state.busy||state.closing||state.installing||node.dataset.unavailable==='true';updateSummary();shell?.refresh()}
 function render(){const focus=rememberFocus();renderTree();renderFiles();renderQueue();renderHistory();applyBusy();restoreFocus(document,focus)}
+const confirmMoves=createMoveConfirmation()
 async function approve(requested){
   if(state.busy||state.closing||state.installing)return
   const batch=Array.isArray(requested)?requested.filter(r=>!r.failed&&r.target&&state.nodes.has(r.target)):ready();if(!batch.length)return
-  // Lock before the async native confirmation to prevent duplicate batches.
+  // Keep the batch stable while its paths are under review.
   state.busy=true;applyBusy()
   let ok=0,failed=0
   try{
     const visible=new Set(visibleFiles().map(f=>f.id)),hidden=Array.isArray(requested)?batch.filter(r=>state.checked.has(r.file.id)&&!visible.has(r.file.id)).length:0
-    if(!await confirm(`${hidden?'현재 목록 밖 선택 '+hidden+'개도 포함됩니다.\n':''}${batch.length}개 파일을 다음 위치로 이동할까요?\n${[...new Set(batch.map(r=>state.nodes.get(r.target)?.path))].join("\n")}\n 원본 위치에서 파일이 사라집니다.`,{title:'파일 이동 승인',kind:'warning'}))return
+    const entries=batch.map(({file,target})=>({name:file.name,from:file.path,to:state.nodes.get(target).path.replace(/[\\/]+$/u,'')+'\\'+file.name}))
+    if(!await confirmMoves(entries,hidden))return
     for(const rec of batch){
       try{
         workspace.progress(ok+failed+1,batch.length,rec.file.name);feedback.progress(ok+failed+1,batch.length,rec.file.name);status(`${ok+failed+1}/${batch.length} · ${rec.file.name} 이동 중…`)

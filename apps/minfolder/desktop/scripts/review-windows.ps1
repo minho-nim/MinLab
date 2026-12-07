@@ -138,7 +138,7 @@ try{
  Click-ButtonName '작업자료';Click-ButtonName '작업절차서';Capture '03-browse-destination'
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '04-selected-100'
  # Check the native approval dialog, then cancel; all generated source files stay put.
- Invoke-Name '선택한 100개 이동 →';Capture '05-native-approval'
+ Invoke-Name '선택한 100개 이동 →';$null=Wait-Named $window '파일 이동 승인';Capture '05-native-approval'
  [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 500;Capture '06-approval-cancelled'
  $actual=(Get-ChildItem $root -File).Count;if($actual -ne 100){throw "Source count after cancel: $actual"}
  # Connect a separate source directory while keeping the destination map.

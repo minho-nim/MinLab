@@ -67,7 +67,7 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
           b.setAttribute('aria-pressed',String(chain.some(n=>n.id===child.id)))
           b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));decorateFolder?.(b,child);list.append(b)
         }
-        if(node.error){list.append(el('p','폴더를 읽지 못했어요. '+node.error,'empty'));list.append(button('다시 읽기',()=>load(node.id,true)))}
+        if(node.error&&!node.loading)list.append(el('p','폴더를 읽지 못했어요. '+node.error,'empty'))
         else if(!items.length)list.append(el('p',node.loading||!node.loaded?'읽는 중…':'빈 폴더예요.','empty'))
         const controls=el('div',undefined,'column-pages')
         if(page>0)controls.append(button('이전',()=>{pages.set(node.id,page-1);render()}))
@@ -75,7 +75,11 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
         else if(!node.done&&!node.error){const more=button(node.loading?'읽는 중…':'더 읽기',()=>load(node.id));more.disabled=busy||!!node.loading;controls.append(more)}
         for(const b of controls.querySelectorAll('button'))b.disabled=busy||!!node.loading
         if(singleFolder)heading.classList.add('sr')
-        folderReadBadge(singleFolder?controls:heading,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy});col.append(heading,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
+        const readState=el('div',undefined,'column-read-status')
+        folderReadBadge(readState,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy})
+        const retry=readState.querySelector('button')
+        if(retry){retry.removeAttribute('aria-label');retry.dataset.focusKey='retry:'+node.id}
+        col.append(heading,readState,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
       }
       viewport.append(columns)
       for(const list of columns.querySelectorAll('[data-column]'))list.scrollTop=scrolls.get(list.dataset.column)??0

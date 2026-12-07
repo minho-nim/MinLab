@@ -21,3 +21,9 @@ test('corrupt or unavailable preference storage does not prevent browsing',async
  const x=setup();x.values.set('minfolder.navigation.v1:A','{broken');x.memory.begin('A');assert.equal(await x.memory.restore(()=>assert.fail()),false);x.memory.pause()
  const broken=createViewMemory({snapshot:sample,storage:{getItem(){throw Error('denied')},setItem(){throw Error('full')}},host:null,document:null});broken.begin('A');broken.flush();broken.pause()
 })
+
+test('saved panes are bounded to four root-relative paths and a valid active pane',()=>{
+ const saved=cleanViewState({...sample(),panes:{folders:[['계약별공사자료'],['..'],['총괄장'],[]],active:9}})
+ assert.deepEqual(saved.panes,{folders:[['계약별공사자료'],[],['총괄장'],[]],active:3})
+ assert.equal(cleanViewState({...sample(),panes:{folders:[[],[],[],[],[]],active:0}}).panes,undefined)
+})

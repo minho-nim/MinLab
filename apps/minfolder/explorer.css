@@ -8,7 +8,7 @@
 .folder-crumbs button[aria-current]{font-weight:700;color:var(--green)}
 .folder-crumbs>span{color:var(--muted);font-size:12px}
 .folder-columns{display:flex;min-width:0;min-height:0;overflow-x:auto;overscroll-behavior:contain}
-.folder-column{width:224px;min-width:190px;flex:1 0 190px;max-width:320px;display:grid;grid-template-rows:30px minmax(0,1fr) 24px auto;border-right:1px solid var(--line);min-height:0}
+.folder-column{width:224px;min-width:190px;flex:1 0 190px;max-width:320px;display:grid;grid-template-rows:var(--column-heading,30px) auto minmax(0,1fr) var(--column-summary,24px) auto;border-right:1px solid var(--line);min-height:0}
 .folder-column h3{margin:0;padding:6px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--paper)}
 .folder-column-list{min-height:0;overflow:auto;padding:4px;overscroll-behavior:contain}
 .column-folder{display:flex;align-items:center;gap:6px;width:100%;padding:7px 6px;border:0;border-radius:4px;background:transparent;white-space:normal;text-align:left;font-size:12px}
@@ -84,7 +84,7 @@
 .explorer-pane .folder-crumbs-compact{display:grid;grid-template-columns:28px minmax(0,1fr);overflow:hidden}
 .folder-crumbs-compact button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .single-folder-columns{display:block;overflow:hidden}
-.single-folder-columns .folder-column{width:100%;min-width:0;max-width:none;height:100%;grid-template-rows:minmax(0,1fr) 20px auto;border:0}
+.single-folder-columns .folder-column{width:100%;min-width:0;max-width:none;height:100%;grid-template-rows:auto minmax(0,1fr) var(--column-summary,20px) auto;border:0}
 .single-folder-columns .column-folder>span:nth-child(2),.single-folder-columns .column-file>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .folder-tile-content{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;min-width:0}
@@ -103,8 +103,43 @@
 .relationship-view .relation-node .relation-selection,.relationship-view .relation-node text{pointer-events:none}
 .folder-tile-content.files-only .folder-tile-board{display:none}
 .folder-tile-content.files-only .folder-tile-files-panel{grid-column:1/-1;width:100%}
-.explorer-workspace .single-folder-columns .folder-column{grid-template-rows:minmax(0,1fr) 20px auto}
 .single-folder-columns .folder-column>h3{display:none}
-.single-folder-columns .folder-column-list{grid-row:1}
-.single-folder-columns .column-count{grid-row:2}
-.single-folder-columns .column-pages{grid-row:3}
+
+.relationship-surface.with-neighbors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 23%);
+}
+.relationship-neighbors {
+  min-height: 0;
+  min-width: 0;
+  margin: 6px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid var(--graph-edge);
+  border-radius: 6px;
+  background: var(--graph-bg);
+  color: var(--graph-ink);
+  box-shadow: 0 2px 12px rgb(29 48 65 / 12%);
+  font-size: 11px;
+}
+.relationship-neighbors[hidden] { display: none; }
+.relationship-neighbors > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.relationship-neighbors strong, .relationship-neighbors li button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.relationship-neighbors ul { overflow: auto; list-style: none; padding: 0; margin: 4px 0 0; }
+.relationship-neighbors li { padding: 4px 0; border-top: 1px solid color-mix(in srgb, var(--graph-edge) 35%, transparent); }
+.relationship-neighbors li button { max-width: 100%; padding: 1px 0; }
+.relationship-neighbors button { color: inherit; border: 0; background: transparent; font-size: inherit; }
+.relationship-neighbors small { display: block; color: var(--graph-muted); overflow-wrap: anywhere; }
+.relationship-view .has-selection .relation-edge:not(.related):not(.hover-related) { opacity: .12; }
+.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.is-hovered) { opacity: .35; }
+
+.column-read-status { display: flex; align-items: center; gap: 6px; padding: 2px 6px; background: var(--paper); }
+.column-read-status:empty { padding: 0; }
+.column-read-status .folder-read-state { max-width: none; }
+
+@media(max-width:600px) {
+  .relationship-surface.with-neighbors { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(70px, 30%); }
+  .relationship-neighbors { grid-row: 2; position: sticky; left: 6px; }
+}

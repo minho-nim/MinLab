@@ -1,6 +1,6 @@
 // Synthetic business folders for comparing the web and desktop layouts. No company files.
 export function installDemo(options={}) {
-  localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
+  if(!options.retainView||!localStorage.getItem('minfolder.browse-view.v2'))localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
   const definitions={name:options.rootName||'업무자료',children:[
     {name:'계약별공사자료',children:[
       {name:'강남케이블공사',children:[{name:'견적및계약',children:[]},{name:'작업자료',children:[{name:'작업절차서',children:[]},{name:'작업심의',children:[]},{name:'선번장',children:[]}]},{name:'안전서류',children:[{name:'위험성평가',children:[]}]},{name:'완료및정산',children:[]}]},

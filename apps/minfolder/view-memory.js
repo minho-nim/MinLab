@@ -3,7 +3,11 @@ export const safeFolderPath=value=>Array.isArray(value)&&value.length<=24&&value
 const bounded=(n,min,max,fallback)=>Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback
 export function cleanViewState(value){
  if(!value||!safeFolderPath(value.source)||!safeFolderPath(value.selected))return null
- return {source:value.source,selected:value.selected,expanded:(Array.isArray(value.expanded)?value.expanded:[]).filter(safeFolderPath).slice(0,24),camera:{zoom:bounded(value.camera?.zoom,5,16,10),left:bounded(value.camera?.left,0,100000,0),top:bounded(value.camera?.top,0,100000,0)},filesTop:bounded(value.filesTop,0,100000,0)}
+ const folders=value.panes?.folders
+ const panes=Array.isArray(folders)&&folders.length>=1&&folders.length<=4
+   ? {folders:folders.map(path=>safeFolderPath(path)?path:[]),active:bounded(Number.isInteger(value.panes.active)?value.panes.active:0,0,folders.length-1,0)}
+   : undefined
+ return {...(panes?{panes}:{}),source:value.source,selected:value.selected,expanded:(Array.isArray(value.expanded)?value.expanded:[]).filter(safeFolderPath).slice(0,24),camera:{zoom:bounded(value.camera?.zoom,5,16,10),left:bounded(value.camera?.left,0,100000,0),top:bounded(value.camera?.top,0,100000,0)},filesTop:bounded(value.filesTop,0,100000,0)}
 }
 export function createViewMemory({snapshot,storage,host=globalThis.window,document=globalThis.document}){
  let key=null,pending=null,generation=0,timer=null,restoring=false

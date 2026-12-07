@@ -17,10 +17,8 @@ for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·�
  const page=await make(mode),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
  try{
   await expand(page,mode);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click();assert.match(await page.locator('#move-selected').textContent(),/3개 이동/);assert.equal(await page.locator('#workspace-tools').isVisible(),false)
-  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.once('dialog',d=>d.dismiss())
-  await page.locator('#move-selected').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled);assert.ok((await page.locator(count).textContent()).startsWith('3'))
-  if(mode==='native'){assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0);await page.evaluate(()=>demo.cancelConfirm=false)}else page.once('dialog',d=>d.accept())
-  await page.locator('#move-selected').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled);assert.ok((await page.locator(count).textContent()).startsWith('3'))
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
   await page.locator('#open-history').click();assert.equal(await page.locator('#history-view').isVisible(),true)
   if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)
   await page.locator('.tools-close').click();assert.equal(await page.locator('#workspace-tools').isVisible(),false)
@@ -30,7 +28,8 @@ for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·�
 for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 번 확인 후 선택한 목적지로 이동`,async()=>{
  const page=await make(mode);const count=mode==='native'?'#file-count':'#in-count'
  try{await expand(page,mode);await page.locator('#select-all').check();const target=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'작업절차서',exact:true})})
-  if(mode==='native'){const a=await page.locator('#files .file-label').first().boundingBox(),b=await target.boundingBox();await page.mouse.move(a.x+30,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+30,b.y+b.height/2,{steps:12});await page.mouse.up()}else{page.once('dialog',d=>d.accept());await page.locator('#inbox .entry').filter({has:page.locator('input[type=checkbox]')}).first().dragTo(target)}
+  if(mode==='native'){const a=await page.locator('#files .file-label').first().boundingBox(),b=await target.boundingBox();await page.mouse.move(a.x+30,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+30,b.y+b.height/2,{steps:12});await page.mouse.up()}else{await page.locator('#inbox .entry').filter({has:page.locator('input[type=checkbox]')}).first().dragTo(target)}
+  await page.locator('#move-confirmation button[value=approve]').click()
   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),0)
  }finally{await page.close()}
@@ -40,7 +39,7 @@ for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기
  try{
   await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'분류',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
   await rows.filter({hasText:'송도케이블공사_위험성평가'}).locator('input').check();await expand(page,mode);await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
-  if(mode==='web')page.once('dialog',d=>d.accept());await page.locator('#move-selected').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
   assert.match(await page.locator('#queue').textContent(),/강남케이블공사_작업절차서/);assert.doesNotMatch(await page.locator('#queue').textContent(),/송도케이블공사_위험성평가/);assert.equal(await rows.filter({hasText:'강남케이블공사_작업절차서'}).count(),1)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),1)
  }finally{await page.close()}
@@ -75,7 +74,7 @@ for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스�
   // Explicit navigation reveals the destination; subsequent file updates preserve that position.
   await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).evaluate(n=>n.click())
   const revealed=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(revealed>=before)
-  if(mode==='web')page.once('dialog',d=>d.accept());await page.locator('#move-selected').click()
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click()
   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count)
   assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),revealed)
   assert.equal(await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)

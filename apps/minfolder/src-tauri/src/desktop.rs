@@ -35,17 +35,28 @@ async fn import_files(
 ) -> Result<Vec<Entry>, String> {
     work(&state, move |ws| ws.import_files(&paths)).await
 }
+async fn read_directory(state: &Shared, id: String, reset: bool, source: bool) -> Result<Page, String> {
+    let shared = state.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let request = shared.lock()
+            .map_err(|_| "파일 작업을 다시 시작해 주세요.".to_string())?
+            .begin_directory_read(id, reset, source)?;
+        request.run(&shared)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
 #[tauri::command]
 async fn list_directory(
     state: tauri::State<'_, Shared>,
     id: String,
     reset: bool,
 ) -> Result<Page, String> {
-    work(&state, move |ws| ws.list(&id, reset)).await
+    read_directory(&state, id, reset, false).await
 }
 #[tauri::command]
 async fn list_source_directory(state: tauri::State<'_, Shared>, id: String, reset: bool) -> Result<Page, String> {
-    work(&state, move |ws| ws.list_source(&id, reset)).await
+    read_directory(&state, id, reset, true).await
 }
 #[tauri::command]
 async fn move_file(

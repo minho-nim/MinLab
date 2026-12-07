@@ -18,9 +18,20 @@ export function createExplorerWorkspace(options){
   search.oninput=()=>{pane.search=search.value;if(!pane.section.hidden&&(!options.retainElement?.()||!pane.content.contains(options.retainElement())))pane.view.render()}
  }
  count.onchange=()=>{const desired=Math.max(1,Math.min(4,Number(count.value)||1));const start=panes[active]?.selected??getData().selected;while(panes.length<desired)add(start);if(desired===1&&panes.length>1)panes[0].selected=start;while(panes.length>desired)panes.pop().section.remove();active=Math.min(active,panes.length-1);maximized=null;render()}
+ function clear(){
+  for(const pane of panes)pane.section.remove()
+  panes=[];active=0;serial=0;maximized=null
+ }
+ function restore({folders,active:index}){
+  const data=getData()
+  clear();rootId=data.root?.id??null;lastGlobal=data.selected
+  for(const id of folders)add(id??rootId)
+  active=index
+  render()
+ }
  function render(){
   const data=getData();snapshot=data;const id=data.root?.id??null
-  if(id!==rootId){rootId=id;maximized=null;for(const p of panes){p.selected=data.selected;p.search='';p.input.value='';p.view.reset()}}
+  if(id!==rootId){clear();rootId=id}
   if(!panes.length)add(data.selected)
   if(panes.length===1&&data.selected!==lastGlobal)panes[0].selected=data.selected
   lastGlobal=data.selected
@@ -28,5 +39,11 @@ export function createExplorerWorkspace(options){
   count.value=String(panes.length);count.disabled=!!data.busy;grid.dataset.count=String(panes.length);grid.classList.toggle('is-maximized',maximized!==null)
   for(const pane of panes){if(!data.nodes.has(pane.selected))pane.selected=data.root?.id;pane.section.hidden=maximized!==null&&maximized!==pane.id;pane.section.classList.toggle('active',pane===panes[active]);pane.maximize.textContent=maximized===pane.id?'복원':'크게';pane.maximize.setAttribute('aria-label','패널 '+pane.id+(maximized===pane.id?' 분할 복원':' 크게 보기'));pane.maximize.disabled=!!data.busy;pane.input.disabled=!!data.busy;if(!pane.section.hidden&&(!options.retainElement?.()||!pane.content.contains(options.retainElement())))pane.view.render()}
  }
- return {render,data:getData,currentFolder:()=>panes[active]?.selected,reset(){rootId=null;lastQuery='';maximized=null;for(const p of panes){p.search='';p.selected=null;p.view.reset()}},navigate(id){const p=panes[active];if(p)p.selected=id;select(id)}}
+ return {
+  render,restore,data:getData,currentFolder:()=>panes[active]?.selected,
+  positions:pathFor=>({folders:panes.length?panes.map(p=>pathFor(p.selected)??[]):[pathFor(getData().selected)??[]],active}),
+  reset(){clear();rootId=null;lastQuery='';lastGlobal=null;snapshot=null},
+  restoreFolder(index,id){const pane=panes[index];if(pane&&id){pane.selected=id;render()}},
+  navigate(id){const p=panes[active];if(p)p.selected=id;select(id)}
+ }
 }

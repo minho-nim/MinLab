@@ -23,10 +23,23 @@ pub struct Entry {
     pub size: u64,
     pub modified: String,
 }
+#[derive(Clone)]
 struct Tracked {
     entry: Entry,
     path: PathBuf,
     identity: FileId,
+}
+type CursorKey = (String, bool);
+struct ListedPage {
+    entries: Vec<Tracked>,
+    cursor: Option<ReadDir>,
+    skipped: usize,
+}
+pub(crate) struct DirectoryRead {
+    key: CursorKey,
+    ticket: u64,
+    folder: Tracked,
+    cursor: Option<ReadDir>,
 }
 #[derive(Serialize)]
 pub struct Page {
@@ -50,8 +63,9 @@ pub struct Workspace {
     installing: bool,
     tracked: HashMap<String, Tracked>,
     by_path: HashMap<PathBuf, String>,
-    iterators: HashMap<String, ReadDir>,
-    source_iterators: HashMap<String, ReadDir>,
+    cursors: HashMap<CursorKey, ReadDir>,
+    directory_reads: HashMap<CursorKey, u64>,
+    next_read: u64,
 }
 fn error(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -83,54 +97,88 @@ fn ordinary(path: &Path) -> Result<(), String> {
     }
     Ok(())
 }
-impl Workspace {
-    fn track(&mut self, path: &Path) -> Result<Entry, String> {
+impl Tracked {
+    fn read(path: &Path) -> Result<Self, String> {
         ordinary(path)?;
         let path = fs::canonicalize(path).map_err(error)?;
         let identity = get_file_id(&path).map_err(error)?;
         let meta = fs::metadata(&path).map_err(error)?;
-        let kind = if meta.is_dir() { "directory" } else { "file" };
+        let entry = Entry {
+            id: String::new(),
+            path: path.to_string_lossy().into_owned(),
+            name: path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned(),
+            kind: if meta.is_dir() { "directory" } else { "file" }.into(),
+            size: meta.len(),
+            modified: stamp(&meta)?,
+        };
+        Ok(Self { entry, path, identity })
+    }
+
+    fn check_identity(&self, kind: &str) -> Result<(), String> {
+        ordinary(&self.path)?;
+        if self.entry.kind != kind || get_file_id(&self.path).map_err(error)? != self.identity {
+            return Err("항목이 바뀌었어요. 다시 선택해 주세요.".into());
+        }
+        Ok(())
+    }
+}
+
+impl DirectoryRead {
+    fn read_page(&mut self) -> Result<ListedPage, String> {
+        self.folder.check_identity("directory")?;
+        let mut cursor = match self.cursor.take() {
+            Some(cursor) => cursor,
+            None => fs::read_dir(&self.folder.path).map_err(error)?,
+        };
+        let mut entries = Vec::new();
+        let mut skipped = 0;
+        // Bound disk work as well as visible entries, including excluded links.
+        for _ in 0..100 {
+            let Some(item) = cursor.next() else {
+                self.folder.check_identity("directory")?;
+                return Ok(ListedPage { entries, cursor: None, skipped });
+            };
+            match Tracked::read(&item.map_err(error)?.path()) {
+                Ok(entry) if entry.path.parent() == Some(self.folder.path.as_path()) => entries.push(entry),
+                _ => skipped += 1,
+            }
+        }
+        self.folder.check_identity("directory")?;
+        Ok(ListedPage { entries, cursor: Some(cursor), skipped })
+    }
+
+    pub(crate) fn run(mut self, workspace: &std::sync::Mutex<Workspace>) -> Result<Page, String> {
+        let result = self.read_page();
+        workspace.lock().map_err(|_| "파일 작업을 다시 시작해 주세요.".to_string())?
+            .finish_directory_read(self, result)
+    }
+}
+
+impl Workspace {
+    fn track(&mut self, path: &Path) -> Result<Entry, String> {
+        Ok(self.register(Tracked::read(path)?))
+    }
+
+    fn register(&mut self, mut tracked: Tracked) -> Entry {
         // Reuse unchanged entries so a refresh does not invalidate queued files.
-        let modified = stamp(&meta)?;
-        if let Some(old) = self.by_path.get(&path).and_then(|id| self.tracked.get(id)) {
-            if old.identity == identity
-                && (kind == "directory"
-                    || (old.entry.size == meta.len() && old.entry.modified == modified))
+        if let Some(old) = self.by_path.get(&tracked.path).and_then(|id| self.tracked.get(id)) {
+            if old.identity == tracked.identity
+                && (tracked.entry.kind == "directory"
+                    || (old.entry.size == tracked.entry.size && old.entry.modified == tracked.entry.modified))
             {
-                return Ok(old.entry.clone());
+                return old.entry.clone();
             }
         }
         self.next += 1;
-        let entry = Entry {
-            id: self.next.to_string(),
-            path: path.to_string_lossy().into_owned(),
-            name: path
-                .file_name()
-                .unwrap_or(path.as_os_str())
-                .to_string_lossy()
-                .into_owned(),
-            kind: kind.into(),
-            size: meta.len(),
-            modified,
-        };
-        self.by_path.insert(path.clone(), entry.id.clone());
-        self.tracked.insert(
-            entry.id.clone(),
-            Tracked {
-                entry: entry.clone(),
-                path,
-                identity,
-            },
-        );
-        Ok(entry)
+        tracked.entry.id = self.next.to_string();
+        let entry = tracked.entry.clone();
+        self.by_path.insert(tracked.path.clone(), entry.id.clone());
+        self.tracked.insert(entry.id.clone(), tracked);
+        entry
     }
     fn checked(&self, id: &str, kind: &str, unchanged: bool) -> Result<PathBuf, String> {
         let tracked = self.tracked.get(id).ok_or("항목을 다시 선택해 주세요.")?;
-        ordinary(&tracked.path)?;
-        let current = get_file_id(&tracked.path).map_err(error)?;
-        if current != tracked.identity || tracked.entry.kind != kind {
-            return Err("항목이 바뀌었어요. 다시 선택해 주세요.".into());
-        }
+        tracked.check_identity(kind)?;
         if unchanged {
             let meta = fs::metadata(&tracked.path).map_err(error)?;
             if meta.len() != tracked.entry.size || stamp(&meta)? != tracked.entry.modified {
@@ -145,8 +193,8 @@ impl Workspace {
             return Err("폴더를 선택해 주세요.".into());
         }
         self.recovery_root(&entry.path);
-        self.iterators.clear();
-        self.source_iterators.clear();
+        self.cursors.clear();
+        self.directory_reads.clear();
         self.tracked.retain(|id, _| *id == entry.id);
         self.by_path.retain(|_, id| *id == entry.id);
         Ok(entry)
@@ -172,45 +220,57 @@ impl Workspace {
             })
             .collect()
     }
-    pub fn list(&mut self, id: &str, reset: bool) -> Result<Page, String> {
-        let path = self.checked(id, "directory", false)?;
-        if reset || !self.iterators.contains_key(id) {
-            self.iterators
-                .insert(id.into(), fs::read_dir(path).map_err(error)?);
+    pub(crate) fn begin_directory_read(
+        &mut self, id: String, reset: bool, source: bool,
+    ) -> Result<DirectoryRead, String> {
+        let folder = self.tracked.get(&id).ok_or("폴더를 다시 선택해 주세요.")?.clone();
+        let key = (id, source);
+        if self.directory_reads.contains_key(&key) {
+            return Err("이 폴더의 목록을 이미 읽고 있어요.".into());
         }
-        let mut entries = Vec::new();
-        let mut done = false;
-        let mut skipped = 0;
-        // Bound disk work as well as visible entries, including excluded links.
-        for _ in 0..100 {
-            let next = self.iterators.get_mut(id).unwrap().next();
-            match next {
-                None => {
-                    done = true;
-                    break;
-                }
-                Some(Ok(item)) => match self.track(&item.path()) {
-                    Ok(entry) => entries.push(entry),
-                    Err(_) => skipped += 1,
-                },
-                Some(Err(_)) => skipped += 1,
-            }
+        self.next_read += 1;
+        let ticket = self.next_read;
+        self.directory_reads.insert(key.clone(), ticket);
+        let cursor = self.cursors.remove(&key).filter(|_| !reset);
+        Ok(DirectoryRead { key, ticket, folder, cursor })
+    }
+
+    fn finish_directory_read(
+        &mut self, request: DirectoryRead, result: Result<ListedPage, String>,
+    ) -> Result<Page, String> {
+        if self.directory_reads.get(&request.key) != Some(&request.ticket) {
+            return Err("기준 폴더가 바뀌었어요. 폴더를 다시 열어 주세요.".into());
         }
-        if done {
-            self.iterators.remove(id);
+        self.directory_reads.remove(&request.key);
+        let ListedPage { entries, cursor, skipped } = result?;
+        let done = cursor.is_none();
+        if let Some(cursor) = cursor {
+            self.cursors.insert(request.key, cursor);
         }
         Ok(Page {
-            entries,
+            entries: entries.into_iter().map(|entry| self.register(entry)).collect(),
             done,
             skipped,
         })
     }
-    pub fn list_source(&mut self, id: &str, reset: bool) -> Result<Page, String> {
-        std::mem::swap(&mut self.iterators, &mut self.source_iterators);
-        let result = self.list(id, reset);
-        std::mem::swap(&mut self.iterators, &mut self.source_iterators);
-        result
+
+    #[cfg(test)]
+    fn list(&mut self, id: &str, reset: bool) -> Result<Page, String> {
+        self.list_for_test(id, reset, false)
     }
+
+    #[cfg(test)]
+    fn list_source(&mut self, id: &str, reset: bool) -> Result<Page, String> {
+        self.list_for_test(id, reset, true)
+    }
+
+    #[cfg(test)]
+    fn list_for_test(&mut self, id: &str, reset: bool, source: bool) -> Result<Page, String> {
+        let mut request = self.begin_directory_read(id.to_string(), reset, source)?;
+        let result = request.read_page();
+        self.finish_directory_read(request, result)
+    }
+
     pub fn openable(&self, id: &str, directory: bool) -> Result<PathBuf, String> {
         let path = self.checked(id, if directory { "directory" } else { "file" }, false)?;
         if !directory {
@@ -584,6 +644,25 @@ mod tests {
         assert!(ws.move_file(&file.id, &target.id).is_err());
         assert!(Path::new(&file.path).exists());
     }
+    #[test]
+    fn pending_directory_does_not_block_other_reads_and_cannot_finish_after_reconnect() {
+        let dir = tempfile::tempdir().unwrap();
+        let slow = dir.path().join("slow");
+        let other = dir.path().join("other");
+        fs::create_dir(&slow).unwrap();
+        fs::create_dir(&other).unwrap();
+        fs::write(other.join("report.txt"), "report").unwrap();
+        let workspace = std::sync::Mutex::new(Workspace::default());
+        let slow_id = workspace.lock().unwrap().connect(&slow).unwrap().id;
+        let other_id = workspace.lock().unwrap().connect_source(&other).unwrap().id;
+        let pending = workspace.lock().unwrap().begin_directory_read(slow_id.clone(), true, false).unwrap();
+        assert!(workspace.lock().unwrap().begin_directory_read(slow_id, false, false).is_err());
+        let independent = workspace.lock().unwrap().begin_directory_read(other_id, true, false).unwrap();
+        assert_eq!(independent.run(&workspace).unwrap().entries[0].name, "report.txt");
+        workspace.lock().unwrap().connect(&slow).unwrap();
+        assert!(pending.run(&workspace).is_err());
+    }
+
     #[test]
     fn listing_is_bounded_and_continues() {
         let dir = tempfile::tempdir().unwrap();

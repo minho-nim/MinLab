@@ -1,0 +1,34 @@
+const element=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node}
+
+export function createMoveConfirmation(){
+ const dialog=element('dialog')
+ dialog.id='move-confirmation'
+ dialog.setAttribute('aria-labelledby','move-confirmation-title')
+ dialog.setAttribute('aria-describedby','move-confirmation-summary')
+ const title=element('h2','파일 이동 승인');title.id='move-confirmation-title'
+ const summary=element('p');summary.id='move-confirmation-summary'
+ const rows=element('ol');rows.className='move-confirmation-rows'
+ rows.tabIndex=0;rows.setAttribute('aria-label','파일별 원본 및 목적지')
+ const form=element('form');form.method='dialog'
+ const cancel=element('button','취소');cancel.value='cancel';cancel.autofocus=true
+ const approve=element('button','승인');approve.value='approve';approve.className='primary'
+ form.append(cancel,approve);dialog.append(title,summary,rows,form);document.body.append(dialog)
+ return function confirmMoves(entries,hidden){
+  const copies=entries.filter(entry=>entry.copy).length
+  title.textContent=copies?'파일 이동·복사 승인':'파일 이동 승인'
+  summary.textContent=(hidden?'현재 목록 밖 선택 '+hidden+'개도 포함됩니다. ':'')+
+    (copies?`이동 ${entries.length-copies}건 · 복사 ${copies}건`:`${entries.length}개 파일 이동`)
+  rows.replaceChildren(...entries.map(({name,from,to,copy})=>{
+   const row=element('li'),paths=element('dl')
+   paths.append(element('dt','원본'),element('dd',from),element('dt','목적지'),element('dd',to))
+   row.append(element('strong',name+(copy?' · 복사':'')),paths)
+   return row
+  }))
+  approve.textContent=copies?'이동·복사 승인':'이동 승인'
+  dialog.returnValue='';dialog.showModal();rows.scrollTop=0
+  return new Promise(resolve=>dialog.addEventListener('close',()=>{
+   rows.replaceChildren()
+   resolve(dialog.returnValue==='approve')
+  },{once:true}))
+ }
+}

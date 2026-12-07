@@ -72,14 +72,17 @@ export function installDemo(options={}) {
     }
     if(cmd==='move_history'){if(options.historyDelay){window.demo.historyPending=true;await new Promise(r=>setTimeout(r,options.historyDelay));window.demo.historyPending=false}return moveHistory.map(r=>({...r}))}
     if(cmd==='clear_move_history'){moveHistory.length=0;return}
-    if(cmd==='move_file'){
+    if(cmd==='move_file'||cmd==='move_folder'){
       if(window.demo.moveError)throw window.demo.moveError
       const file=entries.get(args.sourceId),target=entries.get(args.targetId)
       if(!file||!target)throw '항목 없음'
       const sourcePath=file.path,destinationPath=target.path+'\\'+file.name
       const source=[...children.values()].find(list=>list.some(e=>e.id===file.id));source.splice(source.findIndex(e=>e.id===file.id),1)
       children.get(target.id).push(file);file.path=destinationPath
-      const r={id:'move-'+(moveHistory.length+1),undoId:'move-'+(moveHistory.length+1),name:file.name,sourcePath,destinationPath,rootPath:root.path,time:Date.now(),status:'이동 완료',canUndo:true,fileId:file.id}
+      if(cmd==='move_folder')for(const entry of entries.values()){
+        if(entry.path.startsWith(sourcePath+String.fromCharCode(92)))entry.path=destinationPath+entry.path.slice(sourcePath.length)
+      }
+      const r={id:'move-'+(moveHistory.length+1),undoId:'move-'+(moveHistory.length+1),name:file.name,sourcePath,destinationPath,rootPath:root.path,time:Date.now(),status:cmd==='move_folder'?'폴더 이동 완료':'이동 완료',canUndo:cmd!=='move_folder',fileId:file.id}
       moveHistory.unshift(r);return {...r}
     }
     if(cmd==='undo_move'){

@@ -196,3 +196,50 @@ for(const mode of ['native','web'])test(`${mode}: graph camera stops at content 
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
+
+for(const mode of ['native','web'])test(`${mode}: graph can reveal every loaded item and read closed branches on demand`,async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-graph').click()
+  await page.locator('.relation-node').first().waitFor()
+  const before=await reads(page)
+  assert.equal(await page.locator('.relation-node[aria-label="총괄장"]').count(),0)
+  await page.getByRole('button',{name:'전체 보기',exact:true}).click()
+  await page.locator('.relation-node[aria-label="총괄장"]').waitFor()
+  assert.equal(await reads(page),before)
+  await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).click()
+  await page.locator('.relation-node[aria-label="작업절차서"]').waitFor()
+  assert.ok(await reads(page)>before)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+test('native: moving a folder in the explorer field requires a distinct approval',async()=>{
+ const page=await make('native')
+ try{
+  await page.locator('#view-columns').click()
+  const source=page.locator('.column-folder').filter({hasText:'계약별공사자료'}).first()
+  const target=page.locator('.column-folder').filter({hasText:'총괄장'}).first()
+  async function drag(){
+   await source.scrollIntoViewIfNeeded();await target.scrollIntoViewIfNeeded()
+   const a=await source.boundingBox(), b=await target.boundingBox()
+   await page.mouse.move(a.x+32,a.y+a.height/2)
+   await page.mouse.down()
+   await page.mouse.move(b.x+32,b.y+b.height/2,{steps:8})
+   await page.mouse.up()
+  }
+  await drag()
+  const dialog=page.getByRole('dialog',{name:'폴더 이동 승인'})
+  await dialog.waitFor()
+  assert.match(await dialog.locator('dd').last().textContent(),/총괄장.*계약별공사자료/)
+  assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_folder').length),0)
+  await dialog.getByRole('button',{name:'취소',exact:true}).click()
+  await dialog.waitFor({state:'hidden'})
+  await drag()
+  await dialog.getByRole('button',{name:'이동 승인',exact:true}).click()
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 이동 완료'))
+  assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_folder').length),1)
+  assert.ok(await page.evaluate(()=>demo.entries.some(entry=>entry.name==='강남케이블공사'&&entry.path.includes('총괄장'))))
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})

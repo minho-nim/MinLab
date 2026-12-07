@@ -68,6 +68,15 @@ async fn move_file(
     work(&state, move |ws| ws.move_file(&source_id, &target_id)).await
 }
 #[tauri::command]
+async fn move_folder(
+    state: tauri::State<'_, Shared>,
+    source_id: String,
+    target_id: String,
+) -> Result<Moved, String> {
+    crate::startup::guard_writes()?;
+    work(&state, move |ws| ws.move_folder(&source_id, &target_id)).await
+}
+#[tauri::command]
 async fn move_history(state: tauri::State<'_, Shared>) -> Result<Vec<MoveRecord>, String> {
     work(&state, |ws| ws.move_history()).await
 }
@@ -141,6 +150,7 @@ pub fn run() {
             import_files,
             list_directory,
             move_file,
+            move_folder,
             move_history,
             undo_move,
             clear_move_history,

@@ -8,7 +8,7 @@ const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undef
 const button=(text,action,cls)=>{const node=el('button',text,cls);node.type='button';node.onclick=action;return node}
 
 // Keep the original horizontal map independent of filesystem and approval logic.
-export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileDrag,onToggle=()=>{}}) {
+export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileDrag,onFolderDrag,onToggle=()=>{}}) {
   const $=id=>document.getElementById(id), viewport=$('tree')
   let zoom=10,pan=null
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
@@ -45,7 +45,7 @@ export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileD
       const source=!state.externalSource&&node.id===state.source,target=node.id===state.selected&&(!source),chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
       if(route)wrap.classList.add('on-route')
       const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':''));card.dataset.folder=node.id
-      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id
+      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id;name.onpointerdown=e=>onFolderDrag?.(e,node)
       const toggle=button(node.opened?'−':'+',async()=>{onToggle(node);node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))

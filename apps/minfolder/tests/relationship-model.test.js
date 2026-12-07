@@ -50,3 +50,12 @@ test('same file name can connect across folders while common words and document 
  ]),{minStrength:1})
  assert.deepEqual(graph.edges.map(e=>[e.source,e.target,e.strength]),[['f:a','f:b',2]])
 })
+
+test('all cached items are reachable in non-overlapping pages, including directories after files',()=>{
+ const directories=Array.from({length:90},(_,i)=>folder('d'+i,'폴더 '+i,'root'))
+ const files=Array.from({length:400},(_,i)=>file('f'+i,'문서 '+i+'.pdf'))
+ const input=data(directories,files)
+ const pages=[0,220,440].map(offset=>buildRelationships(input,{offset}))
+ assert.deepEqual(pages.map(page=>page.nodes.length),[220,220,50])
+ assert.equal(new Set(pages.flatMap(page=>page.nodes.map(node=>node.id))).size,490)
+})

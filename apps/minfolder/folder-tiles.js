@@ -13,7 +13,7 @@ export function folderTileCounts({nodes}){
  for(const id of nodes.keys())count(id);return result
 }
 const byName=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
-export function createFolderTiles({viewport,getData,query,selectFolder,selectFile,openFile,decorateFile}){
+export function createFolderTiles({viewport,getData,query,selectFolder,selectFile,openFile,decorateFile,decorateFolder}){
  viewport.className='folder-tile-view';viewport.setAttribute('aria-label','이름순 폴더 타일');let scope=null,rootId=null
  const toolbar=el('div',undefined,'folder-tile-tools'),up=button('상위 폴더',()=>{const data=getData(),node=data.nodes.get(scope);if(node?.parent!=null)navigate(node.parent)}),path=el('nav');path.setAttribute('aria-label','폴더 타일 경로');const criteria=el('span','이름순');toolbar.append(up,path,criteria)
  const board=el('div',undefined,'folder-tile-board'),info=el('p',undefined,'folder-tile-info');info.setAttribute('role','status');const filesPanel=el('details',undefined,'folder-tile-files-panel'),filesTitle=el('summary')
@@ -61,7 +61,7 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
    return value.files+'개'+(value.incomplete?' +':'')
   }
   for(const node of children){
-   const tile=button('',()=>navigate(node.id));tile.className='folder-tile-card';tile.title=node.path;tile.disabled=data.busy
+   const tile=button('',()=>navigate(node.id));tile.className='folder-tile-card';tile.title=node.path;tile.disabled=data.busy;tile.dataset.folder=node.id;decorateFolder?.(tile,node)
    const detail=el('span',countLabel(node))
    if(!counts.get(node.id).files&&counts.get(node.id).incomplete)detail.className='folder-tile-unread'
    tile.append(el('strong',node.name),detail);board.append(tile)

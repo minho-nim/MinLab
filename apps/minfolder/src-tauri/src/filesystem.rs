@@ -293,6 +293,43 @@ impl Workspace {
     pub fn set_installing(&mut self, installing: bool) {
         self.installing = installing;
     }
+    fn rename_folder(
+        &mut self, source_id: &str, target_id: &str, source: &Path, destination: &Path,
+    ) -> Result<Moved, String> {
+        let parent = source.parent().ok_or("원본 폴더가 없어요.")?;
+        let target_parent = destination.parent().ok_or("목적지 폴더가 없어요.")?;
+        let _source_parent = directory_guard(parent).map_err(error)?;
+        let _target_parent = directory_guard(target_parent).map_err(error)?;
+        if self.checked(source_id, "directory", false)? != source
+            || self.checked(target_id, "directory", false)? != target_parent
+            || fs::canonicalize(source).map_err(error)? != source
+            || fs::canonicalize(target_parent).map_err(error)? != target_parent
+        {
+            return Err("폴더 위치가 바뀌었어요. 다시 선택해 주세요.".into());
+        }
+        let affected = |id: &str| self.tracked.get(id).is_some_and(|entry| {
+            entry.path.starts_with(source) || entry.path == parent || entry.path == target_parent
+        });
+        self.cursors.retain(|(id, _), _| !affected(id));
+        self.directory_reads.retain(|(id, _), _| !affected(id));
+        rename_directory_exclusive(source, destination).map_err(|e| {
+            if is_cross_device(&e) {
+                "폴더는 같은 드라이브나 공유 위치 안에서 옮겨 주세요.".into()
+            } else {
+                format!("폴더를 옮기지 못했어요. 같은 이름·사용 중인 항목·접근 권한을 확인해 주세요. {e}")
+            }
+        })?;
+        self.tracked.retain(|_, entry| !entry.path.starts_with(source));
+        self.by_path.retain(|path, _| !path.starts_with(source));
+        Ok(Moved {
+            undo_id: String::new(),
+            source_path: source.to_string_lossy().into_owned(),
+            destination_path: destination.to_string_lossy().into_owned(),
+            name: source.file_name().unwrap_or(source.as_os_str()).to_string_lossy().into_owned(),
+            status: "폴더 이동 완료".into(),
+        })
+    }
+
     fn move_unrecorded(&mut self, source_id: &str, target_id: &str) -> Result<Moved, String> {
         if self.installing {
             return Err("업데이트 설치 준비 중에는 파일을 이동할 수 없어요.".into());
@@ -565,6 +602,34 @@ fn rename_exclusive(source: &Path, target: &Path) -> io::Result<()> {
     // Atomic no-replace publication for regular files on the same filesystem.
     fs::hard_link(source, target)?;
     fs::remove_file(source)
+}
+
+#[cfg(windows)]
+fn rename_directory_exclusive(source: &Path, target: &Path) -> io::Result<()> {
+    rename_exclusive(source, target)
+}
+
+#[cfg(target_os = "linux")]
+fn rename_directory_exclusive(source: &Path, target: &Path) -> io::Result<()> {
+    use std::{ffi::{c_char, c_int, c_uint, CString}, os::unix::ffi::OsStrExt};
+    extern "C" {
+        fn renameat2(old_dir: c_int, old_path: *const c_char, new_dir: c_int, new_path: *const c_char, flags: c_uint) -> c_int;
+    }
+    const AT_FDCWD: c_int = -100;
+    const RENAME_NOREPLACE: c_uint = 1;
+    let source = CString::new(source.as_os_str().as_bytes())?;
+    let target = CString::new(target.as_os_str().as_bytes())?;
+    // Both pointers remain valid through the atomic no-replace rename.
+    if unsafe { renameat2(AT_FDCWD, source.as_ptr(), AT_FDCWD, target.as_ptr(), RENAME_NOREPLACE) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn rename_directory_exclusive(_: &Path, _: &Path) -> io::Result<()> {
+    Err(io::Error::new(io::ErrorKind::Unsupported, "폴더 이동을 지원하지 않는 플랫폼입니다."))
 }
 
 #[cfg(test)]

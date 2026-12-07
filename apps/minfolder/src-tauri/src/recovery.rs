@@ -165,14 +165,33 @@ impl Workspace {
         Ok(())
     }
     pub fn move_file(&mut self, source_id: &str, target_id: &str) -> Result<Moved, String> {
+        self.move_item(source_id, target_id, false)
+    }
+
+    pub fn move_folder(&mut self, source_id: &str, target_id: &str) -> Result<Moved, String> {
+        self.move_item(source_id, target_id, true)
+    }
+
+    fn move_item(&mut self, source_id: &str, target_id: &str, directory: bool) -> Result<Moved, String> {
         if self.installing {
             return Err("업데이트 설치 중에는 이동할 수 없어요.".into());
         }
         if let Some(e) = &self.recovery.failure {
             return Err(e.clone());
         }
-        let source = self.checked(source_id, "file", true)?;
+        let source = self.checked(source_id, if directory { "directory" } else { "file" }, !directory)?;
         let folder = self.checked(target_id, "directory", false)?;
+        if directory {
+            let root = Path::new(&self.recovery.root);
+            if root.as_os_str().is_empty() || source == root || !source.starts_with(root) || !folder.starts_with(root) || folder.starts_with(&source) {
+                return Err("기준 폴더 안의 다른 위치로 옮겨 주세요. 폴더를 자기 자신이나 하위 폴더로 옮길 수 없어요.".into());
+            }
+            for path in [&source, &folder] {
+                for ancestor in path.ancestors().take_while(|ancestor| ancestor.starts_with(root)) {
+                    ordinary(ancestor)?;
+                }
+            }
+        }
         let parent = source.parent().ok_or("원본 폴더가 없어요.")?;
         let destination = folder.join(source.file_name().ok_or("파일명이 없어요.")?);
         if source == destination || destination.try_exists().map_err(error)? {
@@ -202,7 +221,11 @@ impl Workspace {
             can_undo: false,
             source_parent: identity(parent)?,
             destination_parent: identity(&folder)?,
-            saved: snapshot(&source)?,
+            saved: if directory {
+                Snapshot { identity: identity(&source)?, size: 0, modified: String::new(), hash: String::new(), streams: Default::default() }
+            } else {
+                snapshot(&source)?
+            },
         };
         let previous = self.recovery.records.clone();
         self.recovery.records.insert(0, record);
@@ -212,12 +235,18 @@ impl Workspace {
             self.recovery.records = previous;
             return Err(format!("기록을 저장하지 못해 이동하지 않았어요. {e}"));
         }
-        match self.move_unrecorded(source_id, target_id) {
+        let result = if directory {
+            self.rename_folder(source_id, target_id, &source, &destination)
+        } else {
+            self.move_unrecorded(source_id, target_id)
+        };
+        match result {
             Ok(mut moved) => {
-                let saved = snapshot(&destination);
                 let r = &mut self.recovery.records[0];
-                r.status = "이동 완료".into();
-                if let Ok(saved) = saved {
+                if directory {
+                    r.status = "폴더 이동 완료".into();
+                } else if let Ok(saved) = snapshot(&destination) {
+                    r.status = "이동 완료".into();
                     r.saved = saved;
                     r.can_undo = true;
                 } else {
@@ -313,6 +342,37 @@ fn rerecord_failure(store: &mut Recovery, e: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[cfg(any(windows, target_os = "linux"))]
+    fn moving_a_folder_preserves_its_tree_and_rejects_invalid_destinations() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source");
+        let target = dir.path().join("target");
+        let child = source.join("nested");
+        fs::create_dir_all(&child).unwrap();
+        fs::create_dir(&target).unwrap();
+        fs::write(child.join("report.txt"), b"report").unwrap();
+        let mut ws = Workspace::default();
+        let root = ws.connect(dir.path()).unwrap();
+        let source_entry = ws.track(&source).unwrap();
+        let target_entry = ws.track(&target).unwrap();
+        let child_entry = ws.track(&child).unwrap();
+        assert!(ws.move_folder(&root.id, &target_entry.id).is_err());
+        assert!(ws.move_folder(&source_entry.id, &root.id).is_err());
+        assert!(ws.move_folder(&source_entry.id, &child_entry.id).is_err());
+        let collision = target.join("source");
+        fs::create_dir(&collision).unwrap();
+        assert!(ws.move_folder(&source_entry.id, &target_entry.id).is_err());
+        assert!(child.join("report.txt").exists());
+        fs::remove_dir(&collision).unwrap();
+        let moved = ws.move_folder(&source_entry.id, &target_entry.id).unwrap();
+        assert!(!source.exists());
+        assert_eq!(fs::read(collision.join("nested/report.txt")).unwrap(), b"report");
+        assert!(!ws.move_history().unwrap()[0].can_undo);
+        assert_eq!(ws.move_history().unwrap()[0].destination_path, moved.destination_path);
+        assert!(ws.openable(&child_entry.id, true).is_err());
+    }
+
     fn setup() -> (tempfile::TempDir, Workspace, Entry, Entry) {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir(dir.path().join("원본")).unwrap();

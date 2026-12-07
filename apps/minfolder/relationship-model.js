@@ -14,9 +14,10 @@ function addTo(index,key,item){
 }
 
 // Match names and known project folders in the cache. File contents are never read.
-export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
+export const graphPageSize=220
+export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrength=2,query=''}={}){
  const {nodes:folders,root}=data
- if(!root)return {nodes:[],edges:[],total:0,limited:false}
+ if(!root)return {nodes:[],edges:[],total:0,matched:0,limited:false}
  const projects=new Map(),terms=new Map()
  for(const folder of folders.values()){
   const full=norm(folder.name),short=full.replace(projectSuffix,'')
@@ -47,25 +48,33 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
   }
   return found.size===1?[...found][0]:undefined
  }
- const directories=[],files=[];let total=0,matched=0
+ const directories=[],files=[];let total=0,fileCount=0
  for(const folder of folders.values()){
-  const pathMatchesName=!query||matchesName(folder.name+' '+folder.path,query)
-  const project=projectOf(folder)
-  if(folder.id!==root.id){
-   total++
-   if(pathMatchesName){matched++;directories.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,project})}
-  }
-  for(const entry of folder.files??[]){
-   total++
-   if(query&&!matchesName(entry.name+' '+folder.path,query))continue
-   matched++
-   if(files.length<limit)files.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,project:project??byFileName(entry.name)})
+  if(folder.id===root.id)continue
+  total++
+  if(!query||matchesName(folder.name+' '+folder.path,query)){
+   directories.push({id:'d:'+folder.id,kind:'directory',entry:folder,parent:folders.get(folder.parent)??root,name:folder.name,path:folder.path,project:projectOf(folder)})
   }
  }
  directories.sort((a,b)=>Number(projects.has(b.entry.id))-Number(projects.has(a.entry.id)))
- const budget=files.length?Math.min(directories.length,Math.ceil(limit*.3)):limit
- const candidates=[...directories.slice(0,budget),...files.slice(0,limit-budget)]
- if(candidates.length<limit)candidates.push(...directories.slice(budget,budget+limit-candidates.length))
+ const headCount=Math.min(directories.length,Math.ceil(limit*.3))
+ const startFile=Math.max(0,offset-headCount),endFile=Math.max(0,offset+limit-headCount)
+ for(const folder of folders.values()){
+  const project=projectOf(folder)
+  for(const entry of folder.files??[]){
+   total++
+   if(query&&!matchesName(entry.name+' '+folder.path,query))continue
+   const index=fileCount++
+   if(index>=startFile&&index<endFile)files.push({id:'f:'+entry.id,kind:'file',entry,parent:folder,name:entry.name,path:entry.path??folder.path+' / '+entry.name,project:project??byFileName(entry.name)})
+  }
+ }
+ const tailOffset=headCount+fileCount
+ const candidates=[
+  ...directories.slice(offset,Math.min(headCount,offset+limit)),
+  ...files,
+  ...directories.slice(headCount+Math.max(0,offset-tailOffset),headCount+Math.max(0,offset+limit-tailOffset))
+ ]
+ const matched=directories.length+fileCount
  const projectGroups=new Map(),titleGroups=new Map(),typeGroups=new Map()
  for(const node of candidates){
   node.group=node.project?.name??'단서 없음'
@@ -86,7 +95,7 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
   const project=group[0].project
   const hub=group.find(node=>node.entry===project)??group[0]
   for(const node of group)link(hub,node,3,'공사·프로젝트명 ‘'+project.name+'’ 일치')
-  if(group.length>=4)hubs.add(hub.id)
+  if(group.length>=4&&hub.entry===project)hubs.add(hub.id)
  }
  // One project hub per group. Supplemental matches form a single chain.
  for(const group of titleGroups.values()){
@@ -110,7 +119,7 @@ export function buildRelationships(data,{limit=220,minStrength=2,query=''}={}){
   node.degree=degree.get(node.id)??0
   node.hub=hubs.has(node.id)
  }
- return {nodes:candidates,edges,total,limited:matched>limit}
+ return {nodes:candidates,edges,total,matched,limited:matched>limit}
 }
 // Static circle packing in viewport pixels keeps communities round at every aspect ratio.
 // No perpetual physics/render loop runs while the application is idle.

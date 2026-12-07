@@ -15,9 +15,11 @@ export function createMoveConfirmation(){
  form.append(cancel,approve);dialog.append(title,summary,rows,form);document.body.append(dialog)
  return function confirmMoves(entries,hidden){
   const copies=entries.filter(entry=>entry.copy).length
-  title.textContent=copies?'파일 이동·복사 승인':'파일 이동 승인'
+  const noun=entries.every(entry=>entry.directory)?'폴더':'파일'
+  title.textContent=copies?'파일 이동·복사 승인':noun+' 이동 승인'
+  rows.setAttribute('aria-label',noun+'별 원본 및 목적지')
   summary.textContent=(hidden?'현재 목록 밖 선택 '+hidden+'개도 포함됩니다. ':'')+
-    (copies?`이동 ${entries.length-copies}건 · 복사 ${copies}건`:`${entries.length}개 파일 이동`)
+    (copies?`이동 ${entries.length-copies}건 · 복사 ${copies}건`:`${entries.length}개 ${noun} 이동`)
   rows.replaceChildren(...entries.map(({name,from,to,copy})=>{
    const row=element('li'),paths=element('dl')
    paths.append(element('dt','원본'),element('dd',from),element('dt','목적지'),element('dd',to))

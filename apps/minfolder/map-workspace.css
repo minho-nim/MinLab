@@ -286,7 +286,7 @@
   .transfer-panel[data-destination-state]:not([data-destination-state=""]) .destination-full-path { padding: 0; }
 }
 @media (min-width: 900px) and (max-height: 800px) {
-  .map-workspace .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) { gap: 4px; padding: 7px; }
+  .map-workspace .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) { gap: 3px; padding: 6px; }
   .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .transfer-path { padding: 2px 0; }
 }
 @media (min-width: 900px) and (max-height: 720px) {

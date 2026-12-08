@@ -122,8 +122,12 @@ try{
  # One checkbox must reveal its filename recommendation without moving or queuing.
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';if(-not $document){throw 'Source document missing'}
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
- $recommended=$false;for($i=0;$i -lt 60;$i++){if(@((Names)|Where-Object {$_ -like '파일명 추천*'}).Count -gt 0){$recommended=$true;break};Start-Sleep -Milliseconds 100}
- if(-not $recommended){throw 'Automatic filename route was not revealed'};Capture '03-auto-recommended'
+ $recommendation=Wait-Named $window '이 위치로'
+ $recommended=$recommendation.Current.IsEnabled
+ if(-not $recommended){throw 'The filename recommendation could not be chosen'}
+ $review=Wait-Named $window '1개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Review was enabled before choosing a destination'}
+ Capture '03-auto-recommended'
  $evidence=@((Names)|Where-Object {$_ -like '*파일명 규칙 추천*'}).Count -gt 0
  if(-not $evidence){throw 'Filename recommendation evidence missing'}
  $density=Named $window '파일 목록 보기';if(-not $density){throw 'Source density control missing'}
@@ -138,8 +142,12 @@ try{
  Click-ButtonName '작업자료';Click-ButtonName '작업절차서';Capture '03-browse-destination'
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '04-selected-100'
  # Check the native approval dialog, then cancel; all generated source files stay put.
- Invoke-Name '선택한 100개 이동 →';$null=Wait-Named $window '파일 이동 승인';Capture '05-native-approval'
+ $review=Wait-Named $window '100개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Browsing alone enabled a move to the selected folder'}
+ Invoke-Name '탐색 폴더를 목적지로'
+ Invoke-Name '100개 이동 검토';$null=Wait-Named $window '파일 이동 승인';Capture '05-native-approval'
  [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 500;Capture '06-approval-cancelled'
+ $null=Wait-Named $window '검토 대기 0건'
  $actual=(Get-ChildItem $root -File).Count;if($actual -ne 100){throw "Source count after cancel: $actual"}
  # Connect a separate source directory while keeping the destination map.
  $external=Join-Path $out '받은자료';New-Item -ItemType Directory -Force $external|Out-Null

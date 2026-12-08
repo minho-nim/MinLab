@@ -124,13 +124,27 @@ try{
  for($page=0;$page -lt 3 -and (Named $window '다음 100개 불러오기');$page++){Invoke-Name '다음 100개 불러오기'};Capture '02-all-100-files'
  # Verify a real NTFS folder is created through the installed app.
  Invoke-Name '새 폴더'
- $nameField=Wait-Named $window '폴더 이름'
- $nameField.SetFocus()
- [System.Windows.Forms.SendKeys]::SendWait('new-folder-check')
+ $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'폴더 이름')
+ $candidates=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+ $nameField=$null
+ for($index=0;$index -lt $candidates.Count;$index++){
+  if($candidates[$index].Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit){
+   $nameField=$candidates[$index];break
+  }
+ }
+ if(-not $nameField){throw 'The new folder name input was not found'}
+ $valuePattern=$null
+ if($nameField.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$valuePattern)){
+  $valuePattern.SetValue('new-folder-check')
+ }else{
+  Click-Control $nameField
+  [System.Windows.Forms.SendKeys]::SendWait('new-folder-check')
+ }
  Invoke-Name '폴더 만들기'
  $createdFolder=Join-Path $root 'new-folder-check'
  for($i=0;$i -lt 30 -and -not (Test-Path -LiteralPath $createdFolder -PathType Container);$i++){Start-Sleep -Milliseconds 100}
  if(-not (Test-Path -LiteralPath $createdFolder -PathType Container)){throw 'The installed app did not create the folder'}
+ Write-Output 'Verified folder creation on the Windows filesystem'
  # One checkbox must reveal its filename recommendation without moving or queuing.
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';if(-not $document){throw 'Source document missing'}
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()

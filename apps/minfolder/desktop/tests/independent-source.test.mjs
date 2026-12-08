@@ -38,12 +38,10 @@ for(const mode of ['native','web'])test(`${mode}: queued file retains its origin
   await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   await page.locator('#source-connect').click();await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click();await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).check()
   await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
-  if(mode==='native'){
-   assert.match(await page.locator('#open-review').textContent(),/0건/)
-   await page.locator('#files .file-row').filter({hasText:'외부문서.pdf'}).getByRole('button',{name:'이동 대기에 추가'}).click()
-   await page.locator('#queue select').selectOption({label:'업무자료'})
-   await page.locator('.tools-close').click()
-  }
+  assert.match(await page.locator('#open-review').textContent(),/0건/)
+  await page.locator(mode==='native'?'#files .file-row':'#inbox .entry').filter({hasText:'외부문서.pdf'}).getByRole('button',{name:'이동 대기에 추가'}).click()
+  await page.locator('#queue select').selectOption({label:'업무자료'})
+  await page.locator('.tools-close').click()
   await page.locator('#use-folder').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   await page.locator('#open-review').click()
   await page.locator('#approve').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('4'),count);await page.locator('.tools-close').click()

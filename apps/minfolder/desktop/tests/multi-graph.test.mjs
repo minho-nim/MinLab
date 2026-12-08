@@ -71,7 +71,7 @@ for(const mode of ['native','web']){
  const page=await make(mode);try{
  await page.locator('#view-columns').click();await page.getByLabel('탐색 패널 수',{exact:true}).selectOption('2');const panes=page.locator('.explorer-pane'),from=panes.nth(0).locator('.column-file').filter({hasText:file}),to=panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'});
  if(mode==='native'){await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();const a=await from.boundingBox(),b=await to.boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12});await page.mouse.up();await page.locator('#move-confirmation[open]').waitFor();await page.locator('#move-confirmation button[value=cancel]').click()}else{await from.dragTo(to);await page.locator('#move-confirmation[open]').waitFor();await page.locator('#move-confirmation button[value=cancel]').click()}
- assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3);if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0);assert.deepEqual(page.errors,[])
+ assert.equal(await page.locator('#files [data-file-id],#inbox [data-file-id]').count(),3);assert.match(await page.locator('#open-review').textContent(),/0건/);if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}})
  test(`${mode}: enlarged explorer keeps recommendation and dropped destination visible until approval`,async()=>{
  const page=await make(mode)
@@ -100,12 +100,14 @@ for(const mode of ['native','web']){
   assert.match(await rail.locator('#recommendation-evidence').textContent(),/드래그로 목적지를 지정했어요/)
   assert.equal(await rail.locator('.destination-name').textContent(),'총괄장')
   assert.equal(await page.locator('#move-confirmation[open]').count(),0)
+  assert.match(await page.locator('#open-review').textContent(),/0건/)
   await rail.locator('#move-selected').click()
   const approval=page.locator('#move-confirmation[open]')
   await approval.waitFor()
   assert.match(await approval.textContent(),/총괄장/)
   await approval.locator('button[value=cancel]').click()
   assert.equal(await fileButton.count(),1)
+  assert.match(await page.locator('#open-review').textContent(),/0건/)
   assert.equal(await rail.locator('.destination-name').textContent(),'총괄장')
   await rail.locator('#move-selected').click()
   await approval.locator('button[value=approve]').click()
@@ -332,6 +334,53 @@ test('native: moving a folder in the explorer field requires a distinct approval
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('폴더 이동 완료'))
   assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_folder').length),1)
   assert.ok(await page.evaluate(()=>demo.entries.some(entry=>entry.name==='강남케이블공사'&&entry.path.includes('총괄장'))))
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+
+test('native: using the focused pane picks its folder and leaves an explicit destination intact',async()=>{
+ const page=await make('native')
+ try{
+  await page.locator('#view-columns').click()
+  await page.getByLabel('탐색 패널 수').selectOption('3')
+  await page.getByRole('button',{name:'탐색 영역 확대'}).click()
+  const panes=page.locator('.explorer-pane')
+  await panes.first().locator('.column-file').filter({hasText:file}).click()
+  await panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'}).click()
+  await panes.nth(2).locator('.column-folder').filter({hasText:'공무및회계'}).click()
+  await panes.nth(1).getByRole('searchbox').focus()
+  assert.match(await page.locator('#browse-path').textContent(),/총괄장$/)
+  await page.locator('#use-browsed-destination').click()
+  await panes.nth(2).getByRole('searchbox').focus()
+  await page.locator('#move-selected').click()
+  const approval=page.locator('#move-confirmation[open]')
+  assert.match(await approval.innerText(),/총괄장/)
+  assert.doesNotMatch(await approval.innerText(),/공무및회계/)
+  await approval.locator('button[value=cancel]').click()
+  assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+test('web: cancelling a direct drop preserves the prior independent queue destination',async()=>{
+ const page=await make('web')
+ try{
+  await page.locator('#inbox .entry').filter({hasText:file}).getByRole('button',{name:'이동 대기에 추가'}).click()
+  const existing=page.locator('#queue select')
+  const original='folder:["공무및회계"]'
+  await existing.selectOption(original)
+  await page.locator('.tools-close').click()
+  await page.locator('#view-columns').click()
+  await page.getByLabel('탐색 패널 수').selectOption('2')
+  const panes=page.locator('.explorer-pane')
+  await panes.first().locator('.column-file').filter({hasText:file}).dragTo(panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'}))
+  const approval=page.locator('#move-confirmation[open]')
+  assert.match(await approval.innerText(),/총괄장/)
+  await approval.locator('button[value=cancel]').click()
+  await page.locator('#open-review').click()
+  assert.equal(await existing.count(),1)
+  assert.equal(await existing.inputValue(),original)
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

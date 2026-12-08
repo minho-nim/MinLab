@@ -8,7 +8,7 @@ const settingsKey='minfolder.explorer-layout.v1'
 export function createExplorerWorkspace(options){
  const {viewport,getData,select,query}=options
  let panes=[],active=0,serial=0,rootId=null,maximized=null,lastQuery='',snapshot=null,lastGlobal=null
- let multi=null,split='side',expanded=false
+ let multi=null,split='side',expanded=false,lastActiveFolder=null
  const wide=matchMedia('(min-width:900px)')
  try{
   const saved=JSON.parse(localStorage.getItem(settingsKey))
@@ -31,7 +31,9 @@ export function createExplorerWorkspace(options){
    pane.title.textContent='창 '+(index+1)+(current?' · 활성':'')
   }
   treeTitle.textContent=snapshot?.root?'폴더 · 창 '+(active+1):'기준 폴더를 연결하세요'
-  if(multi&&!treePanel.hidden)tree.render(snapshot,panes[active]?.selected)
+  const folder=panes[active]?.selected
+  if(multi&&!treePanel.hidden)tree.render(snapshot,folder)
+  if(folder!==lastActiveFolder){lastActiveFolder=folder;options.onActiveChange?.()}
  }
  function navigate(pane,id){
   if(!pane)return

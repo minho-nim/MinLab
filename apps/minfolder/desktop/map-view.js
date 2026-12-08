@@ -62,7 +62,7 @@ export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileD
           name.dataset.focusKey='map-file:'+file.id;name.title=file.path+' · 더블클릭 또는 Enter 열기 · 끌어서 이동';name.onpointerdown=e=>onFileDrag(e,file);card.append(name);leaf.append(card);children.append(leaf)
         }
         if(node.error){const error=el('div',undefined,'map-node');error.append(el('p','읽기 실패 · '+node.error,'empty'));children.append(error)}
-        if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 보기',()=>load(node),'map-more'));children.append(more)}
+        if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 불러오기',()=>load(node),'map-more'));children.append(more)}
         if(children.childNodes.length)wrap.append(children)
       }
       return wrap

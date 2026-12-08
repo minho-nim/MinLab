@@ -292,3 +292,15 @@
 @media (min-width: 900px) and (max-height: 720px) {
   .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .destination-full-path { display: none; }
 }
+
+/* Temporarily give the Explorer the space used by the source and move panels. */
+@media(min-width:900px){
+ .map-first main.map-workspace:not(.web-balanced):has(#folder-explorer[data-expanded=true]:not([hidden])){
+  grid-template-rows:34px 22px minmax(0,1fr);
+ }
+ .map-first .web-balanced .board:has(#folder-explorer[data-expanded=true]:not([hidden])){
+  grid-template-rows:minmax(0,1fr);
+ }
+ .map-workspace:has(#folder-explorer[data-expanded=true]:not([hidden])) :is(#resize-explorer,.work-panels,.right){display:none}
+}
+@media(max-width:899px){.explorer-space-toggle{display:none}}

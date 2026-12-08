@@ -26,7 +26,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  settings.className='relationship-settings';settingsBody.className='relationship-settings-body'
  settingsBody.append(namesLabel,singlesLabel,backgroundLabel);settings.append(settingsToggle,settingsBody)
  const graphButton=label=>{const button=el('button',label);button.type='button';return button}
- const zoomOut=graphButton('−'),zoomIn=graphButton('+'),fit=graphButton('전체 보기'),zoomPercent=el('span','100%')
+ const zoomOut=graphButton('−'),zoomIn=graphButton('+'),fit=graphButton('화면 맞춤'),zoomPercent=el('span','100%')
  zoomOut.setAttribute('aria-label','관계 그래프 축소');zoomIn.setAttribute('aria-label','관계 그래프 확대')
  const cameraControls=el('div');cameraControls.className='relationship-camera'
  cameraControls.setAttribute('role','group');cameraControls.setAttribute('aria-label','그래프 확대·축소')
@@ -40,7 +40,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  })
  const surface=el('div');surface.className='relationship-surface';const picture=svg('svg',{viewBox:'0 0 1000 460',role:'group','aria-label':'이름·경로가 관련된 자료'});const relations=el('aside');relations.className='relationship-neighbors';relations.hidden=true
  relations.setAttribute('aria-label','선택 항목과 직접 연결된 자료')
- const relationName=el('strong'),closeRelations=el('button','×');closeRelations.type='button';closeRelations.setAttribute('aria-label','선택 해제')
+ const relationName=el('strong'),closeRelations=el('button','×');closeRelations.type='button';closeRelations.setAttribute('aria-label','그래프 선택 해제')
  const relationList=el('ul'),relationHeader=el('div'),relationMeta=el('div'),relationCount=el('span')
  relationHeader.className='relationship-detail-heading';relationMeta.className='relationship-detail-tools'
  relationHeader.append(relationName,closeRelations);relationMeta.append(relationCount,nearLabel)
@@ -199,7 +199,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    picture.append(g)
   }
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
-  baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 전체 보기에서 다음 항목 확인':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):strength.value==='compare'?' · 문서 종류별 비교 · Ctrl+휠로 확대·축소':' · 연결이 많을수록 큰 점 · Ctrl+휠로 확대·축소')
+  baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 연결 없는 항목을 켜면 다음 쪽을 볼 수 있어요':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):strength.value==='compare'?' · 문서 종류별 비교 · Ctrl+휠로 확대·축소':' · 연결이 많을수록 큰 점 · Ctrl+휠로 확대·축소')
   showRelations(chosen,incident,byId,!!data.busy)
   info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }
@@ -219,7 +219,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  strength.onchange=near.onchange=names.onchange=render
  singles.onchange=()=>{if(!singles.checked)page=0;render()}
  appearance.onchange=()=>{try{localStorage.setItem('minfolder.graph-appearance',appearance.value)}catch{}render()}
- zoomIn.onclick=()=>{zoom=Math.min(2.5,zoom+.2);camera()};zoomOut.onclick=()=>{zoom=Math.max(.6,zoom-.2);camera()};fit.onclick=()=>{zoom=1;panX=panY=0;page=0;near.checked=false;singles.checked=true;clearSelection()}
+ zoomIn.onclick=()=>{zoom=Math.min(2.5,zoom+.2);camera()};zoomOut.onclick=()=>{zoom=Math.max(.6,zoom-.2);camera()};fit.onclick=()=>{zoom=1;panX=panY=0;camera()}
  picture.addEventListener('wheel',event=>{
   if(isBusy()||!rootId)return
   event.preventDefault()

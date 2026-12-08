@@ -38,7 +38,7 @@ try{
     await page.waitForFunction(()=>document.activeElement?.dataset.focusKey?.startsWith('map-toggle:')&&document.activeElement?.getAttribute('aria-expanded')==='true')
     const first=page.locator('#files .file-label').first();await first.focus();await page.keyboard.press('Enter')
     assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),1)
-    await page.locator('#files .file-row').last().getByRole('button',{name:'분류',exact:true}).click()
+    await page.locator('#files .file-row').last().getByRole('button',{name:'이동 대기에 추가',exact:true}).click()
     await page.waitForFunction(()=>document.querySelector('#queue select')?.value)
     await report(page,errors,`${width}-long-filename`)
     await page.locator('.tools-close').click()

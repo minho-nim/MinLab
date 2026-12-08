@@ -187,3 +187,61 @@
   .relationship-settings summary, .relationship-tools .relationship-settings-body label { min-height: 44px; }
   .relationship-detail-tools label, .relationship-detail-heading > button { min-height: 36px; }
 }
+
+.explorer-workspace-body{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;min-height:0}
+.explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:clamp(135px,18%,245px) minmax(0,1fr)}
+.explorer-workspace-tools{gap:8px}
+.explorer-workspace-tools button{font-size:11px;padding:3px 8px;min-height:26px;white-space:nowrap}
+.explorer-workspace-tools button[aria-pressed=true]{color:var(--green);border-color:var(--green);background:var(--mint)}
+.explorer-workspace-tools label{white-space:nowrap}
+.explorer-space-toggle{margin-left:auto}
+.explorer-pane-grid[data-count="2"][data-split=stack]:not(.is-maximized){grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+
+.explorer-tree{display:grid;grid-template-rows:28px minmax(0,1fr);min-width:0;min-height:0;border:1px solid var(--line);border-radius:5px;background:var(--card);overflow:hidden}
+.explorer-tree[hidden]{display:none}
+.explorer-tree>strong{padding:6px 9px;font-size:11px;background:var(--paper);border-bottom:1px solid var(--line)}
+.explorer-tree ul{margin:0;padding:3px;list-style:none;min-height:0;overflow:auto;overscroll-behavior:contain}
+.explorer-tree li{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;padding-inline-start:calc(var(--tree-depth)*10px);min-width:0}
+.explorer-tree button{background:transparent;border:0;min-height:24px;padding:3px 4px;font-size:11px}
+.explorer-tree button:hover,.explorer-tree [aria-current],.explorer-tree .hot{background:var(--mint);color:var(--green)}
+.explorer-tree button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.explorer-tree-toggle{grid-column:1;grid-row:1}
+.explorer-tree-folder{grid-column:2;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.explorer-tree-folder::before{content:"";display:inline-block;width:.9em;height:.65em;margin-right:5px;border:1px solid var(--green);border-radius:2px;vertical-align:baseline}
+.explorer-tree li.explorer-tree-more{display:block;color:var(--muted);font-size:11px;min-height:22px}
+.explorer-tree-more button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explorer-tree:not([hidden])+.explorer-pane-grid[data-count="1"] .explorer-pane-heading{display:flex}
+.explorer-tree:not([hidden])+.explorer-pane-grid[data-count="1"] .explorer-pane{grid-template-rows:28px minmax(0,1fr)}
+
+.explorer-file-header{position:sticky;top:-4px;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:3px 6px;background:var(--paper);color:var(--muted);border-bottom:1px solid var(--line);font-size:11px}
+.explorer-pane{container-type:inline-size}
+.with-metadata :is(.explorer-file-date,.explorer-file-size){display:none}
+@container (min-width:430px){
+ .with-metadata .explorer-file-header{grid-template-columns:minmax(0,1fr) 128px 60px}
+ .with-metadata .column-file{display:grid;grid-template-columns:26px minmax(0,1fr) 128px 60px;gap:8px}
+ .with-metadata :is(.explorer-file-date,.explorer-file-size){display:block;color:var(--muted);font-size:10px;white-space:nowrap}
+ .with-metadata .explorer-file-size{text-align:right}
+}
+@media(max-width:600px){
+ .explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:minmax(72px,28%) minmax(0,1fr)}
+ .explorer-workspace-tools button{padding-inline:4px}
+ .explorer-workspace-tools{gap:4px}
+}
+
+.explorer-pane.active .explorer-pane-heading{background:var(--mint)}
+.explorer-pane.active .explorer-pane-heading>strong{color:var(--green)}
+.explorer-pane .folder-crumbs-compact.has-parent{grid-template-columns:28px minmax(0,auto) minmax(40%,1fr)}
+.explorer-path-prefix{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explorer-move-slot{display:none;min-width:0;min-height:0}
+.explorer-workspace-body:has(.explorer-move-slot>.has-selection){
+ grid-template-columns:clamp(124px,15%,235px) minmax(0,1fr) clamp(244px,23%,330px)
+}
+.explorer-move-slot:has(>.has-selection){display:block}
+.explorer-move-slot>#transfer-panel.has-selection{height:100%;overflow:auto;overscroll-behavior:contain}
+.explorer-move-slot #transfer-title{margin:0}
+.explorer-move-slot #use-folder{display:none}
+.explorer-move-slot #move-selected{position:sticky;bottom:0}
+.transfer-origins{display:none}
+.explorer-move-slot .transfer-origins:not([hidden]){display:block;flex:none;min-width:0;font-size:11px}
+.transfer-origins ul{margin:3px 0 0;padding:0;list-style:none;max-height:64px;overflow:auto}
+.transfer-origins li{overflow-wrap:anywhere;color:var(--muted)}

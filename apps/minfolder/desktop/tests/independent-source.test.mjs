@@ -40,7 +40,7 @@ for(const mode of ['native','web'])test(`${mode}: queued file retains its origin
   await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
   if(mode==='native'){
    assert.match(await page.locator('#open-review').textContent(),/0건/)
-   await page.locator('#files .file-row').filter({hasText:'외부문서.pdf'}).getByRole('button',{name:'분류'}).click()
+   await page.locator('#files .file-row').filter({hasText:'외부문서.pdf'}).getByRole('button',{name:'이동 대기에 추가'}).click()
    await page.locator('#queue select').selectOption({label:'업무자료'})
    await page.locator('.tools-close').click()
   }

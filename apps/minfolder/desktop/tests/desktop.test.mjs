@@ -75,7 +75,7 @@ async function pageWithBridge(){
   return page
 }
 async function waitForSuggestion(page){
-  await page.getByRole('button',{name:'분류',exact:true}).click()
+  await page.getByRole('button',{name:'이동 대기에 추가',exact:true}).click()
   await page.waitForFunction(()=>document.querySelector('#queue select')?.value==='destination')
 }
 test('파일 열기는 기본 프로그램 요청으로 전달하고 이동은 승인 이후에만 수행',async()=>{
@@ -84,7 +84,7 @@ test('파일 열기는 기본 프로그램 요청으로 전달하고 이동은 �
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='open_entry').length),1)
   await waitForSuggestion(page)
   assert.equal(await page.evaluate(()=>testBridge.calls.filter(c=>c.cmd==='move_file').length),0)
-  await page.getByRole('button',{name:'확인한 1개 이동',exact:true}).click()
+  await page.getByRole('button',{name:'1개 파일 이동 검토',exact:true}).click()
   const paths=await page.locator('.move-confirmation-rows dd').allTextContents()
   const filename='강남공사_작업절차서.docx'
   assert.equal(paths[0],['C:','업무자료',filename].join(String.fromCharCode(92)))
@@ -137,11 +137,11 @@ test('일부 페이지만 새로 읽어도 기존 목적지를 유지하고 삭�
   await page.locator('.tools-close').click()
   await page.evaluate(()=>testBridge.partialRoot=true)
   await page.locator('#refresh').click()
-  await page.locator('#tree').getByRole('button',{name:'다음 항목 보기',exact:true}).waitFor()
+  await page.locator('#tree').getByRole('button',{name:'다음 항목 불러오기',exact:true}).waitFor()
   assert.equal(await page.locator('#queue select').inputValue(),'group')
   assert.equal(await page.locator('#approve').isEnabled(),true)
-  await page.locator('#tree').getByRole('button',{name:'다음 항목 보기',exact:true}).click()
-  await page.waitForFunction(()=>!document.querySelector('#tree').textContent.includes('다음 항목 보기'))
+  await page.locator('#tree').getByRole('button',{name:'다음 항목 불러오기',exact:true}).click()
+  await page.waitForFunction(()=>!document.querySelector('#tree').textContent.includes('다음 항목 불러오기'))
   assert.equal(await page.locator('#queue select').inputValue(),'group')
   await page.evaluate(()=>testBridge.lists.root=testBridge.lists.root.filter(e=>e.id!=='group'))
   await page.locator('#refresh').click()
@@ -156,7 +156,7 @@ test('업데이트는 대기 분류와 진행 중인 이동을 보존하고 완�
   await page.waitForFunction(()=>document.querySelector('#update-status').textContent.includes('설치 준비 완료'))
   await page.locator('#close-info').click();await waitForSuggestion(page)
   await page.locator('#window-version').click();assert.equal(await page.locator('#update-install').isDisabled(),true)
-  assert.match(await page.locator('#update-safety-hint').textContent(),/대기 중인 분류/)
+  assert.match(await page.locator('#update-safety-hint').textContent(),/이동 대기 항목/)
   await page.locator('#close-info').click();await page.evaluate(()=>testBridge.pauseMove=true)
   await page.locator('#approve').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(()=>typeof testBridge.finishMove==='function')
   await page.locator('#window-version').click();assert.equal(await page.locator('#update-install').isDisabled(),true)

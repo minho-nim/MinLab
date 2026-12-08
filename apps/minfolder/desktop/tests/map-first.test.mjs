@@ -47,7 +47,7 @@ for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 �
 for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기의 다른 파일을 함께 옮기지 않음`,async()=>{
  const page=await make(mode),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
  try{
-  await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'분류',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
+  await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
   await rows.filter({hasText:'송도케이블공사_위험성평가'}).locator('input').check();await expand(page,mode);await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
   await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
   assert.match(await page.locator('#queue').textContent(),/강남케이블공사_작업절차서/);assert.doesNotMatch(await page.locator('#queue').textContent(),/송도케이블공사_위험성평가/);assert.equal(await rows.filter({hasText:'강남케이블공사_작업절차서'}).count(),1)

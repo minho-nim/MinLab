@@ -36,6 +36,9 @@ public static class ReviewWin {
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr w,int id);
  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
+ [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr w,int command);
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr insert,int x,int y,int cx,int cy,uint flags);
+
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr w,uint m,IntPtr a,string b);
  [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr Send(IntPtr w,uint m,IntPtr a,IntPtr b);
  [DllImport("user32.dll")] public static extern bool SetPhysicalCursorPos(int x,int y);
@@ -118,11 +121,11 @@ try{
  if($null -eq $firstSourceMs){throw 'First source listing was not displayed'}
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
- for($page=0;$page -lt 3 -and (Named $window '다음 100개 읽기');$page++){Invoke-Name '다음 100개 읽기'};Capture '02-all-100-files'
+ for($page=0;$page -lt 3 -and (Named $window '다음 100개 불러오기');$page++){Invoke-Name '다음 100개 불러오기'};Capture '02-all-100-files'
  # One checkbox must reveal its filename recommendation without moving or queuing.
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';if(-not $document){throw 'Source document missing'}
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
- $recommendation=Wait-Named $window '이 위치로'
+ $recommendation=Wait-Named $window '추천 위치 사용'
  $recommended=$recommendation.Current.IsEnabled
  if(-not $recommended){throw 'The filename recommendation could not be chosen'}
  $review=Wait-Named $window '1개 이동 검토'
@@ -144,10 +147,10 @@ try{
  # Check the native approval dialog, then cancel; all generated source files stay put.
  $review=Wait-Named $window '100개 이동 검토'
  if($review.Current.IsEnabled){throw 'Browsing alone enabled a move to the selected folder'}
- Invoke-Name '탐색 폴더를 목적지로'
+ Invoke-Name '탐색 위치 사용'
  Invoke-Name '100개 이동 검토';$null=Wait-Named $window '파일 이동 승인';Capture '05-native-approval'
  [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 500;Capture '06-approval-cancelled'
- $null=Wait-Named $window '검토 대기 0건'
+ $null=Wait-Named $window '이동 대기 0건'
  $actual=(Get-ChildItem $root -File).Count;if($actual -ne 100){throw "Source count after cancel: $actual"}
  # Connect a separate source directory while keeping the destination map.
  $external=Join-Path $out '받은자료';New-Item -ItemType Directory -Force $external|Out-Null
@@ -165,6 +168,23 @@ try{
  $panes.SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep -Milliseconds 400
  $null=Wait-Named $window '패널 4 크게 보기'
  Capture '08-four-pane-explorer'
+ # Exercise the enlarged work area at a representative Windows window size.
+ [void][ReviewWin]::ShowWindow($p.MainWindowHandle,9)
+ if(-not [ReviewWin]::SetWindowPos($p.MainWindowHandle,[IntPtr]::Zero,10,10,1366,768,0x0040)){throw 'Could not size the review window'}
+ Start-Sleep -Milliseconds 500
+ Invoke-Name '탐색 영역 확대'
+ $null=Wait-Named $window '작업 화면 복원'
+ $null=Wait-Named $window '현재 위치'
+ $review=Wait-Named $window '2개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Enlarged review skipped destination choice'}
+ Invoke-Name '탐색 위치 사용'
+ Capture '08-expanded-move-review-1366'
+ Invoke-Name '2개 이동 검토'
+ $null=Wait-Named $window '파일 이동 승인'
+ [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 350
+ if((Get-ChildItem $external -File).Count -ne 2){throw 'Cancelling enlarged review changed external source files'}
+ Invoke-Name '작업 화면 복원'
+ [void][ReviewWin]::ShowWindow($p.MainWindowHandle,3);Start-Sleep -Milliseconds 400
  Click-ButtonName '관계 그래프';Start-Sleep -Milliseconds 400
  $null=Wait-Named $window '관계 연결 기준'
  if(@((Names)|Where-Object {$_ -like '*읽은 항목*개*표시*'}).Count -eq 0){throw 'Relationship graph summary missing'}
@@ -173,5 +193,5 @@ try{
  if(@((Names)|Where-Object {$_ -like '*폴더 이름순*'}).Count -eq 0){throw 'Folder tile count summary missing'}
  Capture '10-folder-tiles'
  if((Get-ChildItem $root -File).Count -ne 100){throw 'View switching modified source files'}
- @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
+ @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;expandedReviewWindow="1366x768";relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

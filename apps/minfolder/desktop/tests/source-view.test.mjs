@@ -65,7 +65,7 @@ test('web: 추가로 읽은 파일까지 필터·정렬하고 조건 변경 시 
  const page=await make('web',{manyFiles:true,moreFiles:145,readyCount:97}),list=rows(page,'web')
  try{
   await page.locator('#source-type').selectOption('pdf');assert.equal(await list.count(),95)
-  await page.locator('#inbox').getByRole('button',{name:'다음 항목 보기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#in-count').textContent.endsWith('148'))
+  await page.locator('#inbox').getByRole('button',{name:'다음 항목 불러오기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#in-count').textContent.endsWith('148'))
   assert.equal(await list.count(),46);assert.match(await page.locator('#source-summary').textContent(),/148개 중 46개 표시/)
   await page.locator('#source-search').fill('추가자료_14');assert.equal(await list.count(),7);assert.match(await page.locator('#source-summary').textContent(),/148개 중 7개 표시/)
   assert.equal(await page.evaluate(()=>demoFiles.fileReads.length),0)

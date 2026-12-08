@@ -32,7 +32,7 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     await page.locator('.folder-crumbs').getByRole('button',{name:'업무자료',exact:true}).click();await page.locator('#use-folder').click()
     await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('48'),count)
     const rows=mode==='web'?'#inbox .entry':'#files .file-row'
-    for(const name of ['강남케이블공사_작업절차서','송도케이블공사_위험성평가','평택설비공사_견적서','추가자료_01']){await page.locator(rows).filter({hasText:name}).getByRole('button',{name:'분류',exact:true}).click();await page.locator('.tools-close').click()}
+    for(const name of ['강남케이블공사_작업절차서','송도케이블공사_위험성평가','평택설비공사_견적서','추가자료_01']){await page.locator(rows).filter({hasText:name}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click();await page.locator('.tools-close').click()}
     await page.locator('#open-review').click()
     await page.waitForFunction(()=>document.querySelector('[data-review-filter=ready]')?.textContent.endsWith('3'))
     assert.match(await page.locator('[data-review-filter=need]').textContent(),/1$/)
@@ -41,11 +41,11 @@ for(const mode of ['web','native'])test(`${mode}: 승인 상태·대상 변경·
     assert.equal(await page.locator('#queue input[type=checkbox]').isDisabled(),true)
     const value=await page.locator('#queue select option').nth(1).getAttribute('value');await page.locator('#queue select').selectOption(value)
     assert.match(await page.locator('[data-review-filter=ready]').textContent(),/4$/)
-    assert.match(await page.locator('#approve').textContent(),/4개 이동/)
+    assert.match(await page.locator('#approve').textContent(),/4개 파일 이동 검토/)
     await page.locator('[data-review-filter=all]').click();assert.equal(await page.locator('#queue .balance-row').count(),4)
     await page.locator('.balance-detail-button').first().click();assert.match(await page.locator('.balance-details').textContent(),/원본/)
     await page.locator('.balance-detail-button').first().click()
-    await page.locator('#queue input[type=checkbox]').first().uncheck();assert.match(await page.locator('#approve').textContent(),/3개 이동/)
+    await page.locator('#queue input[type=checkbox]').first().uncheck();assert.match(await page.locator('#approve').textContent(),/3개 파일 이동 검토/)
     await page.locator('.tools-close').click();await page.waitForFunction(()=>document.activeElement.id==='open-review')
     const workspace=page.locator(mode==='web'?'.board':'main'),panes=page.locator(mode==='web'?'.right':'.work-panels')
     const before=await workspace.evaluate(n=>n.style.getPropertyValue('--explorer-height'))
@@ -77,7 +77,7 @@ test('웹 복사에서 기준 폴더 선택과 빈 위치를 혼동하지 않음
     const select=page.locator('#queue select');await select.waitFor()
     assert.equal(await select.inputValue(),'');assert.equal(await page.locator('#approve').isDisabled(),true)
     await select.selectOption({label:'업무자료'});assert.equal(await select.inputValue(),'folder:[]')
-    assert.match(await page.locator('#approve').textContent(),/1개 복사/)
+    assert.match(await page.locator('#approve').textContent(),/1개 파일 복사 검토/)
     await page.locator('.balance-detail-button').click();assert.match(await page.locator('.balance-details').textContent(),/원본 유지/)
     await select.selectOption('');assert.equal(await page.locator('#approve').isDisabled(),true)
     assert.equal(await page.locator('#queue input[type=checkbox]').isDisabled(),true)

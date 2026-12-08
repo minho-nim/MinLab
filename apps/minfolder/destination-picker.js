@@ -1,7 +1,7 @@
 import {matchesName} from './name-search.js'
 export function createDestinationPicker({isBusy,native=false}){
   const dialog=document.createElement('dialog');dialog.className='destination-dialog';dialog.setAttribute('aria-labelledby','destination-title')
-  const heading=document.createElement('div');heading.className='dialog-heading';const title=document.createElement('h2');title.id='destination-title';title.textContent='목적지 찾기';const close=document.createElement('button');close.type='button';close.textContent='닫기';heading.append(title,close)
+  const heading=document.createElement('div');heading.className='dialog-heading';const title=document.createElement('h2');title.id='destination-title';title.textContent='목적지 선택';const close=document.createElement('button');close.type='button';close.textContent='닫기';heading.append(title,close)
   const label=document.createElement('label');label.htmlFor='destination-search';label.textContent='불러온 폴더 이름·경로 검색'
   const search=document.createElement('input');search.id='destination-search';search.type='search';search.placeholder='폴더명 · 초성으로 찾기'
   const note=document.createElement('p');note.className='hint';note.textContent='불러온 폴더만 표시해요. 목록에 없으면 탐색 영역에서 먼저 펼쳐 주세요.'
@@ -26,5 +26,5 @@ export function createDestinationPicker({isBusy,native=false}){
     if(current.allowEmpty){const b=document.createElement('button');b.type='button';b.textContent='목적지 지정 해제';b.disabled=isBusy();b.onclick=()=>{if(isBusy())return;const value=current;shut();value.choose('')};list.append(b)}
   }
   search.oninput=render
-  return {open({getTargets,choose,allowEmpty=true,title:label='목적지 찾기'},from){if(isBusy())return;title.textContent=label;current={getTargets,choose,allowEmpty};opener=from;openerKey=from?.dataset.focusKey;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
+  return {open({getTargets,choose,allowEmpty=true,title:label='목적지 선택'},from){if(isBusy())return;title.textContent=label;current={getTargets,choose,allowEmpty};opener=from;openerKey=from?.dataset.focusKey;search.value='';if(!dialog.open)native?dialog.show():dialog.showModal();render();search.focus()},close:shut}
 }

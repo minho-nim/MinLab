@@ -87,7 +87,7 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     assert.equal(await page.locator('#outlook-list [data-id]').count(), 0)
     await page.locator('#outlook-browse-mail').click()
     assert.equal(await page.locator('#outlook-mode').inputValue(), 'all')
-    await page.locator('#outlook-mode').selectOption('review')
+    await page.locator('#outlook-mode').selectOption({label: '미연결 메일'})
     await page.getByRole('button', {name: '기타 보고 · 이 업무에 연결'}).click()
     assert.equal(await page.locator('#outlook-list [data-id]').count(), 1)
     assert.equal(await page.locator('#outlook-detail').isVisible(), false)

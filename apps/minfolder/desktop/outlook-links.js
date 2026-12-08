@@ -91,7 +91,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     const folder = current()
     const linked = isLinked(mail, folder)
     const manual = folder.added.some(item => item.entryId === mail.entryId)
-    const reason = manual ? '직접 연결' : linked ? matchingFields(mail, folder.rule).join(' · ') + ' 일치' : '연결 확인 필요'
+    const reason = manual ? '직접 연결' : linked ? matchingFields(mail, folder.rule).join(' · ') + ' 일치' : '미연결'
     $('outlook-subject').textContent = mail.subject || '(제목 없음)'
     $('outlook-metadata').textContent = [
       mail.sender || '보낸 사람 정보 미수신',
@@ -189,7 +189,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     $('outlook-browse-mail').hidden = mode !== 'related' || mails.length > 0 || !data.messages.length
     $('outlook-empty').hidden = mails.length > 0
     $('outlook-empty').textContent = !data.source ? 'Outlook에서 읽을 메일 폴더를 연결하세요.'
-      : mode === 'review' ? '확인할 메일이 없어요.'
+      : mode === 'review' ? '미연결 메일이 없어요.'
       : mode === 'all' ? '읽은 메일이 없어요.' : '이 업무 폴더에 연결된 메일이 없어요.'
     const retained = mails.find(mail => mail.entryId === selected?.entryId)
     if (retained) showDetail(retained)
@@ -367,6 +367,9 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
       $('outlook-close').textContent = next.fileCount ? `파일 ${next.fileCount}` : '파일'
       syncContext()
       updateAvailability()
+    },
+    closeWorkspace() {
+      if (showingMail) showWorkspace(false)
     },
     invalidate() {
       invalidated = true

@@ -44,7 +44,7 @@ export function createRelationshipMotion({layout, paint, enabled}) {
         const a = index.get(edge.source), b = index.get(edge.target)
         const sameGroup = a.groupKey === b.groupKey
         const length = !sameGroup ? 156 : edge.kind === 'folder' && !a.projectCenter ? 37 : edge.kind === 'project' ? 69 : 52
-        const stiffness = edge.kind === 'type' ? .014 : edge.kind === 'project' ? .022 : .034
+        const stiffness = (edge.kind === 'type' || edge.kind === 'compare') ? .014 : edge.kind === 'project' ? .022 : .034
         return {a, b, length, stiffness}
       })
       activeNodes = nodes.filter(node => node.degree > 0)

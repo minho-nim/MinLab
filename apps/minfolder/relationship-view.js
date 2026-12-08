@@ -7,7 +7,7 @@ const colors={dark:['#92b2d0','#7699bb','#a4bdd2','#7c9fbf','#9ab1c6','#87a5bf']
 export function createRelationshipView({viewport,getData,isBusy=()=>getData().busy,query,selectFile,openFile,selectFolder,dropFile,dropOnFolder,readMore}){
  viewport.className='relationship-view';viewport.setAttribute('aria-label','파일·폴더 관계 그래프')
  const tools=el('div');tools.className='relationship-tools';const criteria=el('span','업무 폴더와 파일명'),label=el('label','연결 기준 '),strength=el('select');strength.setAttribute('aria-label','관계 연결 기준')
- for(const [value,name]of [[2,'업무 폴더·비슷한 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
+ for(const [value,name]of [[2,'업무 폴더·비슷한 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함'],['compare','다른 공사의 같은 문서 종류']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
  const nearLabel=el('label'),near=el('input');near.type='checkbox';near.setAttribute('aria-label','선택 주변만 보기');nearLabel.append(near,document.createTextNode(' 선택 주변만'))
  const namesLabel=el('label'),names=el('input');names.type='checkbox';names.setAttribute('aria-label','주요 이름표 보기');namesLabel.append(names,document.createTextNode(' 이름표'))
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경');for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
@@ -95,7 +95,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    const keepPositions=options===layoutOptions&&Math.abs(width-layout.width)<90&&Math.abs(height-layout.height)<90
    const prior=keepPositions?new Map(layout.nodes.map(n=>[n.id,n])):new Map();signature=key;layoutOptions=options
    if(modelKey!==dataKey){
-    model=buildRelationships(data,{minStrength:Number(strength.value),query:q,offset:page*graphPageSize})
+    model=buildRelationships(data,{minStrength:Number(strength.value),compareTypes:strength.value==='compare',query:q,offset:page*graphPageSize})
     modelKey=dataKey
    }
    if(page&&page*graphPageSize>=model.matched){page=0;render();return}
@@ -175,7 +175,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    picture.append(g)
   }
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
-  baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 전체 보기에서 다음 항목 확인':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):' · 큰 점은 프로젝트 중심 · Ctrl+휠로 확대·축소')
+  baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 전체 보기에서 다음 항목 확인':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):strength.value==='compare'?' · 문서 종류별 비교 · Ctrl+휠로 확대·축소':' · 큰 점은 프로젝트 중심 · Ctrl+휠로 확대·축소')
   showRelations(chosen,incident,byId,!!data.busy)
   info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }

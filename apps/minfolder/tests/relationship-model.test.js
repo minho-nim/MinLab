@@ -106,3 +106,35 @@ test('generic document types only connect as versions within the same folder', (
  assert.equal(edges.length,1)
  assert.deepEqual(new Set([edges[0].source,edges[0].target]),new Set(['f:a','f:b']))
 })
+
+test('cross-project comparison groups document kinds without treating them as versions', () => {
+ const input = data([
+  folder('songdo','송도공사','root',[
+   file('settle-a','송도공사_정산 내역서_2026.xlsx'),
+   file('rating-a','송도공사_평가서_021.docx'),
+   file('details-a','송도공사_산출내역서.xlsx'),
+   file('risk','송도공사_위험성평가서.pdf'),
+   file('settle-copy','송도공사_정산내역서_이전.xlsx'),
+   file('generic-a','송도공사_내역서.xlsx'),
+  ]),
+  folder('pyeongtaek','평택현장','root',[
+   file('settle-b','평택현장-정산내역서.pdf'),
+   file('rating-b','평택공사_평가서_022.pdf'),
+   file('details-b','평택공사_산출내역서.pdf'),
+   file('credit','평택공사_신용평가서.pdf'),
+   file('generic-b','평택현장_내역서.pdf'),
+  ]),
+ ],[file('unscoped','정산내역서.xlsx')])
+ const graph=buildRelationships(input,{compareTypes:true})
+ assert.deepEqual(graph.edges.map(({source,target,kind})=>[source,target,kind]),[
+  ['f:settle-a','f:settle-b','compare'],
+  ['f:settle-b','f:settle-copy','compare'],
+  ['f:rating-a','f:rating-b','compare'],
+  ['f:details-a','f:details-b','compare'],
+  ['f:generic-a','f:generic-b','compare'],
+ ])
+ assert.match(graph.edges[0].reason,/정산내역서.*송도공사.*평택현장/)
+ assert.equal(graph.nodes.find(node=>node.id==='f:settle-a').groupKey,'정산내역서')
+ assert.equal(buildRelationships(input).edges.some(edge=>edge.kind==='compare'),false)
+ assert.ok(layoutRelationships(graph).nodes.every(node=>Number.isFinite(node.x)&&Number.isFinite(node.y)))
+})

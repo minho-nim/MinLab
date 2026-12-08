@@ -14,6 +14,14 @@ function documentTitle(name){
  return {original,base,key:fileNameKey(base)}
 }
 const tokens=name=>name.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).map(norm).filter(t=>t.length>=2&&!/^\d+(?:년|월|일|차)?$|^v\d+$/u.test(t)&&!stop.has(t)&&! /^(?:최종|수정|검토|완료|확정|사본|복사)(?:본|파일)?\d*$/u.test(t))
+// Recognize specific forms before broad categories such as 내역서 and 평가서.
+const comparisonTypes=[
+ ['정산내역서',/정산내역서?/],['기성내역서',/기성내역서?/],['산출내역서',/산출내역서?/],
+ ['물량내역서',/물량내역서?/],['공사내역서',/공사내역서?/],['변경내역서',/변경내역서?/],
+ ['위험성평가서',/위험성평가서?/],['안전평가서',/안전평가서?/],['기술평가서',/기술평가서?/],
+ ['신용평가서',/신용평가서?/],['성과평가서',/성과평가서?/],['품질평가서',/품질평가서?/],
+ ['평가서',/평가서/],['내역서',/내역서/],['견적서',/견적서/],['작업절차서',/작업절차서/],
+]
 const typeFor=name=>types.find(([,pattern])=>pattern.test(name))?.[0]
 const projectSuffix=/(?:케이블공사|설비공사|공사|프로젝트|현장)$/u
 const projectContainer=/^(?:계약별공사(?:자료)?|공사별(?:자료)?|프로젝트(?:별|자료)?|현장별(?:자료)?)$/u
@@ -24,7 +32,7 @@ function addTo(index,key,item){
 
 // Match names and known project folders in the cache. File contents are never read.
 export const graphPageSize=220
-export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrength=2,query=''}={}){
+export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrength=2,query='',compareTypes=false}={}){
  const {nodes:folders,root}=data
  if(!root)return {nodes:[],edges:[],total:0,matched:0,limited:false}
  const projects=new Map(),terms=new Map()
@@ -84,9 +92,21 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
   ...directories.slice(headCount+Math.max(0,offset-tailOffset),headCount+Math.max(0,offset+limit-tailOffset))
  ]
  const matched=directories.length+fileCount
- const projectGroups=new Map(),titleGroups=new Map(),typeGroups=new Map()
+ const projectGroups=new Map(),titleGroups=new Map(),typeGroups=new Map(),comparisons=new Map()
  for(const node of candidates){
-  node.group=node.project?.name??'단서 없음'
+  node.group='단서 없음'
+  if(compareTypes){
+   if(node.kind!=='file'||!node.project)continue
+   const name=norm(stem(node.name))
+   const projectName=norm(node.project.name)
+   const title=name.startsWith(projectName)?name.slice(projectName.length):name
+   const type=comparisonTypes.find(([,match])=>match.test(title))?.[0]
+   if(!type)continue
+   if(!comparisons.has(type))comparisons.set(type,new Map())
+   addTo(comparisons.get(type),node.project.id,node)
+   continue
+  }
+  node.group=node.project?.name??node.group
   if(node.project)addTo(projectGroups,node.project.id,node)
   if(node.kind!=='file')continue
   const type=typeFor(norm(stem(node.name)))
@@ -167,8 +187,29 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
    if(i)link(group[i-1],node,1,'같은 폴더의 문서 종류 ‘'+label+'’','type')
   }
  }
+ // Compare one item per project at a time. If one project has more
+ // documents, connect the remaining files to one reference in another project.
+ for(const [type,projects] of comparisons){
+  if(projects.size<2)continue
+  const buckets=[...projects.values()]
+  const rounds=Math.max(...buckets.map(files=>files.length))
+  for(let index=0;index<rounds;index++){
+   const peers=buckets.map(files=>files[index]).filter(Boolean)
+   if(peers.length===1){
+    const other=buckets.find(files=>files[0].project.id!==peers[0].project.id)
+    peers.unshift(other[0])
+   }
+   for(const [i,node] of peers.entries()){
+    node.group=type
+    if(i){
+     const prior=peers[i-1]
+     link(prior,node,1,`다른 공사의 같은 문서 종류 ‘${type}’ · ${prior.project.name} ↔ ${node.project.name}`,'compare')
+    }
+   }
+  }
+ }
  for(const node of candidates){
-  node.groupKey=node.project?.id??node.group
+  node.groupKey=compareTypes?node.group:node.project?.id??node.group
   node.degree=degree.get(node.id)??0
   node.hub=hubs.has(node.id)
  }

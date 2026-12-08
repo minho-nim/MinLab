@@ -44,7 +44,7 @@ const fileSelection=createSelection({get:()=>S.checked,set:value=>S.checked=valu
 function reflectFileSelection(){
   fileSelection.reflect($('select-all'),inboxPage().filter(h=>h.kind==='file').map(fileId),S.busy)
   renderTransfer()
-  const listing=sourceListing();sourceView.render({selectedNames:S.inbox.filter(f=>S.checked.has(fileId(f))).map(f=>f.name),files:S.inbox,shown:inboxPage().filter(h=>h.kind==='file').length,selected:S.checked,visibleIds:new Set(inboxPage().filter(h=>h.kind==='file').map(fileId)),done:listing?.done??true,loading:!!listing?.task})
+  const listing=sourceListing();sourceView.render({files:S.inbox,shown:inboxPage().filter(h=>h.kind==='file').length,selected:S.checked,visibleIds:new Set(inboxPage().filter(h=>h.kind==='file').map(fileId)),done:listing?.done??true,loading:!!listing?.task})
   $('clear-selection').disabled=S.busy||S.preparing||!S.checked.size
   $('in-all').disabled=S.busy||S.preparing||!S.checked.size
   $('in-all').textContent=S.checked.size?`선택 ${S.checked.size}개 추천`:'목적지 추천'

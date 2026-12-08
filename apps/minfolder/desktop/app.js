@@ -12,7 +12,7 @@ import {createDragAssist} from '../drag-assist.js'
 import {createSourceView,formatModified} from '../source-view.js'
 import {createViewMemory,safeFolderPath} from '../view-memory.js'
 import {revealMapFolder} from '../map-layout.js'
-import {showWorkspaceView,createMapWorkspace,withPinRemoval,pinLabel} from '../map-workspace.js'
+import {showWorkspaceView,createMapWorkspace,displayWorkspacePath,withPinRemoval,pinLabel} from '../map-workspace.js'
 import {createSelection} from '../selection.js'
 import {createDestinationPicker} from '../destination-picker.js'
 import {setupFeedback} from '../workspace-feedback.js'
@@ -65,7 +65,7 @@ const fileSelection=createSelection({get:()=>state.checked,set:value=>state.chec
 function reflectFileSelection(){
   const ids=visibleFiles().map(e=>e.id)
   fileSelection.reflect($('select-all'),ids,state.busy||state.closing||state.installing)
-  sourceView.render({selectedNames:sourceFiles().filter(f=>state.checked.has(f.id)).map(f=>f.name),files:sourceFiles(),shown:visibleFiles().length,selected:state.checked,visibleIds:new Set(ids),done:sourceNode()?.done??true})
+  sourceView.render({files:sourceFiles(),shown:visibleFiles().length,selected:state.checked,visibleIds:new Set(ids),done:sourceNode()?.done??true})
   $('clear-selection').dataset.unavailable=String(!state.checked.size)
   $('recommend-all').dataset.unavailable=String(!state.checked.size)
   $('recommend-all').textContent=state.checked.size?`선택 ${state.checked.size}개 추천`:'추천 위치';renderTransfer()
@@ -284,13 +284,14 @@ let renderedSource=null
 function renderFiles(){
   const box=$('files'),node=sourceNode(),scroll=renderedSource===node?.id?box.scrollTop:0;renderedSource=node?.id
   sourceView.source(node?.id??null);fileSelection.prune();reflectFileSelection()
-  $('selected-path').textContent=node?.path??'지도에서 폴더를 선택하세요.'
+  const sourcePath=displayWorkspacePath(node?.path)
+  $('selected-path').textContent=sourcePath||'원본 폴더를 선택하세요.'
   $('file-count').textContent=node?(node.error?'확인 필요':(sourceView.options().query||sourceView.options().type!=='all'?visibleFiles().length+' / ':'')+sourceFiles().length+'개'):''
   sourceConnect.dataset.unavailable=String(!state.root);sourceConnect.disabled=state.busy||state.closing||state.installing||!state.root
   $('open-folder').dataset.unavailable=String(!node)
   $('use-folder').dataset.unavailable=String(!state.selected)
   $('use-folder').title='원본 변경 시 파일 선택 해제 · '+(state.nodes.get(state.selected)?.path??'')
-  $('selected-path').title=node?.path??''
+  $('selected-path').title=sourcePath
   $('recommend-all').dataset.unavailable=String(!node||!state.checked.size)
   if(!node){empty(box,'폴더를 연결하고 파일을 선택하세요.');return}
   box.replaceChildren()

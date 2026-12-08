@@ -16,6 +16,10 @@ function pulse(element,frames,duration) {
  if(!element?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  element.animate(frames,{duration,easing:'cubic-bezier(.2,.65,.3,1)'})
 }
+export function displayWorkspacePath(path=''){
+ return path.replace(/^\\\\\?\\UNC\\/i,'\\\\').replace(/^\\\\\?\\(?=[A-Z]:\\)/i,'')
+}
+
 export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  const $=id=>document.getElementById(id),main=document.querySelector('main'),panes=document.querySelector('.work-panels,.right'),review=document.querySelector('.review-panel,.results')
  main.classList.add('map-workspace');document.body.classList.add('map-first')
@@ -29,10 +33,12 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  tools.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();tools.close()}})
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
  const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'
- const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('p','내용을 확인하거나 원본 파일을 선택해 옮기세요.','transfer-count');count.id='transfer-count'
+ const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('div','','transfer-count');count.id='transfer-count'
  const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='이 폴더를 원본으로';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
  const dropHint=element('p','파일을 여기에 놓으면 이동할 폴더를 추천해요.','transfer-drop-hint')
  const selectedFiles=element('ul',undefined,'transfer-file-names');selectedFiles.setAttribute('aria-label','이동 대상 파일')
+ const selectedBlock=element('div',undefined,'transfer-selection'),selectedLabel=element('strong',undefined,'transfer-selection-label')
+ selectedBlock.append(selectedLabel,selectedFiles);selectedBlock.hidden=true
  let shownFiles='',shownDestination=''
  const contents=element('div',undefined,'destination-contents');contents.id='destination-contents';contents.setAttribute('aria-label','선택 폴더 내용')
  const collision=element('p','','destination-conflicts');collision.id='destination-conflicts';collision.setAttribute('role','status');let previewKey='',previewFolder=''
@@ -54,27 +60,62 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
   contents.scrollTop=scroll
  }
  const progress=element('progress');progress.id='transfer-progress';progress.hidden=true;const message=element('p','','transfer-message');message.id='transfer-message';message.setAttribute('role','status')
- const move=element('button','선택한 파일 이동','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
- const location=element('div',undefined,'destination-location'),fullPath=element('small','','destination-full-path');fullPath.id='transfer-full-path';location.append(path,fullPath);panel.append(heading,dropHint,selectedFiles,location,count,contents,collision,progress,message,move);panes.append(panel)
+ const move=element('button','이동 검토','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
+ const location=element('div',undefined,'destination-location'),fullPath=element('small','','destination-full-path');fullPath.id='transfer-full-path';location.append(path,fullPath);panel.append(heading,location,dropHint,selectedBlock,count,contents,collision,progress,message,move);panes.append(panel)
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button','추천 위치'),history=element('button','이동 내역 · 되돌리기')
  recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>open(false);history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
  return {openReview:()=>open(false),openHistory:()=>open(true),
   render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[],showFileNames=false,recommendation=null}){preview(listing,valid?names:[])
-   const displayedNames=showFileNames?names:[]
-   panel.classList.toggle('has-drop-files',displayedNames.length>0)
-   const fileKey=JSON.stringify(displayedNames)
+   const displayedNames=showFileNames?names:names.slice(0,2)
+   panel.classList.toggle('has-drop-files',showFileNames&&displayedNames.length>0)
+   panel.classList.toggle('has-selection',selected>0)
    dropHint.hidden=selected>0
+   selectedBlock.hidden=!displayedNames.length
+   title.textContent=selected?`${operation}할 폴더`:'이동할 폴더'
+   selectedLabel.textContent=`${operation}할 파일 ${selected}개`
+   const fileKey=JSON.stringify(displayedNames)
    if(fileKey!==shownFiles){
     shownFiles=fileKey
-    selectedFiles.replaceChildren();selectedFiles.hidden=!displayedNames.length;dropHint.hidden=selected>0
+    selectedFiles.replaceChildren()
     for(const name of displayedNames){const item=element('li',name);item.title=name;selectedFiles.append(item)}
-    if(names.length)pulse(selectedFiles,[{opacity:.65,backgroundColor:'var(--mint)'},{opacity:1,backgroundColor:'var(--paper)'}],200)
    }
-   if(target!==shownDestination){
-    shownDestination=target
-    if(target&&recommendation&&valid)pulse(location,[{backgroundColor:'var(--mint)'},{backgroundColor:'transparent'}],260)
+
+   const destinationKey=JSON.stringify([target,label])
+   if(destinationKey!==shownDestination){
+    const wasRendered=!!shownDestination
+    shownDestination=destinationKey
+    const crumbs=label.split(' › ')
+    const readablePath=displayWorkspacePath(target)
+    path.replaceChildren()
+    if(label){
+     if(crumbs.length>1)path.append(element('small',crumbs.slice(0,-1).join(' › '),'destination-parent'))
+     path.append(element('strong',crumbs.at(-1),'destination-name'))
+    }else path.textContent=readablePath||'이동할 폴더를 선택하세요.'
+    path.title=readablePath
+    fullPath.textContent=readablePath;fullPath.title=readablePath;fullPath.hidden=!target
+    if(wasRendered&&target&&recommendation&&valid)pulse(location,[{backgroundColor:'var(--mint)'},{backgroundColor:'transparent'}],180)
    }
-   const crumbs=label.split(' › ');path.replaceChildren();if(label){if(crumbs.length>1)path.append(element('small',crumbs.slice(0,-1).join(' › '),'destination-parent'));path.append(element('strong',crumbs.at(-1),'destination-name'))}else path.textContent=target||'지도에서 폴더를 선택하세요.';path.title=target;fullPath.textContent=target;fullPath.title=target;fullPath.hidden=!target;panel.classList.toggle('has-selection',selected>0);count.replaceChildren();if(selected){const strong=element('strong',`선택 ${selected}개 → ${label.split(' › ').at(-1)||'목적지 선택'}`),hint=element('small',`${collision.hidden?(listing?.done?'같은 이름 없음':'나머지 항목은 이동 전 확인'):'같은 이름 확인 필요'} · 확인 후 ${operation}`);count.append(strong,hint)}else count.textContent='파일 선택 → 위치 추천 · 더블클릭 또는 Enter로 열기';if(recommendation){const evidence=element('div',undefined,'recommendation-evidence');evidence.id='recommendation-evidence';evidence.setAttribute('role','status');evidence.append(element('b',recommendation.label),element('span',recommendation.reason));if(recommendation.candidates?.length){const candidates=element('div',undefined,'recommendation-candidates');candidates.setAttribute('aria-label','관련 계약 폴더 후보');for(const candidate of recommendation.candidates){const b=element('button',candidate.name+' 보기');b.type='button';b.title=candidate.path;b.disabled=isBusy();b.onclick=candidate.choose;candidates.append(b)}evidence.append(candidates)}count.append(evidence)}move.textContent=selected?`선택한 ${selected}개 ${operation} →`:'선택한 파일 이동';move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid;recommend.textContent=`검토 대기 ${queued}건`},
+
+   count.replaceChildren();count.hidden=!selected&&!recommendation
+   if(recommendation){
+    const evidence=element('div',undefined,'recommendation-evidence');evidence.id='recommendation-evidence';evidence.setAttribute('role','status')
+    evidence.append(element('b',recommendation.label),element('span',recommendation.reason))
+    if(recommendation.candidates?.length){
+     const candidates=element('div',undefined,'recommendation-candidates');candidates.setAttribute('aria-label','관련 계약 폴더 후보')
+     for(const candidate of recommendation.candidates){
+      const b=element('button',candidate.name+' 보기');b.type='button';b.title=displayWorkspacePath(candidate.path);b.disabled=isBusy();b.onclick=candidate.choose;candidates.append(b)
+     }
+     evidence.append(candidates)
+    }
+    count.append(evidence)
+   }
+   if(selected&&valid&&collision.hidden&&!listing?.done){
+    count.append(element('small','나머지 항목의 이름 충돌은 실행 전에 확인해요.'))
+   }
+   move.textContent=selected?`${selected}개 ${operation} 검토`:'이동 검토'
+   move.dataset.unavailable=String(!selected||!valid);move.disabled=isBusy()||!selected||!valid
+   recommend.textContent=`검토 대기 ${queued}건`
+  },
   progress(n,total,name){progress.hidden=false;progress.max=total;progress.value=n-1;message.textContent=`${n}/${total} · ${name}`},
   complete(ok,failed){progress.hidden=true;message.textContent=`완료 ${ok}건`+(failed?` · 확인 필요 ${failed}건`:'');if(failed)open(false)},
   stop(){progress.hidden=true},reset(){previewKey='';tools.close();message.textContent='';progress.hidden=true}

@@ -648,6 +648,27 @@ mod tests {
         (dir, ws, file, target)
     }
     #[test]
+    fn creates_one_folder_inside_the_workspace_without_overwriting() {
+        let (dir, mut ws, _, root) = setup();
+        let folder = ws.create_folder(&root.id, "완료 자료").unwrap().unwrap();
+        assert!(Path::new(&folder.path).is_dir());
+        assert_eq!(folder.name, "완료 자료");
+        assert!(ws.list(&root.id, true).unwrap().entries.iter().any(|entry| entry.id == folder.id));
+        assert!(ws.create_folder(&root.id, "완료 자료").is_err());
+        fs::write(Path::new(&root.path).join("기존.txt"), b"keep").unwrap();
+        assert!(ws.create_folder(&root.id, "기존.txt").is_err());
+        assert_eq!(fs::read(Path::new(&root.path).join("기존.txt")).unwrap(), b"keep");
+        for name in ["../밖", r"..\밖", "NUL.txt", "COM¹", "끝.", "끝 ", "  "] {
+            assert!(ws.create_folder(&root.id, name).is_err(), "{name}");
+        }
+        let external = ws.connect_source(dir.path()).unwrap();
+        assert!(ws.create_folder(&external.id, "범위 밖").is_err());
+        assert!(!dir.path().join("범위 밖").exists());
+        ws.set_installing(true);
+        assert!(ws.create_folder(&root.id, "업데이트 중").is_err());
+    }
+
+    #[test]
     fn attached_source_keeps_destination_and_recovery_scope() {
         let (dir, mut ws, _file, target) = setup();
         let source = ws.connect_source(dir.path()).unwrap();

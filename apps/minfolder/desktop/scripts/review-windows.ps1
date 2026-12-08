@@ -122,6 +122,15 @@ try{
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
  for($page=0;$page -lt 3 -and (Named $window '다음 100개 불러오기');$page++){Invoke-Name '다음 100개 불러오기'};Capture '02-all-100-files'
+ # Verify a real NTFS folder is created through the installed app.
+ Invoke-Name '새 폴더'
+ $nameField=Wait-Named $window '폴더 이름'
+ $nameField.SetFocus()
+ [System.Windows.Forms.SendKeys]::SendWait('new-folder-check')
+ Invoke-Name '폴더 만들기'
+ $createdFolder=Join-Path $root 'new-folder-check'
+ for($i=0;$i -lt 30 -and -not (Test-Path -LiteralPath $createdFolder -PathType Container);$i++){Start-Sleep -Milliseconds 100}
+ if(-not (Test-Path -LiteralPath $createdFolder -PathType Container)){throw 'The installed app did not create the folder'}
  # One checkbox must reveal its filename recommendation without moving or queuing.
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';if(-not $document){throw 'Source document missing'}
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
@@ -193,5 +202,5 @@ try{
  if(@((Names)|Where-Object {$_ -like '*폴더 이름순*'}).Count -eq 0){throw 'Folder tile count summary missing'}
  Capture '10-folder-tiles'
  if((Get-ChildItem $root -File).Count -ne 100){throw 'View switching modified source files'}
- @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;expandedReviewWindow="1366x768";relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
+ @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;expandedReviewWindow="1366x768";relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;createdFolder=(Test-Path -LiteralPath $createdFolder -PathType Container);connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

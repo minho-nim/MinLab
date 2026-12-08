@@ -164,6 +164,55 @@ impl Workspace {
         }
         Ok(())
     }
+    pub fn create_folder(&mut self, parent_id: &str, name: &str) -> Result<Option<Entry>, String> {
+        if self.installing {
+            return Err("업데이트 설치 중에는 새 폴더를 만들 수 없어요.".into());
+        }
+        if name.trim().is_empty()
+            || name.ends_with([' ', '.'])
+            || name.encode_utf16().count() > 255
+            || name.chars().any(|c| c <= '\u{1F}' || r#"<>:"/\|?*"#.contains(c))
+        {
+            return Err("Windows에서 사용할 수 있는 폴더 이름을 입력해 주세요.".into());
+        }
+        let device = name
+            .split('.')
+            .next()
+            .unwrap_or("")
+            .trim_end()
+            .to_ascii_uppercase();
+        let numbered_device = device
+            .strip_prefix("COM")
+            .or_else(|| device.strip_prefix("LPT"))
+            .is_some_and(|number| matches!(number, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"));
+        if numbered_device
+            || matches!(device.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+        {
+            return Err("Windows에서 예약한 이름이에요. 다른 이름을 입력해 주세요.".into());
+        }
+
+        let parent = self.checked(parent_id, "directory", false)?;
+        let root = Path::new(&self.recovery.root);
+        if root.as_os_str().is_empty() || !parent.starts_with(root) {
+            return Err("연결한 기준 폴더 안의 위치를 선택해 주세요.".into());
+        }
+        // Hold each directory open on Windows so its path cannot be renamed during creation.
+        let mut guards = Vec::new();
+        for ancestor in parent.ancestors().take_while(|ancestor| ancestor.starts_with(root)) {
+            ordinary(ancestor)?;
+            guards.push(directory_guard(ancestor).map_err(error)?);
+        }
+        self.checked(parent_id, "directory", false)?;
+        let child = parent.join(name);
+        fs::create_dir(&child).map_err(|e| match e.kind() {
+            io::ErrorKind::AlreadyExists => "같은 이름의 파일이나 폴더가 있어요.".into(),
+            io::ErrorKind::PermissionDenied => "이 위치에 폴더를 만들 권한이 없어요.".into(),
+            _ => format!("새 폴더를 만들지 못했어요. {e}"),
+        })?;
+        // The folder exists even if its metadata is temporarily unavailable on a share.
+        Ok(self.track(&child).ok())
+    }
+
     pub fn move_file(&mut self, source_id: &str, target_id: &str) -> Result<Moved, String> {
         self.move_item(source_id, target_id, false)
     }

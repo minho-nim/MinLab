@@ -151,6 +151,13 @@ function renderFolderState(node){
   if(queuePaint){queuePaint=false;renderQueue()}else renderTransfer()
   applyBusy();restoreFocus(document,focus)
 }
+function cacheFolderEntries(node,entries){
+  for(const entry of entries.filter(e=>!hidden(e))){
+    if(!node.entries.some(e=>e.id===entry.id))node.entries.push(entry)
+    if(entry.kind==='directory'&&!state.nodes.has(entry.id))state.nodes.set(entry.id,makeNode(entry,[...node.relative,entry.name]))
+  }
+  node.entries.sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name,'ko',{numeric:true}):a.kind==='directory'?-1:1)
+}
 async function load(node,reset=false){
   if(node.loading)return node.loading
   if(node.done&&!reset)return
@@ -162,11 +169,7 @@ async function load(node,reset=false){
       const page=await invoke('list_directory',{id:node.id,reset:reset||!node.loaded})
       if(epoch!==state.epoch)return
       if(reset){node.priorDirectories=[...new Map([...(node.priorDirectories??[]),...node.entries.filter(e=>e.kind==='directory')].map(e=>[e.id,e])).values()];node.entries=[]}
-      for(const entry of page.entries.filter(e=>!hidden(e))){
-        if(!node.entries.some(e=>e.id===entry.id))node.entries.push(entry)
-        if(entry.kind==='directory'&&!state.nodes.has(entry.id))state.nodes.set(entry.id,makeNode(entry,[...node.relative,entry.name]))
-      }
-      node.entries.sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name,'ko',{numeric:true}):a.kind==='directory'?-1:1)
+      cacheFolderEntries(node,page.entries)
       if(page.done&&node.priorDirectories){
         const keep=new Set(node.entries.map(e=>e.id))
         for(const old of node.priorDirectories.filter(e=>!keep.has(e.id))){
@@ -305,6 +308,9 @@ function renderBrowseContext(){
  $('browse-path').title=folder?.path??''
  $('use-folder').dataset.unavailable=String(!folder)
  $('use-folder').title='원본 변경 시 파일 선택 해제 · '+(folder?.path??'')
+ const create=$('new-folder'),unavailable=!folder||!isTauri()
+ create.dataset.unavailable=String(unavailable)
+ create.disabled=unavailable||state.busy||state.closing||state.installing
  renderPins()
 }
 function renderTree(immediate=false){
@@ -636,6 +642,51 @@ window.addEventListener('blur',()=>{state.drag=null;dragAssist.stop();$('drag-la
 document.addEventListener('pointercancel',()=>{state.drag=null;dragAssist.stop();clearHot()})
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.drag){state.suppressClickUntil=Date.now()+300;state.drag=null;dragAssist.stop();clearHot()}})
 async function openEntry(id,directory){if(state.busy||state.closing||state.installing||!id)return;try{await invoke('open_entry',{id,directory});status(directory?'Windows 탐색기로 폴더를 열었어요.':'기본 프로그램에 파일 열기를 요청했어요.')}catch(e){status(String(e))}}
+const newFolderDialog=$('new-folder-dialog'),newFolderName=$('new-folder-name')
+const newFolderError=$('new-folder-error'),newFolderForm=$('new-folder-form')
+let newFolderParent=null
+$('new-folder').onclick=()=>{
+ if(state.busy||state.closing||state.installing||state.connecting||!isTauri())return
+ const parent=browsedFolder()
+ if(!parent)return
+ newFolderParent=parent
+ $('new-folder-path').textContent=displayWorkspacePath(parent.path)
+ newFolderError.textContent=''
+ newFolderName.value=''
+ newFolderDialog.showModal()
+}
+$('new-folder-cancel').onclick=()=>newFolderDialog.close()
+newFolderDialog.addEventListener('cancel',event=>{if(state.busy)event.preventDefault()})
+newFolderDialog.addEventListener('close',()=>{newFolderParent=null})
+newFolderName.oninput=()=>{newFolderError.textContent=''}
+newFolderForm.onsubmit=async event=>{
+ event.preventDefault()
+ const parent=newFolderParent,name=newFolderName.value
+ if(!parent||state.busy||state.closing||state.installing)return
+ if(hidden({name})){newFolderError.textContent='기본 목록에서 숨기는 이름이에요. 다른 이름을 입력해 주세요.';return}
+ treeExpansion.cancel()
+ state.busy=true
+ newFolderError.textContent='폴더 만드는 중…'
+ applyBusy()
+ let created=false
+ try{
+  const entry=await invoke('create_folder',{parentId:parent.id,name})
+  created=true
+  parent.opened=true
+  if(parent.loading)await parent.loading
+  if(entry)cacheFolderEntries(parent,[entry])
+  else await load(parent,true)
+  status(name+' 폴더를 만들었어요.')
+ }catch(e){
+  if(created)status(name+' 폴더를 만들었어요. 목록 갱신이 필요해요.')
+  else newFolderError.textContent=String(e)
+ }finally{
+  state.busy=false
+  render()
+  if(created)newFolderDialog.close()
+  else newFolderName.focus()
+ }
+}
 $('open-folder').onclick=()=>openEntry(sourceNode()?.id,true)
 $('use-folder').onclick=useSelectedFolder
 $('connect').onclick=chooseRoot;$('add-files').onclick=chooseFiles;$('approve').onclick=approve

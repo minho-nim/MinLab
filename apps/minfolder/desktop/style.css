@@ -294,3 +294,21 @@ footer { padding-block: 20px; color: var(--muted); font-size: 11px; }
   color: var(--green);
   box-shadow: inset 0 0 0 1px var(--folder-connector);
 }
+
+#new-folder-dialog {
+  width: min(410px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+#new-folder-dialog::backdrop { background: rgb(26 37 50 / 38%); }
+#new-folder-dialog h2 { margin: 0; font-size: 16px; }
+#new-folder-location { margin: 8px 0 12px; overflow-wrap: anywhere; }
+#new-folder-path { display: block; color: var(--ink); }
+#new-folder-form { display: grid; gap: 6px; }
+#new-folder-form input { min-width: 0; }
+#new-folder-error { min-height: 1.4em; margin: 0; color: var(--muted); font-size: 12px; }
+.new-folder-actions { display: flex; justify-content: flex-end; gap: 6px; }

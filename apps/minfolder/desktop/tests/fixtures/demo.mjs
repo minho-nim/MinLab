@@ -92,6 +92,14 @@ export function installDemo(options={}) {
       const parent=[...entries.values()].find(e=>e.path===r.sourcePath.slice(0,r.sourcePath.lastIndexOf('\\')));children.get(parent.id).push(file);file.path=r.sourcePath;r.canUndo=false;r.status='되돌리기 완료'
       return {sourcePath:r.destinationPath,destinationPath:r.sourcePath,name:r.name,status:r.status,undoId:r.id}
     }
+    if(cmd==='create_folder'){
+      if(demo.createFolderError)throw demo.createFolderError
+      const parent=entries.get(args.parentId),siblings=children.get(parent.id)
+      if(siblings.some(entry=>entry.name.toLowerCase()===args.name.toLowerCase()))throw '같은 이름의 파일이나 폴더가 있어요.'
+      const entry=make({name:args.name,children:[]},parent.path,[...parent.relative,args.name])
+      siblings.push(entry)
+      return structuredClone(entry)
+    }
     if(cmd==='open_entry')return
     if(cmd==='import_files')return structuredClone([...entries.values()].filter(e=>args.paths.includes(e.path)))
     throw Error('Unsupported demo operation '+cmd)

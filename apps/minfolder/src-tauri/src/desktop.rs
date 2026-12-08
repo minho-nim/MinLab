@@ -59,6 +59,15 @@ async fn list_source_directory(state: tauri::State<'_, Shared>, id: String, rese
     read_directory(&state, id, reset, true).await
 }
 #[tauri::command]
+async fn create_folder(
+    state: tauri::State<'_, Shared>,
+    parent_id: String,
+    name: String,
+) -> Result<Option<Entry>, String> {
+    crate::startup::guard_writes()?;
+    work(&state, move |ws| ws.create_folder(&parent_id, &name)).await
+}
+#[tauri::command]
 async fn move_file(
     state: tauri::State<'_, Shared>,
     source_id: String,
@@ -149,6 +158,7 @@ pub fn run() {
             list_source_directory,
             import_files,
             list_directory,
+            create_folder,
             move_file,
             move_folder,
             move_history,

@@ -3,20 +3,31 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
 async function make(mode,options={}){const page=await browser.newPage({viewport:{width:1400,height:900}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',sourceDates:true,...options});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(({id,count})=>document.querySelector(id).textContent.startsWith(String(count)),{id:mode==='native'?'#file-count':'#in-count',count:options.readyCount??3});return page}
 const rows=(page,mode)=>page.locator(mode==='native'?'#files .file-row':'#inbox .entry').filter({has:page.locator('input[type=checkbox]')})
-async function target(page){await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click();for(const name of ['계약별공사자료','강남케이블공사','작업자료','작업절차서'])await page.locator('#destination-contents').getByRole('button',{name,exact:true}).click()}
+async function target(page,mode){
+ if(mode==='native'){
+  for(const name of ['강남케이블공사','작업자료']){
+   const open=page.getByRole('button',{name:name+' 펼치기',exact:true})
+   if(await open.count())await open.click()
+  }
+  await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
+ }else{
+  await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click()
+  for(const name of ['계약별공사자료','강남케이블공사','작업자료','작업절차서'])await page.locator('#destination-contents').getByRole('button',{name,exact:true}).click()
+ }
+}
 for(const mode of ['native','web'])test(`${mode}: 종류 필터·보이는 전체 선택·숨긴 선택 안내와 이동 승인`,async()=>{
  const page=await make(mode),list=rows(page,mode)
  try{
   await list.filter({hasText:'강남케이블공사'}).locator('input').check();await page.locator('#source-type').selectOption('pdf')
   assert.equal(await list.count(),1);assert.match(await list.textContent(),/평택/);assert.match(await page.locator('#selection-count').textContent(),/목록 밖 1개 포함/)
   await page.locator('#select-all').check();assert.match(await page.locator('#selection-count').textContent(),/2개 선택/);await page.locator('#select-all').uncheck();assert.match(await page.locator('#selection-count').textContent(),/1개 선택/)
-  await target(page)
+  await target(page,mode);await useBrowsedDestination(page,mode)
   await page.locator('#move-selected').click()
   await page.locator('#move-confirmation[open]').waitFor()
   const confirmation=await page.locator('#move-confirmation').textContent()

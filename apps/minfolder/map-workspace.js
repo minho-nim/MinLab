@@ -20,7 +20,7 @@ export function displayWorkspacePath(path=''){
  return path.replace(/^\\\\\?\\UNC\\/i,'\\\\').replace(/^\\\\\?\\(?=[A-Z]:\\)/i,'')
 }
 
-export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
+export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPickTarget,onHistory}){
  const $=id=>document.getElementById(id),main=document.querySelector('main'),panes=document.querySelector('.work-panels,.right'),review=document.querySelector('.review-panel,.results')
  main.classList.add('map-workspace');document.body.classList.add('map-first')
  const shortcuts=document.querySelector('.pinbar');shortcuts.classList.add('workspace-shortcuts');shortcuts.setAttribute('aria-label','고정 폴더 바로가기');shortcuts.setAttribute('role','navigation')
@@ -34,7 +34,12 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  function open(history=false){opener=document.activeElement;if(!tools.open)native?tools.show():tools.showModal();history?onHistory():$('tab-queue').click();close.focus()}
  const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'
  const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('div','','transfer-count');count.id='transfer-count'
- const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent='이 폴더를 원본으로';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
+ const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent=onUseTarget?'탐색 폴더를 원본으로':'이 폴더를 원본으로';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
+ const locationState=element('span',undefined,'destination-state');locationState.hidden=true
+ const destinationActions=element('div',undefined,'destination-actions'),useTarget=element('button','이 위치로'),pickTarget=element('button','다른 폴더'),useBrowse=element('button','탐색 폴더로')
+ useTarget.id='use-move-destination';pickTarget.id='pick-move-destination';useBrowse.id='use-browsed-destination'
+ useTarget.type=pickTarget.type=useBrowse.type='button';destinationActions.append(useTarget,useBrowse,pickTarget);destinationActions.hidden=true
+ pickTarget.onclick=()=>onPickTarget?.(pickTarget)
  const dropHint=element('p','파일을 여기에 놓으면 이동할 폴더를 추천해요.','transfer-drop-hint')
  const selectedFiles=element('ul',undefined,'transfer-file-names');selectedFiles.setAttribute('aria-label','이동 대상 파일')
  const selectedBlock=element('div',undefined,'transfer-selection'),selectedLabel=element('strong',undefined,'transfer-selection-label')
@@ -61,17 +66,28 @@ export function createMapWorkspace({native=false,isBusy,onMove,onHistory}){
  }
  const progress=element('progress');progress.id='transfer-progress';progress.hidden=true;const message=element('p','','transfer-message');message.id='transfer-message';message.setAttribute('role','status')
  const move=element('button','이동 검토','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
- const location=element('div',undefined,'destination-location'),fullPath=element('small','','destination-full-path');fullPath.id='transfer-full-path';location.append(path,fullPath);panel.append(heading,location,dropHint,selectedBlock,count,contents,collision,progress,message,move);panes.append(panel)
+ const location=element('div',undefined,'destination-location'),fullPath=element('small','','destination-full-path');fullPath.id='transfer-full-path';location.append(locationState,path,fullPath);panel.append(heading,location,dropHint,selectedBlock,count,destinationActions,contents,collision,progress,message,move);panes.append(panel)
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button','추천 위치'),history=element('button','이동 내역 · 되돌리기')
  recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>open(false);history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
  return {openReview:()=>open(false),openHistory:()=>open(true),
-  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[],showFileNames=false,recommendation=null}){preview(listing,valid?names:[])
+  render({count:selected=0,path:target='',label='',valid=false,operation='이동',queued=0,preview:listing,names=[],showFileNames=false,recommendation=null,destinationState=null,destinationChoice=null,browseChoice=null}){preview(listing,(valid||destinationChoice)?names:[])
+   panel.dataset.destinationState=destinationState??''
+   locationState.hidden=!destinationState||!target||!selected
+   locationState.textContent=destinationState==='confirmed'?'목적지 지정됨':destinationState==='suggested'?'추천 위치':'탐색 중인 폴더'
+   destinationActions.hidden=!onUseTarget||!selected
+   useTarget.hidden=!destinationChoice||destinationState==='confirmed'
+   useTarget.textContent=destinationState==='suggested'?'이 위치로':'탐색 폴더를 목적지로'
+   useTarget.onclick=()=>onUseTarget?.(destinationChoice)
+   useBrowse.hidden=!browseChoice
+   useBrowse.onclick=()=>onUseTarget?.(browseChoice)
+   useTarget.disabled=pickTarget.disabled=useBrowse.disabled=isBusy()
+
    const displayedNames=showFileNames?names:names.slice(0,2)
    panel.classList.toggle('has-drop-files',showFileNames&&displayedNames.length>0)
    panel.classList.toggle('has-selection',selected>0)
    dropHint.hidden=selected>0
    selectedBlock.hidden=!displayedNames.length
-   title.textContent=selected?`${operation}할 폴더`:'이동할 폴더'
+   title.textContent=selected||!onUseTarget?`${operation}할 폴더`:'탐색 폴더'
    selectedLabel.textContent=`${operation}할 파일 ${selected}개`
    const fileKey=JSON.stringify(displayedNames)
    if(fileKey!==shownFiles){

@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
 import {mkdir} from 'node:fs/promises'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
@@ -20,7 +20,7 @@ for(const mode of ['native','web'])test(`${mode}: independent source, map search
   await page.locator('#search').fill('총괄장');assert.equal(await page.evaluate(()=>window.demo?demo.calls.filter(c=>c.cmd==='list_directory').length:demoFiles.reads),reads);await page.locator('#map-search-results').getByRole('option').click()
   assert.equal(await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).isChecked(),true)
   assert.match(await page.locator('#transfer-path').textContent(),/총괄장/)
-  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
   assert.ok((await page.locator(count).textContent()).startsWith('2'))
   await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)
   assert.match(await page.locator('#transfer-message').textContent(),/완료 1건/)
@@ -37,7 +37,13 @@ for(const mode of ['native','web'])test(`${mode}: queued file retains its origin
  try{
   await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   await page.locator('#source-connect').click();await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click();await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).check()
-  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  if(mode==='native'){
+   assert.match(await page.locator('#open-review').textContent(),/0건/)
+   await page.locator('#files .file-row').filter({hasText:'외부문서.pdf'}).getByRole('button',{name:'분류'}).click()
+   await page.locator('#queue select').selectOption({label:'업무자료'})
+   await page.locator('.tools-close').click()
+  }
   await page.locator('#use-folder').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   await page.locator('#open-review').click()
   await page.locator('#approve').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('4'),count);await page.locator('.tools-close').click()

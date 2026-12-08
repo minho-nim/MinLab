@@ -103,3 +103,9 @@ export async function requestNativeClose(page,name='demo'){
  await page.waitForFunction(name=>!!window[name]?.events?.['tauri://close-requested'],name)
  await page.evaluate(name=>{const b=window[name];if(b.emit)return b.emit('tauri://close-requested',null);return b.callbacks[b.events['tauri://close-requested']]({event:'tauri://close-requested',payload:null})},name)
 }
+
+export async function useBrowsedDestination(page, mode) {
+  if (mode !== 'native') return
+  const browsing = page.locator('#use-browsed-destination')
+  await (await browsing.isVisible() ? browsing : page.locator('#use-move-destination')).click()
+}

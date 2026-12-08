@@ -75,7 +75,7 @@ test('열 탐색에서 권한 오류와 다시 읽기 표시',async()=>{
     assert.equal(await page.locator('#destination-contents').getByRole('button',{name:'다시 읽기',exact:true}).count(),1)
   }finally{await page.close()}
 })
-test('열의 폴더로 드래그해도 승인 전 이동하지 않고 보기 전환 시 대기를 보존',async()=>{
+test('열에 드래그한 파일은 승인 취소 후 대기에 남지 않고 목적지 선택을 유지',async()=>{
   const page=await browser.newPage({viewport:{width:1366,height:768}})
   try{
     await page.addInitScript(installDemo,{mode:'native'});await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
@@ -86,10 +86,11 @@ test('열의 폴더로 드래그해도 승인 전 이동하지 않고 보기 전
     await page.locator('#move-confirmation[open]').waitFor()
     await page.keyboard.press('Escape')
     await page.locator('#move-confirmation').waitFor({state:'hidden'})
-    assert.equal(await page.locator('#queue select').count(),1)
-    const id=await page.locator('#queue select').inputValue();assert.ok(id)
+    assert.equal(await page.locator('#queue select').count(),0)
+    const destination=await page.locator('#transfer-path').textContent();assert.match(destination,/계약별공사자료/)
     await page.locator('#view-map').click();await page.locator('#view-columns').click()
-    assert.equal(await page.locator('#queue select').inputValue(),id)
+    assert.equal(await page.locator('#transfer-path').textContent(),destination)
+    assert.equal(await page.locator('#queue select').count(),0)
     assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   }finally{await page.close()}
 })

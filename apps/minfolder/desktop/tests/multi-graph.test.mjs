@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
 import {mkdir} from 'node:fs/promises'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
@@ -73,7 +73,7 @@ for(const mode of ['native','web'])test(`${mode}: maximizing another pane preser
 for(const mode of ['native','web'])test(`${mode}: upper file click focuses one file and explicitly requests its recommendation again`,async()=>{
  const page=await make(mode);try{
  await page.locator('#select-all').check();await page.locator('#view-graph').click();await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().locator('.relation-dot').click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.locator('#files [data-file-id]:checked,#inbox [data-file-id]:checked').count(),1)
- await page.locator('#view-map').click();await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/)
+ await page.locator('#view-map').click();await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();await useBrowsedDestination(page,mode);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/)
  await page.locator('#view-graph').click();await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().locator('.relation-dot').click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.match(await page.locator('#recommendation-evidence').textContent(),/파일명 규칙 추천/);if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file'||c.cmd==='open_entry').length),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

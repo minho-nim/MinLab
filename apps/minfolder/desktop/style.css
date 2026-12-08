@@ -288,3 +288,11 @@ footer { padding-block: 20px; color: var(--muted); font-size: 11px; }
 @media (max-width: 899px) {
   .outlook-pane #outlook-list { max-height: 280px; }
 }
+
+#outlook-links-open { overflow: hidden; max-inline-size: min(200px, 18vw); text-overflow: ellipsis; white-space: nowrap; }
+
+.native-frame .map-workspace .map-folder.selected:not(.is-destination):not(.is-source) {
+  background: var(--mint);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--folder-connector);
+}

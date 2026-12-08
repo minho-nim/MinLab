@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 import {mkdir} from 'node:fs/promises'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
@@ -28,13 +28,13 @@ for(const mode of ['native','web'])test(`${mode}: initial expansion remains boun
 for(const mode of ['native','web'])test(`${mode}: one selected filename reveals its recommended route without queuing or moving; search and folder contents open files`,async()=>{
  const page=await make(mode,{destinationFiles:true}),file='강남케이블공사_작업절차서_1123.docx'
  try{
-  await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).waitFor()
+  await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));await page.locator(mode==='native'?'.map-folder.is-suggested':'.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).waitFor()
   assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.equal(await page.locator('#workspace-tools').isVisible(),false);assert.equal(await page.locator('#queue .balance-row').count(),0)
   await page.locator('#destination-contents').getByRole('button',{name:'2026년_업무지침_검토완료.pdf 열기',exact:true}).click()
   await page.locator('#search').fill('강남케이블공사_작업절차서_1123');await page.locator('#map-search-results').getByRole('button',{name:file+' 열기',exact:true}).first().click()
   if(mode==='native'){assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),2);assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)}else{assert.equal(await page.evaluate(()=>openedDocuments.length),2);assert.ok(await page.evaluate(()=>openedDocuments.every(x=>x.url.startsWith('blob:'))))}
   assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true)
-  await page.locator('#search').fill('');await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();await page.getByRole('checkbox',{name:file+' 선택',exact:true}).uncheck();await page.getByRole('checkbox',{name:'평택설비공사_견적서_1123.pdf 선택',exact:true}).check();await page.waitForTimeout(100);assert.equal(await page.locator('#transfer-path').textContent(),'총괄장','a manually chosen destination wins over automatic recommendations')
+  await page.locator('#search').fill('');await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click();await page.getByRole('checkbox',{name:file+' 선택',exact:true}).uncheck();await page.getByRole('checkbox',{name:'평택설비공사_견적서_1123.pdf 선택',exact:true}).check();if(mode==='native')await useBrowsedDestination(page,mode);await page.waitForTimeout(100);assert.equal(await page.locator('#transfer-path').textContent(),'총괄장','a manually chosen destination wins over automatic recommendations')
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

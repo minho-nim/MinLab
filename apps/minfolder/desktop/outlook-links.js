@@ -131,7 +131,9 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     for (const mail of data.messages) all.set(mail.entryId, mail)
     const related = [...all.values()].filter(mail => isLinked(mail, folder))
     const label = related.length ? `관련 메일 ${related.length}` : '관련 메일'
-    launch.textContent = $('outlook-tab-active').textContent = label
+    $('outlook-tab-active').textContent = label
+    launch.textContent = context?.name ? context.name + ' · ' + label : label
+    launch.title = context?.path ?? ''
     let mails
     if (mode === 'review') mails = data.messages.filter(mail => !data.folders.some(item => isLinked(mail, item)))
     else if (mode === 'all') mails = data.messages

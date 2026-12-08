@@ -268,3 +268,27 @@
   .transfer-panel.has-selection .destination-contents { min-height: 0; }
   .transfer-panel:not(.has-drop-files) .transfer-file-names li:nth-child(n+2) { display: none; }
 }
+
+.destination-state { display: inline-block; color: var(--muted); font-size: 11px; font-weight: 600; }
+.transfer-panel[data-destination-state="suggested"] .destination-state,
+.transfer-panel[data-destination-state="confirmed"] .destination-state { color: var(--green); }
+.transfer-panel[data-destination-state="confirmed"] .destination-location { background: var(--mint); }
+.transfer-panel[data-destination-state]:not([data-destination-state=""]) .destination-location { flex: none; overflow: hidden; }
+.transfer-panel[data-destination-state]:not([data-destination-state=""]) .destination-parent,
+.transfer-panel[data-destination-state]:not([data-destination-state=""]) .destination-full-path { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.destination-actions { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
+.destination-actions button { min-height: 27px; font-size: 11px; padding: 3px 9px; }
+#use-move-destination { border-color: var(--folder-connector); background: var(--mint); color: var(--green); }
+.map-folder.is-suggested { border-style: dashed; border-color: var(--green); }
+@media (min-width: 900px) and (max-height: 800px) {
+  .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .destination-contents { min-height: 0; }
+  .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .destination-parent { display: none; }
+  .transfer-panel[data-destination-state]:not([data-destination-state=""]) .destination-full-path { padding: 0; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .map-workspace .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) { gap: 4px; padding: 7px; }
+  .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .transfer-path { padding: 2px 0; }
+}
+@media (min-width: 900px) and (max-height: 720px) {
+  .transfer-panel.has-selection[data-destination-state]:not([data-destination-state=""]) .destination-full-path { display: none; }
+}

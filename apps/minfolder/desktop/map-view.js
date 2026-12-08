@@ -42,14 +42,14 @@ export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileD
     let remaining=450
     function branch(node){
       const wrap=el('div',undefined,'map-node');remaining--
-      const source=!state.externalSource&&node.id===state.source,target=node.id===state.selected&&(!source),chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
+      const source=!state.externalSource&&node.id===state.source,target=node.id===state.destination,suggested=!state.destination&&node.id===state.quickSuggestion?.target,chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
       if(route)wrap.classList.add('on-route')
-      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':''));card.dataset.folder=node.id
-      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id;name.onpointerdown=e=>onFolderDrag?.(e,node)
+      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':'')+(suggested?' is-suggested':''));card.dataset.folder=node.id
+      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id;name.onpointerdown=e=>onFolderDrag?.(e,node);if(node.id===state.selected)name.setAttribute('aria-current','location')
       const toggle=button(node.opened?'−':'+',async()=>{onToggle(node);node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))
-      card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);folderReadBadge(card,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>{if(!state.busy&&!state.closing&&!state.installing)void load(node,true)},busy:state.busy||state.closing||state.installing});wrap.append(card)
+      card.append(name);if(source||target||suggested)card.append(el('small',source?'원본':target?'목적지':'추천','map-role'));card.append(toggle);folderReadBadge(card,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>{if(!state.busy&&!state.closing&&!state.installing)void load(node,true)},busy:state.busy||state.closing||state.installing});wrap.append(card)
       if(node.opened||q){
         const children=el('div',undefined,'map-children')
         const folders=[...new Map([...(node.priorDirectories??[]),...node.entries.filter(e=>e.kind==='directory')].map(e=>[e.id,e])).values()]

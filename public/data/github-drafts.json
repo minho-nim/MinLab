@@ -1,8 +1,682 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-06T21:30:50+09:00",
+  "generatedAt": "2026-12-08T12:57:21+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-154",
+        "date": "2026-12-07",
+        "title": "계정 로그인과 기존 동기화 연결",
+        "version": "1.34.0",
+        "content": "작업 목적\n아이디·비밀번호와 웹 얼굴·지문 로그인을 추가하고 마지막 로그인 방법을 기억함.\n\n주요 변경\n- 아이디·비밀번호와 웹 얼굴·지문 로그인을 추가하고 마지막 로그인 방법을 기억함.\n- 계정 로그인 뒤 기기 토큰으로 기존 코드 공간의 일정·메모 동기화를 이어가게 함.\n- Windows 앱에는 아이디 로그인을 추가하고 얼굴·지문 등록은 웹에서 제공함.",
+        "reason": "미니어리에서도 미니로그처럼 여러 로그인 방법을 쓰려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 화면 286개 통과·1개 실패 후 단독 8회 통과, 동기화 27개·데스크톱 21개 통과 및 당시 운영 1.34.0 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "비밀번호를 바꾸어도 이미 받은 기기 토큰은 로그아웃·장기 미사용 전까지 유지되는 점이 남아 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "0a89820aa470c39f2b5916832f981ea5b353de132fa3890aba0a364eb991d301",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/154",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%200940%20minihub%20%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EB%AF%B8%EB%AA%A8%ED%8B%B0%EC%BD%98%20%EC%95%B1.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-154:prompt:2026-12-07-diary-update-pr-154-prompt",
+        "date": "2026-12-07",
+        "title": "계정 로그인과 기존 동기화 연결",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 기존 코드 로그인에 아이디·비밀번호와 웹 얼굴·지문 로그인을 추가하세요. 계정 로그인 기기는 기존 동기화 공간에 연결하고 로그아웃·장기 미사용 때 토큰을 폐기하세요. Windows에서는 지원하지 않는 패스키 UI를 숨기고 기존 데이터 호환성을 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "37543ec6b7474917e6f21bb599937e636d4468ce3c45a2b8b9aab3ad8ac36078",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/154",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%200940%20minihub%20%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EB%AF%B8%EB%AA%A8%ED%8B%B0%EC%BD%98%20%EC%95%B1.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-157",
+        "date": "2026-12-07",
+        "title": "포트폴리오의 추상적인 역할 꼬리표 제거",
+        "version": "",
+        "content": "작업 목적\n포트폴리오 제목 앞 혁신가·도전가·성취가 꼬리표를 빼고 실제 내용의 제목만 남김.\n\n주요 변경\n- 포트폴리오 제목 앞 혁신가·도전가·성취가 꼬리표를 빼고 실제 내용의 제목만 남김.",
+        "reason": "추상적인 표현은 없어도 된다는 사용자 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 1400·390 폭에서 콘솔 오류·가로 넘침 없음이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "후속 1.34.1 배포에 포함되었다고 세션 노트에 기록됨.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "816b3264df7142061632ff003dab2c4bf34b79cf71b45de3085d3a98accfa231",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/157",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201300%20minoffia%20%EC%A7%80%EA%B8%88%20%EC%83%81%ED%83%9C%20%EC%B1%84%EC%9A%B0%EA%B8%B0%C2%B7%EC%BC%A4%20%EB%95%8C%20%EA%B9%9C%EB%B9%A1%EC%9E%84%C2%B7%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%BC%AC%EB%A6%AC%ED%91%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-157:prompt:2026-12-07-diary-update-pr-157-prompt",
+        "date": "2026-12-07",
+        "title": "포트폴리오의 추상적인 역할 꼬리표 제거",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 포트폴리오에서 혁신가·도전가·성취가 같은 추상 꼬리표를 제거하세요. 실제 문제·경험·결과의 내용과 기존 화면 구조는 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "fc5caf05f6afe60601c126d18f3d2fbfb0a1c72492aefd773c22b352a1422fa7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/157",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201300%20minoffia%20%EC%A7%80%EA%B8%88%20%EC%83%81%ED%83%9C%20%EC%B1%84%EC%9A%B0%EA%B8%B0%C2%B7%EC%BC%A4%20%EB%95%8C%20%EA%B9%9C%EB%B9%A1%EC%9E%84%C2%B7%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%BC%AC%EB%A6%AC%ED%91%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-159",
+        "date": "2026-12-07",
+        "title": "미니어리 소개 README와 화면 중심 사용 흐름",
+        "version": "",
+        "content": "작업 목적\n미니어리 소개 README를 별도로 구성하고 실행·저장·검사 안내는 개발 문서로 옮김.\n\n주요 변경\n- 미니어리 소개 README를 별도로 구성하고 실행·저장·검사 안내는 개발 문서로 옮김.\n- PC·휴대폰을 함께 보여 주는 첫 그림과 달력·프리셋·할 일·문자 입력 기능 그림을 구성함.\n- 문자 붙여 넣기부터 일정 확인·달력 등록까지 세 장으로 사용 흐름을 정리함.",
+        "reason": "미노피아처럼 그림 중심의 미니어리 소개를 만들려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 1280·390 폭에서 본문 그림 깨짐과 표·코드 밖 가로 넘침 없음 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "앱 코드 변화가 없는 문서·이미지 정리임.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "875c411f1d81afd5bcfa70bb187f481475af27b048c100abd1bc242c1738f953",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/159",
+            "https://github.com/minho-nim/minihub/pull/160"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-159:prompt:2026-12-07-diary-update-pr-159-prompt",
+        "date": "2026-12-07",
+        "title": "미니어리 소개 README와 화면 중심 사용 흐름",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 미니어리 소개 README를 실제 화면 중심으로 구성하세요. 첫 화면과 핵심 기능, 문자에서 달력까지 이어지는 흐름을 보여 주세요. 실행·저장·검사 설명은 개발 안내로 옮기고 수치는 확인 가능한 근거와 시점에 맞추세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "de0ed43857360a81ba44f35120fcec38f52976c2f62edb8bfc4b30cb4184207a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/159",
+            "https://github.com/minho-nim/minihub/pull/160"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-161",
+        "date": "2026-12-07",
+        "title": "글·사진 일정 등록 알림의 시간 표시 수정",
+        "version": "1.34.1",
+        "content": "작업 목적\n문자·사진에서 시간 있는 일정을 등록해도 완료 알림이 종일로 보이던 문제를 수정함.\n\n주요 변경\n- 문자·사진에서 시간 있는 일정을 등록해도 완료 알림이 종일로 보이던 문제를 수정함.\n- 모두 같은 시간은 그 시간, 서로 다르면 시간 여러 개, 시간이 없으면 종일로 구분함. 실제 일정 저장은 기존에도 정상이었음.",
+        "reason": "오후 2시 30분 일정을 넣었는데 종일로 뜨는 사용자 보고를 해결함.",
+        "testResult": "원본 PR·세션 기록에 재현 시험 후 화면 288개·검사·빌드 통과, 당시 운영 1.34.1과 체험 알림 14:30 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "원본 PR #161 본문이 다른 작업 설명과 섞여 있어 실제 파일 변경과 세션 노트·릴리스 PR #162로 교차 확인함.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "73ef1ff69018b5a9a44cdfc987eee22a4436fc450e868990a849aa631e39ceb3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/161",
+            "https://github.com/minho-nim/minihub/pull/162",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201705%20minihub%20%EB%AF%B8%EB%8B%88%EC%96%B4%EB%A6%AC%20%EB%93%B1%EB%A1%9D%20%EC%95%8C%EB%A6%BC%20%EC%A2%85%EC%9D%BC%20%EB%B2%84%EA%B7%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-161:prompt:2026-12-07-diary-update-pr-161-prompt",
+        "date": "2026-12-07",
+        "title": "글·사진 일정 등록 알림의 시간 표시 수정",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 문자·사진으로 등록한 일정의 완료 알림에 실제 시간을 전달하세요. 여러 일정의 시간이 다르면 시간 여러 개로 표시하고 시간이 모두 없는 경우에만 종일로 표시하세요. 기존 일정 저장과 되돌리기는 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "2d0ee949c88d6774a5db62774c8e0488c4e54438860df2e73099e754dfa85d94",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/161",
+            "https://github.com/minho-nim/minihub/pull/162",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201705%20minihub%20%EB%AF%B8%EB%8B%88%EC%96%B4%EB%A6%AC%20%EB%93%B1%EB%A1%9D%20%EC%95%8C%EB%A6%BC%20%EC%A2%85%EC%9D%BC%20%EB%B2%84%EA%B7%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-163",
+        "date": "2026-12-07",
+        "title": "포트폴리오 탭 복구와 12월 개발 내용 갱신",
+        "version": "1.34.2",
+        "content": "작업 목적\n보안 정책에 막혔던 포트폴리오 탭 스크립트를 외부 파일로 옮겨 서비스로 보면 탭을 복구함.\n\n주요 변경\n- 보안 정책에 막혔던 포트폴리오 탭 스크립트를 외부 파일로 옮겨 서비스로 보면 탭을 복구함.\n- 계정 로그인과 12월 기능·화면, 보안 경고로 배포가 멈춘 경험을 포트폴리오에 반영함.",
+        "reason": "서비스 탭이 눌리지 않는 오류와 오래된 소개를 갱신하려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 동일 CSP의 1400·400 폭 및 당시 운영에서 탭 동작·콘솔·넘침 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "원본 릴리스 1.34.2에는 탭 오류 수정과 포트폴리오 갱신이 함께 포함됨.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "b928ce8ccd2e3a5e4d45f2d57ea47ff371aee230b743fca2bf6c43d149b5bebf",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/163",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%EB%AF%B8%EB%8B%88%EC%96%B4%EB%A6%AC%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%B0%B1%EC%8B%A0.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-163:prompt:2026-12-07-diary-update-pr-163-prompt",
+        "date": "2026-12-07",
+        "title": "포트폴리오 탭 복구와 12월 개발 내용 갱신",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 포트폴리오 탭이 현재 보안 정책에서 동작하도록 스크립트 위치를 고치세요. 보안 정책은 약하게 바꾸지 말고 실제 로그인·12월 기능·화면과 개발 중 겪은 문제를 확인한 근거로 갱신하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "1612a3106cd16e8d7e99eb25bc49ded4c95371ff4ebcab1f409f8f7786546b40",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/163",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%EB%AF%B8%EB%8B%88%EC%96%B4%EB%A6%AC%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%B0%B1%EC%8B%A0.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-164",
+        "date": "2026-12-07",
+        "title": "포트폴리오 문장·사진 축소와 공식 주소 정리",
+        "version": "",
+        "content": "작업 목적\n길고 추상적인 설명과 중복 구역을 줄이고 대표 사진·직접 겪은 사건을 각각 네 개로 정리함.\n\n주요 변경\n- 길고 추상적인 설명과 중복 구역을 줄이고 대표 사진·직접 겪은 사건을 각각 네 개로 정리함.\n- 개발 안내에서 옛 포트폴리오 사본 주소를 제거하고 공식 운영 주소를 남김.\n- 앱 기능 변화 없이 함께 내보낸 원본 Windows 릴리스 번호는 1.34.3임.",
+        "reason": "길어 읽기 싫은 표현을 줄이고 계정 이동 뒤 주소를 정리하려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 1400·400 폭에서 탭·콘솔·넘침 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "문서 수정만으로 아카이브 앱 버전을 새로 부여하지 않음. 원본 배포 번호 1.34.3은 본문에 보존함.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "dc040390e360df0396a3ac0108b8ad8325e665486222d8174319708ce708b2d9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/164",
+            "https://github.com/minho-nim/minihub/pull/165"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-07-diary-update-pr-164:prompt:2026-12-07-diary-update-pr-164-prompt",
+        "date": "2026-12-07",
+        "title": "포트폴리오 문장·사진 축소와 공식 주소 정리",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 포트폴리오를 짧고 구체적인 문장과 핵심 사진·개발 사례 중심으로 줄이세요. 중복 설명을 제거하고 다음에 할 일만 분명하게 남기세요. 옛 사본 주소 대신 현재 공식 포트폴리오 주소를 안내하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "89279ff8fc58956e0a210a14d6357011c998816375873253e8f53f67757aec44",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/164",
+            "https://github.com/minho-nim/minihub/pull/165"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-07-hub-update-pr-154",
+        "date": "2026-12-07",
+        "title": "아이디·비밀번호와 얼굴·지문 로그인",
+        "version": "0.18.0",
+        "content": "작업 목적\n미니허브에 아이디·비밀번호 및 얼굴·지문 로그인을 추가함.\n\n주요 변경\n- 미니허브에 아이디·비밀번호 및 얼굴·지문 로그인을 추가함.\n- 설정에서 로그인 정보를 정하고 해당 기기의 패스키를 등록·삭제하게 함. 공용 로그인 코드를 함께 사용함.",
+        "reason": "미니로그에서 쓰는 로그인 방법을 허브에도 추가하려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 허브 33개·검사·빌드 통과 및 세션 노트의 당시 운영 반영 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "추가로 확인된 운영 결과가 있으면 별도로 기록할 필요가 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "ce3113a2d85cce4c13c673797630f34a4ca0277ddf840e44eb3876eb4a35ce36",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/154",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%200940%20minihub%20%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EB%AF%B8%EB%AA%A8%ED%8B%B0%EC%BD%98%20%EC%95%B1.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-07-hub-update-pr-154:prompt:2026-12-07-hub-update-pr-154-prompt",
+        "date": "2026-12-07",
+        "title": "아이디·비밀번호와 얼굴·지문 로그인",
+        "prompt": "미니허브는 여러 앱의 로그인과 연결·활동을 관리하는 서비스입니다. 미니로그 방식의 아이디·비밀번호와 얼굴·지문 로그인을 허브에 추가하세요. 설정에서 기기 등록·삭제와 로그인 정보를 관리하고 기존 코드 로그인도 유지하세요. 패스키는 도메인별로 등록해야 함을 안내하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "fdc3cbeab9dc6f622f5f0ac33b738a66235614c35867db3abeacc7b6c4c93d36",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/154",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%200940%20minihub%20%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EB%AF%B8%EB%AA%A8%ED%8B%B0%EC%BD%98%20%EC%95%B1.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-566",
+        "date": "2026-12-07",
+        "title": "옛 프로젝트 이름도 현재 보관함 폴더로 연결",
+        "version": "0.8.37",
+        "content": "작업 목적\n옛 이름 미니허브로 노트를 보내거나 지난 기록을 채워도 현재 미니허브 (MiniHub) 폴더로 모이게 함.\n\n주요 변경\n- 옛 이름 미니허브로 노트를 보내거나 지난 기록을 채워도 현재 미니허브 (MiniHub) 폴더로 모이게 함.\n- 전송·버전 노트·지난 기록 채우기에 같은 이름 대응 규칙을 적용함. 원본은 기존 0.8.37 소스 번호를 유지함.",
+        "reason": "지난 기록을 다시 채울 때 옛 폴더가 되살아나는 문제를 막으려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 872개 시험·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "서버 함수 반영 여부는 별도 확인이 필요함. 원본의 독립 릴리스 번호를 임의로 추가하지 않음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "379fcef8de5a5f0ca0ba7b349ea328ebb1d6c14d4fc79b6b6d81b8a3a5343c95",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/566"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-566:prompt:2026-12-07-office-update-pr-566-prompt",
+        "date": "2026-12-07",
+        "title": "옛 프로젝트 이름도 현재 보관함 폴더로 연결",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 옛 이름 미니허브를 현재 미니허브 (MiniHub)로 정규화하세요. 노트 전송·버전 기록·지난 기록 채우기에 같은 규칙을 적용하고 기존 논리 경로도 호환되도록 하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9add89ce66ac63393900aebba8c4840245b5290719d8dcbc7723f5613cac0f03",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/566"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-567",
+        "date": "2026-12-07",
+        "title": "새 사무실 그림과 캐릭터 선택 연동",
+        "version": "0.8.38",
+        "content": "작업 목적\n새 사무실 배경과 캐릭터 여덟 명에 맞춰 방·문·자리·접수와 이동 좌표를 조정함.\n\n주요 변경\n- 새 사무실 배경과 캐릭터 여덟 명에 맞춰 방·문·자리·접수와 이동 좌표를 조정함.\n- 가구를 별도 층으로 배치해 캐릭터 가림·조명·서버 불빛이 새 화면에 맞게 보이도록 함.\n- 팀 설정에서 캐릭터 그림과 미배정 캐릭터 표시를 선택하고 기기에 저장함.",
+        "reason": "다듬은 새 사무실 그림을 앱에 연결해 달라는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 879개 시험·검사·빌드 및 밝게·어둡게 1400·400 폭 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "선택 그림은 기기끼리 동기화하지 않음. 후속 세션 노트에는 0.8.39와 함께 당시 운영 배포했다고 기록됨.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "56357425be85cdd3f91760122ce873509874968150ad22571b958097bda806e5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/567",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201045%20minoffia%20%EC%83%88%20%EC%82%AC%EB%AC%B4%EC%8B%A4%20%EA%B7%B8%EB%A6%BC%20%EC%95%B1%20%EC%97%B0%EB%8F%99.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-567:prompt:2026-12-07-office-update-pr-567-prompt",
+        "date": "2026-12-07",
+        "title": "새 사무실 그림과 캐릭터 선택 연동",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 새 사무실과 캐릭터 그림을 앱에 연동하세요. 방·자리·이동 좌표와 가구 가림·밝기·불빛을 실제 그림에 맞추세요. 팀 설정에서 그림을 고르게 하고 선택은 기기에만 저장하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ce5886beeca0cb10c30e1e59b9dd5f8fb81ebac2fd5d3cf6d2c94d4a18e85c8f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/567",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201045%20minoffia%20%EC%83%88%20%EC%82%AC%EB%AC%B4%EC%8B%A4%20%EA%B7%B8%EB%A6%BC%20%EC%95%B1%20%EC%97%B0%EB%8F%99.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-568",
+        "date": "2026-12-07",
+        "title": "접수 데스크를 통과하던 캐릭터 이동 수정",
+        "version": "0.8.39",
+        "content": "작업 목적\n위층 방·출입문·접수에서 이동할 때 데스크 앞판을 통과하던 경로를 가까운 좌우 통로로 우회하게 함.\n\n주요 변경\n- 위층 방·출입문·접수에서 이동할 때 데스크 앞판을 통과하던 경로를 가까운 좌우 통로로 우회하게 함.",
+        "reason": "캐릭터가 데스크를 가로지르지 않게 해 달라는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 881개 시험·검사·빌드·1400·400 폭 확인 및 세션 노트의 당시 운영 반영 기록이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "추가로 확인된 운영 결과가 있으면 별도로 기록할 필요가 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9658520cd4bacb6130757f43ed5e550d10032fe7b3f4dcd09dde74c232023793",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/568",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-568:prompt:2026-12-07-office-update-pr-568-prompt",
+        "date": "2026-12-07",
+        "title": "접수 데스크를 통과하던 캐릭터 이동 수정",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 캐릭터가 접수 데스크를 관통하지 않도록 좌우 통로로 경로를 우회시키세요. 출입문에서 돌아오는 길과 접수 캐릭터의 이동도 함께 확인하고 기존 목적지 이동은 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c9cf426df5ea33794d81521c34fe59bab97eefed205e40fbb8e2b54e7359140a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/568",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-570",
+        "date": "2026-12-07",
+        "title": "새 사무실과 실제 역할로 소개·포트폴리오 갱신",
+        "version": "",
+        "content": "작업 목적\n새 사무실·에이전트 화면과 현재 AI 역할·조사 도구를 소개·포트폴리오에 반영함.\n\n주요 변경\n- 새 사무실·에이전트 화면과 현재 AI 역할·조사 도구를 소개·포트폴리오에 반영함.\n- 개발 경험과 다음 계획을 실제 상태로 고치고 추상적인 역할 꼬리표를 제거함.\n- README의 오래된 그림·수치·새 소식을 갱신하되 각 수치의 확인 시점을 구분함.",
+        "reason": "오래된 소개를 고치고 추상적인 표현 없이 실제 개발 경험을 보여 주려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 포트폴리오 1400·400 및 꼬리표 수정 1400·390 폭에서 콘솔 오류·넘침 없음이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "앱 코드 변화 없는 문서·이미지 정리임. 최초 갱신 운영 반영과 후속 꼬리표 수정의 배포 시점은 구분함.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "423713d4c46575bdb57c13c2a758d9faa97281cd39cbf6b0f8e51a75b6eca392",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/570",
+            "https://github.com/minho-nim/minoffia/pull/574",
+            "https://github.com/minho-nim/minoffia/pull/575",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-570:prompt:2026-12-07-office-update-pr-570-prompt",
+        "date": "2026-12-07",
+        "title": "새 사무실과 실제 역할로 소개·포트폴리오 갱신",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 소개와 포트폴리오를 새 사무실 화면과 실제 AI 역할·조사 도구·개발 경험으로 갱신하세요. 추상적인 꼬리표를 빼고 확인한 수치의 시점을 구분하세요. 이미 만든 기능을 다음 계획에 중복하지 말고 확인되지 않은 성과는 만들지 마세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ea6d8dc13c66525242dcdb7c2ec86d7cf3d7f491181797a7d0dc249f6ee4c495",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/570",
+            "https://github.com/minho-nim/minoffia/pull/574",
+            "https://github.com/minho-nim/minoffia/pull/575",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-571",
+        "date": "2026-12-07",
+        "title": "일부 프로젝트 기록 채우기에서 다른 노트 삭제 방지",
+        "version": "0.8.39",
+        "content": "작업 목적\n일부 프로젝트만 지난 기록을 채워도 목록에 없는 다른 프로젝트 폴더를 정리하지 않게 함.\n\n주요 변경\n- 일부 프로젝트만 지난 기록을 채워도 목록에 없는 다른 프로젝트 폴더를 정리하지 않게 함.\n- 전체 목록이라고 명시한 경우에만 옛 폴더 정리를 허용함. 원본은 기존 0.8.39 소스 번호를 유지함.",
+        "reason": "다른 프로젝트 노트가 사라진 원인을 조사해 수정한 작업을 반영함.",
+        "testResult": "원본 PR·세션 기록에 수정 전 실패·수정 후 통과한 재현 시험과 882개 시험·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "이미 사라진 노트 복원은 별도 미완료 작업임. 이번 MinLab 업데이트에서는 보관함 원본을 수정하지 않았음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "eba747d48ef23df3d620866ec5d8a7b87182f7bed46c7a0b281acc9d138fe188",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/571",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-571:prompt:2026-12-07-office-update-pr-571-prompt",
+        "date": "2026-12-07",
+        "title": "일부 프로젝트 기록 채우기에서 다른 노트 삭제 방지",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 일부 프로젝트의 지난 기록만 채울 때 다른 프로젝트 폴더를 지우지 않도록 수정하세요. 전체 목록임을 명시한 경우에만 정리를 수행하고 같은 상황의 재현 시험으로 확인하세요. 사라진 노트 복원은 별도 작업으로 구분하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9de9ad1a0273175d50dff98dfcb969e658a40ad82b085528caaf79aff18b74bd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/571",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%20%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%C2%B7%EB%85%B8%ED%8A%B8%20%EC%82%AC%EB%9D%BC%EC%A7%90%20%EC%9B%90%EC%9D%B8.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-573",
+        "date": "2026-12-07",
+        "title": "앱 시작 때 저장한 테마의 배경 깜빡임 수정",
+        "version": "0.8.39",
+        "content": "작업 목적\n앱 코드보다 먼저 저장된 화면 밝기를 적용해 밝은 배경 뒤 어두운 배경이 나타나던 깜빡임을 줄임.\n\n주요 변경\n- 앱 코드보다 먼저 저장된 화면 밝기를 적용해 밝은 배경 뒤 어두운 배경이 나타나던 깜빡임을 줄임.\n- 재현 환경에서 첫 프레임부터 선택한 배경색을 유지함. 원본은 기존 0.8.39 소스 번호를 유지함.",
+        "reason": "앱을 켤 때 배경이 깜빡이며 바뀐다는 사용자 보고를 해결함.",
+        "testResult": "원본 PR·세션 기록에 첫 프레임 배경 재현 비교 및 883개 시험·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "세션 노트는 당시 운영 배포 전으로 표시함. 원본 소스 번호와 운영 배포 상태를 구분할 필요가 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9cdde52bed9404f6e8fd8603e85552bda4877e7b321de717cf1f5abf7f3eef35",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/573",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201300%20minoffia%20%EC%A7%80%EA%B8%88%20%EC%83%81%ED%83%9C%20%EC%B1%84%EC%9A%B0%EA%B8%B0%C2%B7%EC%BC%A4%20%EB%95%8C%20%EA%B9%9C%EB%B9%A1%EC%9E%84%C2%B7%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%BC%AC%EB%A6%AC%ED%91%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-573:prompt:2026-12-07-office-update-pr-573-prompt",
+        "date": "2026-12-07",
+        "title": "앱 시작 때 저장한 테마의 배경 깜빡임 수정",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 저장된 밝기 설정을 앱 첫 화면을 그리기 전에 적용하세요. 밝은 기기에서 어두운 테마를 선택한 경우도 첫 프레임부터 한 배경색으로 보이게 하고 기기 기본 테마와 수동 설정 모두 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c38329cee47ad9b8104f764a7052bb2ee0ac8a5d051f9ff3c862271d978a47f8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/573",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-07%201300%20minoffia%20%EC%A7%80%EA%B8%88%20%EC%83%81%ED%83%9C%20%EC%B1%84%EC%9A%B0%EA%B8%B0%C2%B7%EC%BC%A4%20%EB%95%8C%20%EA%B9%9C%EB%B9%A1%EC%9E%84%C2%B7%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EA%BC%AC%EB%A6%AC%ED%91%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-576",
+        "date": "2026-12-07",
+        "title": "데모 안내를 현재 운영 체험판 주소로 정리",
+        "version": "",
+        "content": "작업 목적\n계정 이동으로 오래된 데모 사본 안내를 현재 운영 /demo 주소로 정리함.\n\n주요 변경\n- 계정 이동으로 오래된 데모 사본 안내를 현재 운영 /demo 주소로 정리함.\n- 화면 변경 확인은 폭별 브라우저 검사·스크린샷을 기준으로 안내하고 옛 주소는 과거 자료로 구분함.",
+        "reason": "계정 이동 뒤 저장소의 안내 주소도 현재 상태로 바꾸려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 883개 시험·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "문서 수정이며 MinLab 외 앱을 이번 작업에서 배포하지 않았음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ea6bdc2ea1e42469c80f525f5167e7c126d33611bcf88fb222b314a9381674bb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/576"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-07-office-update-pr-576:prompt:2026-12-07-office-update-pr-576-prompt",
+        "date": "2026-12-07",
+        "title": "데모 안내를 현재 운영 체험판 주소로 정리",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 현재 운영 체험판 주소를 데모의 기준으로 안내하세요. 옛 계정의 사본 갱신 규칙은 현재 안내에서 빼고 과거 자료와 구분하세요. 기존 체험판과 폭별 화면 확인 절차는 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "83d92f279a9e53d8df2054de28875147c446cdd4f2706d22b1f781ea82f44521",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/576"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minially",
@@ -46,6 +720,52 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-06T21:30:50+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-06-diary-update-pr-151",
+        "date": "2026-12-06",
+        "title": "이전 설정·할 일 탭 코드 정리",
+        "version": "1.33.2",
+        "content": "작업 목적\n묶음 설정·완료 접기·위쪽 설정 버튼으로 대체된 예전 설정 탭과 할 일 상태 탭 코드를 정리함.\n\n주요 변경\n- 묶음 설정·완료 접기·위쪽 설정 버튼으로 대체된 예전 설정 탭과 할 일 상태 탭 코드를 정리함.\n- 기존 일정·할 일·메모 데이터와 현재 화면의 동작은 유지함.",
+        "reason": "새 UI로 대체된 뒤 남아 있는 코드를 정리하려는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 화면 시험 287개·동기화 23개·데스크톱 단위 20개·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "추가로 확인된 운영 결과가 있으면 별도로 기록할 필요가 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "bd66befa48d66bbfeecc4aec213a18610e0b4b9fee692d0cd9f9f355f05e1546",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/151"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-06-diary-update-pr-151:prompt:2026-12-06-diary-update-pr-151-prompt",
+        "date": "2026-12-06",
+        "title": "이전 설정·할 일 탭 코드 정리",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. 예전 설정 탭과 할 일 상태 탭·중복 날짜 줄을 제거하세요. 현재 묶음 설정과 완료 목록 접기, 위쪽 설정 접근 및 기존 데이터는 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "7a11fcb028b83c8809fc9293227c7d316b1acd760e4d7d20db660d3262b9f6b4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/151"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
         }
       }
     },
@@ -230,6 +950,194 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-06T21:30:50+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-151",
+        "date": "2026-12-06",
+        "title": "새 화면으로 대체된 옛 코드 정리",
+        "version": "0.65.5",
+        "content": "작업 목적\n새 메뉴·단계 편집으로 대체돼 숨겨 두었던 예전 메뉴·중복 버튼·빈 카드·스타일을 정리함.\n\n주요 변경\n- 새 메뉴·단계 편집으로 대체돼 숨겨 두었던 예전 메뉴·중복 버튼·빈 카드·스타일을 정리함.\n- 현재 화면과 저장 데이터는 유지하고 별도로 숨긴 기능은 그대로 보존함.",
+        "reason": "개선 후 쓰지 않는 코드도 정리해 달라는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 화면 시험 278개·검사·빌드 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "추가로 확인된 운영 결과가 있으면 별도로 기록할 필요가 있음.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "61dc448dad56fb001822ebaa850359433d6c51e57a513f022f14330bf99a9767",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/151"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-151:prompt:2026-12-06-log-update-pr-151-prompt",
+        "date": "2026-12-06",
+        "title": "새 화면으로 대체된 옛 코드 정리",
+        "prompt": "미니로그는 사진과 경험으로 블로그 원고를 만들고 협찬 작업을 관리하는 서비스입니다. 새 화면으로 대체되어 쓰지 않는 옛 메뉴와 중복 버튼·스타일을 제거하세요. 현재 화면 동작과 저장 데이터, 별도로 제외해 둔 기능은 유지하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "bb2f85a7a17e0feb7bea28a76f1fb206bd98dbb78d98be6ef096530f8da074de",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/151"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-152",
+        "date": "2026-12-06",
+        "title": "첫 실행 안내·협찬 수정 요청·내 기록 삭제",
+        "version": "0.66.0",
+        "content": "작업 목적\n처음 쓰는 사람에게 세 단계 안내를 제공하고 오늘 화면·경험 입력·글감 네 탭의 정보 순서를 정리함.\n\n주요 변경\n- 처음 쓰는 사람에게 세 단계 안내를 제공하고 오늘 화면·경험 입력·글감 네 탭의 정보 순서를 정리함.\n- 협찬 수정 요청을 한 기록으로 저장해 원고 체크 목록·협찬 회차 기록·메일에서 이어서 다루게 함.\n- 명시적인 확인 문구로 본인의 미니로그 기록만 지우게 하고 약관·개인정보 안내 자리를 마련함.",
+        "reason": "기능이 많아 처음 사용하기 어렵다는 불편과 수정 요청을 두 화면에서 다루려는 요구를 반영함.",
+        "testResult": "원본 PR·세션 기록에 미니로그 281개·허브 재실행 30개 및 1400·390 폭 점검 통과이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "이용약관·개인정보처리방침 본문과 주소는 준비 중임.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "3c8a0abdef96b67768b0230edd341773311eff0e1f0c9bf7d665c321bc89084f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/152",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-06%202330%20minihub%20%EB%AF%B8%EB%8B%88%EB%A1%9C%EA%B7%B8%20%EC%82%AC%EC%9A%A9%EC%84%B1%20%EB%AC%B6%EC%9D%8C%EA%B3%BC%20%EC%B2%B4%ED%97%98%20%EB%AA%A8%EB%93%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-152:prompt:2026-12-06-log-update-pr-152-prompt",
+        "date": "2026-12-06",
+        "title": "첫 실행 안내·협찬 수정 요청·내 기록 삭제",
+        "prompt": "미니로그는 사진과 경험으로 블로그 원고를 만들고 협찬 작업을 관리하는 서비스입니다. 첫 실행 안내와 경험 입력 우선 구성을 제공하고 반복 안내를 줄이세요. 협찬 수정 요청은 원고·협찬·메일이 같은 기록을 사용하도록 연결하세요. 내 기록 삭제는 직접 확인 문구를 입력하게 하며 다른 사용자와 허브·미니어리 데이터는 보존하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "8a3e5746ebea97eda51e487d34013055b015ef2ebdc60abd3b8ebe1bfb34cb49",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/152",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-06%202330%20minihub%20%EB%AF%B8%EB%8B%88%EB%A1%9C%EA%B7%B8%20%EC%82%AC%EC%9A%A9%EC%84%B1%20%EB%AC%B6%EC%9D%8C%EA%B3%BC%20%EC%B2%B4%ED%97%98%20%EB%AA%A8%EB%93%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-153",
+        "date": "2026-12-06",
+        "title": "로그인 없이 예시로 써 보는 체험 모드",
+        "version": "0.67.0",
+        "content": "작업 목적\n로그인 화면에서 /demo로 들어가 예시 원고·협찬·글감을 체험할 수 있게 함.\n\n주요 변경\n- 로그인 화면에서 /demo로 들어가 예시 원고·협찬·글감을 체험할 수 있게 함.\n- 체험 중 API와 AI 호출은 브라우저 안 예시 응답으로 대체하고 변경은 창 안에서만 유지함.\n- 체험 표시·끝내기와 사용할 수 없는 기능 안내를 제공함.",
+        "reason": "소개 페이지에서 정해진 예시로 사용 흐름을 체험하게 해 달라는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 화면 시험 285개 및 체험 중 서버 API 요청 0건 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "사진 편집·썸네일 예시는 비어 있으며 앱 기능이 바뀌면 예시 데이터 갱신이 필요함.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "97c9d65ccf286960741dcfe15815d15c1a860400df6d26a443e3adc5ceb7b1e4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/153",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-06%202330%20minihub%20%EB%AF%B8%EB%8B%88%EB%A1%9C%EA%B7%B8%20%EC%82%AC%EC%9A%A9%EC%84%B1%20%EB%AC%B6%EC%9D%8C%EA%B3%BC%20%EC%B2%B4%ED%97%98%20%EB%AA%A8%EB%93%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-06-log-update-pr-153:prompt:2026-12-06-log-update-pr-153-prompt",
+        "date": "2026-12-06",
+        "title": "로그인 없이 예시로 써 보는 체험 모드",
+        "prompt": "미니로그는 사진과 경험으로 블로그 원고를 만들고 협찬 작업을 관리하는 서비스입니다. 로그인 없이 체험하는 /demo를 추가하세요. 예시 날짜는 현재 기준으로 옮기고 원고·협찬을 그 창에서만 수정하게 하세요. AI 초안도 예시로 보여 주며 실제 서버·AI·메일 호출을 하지 않도록 하세요. 체험 표시와 끝내기를 제공하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "6d46dfb8798b588dee65b47d45881a16ce29199abdaa355894c6fc3dd974549f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/153",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20%EA%B8%B0%EB%A1%9D/%EC%84%B8%EC%85%98/2026-12-06%202330%20minihub%20%EB%AF%B8%EB%8B%88%EB%A1%9C%EA%B7%B8%20%EC%82%AC%EC%9A%A9%EC%84%B1%20%EB%AC%B6%EC%9D%8C%EA%B3%BC%20%EC%B2%B4%ED%97%98%20%EB%AA%A8%EB%93%9C.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-06-office-update-pr-565",
+        "date": "2026-12-06",
+        "title": "코드 안 대괄호를 끊긴 위키 링크로 세던 오류 수정",
+        "version": "0.8.37",
+        "content": "작업 목적\n코드 블록과 인라인 코드 안의 이중 대괄호를 위키 링크 점검에서 제외함.\n\n주요 변경\n- 코드 블록과 인라인 코드 안의 이중 대괄호를 위키 링크 점검에서 제외함.\n- 실제 링크만 검사하도록 고쳐 잘못된 끊긴 링크 경고를 줄임. 원본 후속 소스는 기존 0.8.37 번호를 유지함.",
+        "reason": "끊긴 링크 점검이 코드 예시까지 오류로 세던 문제를 고쳐 달라는 요청을 반영함.",
+        "testResult": "원본 PR·세션 기록에 870개 시험·검사·빌드 통과와 당시 보관함 끊긴 링크 0개 확인이 보고됨. 이번 MinLab 기록 정리에서는 앱 테스트·실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "Actions에는 다음 점검부터 적용되며 서버 함수 notes-push 배포는 별도임. 독립 릴리스 번호가 없어 기존 소스 번호를 보존함.",
+        "createdAt": "2026-12-08T12:57:21+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "fdb2056a7933a6cd739676123522a16613c361dd4c6ca119d679f3035db89381",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/565"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-06-office-update-pr-565:prompt:2026-12-06-office-update-pr-565-prompt",
+        "date": "2026-12-06",
+        "title": "코드 안 대괄호를 끊긴 위키 링크로 세던 오류 수정",
+        "prompt": "미노피아는 AI와 개발 업무·기록을 관리하는 서비스입니다. 위키 점검에서 코드 블록·인라인 코드 안의 이중 대괄호는 링크로 세지 마세요. 실제 위키 링크의 유효성 검사는 유지하고 잘못된 경고를 재현해 확인하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "69da47ebe1bf559f001f0f143703f2aae1fa5be4f947dc9266ba61a31de54090",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/565"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-08T12:57:21+09:00"
         }
       }
     },

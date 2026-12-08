@@ -22,6 +22,8 @@ const comparisonTypes=[
  ['신용평가서',/신용평가서?/],['성과평가서',/성과평가서?/],['품질평가서',/품질평가서?/],
  ['평가서',/평가서/],['내역서',/내역서/],['견적서',/견적서/],['작업절차서',/작업절차서/],
 ]
+const broadTypes=new Set(['평가서','내역서','견적서','작업절차서'])
+const edgeWeight={folder:1,name:.9,project:.7,type:.16,compare:.16,bridge:.12}
 const typeFor=name=>types.find(([,pattern])=>pattern.test(name))?.[0]
 const projectSuffix=/(?:케이블공사|설비공사|공사|프로젝트|현장)$/u
 const projectContainer=/^(?:계약별공사(?:자료)?|공사별(?:자료)?|프로젝트(?:별|자료)?|현장별(?:자료)?)$/u
@@ -95,17 +97,17 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
  const projectGroups=new Map(),titleGroups=new Map(),typeGroups=new Map(),comparisons=new Map()
  for(const node of candidates){
   node.group='단서 없음'
-  if(compareTypes){
-   if(node.kind!=='file'||!node.project)continue
+  if((compareTypes||minStrength===2)&&node.kind==='file'&&node.project){
    const name=norm(stem(node.name))
    const projectName=norm(node.project.name)
    const title=name.startsWith(projectName)?name.slice(projectName.length):name
    const type=comparisonTypes.find(([,match])=>match.test(title))?.[0]
-   if(!type)continue
-   if(!comparisons.has(type))comparisons.set(type,new Map())
-   addTo(comparisons.get(type),node.project.id,node)
-   continue
+   if(type&&(compareTypes||!broadTypes.has(type))){
+    if(!comparisons.has(type))comparisons.set(type,new Map())
+    addTo(comparisons.get(type),node.project.id,node)
+   }
   }
+  if(compareTypes)continue
   node.group=node.project?.name??node.group
   if(node.project)addTo(projectGroups,node.project.id,node)
   if(node.kind!=='file')continue
@@ -123,12 +125,15 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
   }
   if(minStrength<=1&&type)addTo(typeGroups,JSON.stringify([node.parent.id,type]),node)
  }
- const edges=[],degree=new Map(),pairs=new Set(),hubs=new Set()
+ const edges=[],degree=new Map(),weights=new Map(),pairs=new Set(),hubs=new Set()
  function link(a,b,strength,reason,kind){
   const key=[a.id,b.id].sort().join('\n')
   if(a===b||pairs.has(key))return
   pairs.add(key);edges.push({source:a.id,target:b.id,strength,reason,kind})
-  for(const node of [a,b])degree.set(node.id,(degree.get(node.id)??0)+1)
+  for(const node of [a,b]){
+   degree.set(node.id,(degree.get(node.id)??0)+1)
+   weights.set(node.id,(weights.get(node.id)??0)+edgeWeight[kind])
+  }
  }
  const depths=new Map([[root.id,0]])
  function folderDepth(folder){
@@ -187,9 +192,26 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
    if(i)link(group[i-1],node,1,'같은 폴더의 문서 종류 ‘'+label+'’','type')
   }
  }
+ // The overview keeps at most two cross-project links per project, and
+ // only one between any pair. The comparison view exposes the rest.
+ const bridgeCounts=new Map(),bridgedProjects=new Set()
+ for(const [type,projects] of comparisons){
+  if(compareTypes)break
+  const files=[...projects.values()].map(bucket=>bucket[0])
+  for(const [i,a] of files.entries()){
+   if((bridgeCounts.get(a.project.id)??0)>=2)continue
+   const b=files.slice(i+1).find(node=>(bridgeCounts.get(node.project.id)??0)<2
+      &&!bridgedProjects.has(JSON.stringify([a.project.id,node.project.id].sort())))
+   if(!b)continue
+   bridgedProjects.add(JSON.stringify([a.project.id,b.project.id].sort()))
+   for(const node of [a,b])bridgeCounts.set(node.project.id,(bridgeCounts.get(node.project.id)??0)+1)
+   link(a,b,1,`다른 공사의 같은 문서 종류 ‘${type}’ · ${a.project.name} ↔ ${b.project.name}`,'bridge')
+  }
+ }
  // Compare one item per project at a time. If one project has more
  // documents, connect the remaining files to one reference in another project.
  for(const [type,projects] of comparisons){
+  if(!compareTypes)break
   if(projects.size<2)continue
   const buckets=[...projects.values()]
   const rounds=Math.max(...buckets.map(files=>files.length))
@@ -211,6 +233,7 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
  for(const node of candidates){
   node.groupKey=compareTypes?node.group:node.project?.id??node.group
   node.degree=degree.get(node.id)??0
+  node.connectionWeight=weights.get(node.id)??0
   node.hub=hubs.has(node.id)
  }
  return {nodes:candidates,edges,total,matched,limited:matched>limit}
@@ -220,7 +243,13 @@ export function buildRelationships(data,{limit=graphPageSize,offset=0,minStrengt
 export function layoutRelationships(model,{width=1000,height=460}={}){
  width=Math.max(240,width);height=Math.max(100,height)
  const nodes=model.nodes.map(n=>({...n})),groups=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
- for(const n of nodes)if(n.degree>0){if(!groups.has(n.groupKey))groups.set(n.groupKey,{name:n.group,members:[]});groups.get(n.groupKey).members.push(n)}
+ for(const node of nodes){
+  const base=node.kind==='directory'?3.7:2.5
+  node.radius=Math.min(15,base+2.4*(Math.sqrt(1+node.connectionWeight)-1))
+  if(!node.degree)continue
+  if(!groups.has(node.groupKey))groups.set(node.groupKey,{name:node.group,members:[]})
+  groups.get(node.groupKey).members.push(node)
+ }
  const children=new Map()
  for(const edge of model.edges)if(edge.kind==='folder'||edge.kind==='project')addTo(children,edge.source,edge.target)
  const communities=[...groups.values()].sort((a,b)=>b.members.length-a.members.length)
@@ -261,14 +290,14 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
    for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
   }
   for(let iteration=0;iteration<16;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
-   const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy)
-   if(d<10){const f=(10-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
+   const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=Math.max(10,a.radius+b.radius+4)
+   if(d<gap){const f=(gap-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
   }
  }
  const orphans=nodes.filter(n=>!n.degree)
  for(const [i,n]of orphans.entries()){
   for(let attempt=0;attempt<50;attempt++){const seed=i+attempt*17+1;n.x=24+((seed*.61803398875)%1)*(width-48);n.y=24+((seed*.41421356237)%1)*(height-48);if(!communities.some(g=>Math.hypot(n.x-g.x,n.y-g.y)<g.radius+16))break}
  }
- for(const n of nodes){n.x=clamp(n.x,20,width-20);n.y=clamp(n.y,20,height-20);n.radius=n.hub?Math.min(15,6+Math.sqrt(n.degree)*1.3):n.kind==='directory'?4:2.4+Math.min(1.1,n.degree*.16)}
+ for(const n of nodes){n.x=clamp(n.x,20,width-20);n.y=clamp(n.y,20,height-20)}
  return {nodes,edges:model.edges,total:model.total,limited:model.limited,width,height,communities:communities.map(g=>({name:g.name,x:g.x,y:g.y,radius:g.radius,count:g.members.length,hub:g.hub.id}))}
 }

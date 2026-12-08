@@ -138,3 +138,32 @@ test('cross-project comparison groups document kinds without treating them as ve
  assert.equal(buildRelationships(input).edges.some(edge=>edge.kind==='compare'),false)
  assert.ok(layoutRelationships(graph).nodes.every(node=>Number.isFinite(node.x)&&Number.isFinite(node.y)))
 })
+
+test('overview draws only a few weak cross-project bridges while comparison lists all matches', () => {
+ const forms=['정산내역서','산출내역서','위험성평가서','평가서']
+ const input=data(['송도공사','평택공사','강남공사'].map((name,index)=>
+  folder(String(index),name,'root',forms.map((form,i)=>file(`${index}-${i}`,`${name}_${form}.pdf`)))))
+ const overview=buildRelationships(input)
+ const bridges=overview.edges.filter(edge=>edge.kind==='bridge')
+ assert.equal(bridges.length,3)
+ assert.equal(new Set(bridges.map(edge=>[edge.source[2],edge.target[2]].sort().join())).size,3)
+ assert.ok(bridges.every(edge=>!/‘평가서’/.test(edge.reason)))
+ assert.equal(buildRelationships(input,{compareTypes:true}).edges.length,8)
+ assert.equal(buildRelationships(input,{minStrength:3}).edges.some(edge=>edge.kind==='bridge'),false)
+})
+
+test('file and folder circles grow with meaningful links and weak links have less effect', () => {
+ const input=data([
+  folder('project','송도공사','root',[
+   file('a','공사021_점검표_v01.xlsx'),file('b','공사021_점검표_v02.xlsx'),file('c','공사021_점검표_최종본.pdf'),
+   file('d','공사022_점검표.xlsx'),file('e','송도_정산내역서.pdf'),
+  ]),
+  folder('other','평택공사','root',[file('f','평택_정산내역서.pdf')]),
+ ])
+ const nodes=new Map(layoutRelationships(buildRelationships(input)).nodes.map(node=>[node.id,node]))
+ assert.equal(nodes.get('f:a').kind,'file')
+ assert.ok(nodes.get('f:a').radius>nodes.get('f:d').radius)
+ assert.ok(nodes.get('f:a').radius>nodes.get('f:e').radius)
+ assert.ok(nodes.get('d:project').radius>nodes.get('d:other').radius)
+ assert.ok(nodes.get('f:e').radius-nodes.get('f:d').radius<.2)
+})

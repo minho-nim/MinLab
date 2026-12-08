@@ -18,12 +18,12 @@ export function createRelationshipMotion({layout, paint, enabled}) {
 
   function push(a, b, dx, dy, force) {
     if (a !== held) {
-      const mass = a.hub ? 2.2 : 1
+      const mass = Math.min(2.2, 1 + Math.max(0, a.radius - 4) * .12)
       a.vx += dx * force / mass
       a.vy += dy * force / mass
     }
     if (b !== held) {
-      const mass = b.hub ? 2.2 : 1
+      const mass = Math.min(2.2, 1 + Math.max(0, b.radius - 4) * .12)
       b.vx -= dx * force / mass
       b.vy -= dy * force / mass
     }
@@ -43,8 +43,8 @@ export function createRelationshipMotion({layout, paint, enabled}) {
       links = edges.map(edge => {
         const a = index.get(edge.source), b = index.get(edge.target)
         const sameGroup = a.groupKey === b.groupKey
-        const length = !sameGroup ? 156 : edge.kind === 'folder' && !a.projectCenter ? 37 : edge.kind === 'project' ? 69 : 52
-        const stiffness = (edge.kind === 'type' || edge.kind === 'compare') ? .014 : edge.kind === 'project' ? .022 : .034
+        const length = edge.kind === 'bridge' ? 235 : !sameGroup ? 156 : edge.kind === 'folder' && !a.projectCenter ? 37 : edge.kind === 'project' ? 69 : 52
+        const stiffness = edge.kind === 'bridge' ? .006 : (edge.kind === 'type' || edge.kind === 'compare') ? .014 : edge.kind === 'project' ? .022 : .034
         return {a, b, length, stiffness}
       })
       activeNodes = nodes.filter(node => node.degree > 0)

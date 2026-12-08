@@ -68,6 +68,7 @@
 .relationship-view .relation-edge{stroke:var(--graph-edge);stroke-width:.65;opacity:var(--graph-opacity);cursor:help}
 .relationship-view .relation-edge-folder{stroke:var(--edge-color);opacity:calc(var(--graph-opacity) * .85)}
 .relationship-view .relation-edge-project,.relationship-view .relation-edge-name,.relationship-view .relation-edge-type{stroke-dasharray:3 3;opacity:calc(var(--graph-opacity) * .62)}
+.relationship-view .relation-edge-bridge{stroke-dasharray:2 4;opacity:calc(var(--graph-opacity) * .46)}
 .relationship-view .relation-edge-compare{stroke:var(--edge-color);stroke-dasharray:5 3}
 .relationship-view .relation-edge.related,.relationship-view .relation-edge.hover-related,.relationship-view .relation-edge:hover{stroke:var(--edge-color);stroke-width:1.05;opacity:.85}
 .relationship-view .relation-node .relation-dot{fill:var(--node-color);stroke:var(--graph-bg);stroke-width:.5}.relationship-view .relation-node.directory:not(.hub) .relation-dot{fill:var(--graph-bg);stroke:var(--node-color);stroke-width:1.25}.relationship-view .relation-node.hub .relation-dot{stroke:var(--node-color);stroke-width:1}

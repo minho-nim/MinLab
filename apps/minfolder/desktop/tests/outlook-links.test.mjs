@@ -28,8 +28,12 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
         internals.invoke = (cmd, args) => {
           if (cmd !== 'outlook_request') return original(cmd, args)
           demo.calls.push({cmd, args})
-          if (args.request.action === 'pick') return Promise.resolve(demo.cancelOutlookPick ? null : source)
-          if (args.request.action === 'list') return Promise.resolve({messages, limited: false})
+          if (args.request.action === 'pick') return Promise.resolve(demo.cancelOutlookPick ? null : demo.newOutlookSource ?? source)
+          if (args.request.action === 'list') {
+            if (demo.failOutlookList) return Promise.reject('지정한 Outlook 폴더를 읽지 못했어요.')
+            return Promise.resolve({messages: args.request.entryId === source.entryId ? messages : [], limited: false})
+          }
+          if (args.request.action === 'open' && demo.failOutlookOpen) return Promise.reject('Outlook 원본을 열지 못했어요.')
           return Promise.resolve(null)
         }
         Object.defineProperty(window, '__TAURI_INTERNALS__', {value: internals, writable: true})
@@ -45,7 +49,16 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.locator('#outlook-connect').click()
     assert.match(await page.locator('#outlook-status').textContent(), /선택을 취소/)
     assert.equal(await page.locator('#outlook-mode').isVisible(), false)
-    await page.evaluate(() => { demo.cancelOutlookPick = false })
+    const savedMail = () => page.evaluate(() => {
+      const key = Object.keys(localStorage).find(key => key.startsWith('minfolder.outlook-links.v1:'))
+      return key ? JSON.parse(localStorage.getItem(key)) : null
+    })
+    await page.evaluate(() => { demo.cancelOutlookPick = false; demo.failOutlookList = true })
+    await page.locator('#outlook-connect').click()
+    await page.waitForFunction(() => document.querySelector('#outlook-status').textContent.includes('읽지 못했어요'))
+    assert.equal(await savedMail(), null)
+    assert.equal(await page.locator('#outlook-connect').isVisible(), true)
+    await page.evaluate(() => { demo.failOutlookList = false })
     await page.locator('#outlook-connect').click()
     await page.waitForFunction(() => document.querySelector('#outlook-status').textContent.includes('2통'))
     assert.equal(await page.locator('#outlook-links[open]').count(), 0)
@@ -103,7 +116,43 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.locator('#outlook-links-open').click()
     assert.match(await page.locator('#outlook-source').textContent(), /완료확인 메일/)
     await archive.click()
-    assert.match(await page.locator('#outlook-list').textContent(), /기타 보고/)
+    const linkedMail = page.locator('#outlook-list [data-id]').filter({hasText: '기타 보고'})
+    await linkedMail.waitFor()
+    await page.locator('.map-folder').getByRole('button', {name: '업무자료', exact: true}).click()
+    await page.locator('#outlook-mode').selectOption('all')
+    await page.getByRole('button', {name: '기타 보고 · 이 업무에 연결'}).click()
+    await archive.click()
+    await page.locator('#outlook-tab-active').click()
+    await linkedMail.click()
+    const previous = await savedMail()
+    assert.equal(previous.folders.filter(folder => folder.added.some(mail => mail.entryId === 'ac')).length, 2)
+    assert.ok(previous.folders.some(folder => folder.rule.subject === 'ATDT'))
+    await page.evaluate(() => { demo.failOutlookOpen = true })
+    await page.locator('#outlook-original').click()
+    await page.waitForFunction(() => document.querySelector('#outlook-status').textContent.includes('원본을 열지 못했어요'))
+    assert.deepEqual(await savedMail(), previous)
+
+    await page.locator('#outlook-settings-open').click()
+    await page.evaluate(() => {
+      demo.newOutlookSource = {entryId: 'cd', storeId: 'ef', name: '다른 사서함의 작업 메일'}
+      demo.failOutlookList = true
+    })
+    await page.locator('#outlook-pick').click()
+    await page.waitForFunction(() => document.querySelector('#outlook-settings-status').textContent.includes('폴더를 읽지 못했어요'))
+    assert.deepEqual(await savedMail(), previous)
+    assert.match(await page.locator('#outlook-source').textContent(), /완료확인 메일/)
+    await page.locator('#outlook-settings-close').click()
+    await linkedMail.waitFor()
+
+    await page.locator('#outlook-settings-open').click()
+    await page.evaluate(() => { demo.failOutlookList = false })
+    await page.locator('#outlook-pick').click()
+    await page.waitForFunction(() => document.querySelector('#outlook-settings-status').textContent.includes('0통'))
+    const replacement = await savedMail()
+    assert.equal(replacement.source.name, '다른 사서함의 작업 메일')
+    assert.deepEqual(replacement.messages, [])
+    assert.deepEqual(replacement.folders, [])
+    assert.equal(await page.evaluate(() => demo.calls.filter(call => ['move_file', 'move_folder'].includes(call.cmd)).length), 0)
   } finally {
     await browser?.close()
     await server.close()

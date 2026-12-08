@@ -230,11 +230,25 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     for (const [key] of fields) $('outlook-rule-' + key).value = current().rule[key] ?? ''
   }
 
-  const refresh = async () => {
+  async function refresh(source = data.source, replace = false) {
+    const scope = root
     status('Outlook 목록을 읽는 중…')
-    const {entryId, storeId} = data.source
+    const {entryId, storeId} = source
     const result = await request('list', {entryId, storeId})
-    commit({...read(root), ...result, refreshedAt: new Date().toISOString()})
+    if (context?.root !== scope) return
+    if (!Array.isArray(result?.messages)) throw 'Outlook에서 메일 목록을 받지 못했어요.'
+
+    // A failed read or save must leave the previous connection usable.
+    const previous = replace ? empty() : read(scope)
+    commit({
+      ...previous, source, messages: result.messages,
+      limited: !!result.limited, refreshedAt: new Date().toISOString(),
+    })
+    if (replace) {
+      selected = null
+      modePicker.value = 'all'
+      syncInputs()
+    }
     render()
     status(`메일 ${result.messages.length}통을 확인했어요.`)
   }
@@ -302,20 +316,16 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     list.querySelector('[data-id]')?.focus()
   }
   const chooseSource = () => run(async () => {
+    const scope = root
     status('Outlook의 폴더 선택 창을 확인해 주세요.')
     const source = await request('pick')
+    if (context?.root !== scope) return
     if (!source) return status('폴더 선택을 취소했어요.')
     const same = source.entryId === data.source?.entryId && source.storeId === data.source?.storeId
     if (!same && data.source && !await confirm('원본 폴더를 바꾸면 이 기준 폴더의 메일 연결과 목록이 초기화돼요. 바꿀까요?')) {
       return status('기존 연결을 유지했어요.')
     }
-    if (!same) {
-      commit({...empty(), source})
-      modePicker.value = 'all'
-    }
-    syncInputs()
-    render()
-    await refresh()
+    if (context?.root === scope) await refresh(source, !same)
   })
   $('outlook-connect').onclick = async () => {
     await chooseSource()

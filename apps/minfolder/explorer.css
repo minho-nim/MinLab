@@ -128,10 +128,18 @@
 }
 .relationship-neighbors[hidden] { display: none; }
 .relationship-neighbors > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.relationship-neighbors strong, .relationship-neighbors li button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.relationship-neighbors strong, .relationship-neighbors li button {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere;
+}
+.relationship-neighbors .relationship-detail-heading { align-items: flex-start; }
+.relationship-detail-heading > button { flex: none; min-width: 26px; min-height: 26px; }
+.relationship-detail-tools { color: var(--graph-muted); padding: 4px 0; font-size: 11px; }
+.relationship-detail-tools label { display: inline-flex; align-items: center; gap: 4px; }
+.relationship-detail-tools input { margin: 0; }
 .relationship-neighbors ul { overflow: auto; list-style: none; padding: 0; margin: 4px 0 0; }
 .relationship-neighbors li { padding: 4px 0; border-top: 1px solid color-mix(in srgb, var(--graph-edge) 35%, transparent); }
-.relationship-neighbors li button { max-width: 100%; padding: 1px 0; }
+.relationship-neighbors li button { max-width: 100%; padding: 2px 0; text-align: start; font-weight: 600; }
 .relationship-neighbors button { color: inherit; border: 0; background: transparent; font-size: inherit; }
 .relationship-neighbors small { display: block; color: var(--graph-muted); overflow-wrap: anywhere; }
 .relationship-view .has-selection .relation-edge:not(.related):not(.hover-related) { opacity: .12; }
@@ -144,4 +152,38 @@
 @media(max-width:600px) {
   .relationship-surface.with-neighbors { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(70px, 30%); }
   .relationship-neighbors { grid-row: 2; }
+}
+
+.relationship-tools { position: relative; z-index: 1; gap: 8px; padding: 5px 8px; }
+.relationship-tools .relationship-criteria { min-width: 0; }
+.relationship-criteria select { min-width: 0; max-width: 100%; }
+.relationship-camera, .relationship-paging { display: inline-flex; align-items: center; gap: 4px; }
+.relationship-camera { margin-inline-start: auto; }
+.relationship-camera button[aria-label] { min-width: 28px; }
+.relationship-zoom-value { min-width: 4ch; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.relationship-settings summary {
+  display: list-item; cursor: pointer; box-sizing: border-box; padding: 4px 8px;
+  min-height: 28px; align-content: center; border: 1px solid var(--line);
+  border-radius: 5px; background: var(--paper); color: var(--ink);
+}
+.relationship-settings[open] summary { border-color: var(--green); }
+.relationship-settings-body {
+  position: absolute; inset: calc(100% + 4px) 8px auto auto; z-index: 2;
+  display: grid; gap: 4px; min-width: min(176px, calc(100% - 16px)); padding: 8px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 3px 10px rgb(29 48 65 / 12%);
+}
+.relationship-tools .relationship-settings-body label { gap: 8px; min-height: 28px; }
+.relationship-settings-body select { margin-inline-start: auto; }
+.relationship-view :is(summary, button, select):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .relationship-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .relationship-criteria { grid-area: 1 / 1; }
+  .relationship-criteria select { flex: 1; }
+  .relationship-tools > button { grid-area: 1 / 2; justify-self: end; }
+  .relationship-camera { grid-area: 2 / 1; margin-inline-start: 0; }
+  .relationship-settings { grid-area: 2 / 2; justify-self: end; }
+  .relationship-paging { grid-column: 1 / -1; }
+  .relationship-settings summary, .relationship-tools .relationship-settings-body label { min-height: 44px; }
+  .relationship-detail-tools label, .relationship-detail-heading > button { min-height: 36px; }
 }

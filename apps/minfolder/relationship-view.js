@@ -6,22 +6,45 @@ const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2
 const colors={dark:['#92b2d0','#7699bb','#a4bdd2','#7c9fbf','#9ab1c6','#87a5bf'],light:['#456a8a','#6083a0','#7994aa','#547792','#6c879d','#4c718e']}
 export function createRelationshipView({viewport,getData,isBusy=()=>getData().busy,query,selectFile,openFile,selectFolder,dropFile,dropOnFolder,readMore}){
  viewport.className='relationship-view';viewport.setAttribute('aria-label','파일·폴더 관계 그래프')
- const tools=el('div');tools.className='relationship-tools';const criteria=el('span','업무 폴더와 파일명'),label=el('label','연결 기준 '),strength=el('select');strength.setAttribute('aria-label','관계 연결 기준')
+ const tools=el('div');tools.className='relationship-tools'
+ const label=el('label','연결 기준 '),strength=el('select')
+ label.className='relationship-criteria';strength.setAttribute('aria-label','관계 연결 기준')
  for(const [value,name]of [[2,'업무 폴더·비슷한 파일명'],[3,'업무 폴더·프로젝트명'],[1,'같은 폴더의 문서 종류 포함'],['compare','다른 공사의 같은 문서 종류']]){const o=el('option',name);o.value=value;strength.append(o)}label.append(strength)
- const nearLabel=el('label'),near=el('input');near.type='checkbox';near.setAttribute('aria-label','선택 주변만 보기');nearLabel.append(near,document.createTextNode(' 선택 주변만'))
- const namesLabel=el('label'),names=el('input');names.type='checkbox';names.setAttribute('aria-label','주요 이름표 보기');namesLabel.append(names,document.createTextNode(' 이름표'))
- const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경');for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
+ const checkbox=(text,accessibleName=text)=>{
+  const label=el('label'),input=el('input');input.type='checkbox'
+  input.setAttribute('aria-label',accessibleName);label.append(input,document.createTextNode(text))
+  return {label,input}
+ }
+ const {label:nearLabel,input:near}=checkbox('선택 주변만','선택 주변만 보기')
+ const {label:namesLabel,input:names}=checkbox('주요 이름표','주요 이름표 보기')
+ const {label:singlesLabel,input:singles}=checkbox('연결 없는 항목')
+ const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경')
+ for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
  try{appearance.value=localStorage.getItem('minfolder.graph-appearance')==='dark'?'dark':'light'}catch{}
- const zoomOut=el('button','−'),zoomIn=el('button','+'),fit=el('button','전체 보기');zoomOut.type=zoomIn.type=fit.type='button';zoomOut.setAttribute('aria-label','관계 그래프 축소');zoomIn.setAttribute('aria-label','관계 그래프 확대');tools.append(criteria,label,nearLabel,namesLabel,appearance,zoomOut,zoomIn,fit)
- const singlesLabel=el('label'),singles=el('input');singles.type='checkbox';singlesLabel.append(singles,document.createTextNode(' 연결 없는 항목'));tools.insertBefore(singlesLabel,appearance)
+ const backgroundLabel=el('label','배경');backgroundLabel.append(appearance)
+ const settings=el('details'),settingsToggle=el('summary','표시 설정'),settingsBody=el('div')
+ settings.className='relationship-settings';settingsBody.className='relationship-settings-body'
+ settingsBody.append(namesLabel,singlesLabel,backgroundLabel);settings.append(settingsToggle,settingsBody)
  const graphButton=label=>{const button=el('button',label);button.type='button';return button}
+ const zoomOut=graphButton('−'),zoomIn=graphButton('+'),fit=graphButton('전체 보기'),zoomPercent=el('span','100%')
+ zoomOut.setAttribute('aria-label','관계 그래프 축소');zoomIn.setAttribute('aria-label','관계 그래프 확대')
+ const cameraControls=el('div');cameraControls.className='relationship-camera'
+ cameraControls.setAttribute('role','group');cameraControls.setAttribute('aria-label','그래프 확대·축소')
+ zoomPercent.className='relationship-zoom-value';cameraControls.append(zoomOut,zoomPercent,zoomIn,fit)
  const more=graphButton('하위 폴더 더 읽기'),previous=graphButton('이전 항목'),next=graphButton('다음 항목')
- previous.hidden=next.hidden=true;tools.append(previous,next,more)
+ previous.hidden=next.hidden=true
+ const paging=el('div');paging.className='relationship-paging';paging.append(previous,next)
+ tools.append(label,more,cameraControls,settings,paging)
+ document.addEventListener('pointerdown',event=>{
+  if(settings.open&&!settings.contains(event.target))settings.open=false
+ })
  const surface=el('div');surface.className='relationship-surface';const picture=svg('svg',{viewBox:'0 0 1000 460',role:'group','aria-label':'이름·경로가 관련된 자료'});const relations=el('aside');relations.className='relationship-neighbors';relations.hidden=true
  relations.setAttribute('aria-label','선택 항목과 직접 연결된 자료')
  const relationName=el('strong'),closeRelations=el('button','×');closeRelations.type='button';closeRelations.setAttribute('aria-label','선택 해제')
- const relationList=el('ul');const relationHeader=el('div');relationHeader.append(relationName,closeRelations)
- relations.append(relationHeader,relationList);surface.append(picture,relations)
+ const relationList=el('ul'),relationHeader=el('div'),relationMeta=el('div'),relationCount=el('span')
+ relationHeader.className='relationship-detail-heading';relationMeta.className='relationship-detail-tools'
+ relationHeader.append(relationName,closeRelations);relationMeta.append(relationCount,nearLabel)
+ relations.append(relationHeader,relationMeta,relationList);surface.append(picture,relations)
  const info=el('p','읽은 항목만 표시 · 파일 본문은 읽지 않아요.');info.className='relationship-info';info.setAttribute('role','status');viewport.append(tools,surface,info)
  let signature='',layoutOptions='',layout={nodes:[],edges:[],communities:[],width:1000,height:460},selected=null,zoom=1,panX=0,panY=0,pan=null,baseInfo='',rootId=null
  const colorIds=new Map()
@@ -43,7 +66,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const limit=(offset,size,visible)=>visible>=size?(size-visible)/2:Math.max(0,Math.min(size-visible,offset))
   panX=limit(panX,layout.width,w);panY=limit(panY,layout.height,h)
   const box=[panX,panY,w,h].join(' ')
-  if(cameraKey!==box){cameraKey=box;picture.setAttribute('viewBox',box)}
+  if(cameraKey!==box){cameraKey=box;picture.setAttribute('viewBox',box);zoomPercent.textContent=Math.round(zoom*100)+'%'}
   const busy=isBusy();zoomIn.disabled=busy||zoom>=2.5;zoomOut.disabled=busy||zoom<=.6
  }
  function requestRender(){
@@ -64,10 +87,11 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const key=JSON.stringify([chosen.id,busy,incident])
   if(detailsKey===key)return
   detailsKey=key
-  relationName.textContent=chosen.name+' · '+incident.length+'개 연결'
+  relationName.textContent=chosen.name
+  relationCount.textContent=incident.length+'개 연결'
   relationName.title=chosen.path
   closeRelations.disabled=busy
-  relationList.replaceChildren(...incident.map(edge=>{
+  relationList.replaceChildren(...[...incident].sort((a,b)=>b.strength-a.strength).map(edge=>{
    const node=byId.get(edge.source===chosen.id?edge.target:edge.source)
    const item=el('li'),button=el('button',node.name),reason=el('small',edge.reason)
    button.type='button';button.disabled=busy;button.title=node.path
@@ -106,7 +130,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    if(!layout.nodes.some(n=>n.id===selected))selected=null
   }
   const canPage=!!model?.limited&&(singles.checked||!!q)
-  previous.hidden=next.hidden=!canPage;previous.disabled=!!data.busy||page===0
+  paging.hidden=previous.hidden=next.hidden=!canPage;previous.disabled=!!data.busy||page===0
   next.disabled=!!data.busy||(page+1)*graphPageSize>=(model?.matched??0)
   const incomplete=[...data.nodes.values()].filter(node=>!node.done).length
   const paintKey=JSON.stringify([selected,near.checked,singles.checked,appearance.value,!!data.busy,data.root?.error,incomplete,readStatus])
@@ -206,7 +230,13 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   }else if(zoom>1){const unit=event.deltaMode===1?16:event.deltaMode===2?layout.height:1;panY+=event.deltaY*unit/zoom;panX+=event.deltaX*unit/zoom}
   camera()
  },{passive:false})
- viewport.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected&&!isBusy()){event.preventDefault();clearSelection();fit.focus()}})
+ viewport.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return
+  if(settings.open){
+   event.preventDefault();settings.open=false;settingsToggle.focus();return
+  }
+  if(selected&&!isBusy()){event.preventDefault();clearSelection();fit.focus()}
+ })
  picture.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('.relation-node')||isBusy())return;pan={x:event.clientX,y:event.clientY,left:panX,top:panY};picture.setPointerCapture(event.pointerId)})
  picture.addEventListener('click',event=>{
   if(!suppressClick)return
@@ -241,5 +271,5 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  })
  window.addEventListener('pointerup',event=>{if(gesture?.pointer===event.pointerId&&!gesture.moved){gesture=null;motion.wake(.25)}})
  const observer=new ResizeObserver(requestRender);observer.observe(surface)
- return {render,requestRender,reset(){reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
+ return {render,requestRender,reset(){settings.open=false;reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
 }

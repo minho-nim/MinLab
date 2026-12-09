@@ -8,15 +8,17 @@ const settingsKey='minfolder.explorer-layout.v1'
 export function createExplorerWorkspace(options){
  const {viewport,getData,select,query}=options
  let panes=[],active=0,serial=0,rootId=null,maximized=null,lastQuery='',snapshot=null,lastGlobal=null
+ let gridLayout='grid',draggedPane=null
  let multi=null,split='side',expanded=false,lastActiveFolder=null
  const wide=matchMedia('(min-width:900px)')
  try{
   const saved=JSON.parse(localStorage.getItem(settingsKey))
   if(typeof saved?.multi==='boolean')multi=saved.multi
+  if(['side','stack'].includes(saved?.gridLayout))gridLayout=saved.gridLayout
   if(saved?.split==='stack')split='stack'
  }catch{}
  function save(){
-  try{localStorage.setItem(settingsKey,JSON.stringify({multi,split}))}catch{}
+  try{localStorage.setItem(settingsKey,JSON.stringify({multi,split,gridLayout}))}catch{}
  }
  function setActive(pane){
   const index=panes.indexOf(pane)
@@ -24,7 +26,17 @@ export function createExplorerWorkspace(options){
   active=index
   paintActive()
  }
+ function syncSwap(visibleCount){
+  const swapKey=visibleCount+'-'+active
+  if(swap.dataset.key!==swapKey){
+   swap.replaceChildren(new Option('위치 교환',''))
+   for(let i=0;i<visibleCount;i++)if(i!==active)swap.add(new Option('창 '+(i+1)+'과 교환',String(i)))
+   swap.options[0].disabled=true;swap.dataset.key=swapKey
+  }
+  swap.value=''
+ }
  function paintActive(){
+  syncSwap(multi?panes.length:1)
   for(const [index,pane] of panes.entries()){
    const current=index===active
    pane.section.classList.toggle('active',current)
@@ -53,9 +65,21 @@ export function createExplorerWorkspace(options){
  for(const [value,text] of [['side','좌우'],['stack','상하']]){
   const option=el('option',text);option.value=value;layout.append(option)
  }
+ const gridOption=el('option','격자');gridOption.value='grid';layout.prepend(gridOption)
  layoutLabel.append(layout)
+ const swapLabel=el('label','창 위치 '),swap=el('select');swap.setAttribute('aria-label','활성 창과 위치 교환')
+ swapLabel.append(swap)
+ function swapPanes(first,second){
+  const a=panes.indexOf(first),b=panes.indexOf(second)
+  if(!multi||getData().busy||a<0||b<0||a===b)return
+  panes[a]=second;panes[b]=first;active=b
+  for(const [index,pane] of panes.entries())if(grid.children[index]!==pane.section)grid.insertBefore(pane.section,grid.children[index])
+  render()
+ }
+ swap.onchange=()=>swapPanes(panes[active],panes[Number(swap.value)])
+
  const space=el('button','탐색 영역 확대');space.type='button';space.className='explorer-space-toggle'
- toolbar.append(mode,label,layoutLabel,space)
+ toolbar.append(mode,label,layoutLabel,swapLabel,space)
  const body=el('div');body.className='explorer-workspace-body'
  const treePanel=el('nav');treePanel.className='explorer-tree';treePanel.setAttribute('aria-label','폴더 트리')
  const treeTitle=el('strong','폴더');treePanel.append(treeTitle)
@@ -71,6 +95,11 @@ export function createExplorerWorkspace(options){
   pane.section=section;section.className='explorer-pane';section.dataset.pane=String(pane.id)
   const head=el('div');head.className='explorer-pane-heading'
   const title=el('strong'),search=el('input');pane.title=title
+  title.draggable=true;title.title='다른 창 제목으로 끌어 위치 교환'
+  title.ondragstart=event=>{draggedPane=pane;event.dataTransfer.setData('application/x-minfolder-pane',String(pane.id));event.dataTransfer.effectAllowed='move'}
+  title.ondragend=()=>{draggedPane=null}
+  head.ondragover=event=>{if(draggedPane&&draggedPane!==pane)event.preventDefault()}
+  head.ondrop=event=>{if(draggedPane){event.preventDefault();event.stopPropagation();swapPanes(draggedPane,pane);draggedPane=null}}
   search.type='search';search.placeholder='이 창에서 검색';pane.input=search
   const maximize=el('button','크게');maximize.type='button'
   maximize.onclick=()=>{active=panes.indexOf(pane);maximized=maximized===pane.id?null:pane.id;render()}
@@ -99,7 +128,7 @@ export function createExplorerWorkspace(options){
  }
  count.onchange=()=>{
   const desired=Number(count.value)
-  if(desired>1)multi=true
+  if(!multi)return
   const current=panes[active]
   if(desired<panes.length&&active>=desired){
    panes.splice(active,1)
@@ -112,7 +141,7 @@ export function createExplorerWorkspace(options){
   maximized=null
   save();render()
  }
- layout.onchange=()=>{split=layout.value;save();render()}
+ layout.onchange=()=>{if(panes.length===2)split=layout.value;else gridLayout=layout.value;save();render()}
  space.onclick=()=>{expanded=!expanded;render()}
 
  function clear(){
@@ -137,9 +166,15 @@ export function createExplorerWorkspace(options){
   const visibleCount=multi?panes.length:1
   mode.setAttribute('aria-pressed',String(!!multi))
   mode.disabled=count.disabled=layout.disabled=space.disabled=!!data.busy
+  label.hidden=!multi
+  count.disabled=!multi||!!data.busy
   count.value=String(visibleCount)
-  layoutLabel.hidden=visibleCount!==2
-  layout.value=split
+  layoutLabel.hidden=visibleCount<2
+  gridOption.hidden=gridOption.disabled=visibleCount<3
+  layout.setAttribute('aria-label',visibleCount===2?'두 창 배치':'창 배치')
+  layout.value=visibleCount===2?split:gridLayout
+  swapLabel.hidden=visibleCount<2
+  swap.disabled=!!data.busy
   space.hidden=!multi
   space.textContent=expanded?'작업 화면 복원':'탐색 영역 확대'
   const full=isExpanded()
@@ -147,7 +182,7 @@ export function createExplorerWorkspace(options){
   viewport.dataset.expanded=String(full)
   options.placeTransfer?.(full?transferSlot:null)
   treePanel.hidden=!multi
-  grid.dataset.count=String(visibleCount);grid.dataset.split=split
+  grid.dataset.count=String(visibleCount);grid.dataset.split=layout.value
   grid.classList.toggle('is-maximized',maximized!==null)
   for(const [index,pane] of panes.entries()){
    const number=index+1

@@ -20,7 +20,7 @@ import {createLearning} from '../learning.js'
 import {invoke, isTauri} from '@tauri-apps/api/core'
 import {getCurrentWindow} from '@tauri-apps/api/window'
 import {open, confirm} from '@tauri-apps/plugin-dialog'
-import {key, norm, predict, matchingProjects} from '../core.js'
+import {isProjectRoot,key, norm, predict, matchingProjects} from '../core.js'
 import {createMapView} from './map-view.js'
 import {rememberFocus,restoreFocus} from './focus.js'
 import {setupWindowShell} from './window-shell.js'
@@ -353,7 +353,7 @@ async function complete(node){for(let n=0;node&&!node.done&&n<5;n++){await load(
 async function suggest(rec,current=()=>state.queue.includes(rec)){
   const refresh=()=>{if(state.queue.includes(rec))renderQueue()}
   const epoch=state.epoch
-  const group=folderNodes().find(n=>n.relative.length===1&&norm(n.name)==='계약별공사자료')
+  const group=folderNodes().find(n=>n.relative.length===1&&isProjectRoot(n.name))
   const accounting=folderNodes().find(n=>n.relative.length===1&&norm(n.name)==='공무및회계')
   if(accounting)await complete(accounting)
   if(group){
@@ -439,7 +439,7 @@ async function recommendSelection(notice=''){
    void load(destination)
   }
   status('추천 위치를 확인하고 이동할 폴더를 지정하세요.'+notice)
- }else status((rec.reason||'추천할 위치를 찾지 못했어요. 이동할 폴더를 직접 골라 주세요.')+notice)
+ }else status('이동할 폴더를 선택하세요.'+notice)
  renderTree();applyBusy()
 }
 function parentPath(path){return path.slice(0,Math.max(path.lastIndexOf('\\'),path.lastIndexOf('/')))}

@@ -258,7 +258,7 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
   g.x=width/2+(i?Math.cos(i*2.39996)*width*.29:0);g.y=height/2+(i?Math.sin(i*2.39996)*height*.23:0)
   g.hub=[...g.members].sort((a,b)=>Number(!!b.projectCenter)-Number(!!a.projectCenter)||b.degree-a.degree)[0]
  }
- for(let iteration=0;iteration<36;iteration++){
+ for(let iteration=0;iteration<(communities.length>100?0:36);iteration++){
   for(let i=0;i<communities.length;i++)for(let j=i+1;j<communities.length;j++){
    const a=communities[i],b=communities[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=a.radius+b.radius+24
    if(d<gap){const f=(gap-d)/d*.3;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
@@ -289,7 +289,7 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
   }else{
    for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
   }
-  for(let iteration=0;iteration<16;iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
+  for(let iteration=0;iteration<(leaves.length>graphPageSize?0:16);iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
    const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=Math.max(10,a.radius+b.radius+4)
    if(d<gap){const f=(gap-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
   }

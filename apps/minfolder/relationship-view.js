@@ -18,13 +18,15 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  const {label:nearLabel,input:near}=checkbox('선택 주변만','선택 주변만 보기')
  const {label:namesLabel,input:names}=checkbox('주요 이름표','주요 이름표 보기')
  const {label:singlesLabel,input:singles}=checkbox('연결 없는 항목')
+ singles.checked=true
+ const {label:pagedLabel,input:paged}=checkbox('220개씩 나눠 보기')
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경')
  for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
  try{appearance.value=localStorage.getItem('minfolder.graph-appearance')==='dark'?'dark':'light'}catch{}
  const backgroundLabel=el('label','배경');backgroundLabel.append(appearance)
  const settings=el('details'),settingsToggle=el('summary','표시 설정'),settingsBody=el('div')
  settings.className='relationship-settings';settingsBody.className='relationship-settings-body'
- settingsBody.append(namesLabel,singlesLabel,backgroundLabel);settings.append(settingsToggle,settingsBody)
+ settingsBody.append(namesLabel,singlesLabel,pagedLabel,backgroundLabel);settings.append(settingsToggle,settingsBody)
  const graphButton=label=>{const button=el('button',label);button.type='button';return button}
  const zoomOut=graphButton('−'),zoomIn=graphButton('+'),fit=graphButton('화면 맞춤'),zoomPercent=el('span','100%')
  zoomOut.setAttribute('aria-label','관계 그래프 축소');zoomIn.setAttribute('aria-label','관계 그래프 확대')
@@ -110,7 +112,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const selectedFolder=layout.nodes.find(n=>n.id===selected&&n.kind==='directory')
   more.title=(selectedFolder?.name??data.root?.name??'기준 폴더')+'의 하위 폴더 읽기'
   viewport.dataset.appearance=appearance.value;picture.classList.toggle('show-names',names.checked)
-  const options=JSON.stringify([data.root?.id,strength.value,q,page])
+  const options=JSON.stringify([data.root?.id,strength.value,q,page,paged.checked])
   const dataKey=JSON.stringify([options,[...data.nodes.values()].map(n=>[n.id,n.name,n.parent,n.files.map(f=>[f.id,f.name,f.modified,f.size])])])
   const key=JSON.stringify([width,height,dataKey])
   let changed=false
@@ -119,13 +121,13 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
    const keepPositions=options===layoutOptions&&Math.abs(width-layout.width)<90&&Math.abs(height-layout.height)<90
    const prior=keepPositions?new Map(layout.nodes.map(n=>[n.id,n])):new Map();signature=key;layoutOptions=options
    if(modelKey!==dataKey){
-    model=buildRelationships(data,{minStrength:Number(strength.value),compareTypes:strength.value==='compare',query:q,offset:page*graphPageSize})
+    model=buildRelationships(data,{minStrength:Number(strength.value),compareTypes:strength.value==='compare',query:q,limit:paged.checked?graphPageSize:Infinity,offset:page*graphPageSize})
     modelKey=dataKey
    }
    if(page&&page*graphPageSize>=model.matched){page=0;render();return}
    layout=layoutRelationships(model,{width,height})
    for(const node of layout.nodes){const old=prior.get(node.id);if(old){node.x=old.x;node.y=old.y;node.anchorX=old.anchorX;node.anchorY=old.anchorY}}
-   for(const node of layout.nodes)if(!prior.has(node.id))for(let attempt=0;attempt<4;attempt++)for(const old of prior.values()){const dx=node.x-old.x||.5,dy=node.y-old.y||.5,d=Math.hypot(dx,dy),minimum=(node.radius??4)+(old.radius??4)+12;if(d<minimum){node.x=Math.max(20,Math.min(width-20,node.x+dx/d*(minimum-d)));node.y=Math.max(20,Math.min(height-20,node.y+dy/d*(minimum-d)))}}
+   if(layout.nodes.length<=graphPageSize)for(const node of layout.nodes)if(!prior.has(node.id))for(let attempt=0;attempt<4;attempt++)for(const old of prior.values()){const dx=node.x-old.x||.5,dy=node.y-old.y||.5,d=Math.hypot(dx,dy),minimum=(node.radius??4)+(old.radius??4)+12;if(d<minimum){node.x=Math.max(20,Math.min(width-20,node.x+dx/d*(minimum-d)));node.y=Math.max(20,Math.min(height-20,node.y+dy/d*(minimum-d)))}}
    for(const node of layout.nodes){node.anchorX??=node.x;node.anchorY??=node.y}
    if(!layout.nodes.some(n=>n.id===selected))selected=null
   }
@@ -201,7 +203,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
   baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 연결 없는 항목을 켜면 다음 쪽을 볼 수 있어요':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):strength.value==='compare'?' · 문서 종류별 비교 · Ctrl+휠로 확대·축소':' · 연결이 많을수록 큰 점 · Ctrl+휠로 확대·축소')
   showRelations(chosen,incident,byId,!!data.busy)
-  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
+  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed&&layout.nodes.length<=graphPageSize)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }
  function changePage(delta){page+=delta;zoom=1;panX=panY=0;clearSelection()}
  previous.onclick=()=>changePage(-1);next.onclick=()=>changePage(1)
@@ -217,6 +219,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   finally{if(reading===session){reading=null;requestRender()}}
  }
  strength.onchange=near.onchange=names.onchange=render
+ paged.onchange=()=>{page=0;render()}
  singles.onchange=()=>{if(!singles.checked)page=0;render()}
  appearance.onchange=()=>{try{localStorage.setItem('minfolder.graph-appearance',appearance.value)}catch{}render()}
  zoomIn.onclick=()=>{zoom=Math.min(2.5,zoom+.2);camera()};zoomOut.onclick=()=>{zoom=Math.max(.6,zoom-.2);camera()};fit.onclick=()=>{zoom=1;panX=panY=0;camera()}

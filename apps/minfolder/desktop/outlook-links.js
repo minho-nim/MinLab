@@ -52,6 +52,13 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   const launch = $('outlook-links-open')
   launch.hidden = !isNative
   if (!isNative) return
+  const top = $('outlook-top')
+  top.hidden = false
+  top.title = '기준 폴더를 연결하고 관련 메일을 봅니다.'
+  top.onclick = () => {
+    document.querySelector('.explorer-space-toggle[aria-pressed="true"]')?.click()
+    launch.click()
+  }
   const dialog = $('outlook-links')
   const list = $('outlook-list')
   const detail = $('outlook-detail')
@@ -243,7 +250,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
 
   function updateAvailability() {
     const disabled = busy || !context?.enabled
-    launch.disabled = disabled
+    top.disabled = launch.disabled = disabled
     for (const id of ['outlook-controls', 'outlook-detail', 'outlook-settings-open', 'outlook-mode',
       'outlook-defaults', 'outlook-connect', 'outlook-refresh', 'outlook-older', 'outlook-more-rows', 'outlook-browse-mail']) {
       $(id).disabled = disabled

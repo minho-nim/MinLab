@@ -76,7 +76,7 @@
 .relationship-view .relation-node .relation-hit{fill:transparent;stroke:none}.relationship-view .relation-node text{display:none;fill:var(--graph-ink);stroke:var(--graph-bg);stroke-width:3px;font-size:12px;paint-order:stroke;pointer-events:none;font-weight:400}
 .relationship-view .relation-node.selected text,.relationship-view .relation-node.is-hovered text,.relationship-view .relation-node:focus-visible text,.relationship-view .show-names .relation-node .name-candidate{display:block}.relationship-view .relation-node.selected text{font-weight:650}
 .relationship-view .relation-group{font-size:12px;font-weight:500;fill:var(--graph-muted);stroke:var(--graph-bg);stroke-width:3px;paint-order:stroke;pointer-events:none}.relationship-view .relationship-empty{font-size:13px;fill:var(--graph-muted)}
-.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.hub){opacity:.35}.relationship-view .has-hover .relation-edge:not(.hover-related):not(.related){opacity:.08}.relationship-view .has-hover .relation-node.is-hovered{opacity:1}
+.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.hub){opacity:.65}.relationship-view .has-hover .relation-edge:not(.hover-related):not(.related){opacity:.2}.relationship-view .has-hover .relation-node.is-hovered{opacity:1}
 .relationship-tools{gap:7px}.relationship-tools select[aria-label="그래프 배경"]{width:auto;flex:none}
 
 .relationship-view .relation-node{pointer-events:bounding-box}.relationship-view .relation-node text{pointer-events:bounding-box}
@@ -98,7 +98,7 @@
 .folder-tile-files-panel[open] .folder-tile-file-list{flex:1;min-height:0}
 .folder-tile-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding:6px 10px;min-width:0;text-align:left;background:var(--card);content-visibility:auto;contain-intrinsic-size:auto 60px}
 .folder-tile-card strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
-.folder-tile-card span{font-size:11px;color:var(--muted)}
+.folder-tile-card span{grid-row:2;font-size:11px;color:var(--muted)}
 .relationship-view .relation-node{cursor:grab;touch-action:none}
 .relationship-view .relation-node:active{cursor:grabbing}
 .relationship-view .relation-node{pointer-events:visiblePainted}
@@ -142,8 +142,8 @@
 .relationship-neighbors li button { max-width: 100%; padding: 2px 0; text-align: start; font-weight: 600; }
 .relationship-neighbors button { color: inherit; border: 0; background: transparent; font-size: inherit; }
 .relationship-neighbors small { display: block; color: var(--graph-muted); overflow-wrap: anywhere; }
-.relationship-view .has-selection .relation-edge:not(.related):not(.hover-related) { opacity: .12; }
-.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.is-hovered) { opacity: .35; }
+.relationship-view .has-selection .relation-edge:not(.related):not(.hover-related) { opacity: .22; }
+.relationship-view .has-selection .relation-node:not(.selected):not(.neighbor):not(.is-hovered) { opacity: .65; }
 
 .column-read-status { display: flex; align-items: center; gap: 6px; padding: 2px 6px; background: var(--paper); }
 .column-read-status:empty { padding: 0; }
@@ -245,3 +245,23 @@
 .explorer-move-slot .transfer-origins:not([hidden]){display:block;flex:none;min-width:0;font-size:11px}
 .transfer-origins ul{margin:3px 0 0;padding:0;list-style:none;max-height:64px;overflow:auto}
 .transfer-origins li{overflow-wrap:anywhere;color:var(--muted)}
+
+.folder-tile-content .folder-tile-board{grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));grid-auto-rows:minmax(58px,auto)}
+.folder-tile-card{display:grid;grid-template-columns:22px minmax(0,1fr);align-content:center;gap:2px 8px}
+.folder-tile-card::before{content:"";grid-column:1;grid-row:1/3;align-self:center;width:19px;height:14px;background:var(--folder-connector);clip-path:polygon(0 0,40% 0,50% 20%,100% 20%,100% 100%,0 100%)}
+.folder-tile-card strong,.folder-tile-card span{grid-column:2}
+.folder-tile-card strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+
+.explorer-pane-heading strong[draggable=true]{cursor:grab}
+.explorer-pane-grid:is([data-count="3"],[data-count="4"]):not(.is-maximized)[data-split=side]{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(var(--pane-count),minmax(0,1fr))}
+.explorer-pane-grid:is([data-count="3"],[data-count="4"]):not(.is-maximized)[data-split=stack]{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--pane-count),minmax(0,1fr))}
+.explorer-pane-grid[data-count="3"]{--pane-count:3}
+.explorer-pane-grid[data-count="4"]{--pane-count:4}
+.explorer-pane-grid[data-count="3"]:not(.is-maximized):not([data-split=grid])>.explorer-pane:last-child{grid-column:auto}
+
+.folder-tile-content .folder-tile-board:has(.folder-treemap){display:block}
+.folder-treemap{position:relative;width:100%}
+.folder-treemap>div{position:absolute;padding:1px;box-sizing:border-box}
+.folder-treemap .folder-tile-card{display:flex;flex-direction:column;width:100%;height:100%;justify-content:flex-start;gap:2px;overflow:hidden;background:var(--mint)}
+.folder-treemap .folder-tile-card::before{display:none}
+.folder-treemap .folder-tile-card span{white-space:nowrap}

@@ -187,6 +187,7 @@ try{
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
  # Validate the new views inside the real packaged WebView, preserving selected source files.
  Click-ButtonName '탐색기'
+ Click-ButtonName '다중 모드'
  $panes=Wait-Named $window '탐색 패널 수'
  $panes.SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep -Milliseconds 400
  $null=Wait-Named $window '패널 4 크게 보기'

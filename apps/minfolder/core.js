@@ -2,9 +2,11 @@ export const key = p => JSON.stringify(p)
 export const bare = s => s.replace(/^\d+[_. -]+/u,'')
 export const norm = s => bare(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
 const title = p => norm(p.at(-1) || '')
+const projectRoots=new Set(['계약별공사자료','계약건별자료'])
+export const isProjectRoot=name=>projectRoots.has(norm(name))
 export function matchingProjects(filename,folders){
   const text=norm(filename.replace(/\.[^.]+$/,''))
-  const projects=folders.filter(p=>p.length===2 && norm(p[0])==='계약별공사자료')
+  const projects=folders.filter(p=>p.length===2 && isProjectRoot(p[0]))
   return projects.filter(p=>{
     const label=title(p)
     const short=label.replace(/(?:케이블공사|공사|팀)$/u,'')

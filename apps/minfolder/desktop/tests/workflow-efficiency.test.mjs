@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
 import {mkdir} from 'node:fs/promises'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
@@ -58,7 +58,13 @@ for(const mode of ['native','web'])test(`${mode}: filename evidence and manual c
  const page=await make(mode)
  try{
   await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#recommendation-evidence')?.textContent.includes('파일명 규칙 추천'));assert.match(await page.locator('#recommendation-evidence').textContent(),/계약·팀과 문서 종류/)
-  await folder(page,'총괄장').getByRole('button',{name:'총괄장',exact:true}).click();assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.doesNotMatch(await page.locator('#recommendation-evidence').textContent(),/승인 기록 추천|파일명 규칙 추천/)
+  await folder(page,'총괄장').getByRole('button',{name:'총괄장',exact:true}).click()
+  if(mode==='native'){
+   assert.match(await page.locator('#transfer-path').textContent(),/작업절차서/)
+   assert.match(await page.locator('#outlook-links-open').textContent(),/총괄장/)
+   assert.equal(await page.locator('#move-selected').isDisabled(),true)
+  }
+  await useBrowsedDestination(page,mode);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.doesNotMatch(await page.locator('#recommendation-evidence').textContent(),/승인 기록 추천|파일명 규칙 추천/)
   assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
@@ -73,13 +79,13 @@ for(const mode of ['native','web'])test(`${mode}: ambiguous projects show relate
  const name='강남케이블공사_송도케이블공사_작업절차서.docx',page=await make(mode,{extraFile:name})
  try{
   await page.getByRole('checkbox',{name:name+' 선택',exact:true}).check();await page.getByRole('button',{name:'강남케이블공사 보기',exact:true}).waitFor();assert.equal(await page.locator('.recommendation-candidates button').count(),2);assert.equal(await page.locator('#move-selected').isDisabled(),true)
-  await page.getByRole('button',{name:'송도케이블공사 보기',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.textContent==='송도케이블공사');assert.match(await page.locator('#transfer-path').textContent(),/송도/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
+  await page.getByRole('button',{name:'송도케이블공사 보기',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.textContent==='송도케이블공사');await useBrowsedDestination(page,mode);assert.match(await page.locator('#transfer-path').textContent(),/송도/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: pending recommendation disables stale target and cannot override a later manual choice`,async()=>{
  const page=await make(mode)
  try{
   await page.getByRole('checkbox',{name:file+' 선택',exact:true}).check();await page.waitForFunction(()=>document.querySelector('#recommendation-evidence')?.textContent.includes('파일명 규칙 추천'));await page.getByRole('checkbox',{name:file+' 선택',exact:true}).uncheck();await page.evaluate(()=>demoFiles.delays.set('송도케이블공사',1100));await page.getByRole('checkbox',{name:'송도케이블공사_위험성평가_1123.xlsx 선택',exact:true}).check();assert.match(await page.locator('#recommendation-evidence').textContent(),/추천 확인 중/);assert.equal(await page.locator('#move-selected').isDisabled(),true)
-  await folder(page,'총괄장').getByRole('button',{name:'총괄장',exact:true}).click();await page.waitForTimeout(1300);assert.match(await page.locator('#transfer-path').textContent(),/총괄장/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
+  await folder(page,'총괄장').getByRole('button',{name:'총괄장',exact:true}).click();await useBrowsedDestination(page,mode);await page.waitForTimeout(1300);assert.match(await page.locator('#transfer-path').textContent(),/총괄장/);assert.match(await page.locator('#recommendation-evidence').textContent(),/직접 지정/);assert.equal(await page.locator('#queue .balance-row').count(),0);assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

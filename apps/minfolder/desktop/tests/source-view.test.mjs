@@ -3,23 +3,37 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
-import {installDemo} from './fixtures/demo.mjs'
+import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
 async function make(mode,options={}){const page=await browser.newPage({viewport:{width:1400,height:900}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',sourceDates:true,...options});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(({id,count})=>document.querySelector(id).textContent.startsWith(String(count)),{id:mode==='native'?'#file-count':'#in-count',count:options.readyCount??3});return page}
 const rows=(page,mode)=>page.locator(mode==='native'?'#files .file-row':'#inbox .entry').filter({has:page.locator('input[type=checkbox]')})
-async function target(page){await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click();for(const name of ['계약별공사자료','강남케이블공사','작업자료','작업절차서'])await page.locator('#destination-contents').getByRole('button',{name,exact:true}).click()}
+async function target(page,mode){
+ if(mode==='native'){
+  for(const name of ['강남케이블공사','작업자료']){
+   const open=page.getByRole('button',{name:name+' 펼치기',exact:true})
+   if(await open.count())await open.click()
+  }
+  await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
+ }else{
+  await page.locator('.map-folder').getByRole('button',{name:'업무자료',exact:true}).click()
+  for(const name of ['계약별공사자료','강남케이블공사','작업자료','작업절차서'])await page.locator('#destination-contents').getByRole('button',{name,exact:true}).click()
+ }
+}
 for(const mode of ['native','web'])test(`${mode}: 종류 필터·보이는 전체 선택·숨긴 선택 안내와 이동 승인`,async()=>{
  const page=await make(mode),list=rows(page,mode)
  try{
   await list.filter({hasText:'강남케이블공사'}).locator('input').check();await page.locator('#source-type').selectOption('pdf')
   assert.equal(await list.count(),1);assert.match(await list.textContent(),/평택/);assert.match(await page.locator('#selection-count').textContent(),/목록 밖 1개 포함/)
   await page.locator('#select-all').check();assert.match(await page.locator('#selection-count').textContent(),/2개 선택/);await page.locator('#select-all').uncheck();assert.match(await page.locator('#selection-count').textContent(),/1개 선택/)
-  await target(page);let confirmation=''
-  if(mode==='native')await page.evaluate(()=>demo.cancelConfirm=true);else page.once('dialog',async d=>{confirmation=d.message();await d.dismiss()})
-  await page.locator('#move-selected').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
-  if(mode==='native'){confirmation=await page.evaluate(()=>JSON.stringify(demo.calls.filter(c=>c.cmd==='plugin:dialog|message').at(-1).args));assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)}
+  await target(page,mode);await useBrowsedDestination(page,mode)
+  await page.locator('#move-selected').click()
+  await page.locator('#move-confirmation[open]').waitFor()
+  const confirmation=await page.locator('#move-confirmation').textContent()
+  await page.locator('#move-confirmation button[value=cancel]').click()
+  await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
+  if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   assert.match(confirmation,/목록 밖 선택 1개/)
   await page.locator('#clear-selection').click();await page.locator('#source-search').fill('찾을수없는파일');assert.equal(await list.count(),0);await page.getByRole('button',{name:'검색·필터 초기화',exact:true}).click();assert.equal(await list.count(),3);assert.match(await page.locator('#selection-count').textContent(),/0개 선택/)
  }finally{await page.close()}
@@ -51,7 +65,7 @@ test('web: 추가로 읽은 파일까지 필터·정렬하고 조건 변경 시 
  const page=await make('web',{manyFiles:true,moreFiles:145,readyCount:97}),list=rows(page,'web')
  try{
   await page.locator('#source-type').selectOption('pdf');assert.equal(await list.count(),95)
-  await page.locator('#inbox').getByRole('button',{name:'다음 항목 보기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#in-count').textContent.endsWith('148'))
+  await page.locator('#inbox').getByRole('button',{name:'다음 항목 불러오기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#in-count').textContent.endsWith('148'))
   assert.equal(await list.count(),46);assert.match(await page.locator('#source-summary').textContent(),/148개 중 46개 표시/)
   await page.locator('#source-search').fill('추가자료_14');assert.equal(await list.count(),7);assert.match(await page.locator('#source-summary').textContent(),/148개 중 7개 표시/)
   assert.equal(await page.evaluate(()=>demoFiles.fileReads.length),0)

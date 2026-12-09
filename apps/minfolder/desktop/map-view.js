@@ -8,7 +8,7 @@ const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undef
 const button=(text,action,cls)=>{const node=el('button',text,cls);node.type='button';node.onclick=action;return node}
 
 // Keep the original horizontal map independent of filesystem and approval logic.
-export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileDrag,onToggle=()=>{}}) {
+export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileDrag,onFolderDrag,onToggle=()=>{}}) {
   const $=id=>document.getElementById(id), viewport=$('tree')
   let zoom=10,pan=null
   const unavailable=(node,off)=>{node.dataset.unavailable=String(off);node.disabled=state.busy||off}
@@ -42,14 +42,14 @@ export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileD
     let remaining=450
     function branch(node){
       const wrap=el('div',undefined,'map-node');remaining--
-      const source=!state.externalSource&&node.id===state.source,target=node.id===state.selected&&(!source),chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
+      const source=!state.externalSource&&node.id===state.source,target=node.id===state.destination,suggested=!state.destination&&node.id===state.quickSuggestion?.target,chosen=state.nodes.get(state.selected),route=chosen&&node.relative.every((v,i)=>chosen.relative[i]===v)
       if(route)wrap.classList.add('on-route')
-      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':''));card.dataset.folder=node.id
-      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id
+      const card=el('div',undefined,'map-folder'+(state.selected===node.id?' selected':'')+(source?' is-source':'')+(target?' is-destination':'')+(suggested?' is-suggested':''));card.dataset.folder=node.id
+      const name=button(node.name,()=>select(node.id),'folder-name');name.title=node.path;name.dataset.focusKey='map-folder:'+node.id;name.onpointerdown=e=>onFolderDrag?.(e,node);if(node.id===state.selected)name.setAttribute('aria-current','location')
       const toggle=button(node.opened?'−':'+',async()=>{onToggle(node);node.opened=!node.opened;render();if(node.opened)await load(node)},'toggle')
       toggle.dataset.focusKey='map-toggle:'+node.id
       toggle.setAttribute('aria-label',node.name+(node.opened?' 접기':' 펼치기'));toggle.setAttribute('aria-expanded',String(node.opened))
-      card.append(name);if(source||target)card.append(el('small',source?'원본':'목적지','map-role'));card.append(toggle);folderReadBadge(card,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>{if(!state.busy&&!state.closing&&!state.installing)void load(node,true)},busy:state.busy||state.closing||state.installing});wrap.append(card)
+      card.append(name);if(source||target||suggested)card.append(el('small',source?'원본':target?'목적지':'추천','map-role'));card.append(toggle);folderReadBadge(card,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>{if(!state.busy&&!state.closing&&!state.installing)void load(node,true)},busy:state.busy||state.closing||state.installing});wrap.append(card)
       if(node.opened||q){
         const children=el('div',undefined,'map-children')
         const folders=[...new Map([...(node.priorDirectories??[]),...node.entries.filter(e=>e.kind==='directory')].map(e=>[e.id,e])).values()]
@@ -62,7 +62,7 @@ export function createMapView({state,load,select,onFileOpen,onFileSelect,onFileD
           name.dataset.focusKey='map-file:'+file.id;name.title=file.path+' · 더블클릭 또는 Enter 열기 · 끌어서 이동';name.onpointerdown=e=>onFileDrag(e,file);card.append(name);leaf.append(card);children.append(leaf)
         }
         if(node.error){const error=el('div',undefined,'map-node');error.append(el('p','읽기 실패 · '+node.error,'empty'));children.append(error)}
-        if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 보기',()=>load(node),'map-more'));children.append(more)}
+        if(!node.done&&!node.error){const more=el('div',undefined,'map-node');more.append(button(node.loading?'읽는 중…':'다음 항목 불러오기',()=>load(node),'map-more'));children.append(more)}
         if(children.childNodes.length)wrap.append(children)
       }
       return wrap

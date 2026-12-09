@@ -23,3 +23,24 @@ export function createTreeExpansion({read,children,open,isOpen=()=>false,failed=
  }
  return {expand,cancel,get running(){return running}}
 }
+
+// Incremental graph discovery shares the live folder cache and does not open map branches.
+export async function readTreePages(rootId,{folder,read,current=()=>true,maxPages=12}){
+ const queue=[rootId],known=new Set(queue)
+ let pages=0
+ for(let i=0;i<queue.length&&pages<maxPages&&current();i++){
+  const id=queue[i]
+  let node=folder(id)
+  if(!node)continue
+  if(!node.done&&!node.error){
+   await read(id);pages++
+   if(!current())break
+   node=folder(id)
+   if(!node)continue
+  }
+  for(const child of node.children)if(!known.has(child)){known.add(child);queue.push(child)}
+  if(!node.done&&!node.error)queue.push(id)
+  if(node.lastReadMs>=750&&!node.done)break
+ }
+ return pages
+}

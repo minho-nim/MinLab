@@ -1,6 +1,6 @@
 // Synthetic business folders for comparing the web and desktop layouts. No company files.
 export function installDemo(options={}) {
-  localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
+  if(!options.retainView||!localStorage.getItem('minfolder.browse-view.v2'))localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
   const definitions={name:options.rootName||'업무자료',children:[
     {name:'계약별공사자료',children:[
       {name:'강남케이블공사',children:[{name:'견적및계약',children:[]},{name:'작업자료',children:[{name:'작업절차서',children:[]},{name:'작업심의',children:[]},{name:'선번장',children:[]}]},{name:'안전서류',children:[{name:'위험성평가',children:[]}]},{name:'완료및정산',children:[]}]},
@@ -72,14 +72,17 @@ export function installDemo(options={}) {
     }
     if(cmd==='move_history'){if(options.historyDelay){window.demo.historyPending=true;await new Promise(r=>setTimeout(r,options.historyDelay));window.demo.historyPending=false}return moveHistory.map(r=>({...r}))}
     if(cmd==='clear_move_history'){moveHistory.length=0;return}
-    if(cmd==='move_file'){
+    if(cmd==='move_file'||cmd==='move_folder'){
       if(window.demo.moveError)throw window.demo.moveError
       const file=entries.get(args.sourceId),target=entries.get(args.targetId)
       if(!file||!target)throw '항목 없음'
       const sourcePath=file.path,destinationPath=target.path+'\\'+file.name
       const source=[...children.values()].find(list=>list.some(e=>e.id===file.id));source.splice(source.findIndex(e=>e.id===file.id),1)
       children.get(target.id).push(file);file.path=destinationPath
-      const r={id:'move-'+(moveHistory.length+1),undoId:'move-'+(moveHistory.length+1),name:file.name,sourcePath,destinationPath,rootPath:root.path,time:Date.now(),status:'이동 완료',canUndo:true,fileId:file.id}
+      if(cmd==='move_folder')for(const entry of entries.values()){
+        if(entry.path.startsWith(sourcePath+String.fromCharCode(92)))entry.path=destinationPath+entry.path.slice(sourcePath.length)
+      }
+      const r={id:'move-'+(moveHistory.length+1),undoId:'move-'+(moveHistory.length+1),name:file.name,sourcePath,destinationPath,rootPath:root.path,time:Date.now(),status:cmd==='move_folder'?'폴더 이동 완료':'이동 완료',canUndo:cmd!=='move_folder',fileId:file.id}
       moveHistory.unshift(r);return {...r}
     }
     if(cmd==='undo_move'){
@@ -88,6 +91,14 @@ export function installDemo(options={}) {
       const file=entries.get(r.fileId),source=[...children.values()].find(list=>list.some(e=>e.id===file.id));source.splice(source.findIndex(e=>e.id===file.id),1)
       const parent=[...entries.values()].find(e=>e.path===r.sourcePath.slice(0,r.sourcePath.lastIndexOf('\\')));children.get(parent.id).push(file);file.path=r.sourcePath;r.canUndo=false;r.status='되돌리기 완료'
       return {sourcePath:r.destinationPath,destinationPath:r.sourcePath,name:r.name,status:r.status,undoId:r.id}
+    }
+    if(cmd==='create_folder'){
+      if(demo.createFolderError)throw demo.createFolderError
+      const parent=entries.get(args.parentId),siblings=children.get(parent.id)
+      if(siblings.some(entry=>entry.name.toLowerCase()===args.name.toLowerCase()))throw '같은 이름의 파일이나 폴더가 있어요.'
+      const entry=make({name:args.name,children:[]},parent.path,[...parent.relative,args.name])
+      siblings.push(entry)
+      return structuredClone(entry)
     }
     if(cmd==='open_entry')return
     if(cmd==='import_files')return structuredClone([...entries.values()].filter(e=>args.paths.includes(e.path)))
@@ -99,4 +110,10 @@ export function installDemo(options={}) {
 export async function requestNativeClose(page,name='demo'){
  await page.waitForFunction(name=>!!window[name]?.events?.['tauri://close-requested'],name)
  await page.evaluate(name=>{const b=window[name];if(b.emit)return b.emit('tauri://close-requested',null);return b.callbacks[b.events['tauri://close-requested']]({event:'tauri://close-requested',payload:null})},name)
+}
+
+export async function useBrowsedDestination(page, mode) {
+  if (mode !== 'native') return
+  const browsing = page.locator('#use-browsed-destination')
+  await (await browsing.isVisible() ? browsing : page.locator('#use-move-destination')).click()
 }

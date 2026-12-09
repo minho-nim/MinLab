@@ -19,7 +19,7 @@ try{
     await page.goto(server.resolvedUrls.local[0]+(mode==='web'?'index.html':'desktop/index.html'))
     await page.locator(mode==='web'?'#workspace':'#connect').click()
     await page.waitForFunction(mode=>document.querySelector(mode==='web'?'#inbox':'#files')?.textContent.includes('강남케이블공사_작업절차서'),mode)
-    await page.locator(mode==='web'?'#inbox .entry':'#files .file-row').filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'분류',exact:true}).click()
+    await page.locator(mode==='web'?'#inbox .entry':'#files .file-row').filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click()
     await page.waitForFunction(()=>document.querySelector('#queue select')?.value)
     await page.locator('.tools-close').click()
     await page.getByRole('checkbox',{name:/강남케이블공사_작업절차서_1123.docx 선택$/}).check()

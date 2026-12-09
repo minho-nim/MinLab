@@ -33,7 +33,7 @@
   .web-balanced .board>.panel{grid-template-rows:28px minmax(0,1fr);gap:4px}
   .web-balanced .board>.panel[data-view=map]{grid-template-rows:28px 28px minmax(0,1fr)}
   .balanced-workspace .folder-explorer{grid-template-rows:28px minmax(0,1fr)}
-  .balanced-workspace .folder-column{grid-template-rows:24px minmax(0,1fr) 20px auto}
+  .balanced-workspace .folder-column{--column-heading:24px;--column-summary:20px}
   .balanced-workspace .folder-column h3{padding:4px 8px}.balanced-workspace .column-count{padding:2px 6px}
   .balanced-workspace .column-folder{min-height:28px;padding:4px 6px}
   .balanced-workspace .work-panels,.balanced-workspace .right{grid-template-columns:minmax(0,var(--source-width,38%)) 8px minmax(0,1fr);gap:0}
@@ -133,7 +133,7 @@
  .balanced-workspace .search-scope{display:none}
  .balanced-workspace .folder-explorer{grid-template-rows:24px minmax(0,1fr)}
  .balanced-workspace .folder-crumbs button{min-height:22px;padding:2px 4px}
- .balanced-workspace .folder-column{grid-template-rows:20px minmax(0,1fr) 18px auto}.balanced-workspace .folder-column h3{padding:2px 8px}
+ .balanced-workspace .folder-column{--column-heading:20px;--column-summary:18px}.balanced-workspace .folder-column h3{padding:2px 8px}
  .balanced-workspace .folder-column-list{padding:2px}.balanced-workspace .column-folder{min-height:26px;padding:3px 6px}
 }
 .balanced-workspace #approve{background:var(--green);border-color:var(--green);color:var(--card)}

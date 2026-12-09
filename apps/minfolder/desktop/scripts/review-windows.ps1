@@ -36,6 +36,9 @@ public static class ReviewWin {
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr w,int id);
  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
+ [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr w,int command);
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr insert,int x,int y,int cx,int cy,uint flags);
+
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr w,uint m,IntPtr a,string b);
  [DllImport("user32.dll",EntryPoint="SendMessageW")] public static extern IntPtr Send(IntPtr w,uint m,IntPtr a,IntPtr b);
  [DllImport("user32.dll")] public static extern bool SetPhysicalCursorPos(int x,int y);
@@ -53,6 +56,14 @@ Write-Output ([ReviewWin]::WideDesktop());Start-Sleep -Milliseconds 500
 $out=$env:MINFOLDER_REVIEW_OUTPUT;New-Item -ItemType Directory -Force $out|Out-Null
 function Capture([string]$Name){Start-Sleep -Milliseconds 400;$r=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$b=[System.Drawing.Bitmap]::new($r.Width,$r.Height);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen($r.Location,[System.Drawing.Point]::Empty,$r.Size);$b.Save((Join-Path $out ($Name+'.png')));$g.Dispose();$b.Dispose()}
 function Named($Root,[string]$Name){$Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))}
+function Wait-Named($Root,[string]$Name){
+ for($attempt=0;$attempt -lt 30;$attempt++){
+  $control=Named $Root $Name
+  if($control -and -not $control.Current.IsOffscreen){return $control}
+  Start-Sleep -Milliseconds 150
+ }
+ throw "Control did not become available: $Name"
+}
 function Invoke-Name([string]$Name){
  Write-Output "Invoke: $Name"
  $found=$script:window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name))
@@ -110,12 +121,39 @@ try{
  if($null -eq $firstSourceMs){throw 'First source listing was not displayed'}
  $connected=$false;for($i=0;$i -lt 100;$i++){if(@((Names)|Where-Object {$_ -like '폴더 연결 완료*'}).Count -gt 0){$connected=$true;break};Start-Sleep -Milliseconds 100}
  Capture '02-connected-100-files';if(-not $connected){(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw 'Native root connection not confirmed'}
- for($page=0;$page -lt 3 -and (Named $window '다음 100개 읽기');$page++){Invoke-Name '다음 100개 읽기'};Capture '02-all-100-files'
+ for($page=0;$page -lt 3 -and (Named $window '다음 100개 불러오기');$page++){Invoke-Name '다음 100개 불러오기'};Capture '02-all-100-files'
+ # Verify a real NTFS folder is created through the installed app.
+ Invoke-Name '새 폴더'
+ $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'폴더 이름')
+ $candidates=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+ $nameField=$null
+ for($index=0;$index -lt $candidates.Count;$index++){
+  if($candidates[$index].Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit){
+   $nameField=$candidates[$index];break
+  }
+ }
+ if(-not $nameField){throw 'The new folder name input was not found'}
+ $valuePattern=$null
+ if($nameField.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$valuePattern)){
+  $valuePattern.SetValue('new-folder-check')
+ }else{
+  Click-Control $nameField
+  [System.Windows.Forms.SendKeys]::SendWait('new-folder-check')
+ }
+ Invoke-Name '폴더 만들기'
+ $createdFolder=Join-Path $root 'new-folder-check'
+ for($i=0;$i -lt 30 -and -not (Test-Path -LiteralPath $createdFolder -PathType Container);$i++){Start-Sleep -Milliseconds 100}
+ if(-not (Test-Path -LiteralPath $createdFolder -PathType Container)){throw 'The installed app did not create the folder'}
+ Write-Output 'Verified folder creation on the Windows filesystem'
  # One checkbox must reveal its filename recommendation without moving or queuing.
  $document=Named $window '강남케이블공사_작업절차서_20261129.docx 선택';if(-not $document){throw 'Source document missing'}
  $document.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
- $recommended=$false;for($i=0;$i -lt 60;$i++){if(@((Names)|Where-Object {$_ -like '파일명 추천*'}).Count -gt 0){$recommended=$true;break};Start-Sleep -Milliseconds 100}
- if(-not $recommended){throw 'Automatic filename route was not revealed'};Capture '03-auto-recommended'
+ $recommendation=Wait-Named $window '추천 위치 사용'
+ $recommended=$recommendation.Current.IsEnabled
+ if(-not $recommended){throw 'The filename recommendation could not be chosen'}
+ $review=Wait-Named $window '1개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Review was enabled before choosing a destination'}
+ Capture '03-auto-recommended'
  $evidence=@((Names)|Where-Object {$_ -like '*파일명 규칙 추천*'}).Count -gt 0
  if(-not $evidence){throw 'Filename recommendation evidence missing'}
  $density=Named $window '파일 목록 보기';if(-not $density){throw 'Source density control missing'}
@@ -130,8 +168,12 @@ try{
  Click-ButtonName '작업자료';Click-ButtonName '작업절차서';Capture '03-browse-destination'
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '04-selected-100'
  # Check the native approval dialog, then cancel; all generated source files stay put.
- Invoke-Name '선택한 100개 이동 →';Capture '05-native-approval'
+ $review=Wait-Named $window '100개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Browsing alone enabled a move to the selected folder'}
+ Invoke-Name '탐색 위치 사용'
+ Invoke-Name '100개 이동 검토';$null=Wait-Named $window '파일 이동 승인';Capture '05-native-approval'
  [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 500;Capture '06-approval-cancelled'
+ $null=Wait-Named $window '이동 대기 0건'
  $actual=(Get-ChildItem $root -File).Count;if($actual -ne 100){throw "Source count after cancel: $actual"}
  # Connect a separate source directory while keeping the destination map.
  $external=Join-Path $out '받은자료';New-Item -ItemType Directory -Force $external|Out-Null
@@ -145,17 +187,34 @@ try{
  $selection=Named $window '보이는 파일 전체 선택';$selection.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle();Capture '07-independent-source'
  # Validate the new views inside the real packaged WebView, preserving selected source files.
  Click-ButtonName '탐색기'
- $panes=Named $window '탐색 패널 수';if(-not $panes){throw 'Explorer pane count control missing'}
+ $panes=Wait-Named $window '탐색 패널 수'
  $panes.SetFocus();[System.Windows.Forms.SendKeys]::SendWait('{END}');Start-Sleep -Milliseconds 400
- if(-not (Named $window '패널 4 크게 보기')){throw 'Four explorer panes were not created'}
+ $null=Wait-Named $window '패널 4 크게 보기'
  Capture '08-four-pane-explorer'
+ # Exercise the enlarged work area at a representative Windows window size.
+ [void][ReviewWin]::ShowWindow($p.MainWindowHandle,9)
+ if(-not [ReviewWin]::SetWindowPos($p.MainWindowHandle,[IntPtr]::Zero,10,10,1366,768,0x0040)){throw 'Could not size the review window'}
+ Start-Sleep -Milliseconds 500
+ Invoke-Name '탐색 영역 확대'
+ $null=Wait-Named $window '작업 화면 복원'
+ $null=Wait-Named $window '현재 위치'
+ $review=Wait-Named $window '2개 이동 검토'
+ if($review.Current.IsEnabled){throw 'Enlarged review skipped destination choice'}
+ Invoke-Name '탐색 위치 사용'
+ Capture '08-expanded-move-review-1366'
+ Invoke-Name '2개 이동 검토'
+ $null=Wait-Named $window '파일 이동 승인'
+ [System.Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Milliseconds 350
+ if((Get-ChildItem $external -File).Count -ne 2){throw 'Cancelling enlarged review changed external source files'}
+ Invoke-Name '작업 화면 복원'
+ [void][ReviewWin]::ShowWindow($p.MainWindowHandle,3);Start-Sleep -Milliseconds 400
  Click-ButtonName '관계 그래프';Start-Sleep -Milliseconds 400
- if(-not (Named $window '관계 연결 기준')){throw 'Relationship graph controls missing'}
+ $null=Wait-Named $window '관계 연결 기준'
  if(@((Names)|Where-Object {$_ -like '*읽은 항목*개*표시*'}).Count -eq 0){throw 'Relationship graph summary missing'}
  Capture '09-relationship-graph'
  Click-ButtonName '폴더 타일';Start-Sleep -Milliseconds 400
- if(@((Names)|Where-Object {$_ -like '*상자는 파일 수 비율*'}).Count -eq 0){throw 'Folder tile count summary missing'}
+ if(@((Names)|Where-Object {$_ -like '*폴더 이름순*'}).Count -eq 0){throw 'Folder tile count summary missing'}
  Capture '10-folder-tiles'
  if((Get-ChildItem $root -File).Count -ne 100){throw 'View switching modified source files'}
- @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
+ @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;expandedReviewWindow="1366x768";relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;createdFolder=(Test-Path -LiteralPath $createdFolder -PathType Container);connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}

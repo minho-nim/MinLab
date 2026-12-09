@@ -35,17 +35,37 @@ async fn import_files(
 ) -> Result<Vec<Entry>, String> {
     work(&state, move |ws| ws.import_files(&paths)).await
 }
+async fn read_directory(state: &Shared, id: String, reset: bool, source: bool) -> Result<Page, String> {
+    let shared = state.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let request = shared.lock()
+            .map_err(|_| "파일 작업을 다시 시작해 주세요.".to_string())?
+            .begin_directory_read(id, reset, source)?;
+        request.run(&shared)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
 #[tauri::command]
 async fn list_directory(
     state: tauri::State<'_, Shared>,
     id: String,
     reset: bool,
 ) -> Result<Page, String> {
-    work(&state, move |ws| ws.list(&id, reset)).await
+    read_directory(&state, id, reset, false).await
 }
 #[tauri::command]
 async fn list_source_directory(state: tauri::State<'_, Shared>, id: String, reset: bool) -> Result<Page, String> {
-    work(&state, move |ws| ws.list_source(&id, reset)).await
+    read_directory(&state, id, reset, true).await
+}
+#[tauri::command]
+async fn create_folder(
+    state: tauri::State<'_, Shared>,
+    parent_id: String,
+    name: String,
+) -> Result<Option<Entry>, String> {
+    crate::startup::guard_writes()?;
+    work(&state, move |ws| ws.create_folder(&parent_id, &name)).await
 }
 #[tauri::command]
 async fn move_file(
@@ -55,6 +75,15 @@ async fn move_file(
 ) -> Result<Moved, String> {
     crate::startup::guard_writes()?;
     work(&state, move |ws| ws.move_file(&source_id, &target_id)).await
+}
+#[tauri::command]
+async fn move_folder(
+    state: tauri::State<'_, Shared>,
+    source_id: String,
+    target_id: String,
+) -> Result<Moved, String> {
+    crate::startup::guard_writes()?;
+    work(&state, move |ws| ws.move_folder(&source_id, &target_id)).await
 }
 #[tauri::command]
 async fn move_history(state: tauri::State<'_, Shared>) -> Result<Vec<MoveRecord>, String> {
@@ -110,6 +139,12 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(Shared::default())
         .setup(|app| {
+            #[cfg(windows)]
+            if let (Some(window), Some(icon)) =
+                (app.get_webview_window("main"), app.default_window_icon())
+            {
+                let _ = window.set_icon(icon.clone());
+            }
             let directory = app.path().app_local_data_dir()?;
             let state = app.state::<Shared>();
             if let Ok(mut ws) = state.lock() {
@@ -123,13 +158,16 @@ pub fn run() {
             list_source_directory,
             import_files,
             list_directory,
+            create_folder,
             move_file,
+            move_folder,
             move_history,
             undo_move,
             clear_move_history,
             open_entry,
             prepare_update,
-            complete_startup
+            complete_startup,
+            crate::outlook::outlook_request
         ])
         .run(tauri::generate_context!())
         .expect("MinFolder를 시작하지 못했습니다.");

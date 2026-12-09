@@ -39,9 +39,9 @@ for(const mode of ['native','web'])test(`${mode}: 고정 폴더는 지도 위에
   await page.reload();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   assert.equal(await pin.isVisible(),true)
   await pin.click();await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'))
-  assert.equal(await page.locator('.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
+  assert.equal(await page.locator(mode==='native'?'.map-folder.selected':'.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
   assert.ok((await page.locator(count).textContent()).startsWith('3'),'바로가기는 원본을 변경하지 않음')
-  const bounds=await page.locator('.map-folder.is-destination').evaluate(n=>{const a=n.getBoundingClientRect(),b=document.querySelector('#tree').getBoundingClientRect();return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom});assert.equal(bounds,true,'바로가기의 폴더를 지도 안에 표시')
+  const bounds=await page.locator(mode==='native'?'.map-folder.selected':'.map-folder.is-destination').evaluate(n=>{const a=n.getBoundingClientRect(),b=document.querySelector('#tree').getBoundingClientRect();return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom});assert.equal(bounds,true,'바로가기의 폴더를 지도 안에 표시')
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   await page.locator('#pins').getByRole('button',{name:/작업절차서 고정 해제/}).click();assert.equal(await page.locator('#pins button').count(),0)
  }finally{await page.close()}
@@ -65,5 +65,22 @@ for(const mode of ['native','web'])test(`${mode}: restore reads the saved route 
   await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('공무및회계'))
   assert.equal(await page.evaluate(()=>demoFiles.readLog.includes('계약별공사자료')),false)
   assert.ok(await page.evaluate(()=>demoFiles.readLog.includes('공무및회계')))
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(`${mode}: four explorer folders and active pane survive restart`,async()=>{
+ const page=await make(mode,browser,{retainView:true})
+ try{
+  await page.locator('#view-columns').click()
+  await page.getByLabel('탐색 패널 수').selectOption('4')
+  const panes=page.locator('.explorer-pane')
+  for(const [index,folder] of ['총괄장','계약별공사자료','공무및회계'].entries()){
+   await panes.nth(index).locator('.column-folder').filter({hasText:folder}).click()
+  }
+  await panes.nth(1).getByRole('searchbox').focus()
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  await page.reload()
+  await page.waitForFunction(()=>[...document.querySelectorAll('.explorer-pane [aria-current]')].map(n=>n.textContent).join('/')==='총괄장/계약별공사자료/공무및회계/업무자료')
+  assert.equal(await panes.nth(1).evaluate(n=>n.classList.contains('active')),true)
  }finally{await page.close()}
 })

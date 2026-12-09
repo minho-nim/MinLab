@@ -23,7 +23,7 @@ export async function setupWindowShell({isBusy,hasPendingWork=()=>false,onError,
   const version=await getVersion();toggle.textContent='V.'+version;$('app-version').textContent=version
   // Keep the native frame stable; changing decorations while maximized can flash.
   try{await win.setTitle(document.title)}catch(e){onError('창 제목을 갱신하지 못했어요. '+e)}
-  const syncActions=s=>{$('update-install').disabled=!['available','ready'].includes(s.kind)||(s.kind==='ready'&&(isBusy()||hasPendingWork()));$('update-safety-hint').textContent=isBusy()?'파일 이동이 끝난 뒤 설치할 수 있어요.':hasPendingWork()?'대기 중인 분류를 처리하거나 제외한 뒤 설치할 수 있어요.':'설치는 직접 시작하며 파일 이동 중에는 적용하지 않아요.'}
+  const syncActions=s=>{$('update-install').disabled=!['available','ready'].includes(s.kind)||(s.kind==='ready'&&(isBusy()||hasPendingWork()));$('update-safety-hint').textContent=isBusy()?'파일 이동이 끝난 뒤 설치할 수 있어요.':hasPendingWork()?'이동 대기 항목를 처리하거나 제외한 뒤 설치할 수 있어요.':'설치는 직접 시작하며 파일 이동 중에는 적용하지 않아요.'}
   let lastKind='idle'
   const controller=createUpdateController({
     checkForUpdate:()=>check({timeout:15000}),freezeWrites:()=>invoke('prepare_update',{installing:true}),thawWrites:()=>invoke('prepare_update',{installing:false}),

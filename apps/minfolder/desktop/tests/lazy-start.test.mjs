@@ -28,7 +28,7 @@ for(const mode of ['native','web'])test(`${mode}: 승인 기록의 닫힌 목적
    createLearning({scope}).learn('강남케이블공사_작업절차서_1123.docx',['별도보관','보관함','최종서류'],'remembered-test')
   },mode)
   await page.reload();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),mode==='native'?'#file-count':'#in-count');await page.locator('.map-folder').getByRole('button',{name:'강남케이블공사',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'최종서류',exact:true}).count(),0)
-  const source=page.locator(mode==='native'?'#files .file-row':'#inbox .entry').filter({hasText:'강남케이블공사_작업절차서_1123.docx'});await source.getByRole('button',{name:'분류',exact:true}).click()
+  const source=page.locator(mode==='native'?'#files .file-row':'#inbox .entry').filter({hasText:'강남케이블공사_작업절차서_1123.docx'});await source.getByRole('button',{name:'이동 대기에 추가',exact:true}).click()
   await page.waitForFunction(()=>document.querySelector('#queue select')?.value)
   assert.match(await page.locator('#queue select option:checked').textContent(),/보관함.*최종서류/);assert.match(await page.locator('#queue').textContent(),/승인 기록 추천|승인한 같은 파일명 유형/)
   assert.ok((await page.locator(mode==='native'?'#file-count':'#in-count').textContent()).startsWith('3'))

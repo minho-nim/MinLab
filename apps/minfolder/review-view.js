@@ -26,12 +26,12 @@ export function createReviewView({container,filters,records,isBusy,onCheck,onTar
       select.value=r.target;select.title=r.targets.find(t=>t.id===r.target)?.path??'저장 위치를 선택하세요.';select.className=r.valid?'':'needs-target'
       select.onchange=()=>onTarget(r.id,select.value)
       const destination=el('div',undefined,'destination-field');destination.append(select)
-      if(onPick){const find=button('찾기',()=>onPick(r.id,find));find.setAttribute('aria-label',r.name+' 목적지 찾기');find.dataset.focusKey='queue-find:'+r.id;find.disabled=busy;destination.append(find)}
+      if(onPick){const find=button('목적지 선택',()=>onPick(r.id,find));find.setAttribute('aria-label',r.name+' 목적지 선택');find.dataset.focusKey='queue-find:'+r.id;find.disabled=busy;destination.append(find)}
       const state=el('span',r.failed?'처리 실패':r.valid?'위치 지정됨':'위치 확인 필요','balance-state '+(category(r)==='ready'?'ready':'need'))
       row.append(check,file,destination,state)
       if(expanded.has(r.id)||r.failed){
         const details=el('div',undefined,'balance-details');details.append(el('p','원본 · '+r.source),el('p','저장 위치 · '+(select.title||'미지정')),el('p',r.reason))
-        const remove=button('승인 대기에서 제외',()=>{expanded.delete(r.id);onRemove(r.id)});remove.disabled=busy;details.append(remove);if(r.failed){const retry=button('다시 검토',()=>{filter='all';onRetry(r.id)});retry.disabled=busy;details.append(retry)}row.append(details)
+        const remove=button('대기에서 제외',()=>{expanded.delete(r.id);onRemove(r.id)});remove.disabled=busy;details.append(remove);if(r.failed){const retry=button('다시 검토',()=>{filter='all';onRetry(r.id)});retry.disabled=busy;details.append(retry)}row.append(details)
       }else if(!r.valid)row.append(el('p',r.reason||'저장 위치를 확인해 주세요.','balance-warning'))
       container.append(row)
     }

@@ -396,6 +396,25 @@ async function recommendSelection(notice=''){
  state.quickSuggestion=rec
  const current=()=>state.quickSuggestion===rec&&epoch===state.epoch&&!state.busy&&!state.closing&&!state.installing
  renderTransfer()
+ // Different contracts cannot share a contract-specific destination. Check the
+ // loaded contract list before reading branches; shared and learned rules can override it.
+ const paths=folderNodes().map(node=>node.relative)
+ let firstContract
+ const differentContracts=files.length>1 && files.some(file=>{
+  if(learning?.rememberedPath(file.name)||predict(file.name,paths).path?.length<=2)return false
+  const matches=matchingProjects(file.name,paths)
+  if(matches.length!==1)return false
+  const contract=key(matches[0])
+  if(!firstContract)firstContract=contract
+  return contract!==firstContract
+ })
+ if(differentContracts){
+  rec.pending=false
+  rec.reason='모든 파일에 일치하는 추천 위치가 없어요. 공통 목적지를 선택하세요.'
+  renderTransfer()
+  status(rec.reason+notice)
+  return
+ }
  for(const file of files){
   const result={file,auto:true,target:'',reason:''}
   await suggest(result,current)

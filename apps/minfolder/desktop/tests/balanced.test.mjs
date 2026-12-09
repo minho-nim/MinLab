@@ -166,6 +166,7 @@ test('native: 선택 변경과 외부 드롭은 현재 파일 전체의 공통 �
     assert.match(await confirmation.textContent(),/2개 파일 이동/)
     assert.doesNotMatch(await confirmation.textContent(),/임시.xlsx/)
     await confirmation.locator('button[value=cancel]').click()
+    await page.waitForFunction(()=>!document.querySelector('#move-confirmation').open && !document.querySelector('#move-selected').disabled)
     await drop(paths.slice(2))
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('이동할 파일이 없어요'))
     assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='import_files').length),1)

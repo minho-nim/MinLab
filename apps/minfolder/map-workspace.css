@@ -266,7 +266,7 @@
   .transfer-panel.has-selection .destination-full-path,
   .transfer-panel.has-selection .destination-parent { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .transfer-panel.has-selection .destination-contents { min-height: 0; }
-  .transfer-panel:not(.has-drop-files) .transfer-file-names li:nth-child(n+2) { display: none; }
+  .transfer-panel:not(.native-transfer):not(.has-drop-files) .transfer-file-names li:nth-child(n+2) { display: none; }
 }
 
 .destination-state { display: inline-block; color: var(--muted); font-size: 11px; font-weight: 600; }
@@ -304,3 +304,59 @@
  .map-workspace:has(#folder-explorer[data-expanded=true]:not([hidden])) :is(#resize-explorer,.work-panels,.right){display:none}
 }
 @media(max-width:899px){.explorer-space-toggle{display:none}}
+
+/* Give the folder name and the contents priority over the absolute path. */
+.map-workspace .native-transfer{gap:5px;container:transfer / inline-size;overflow:auto}
+.native-transfer .transfer-heading{justify-content:flex-start;flex-wrap:wrap;gap:4px}
+@container transfer (max-width:300px){
+ .native-transfer .transfer-heading h2{flex-basis:100%}
+}
+.destination-manual-copy{flex:none;font-size:12px;color:var(--ink)}
+.destination-manual-copy input{display:block;width:100%;box-sizing:border-box}
+.native-transfer .destination-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+.native-transfer .transfer-heading h2{margin-inline-end:auto}
+.native-transfer .destination-copy-path{min-height:25px;padding:2px 6px;font-size:11px;white-space:nowrap}
+.native-transfer .transfer-path{padding-block:1px}
+.native-transfer .destination-name{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.native-transfer .destination-parent{font-size:12px;line-height:1.35}
+
+.native-transfer .destination-entry{gap:7px;padding:2px 0;align-items:center}
+.native-transfer .destination-entry>button:not(.destination-file-open){font-size:13px;min-height:25px;color:var(--ink)}
+.native-transfer .destination-kind{font-size:11px}
+.native-transfer.has-location:not(.hot) .transfer-drop-hint,
+.native-transfer:not(.has-selection) #move-selected{display:none}
+.native-transfer .destination-summary{margin-block:2px 4px}
+.native-transfer #move-selected{position:sticky;bottom:0}
+
+@media(min-width:900px){
+ .map-workspace:not(.web-balanced) .files-panel{grid-template-rows:27px 19px 28px 23px minmax(0,1fr) 16px;gap:3px}
+ .map-workspace:not(.web-balanced) .files-panel .source-toolbar :is(input,select){min-height:27px;height:27px}
+ .map-workspace:not(.web-balanced) .files-panel .file-row{min-height:31px;padding-block:0;gap:6px}
+ .map-workspace:not(.web-balanced) .files-panel .file-row .file-label{min-height:30px;font-size:14px}
+ .map-workspace:not(.web-balanced) .files-panel .file-row>button:last-child{min-height:27px;padding:2px 6px;font-size:11px}
+ body:not(.source-compact) .map-workspace .file-row .file-label>div:first-child{
+   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.3
+ }
+ @container source-files (min-width:600px){
+  body:not(.source-compact) .map-workspace .files-panel .file-label{display:flex;align-items:center;gap:8px}
+  body:not(.source-compact) .map-workspace .files-panel .file-label>div:first-child{flex:1;min-width:0}
+  body:not(.source-compact) .map-workspace .files-panel .file-label .file-meta{flex:none;white-space:nowrap;margin:0;font-size:11px}
+ }
+}
+@media(min-width:900px){
+ .map-workspace .native-transfer.has-selection[data-destination-state] .destination-parent{display:block}
+}
+@media(min-width:900px){
+ @container source-files (max-width:599px){
+  body:not(.source-compact) .map-workspace .files-panel .file-row:not(.selected):not(:focus-within) .file-meta{display:none}
+ }
+}
+
+.native-transfer .transfer-selection{grid-template-columns:minmax(0,1fr) auto;align-items:start;flex:none;row-gap:2px}
+.native-transfer .transfer-selection-label{grid-column:1/-1}
+.native-transfer .transfer-files-toggle{min-height:22px;padding:0 5px;font-size:11px}
+.native-transfer .transfer-selection:not(.files-expanded) li:nth-child(n+2){display:none}
+.native-transfer .files-expanded li{white-space:normal;overflow-wrap:anywhere}
+.native-transfer .transfer-count:has(.recommendation-evidence){flex:none;max-height:none;overflow:visible}
+.native-transfer.has-selection .destination-contents{min-height:0}

@@ -15,15 +15,15 @@
   <div class="outlook-heading">
     <div class="outlook-actions"><button id="outlook-close" type="button">파일</button><button id="outlook-tab-active" type="button" aria-pressed="true">관련 메일</button></div>
     <div class="outlook-actions">
-      <select id="outlook-mode" aria-label="메일 보기" hidden><option value="related">이 업무의 관련 메일</option><option value="review">미연결 메일</option><option value="all">최근 읽은 메일 전체</option></select>
-      <button id="outlook-connect" class="primary">Outlook 연결</button>
-      <button id="outlook-refresh" hidden>메일 새로 읽기</button>
+      <select id="outlook-mode" aria-label="메일 보기" hidden><option value="related">이 업무의 관련 메일</option><option value="review">확인 필요</option><option value="all">전체 메일</option></select>
+      <button id="outlook-defaults" class="primary">받은·보낸 편지함 연결</button><button id="outlook-connect">다른 폴더 선택</button>
+      <button id="outlook-older" hidden>이전 메일 더 읽기</button><button id="outlook-refresh" hidden>메일 새로 읽기</button>
       <button id="outlook-settings-open" aria-haspopup="dialog" hidden>Outlook 설정</button>
     </div>
   </div>
   <p id="outlook-path" class="hint"></p>
-  <div class="outlook-actions"><p id="outlook-empty" class="hint"></p><button id="outlook-browse-mail" hidden>최근 메일 보기</button></div>
-  <div id="outlook-list"></div>
+  <div class="outlook-actions"><p id="outlook-empty" class="hint"></p><button id="outlook-browse-mail" hidden>전체 메일 보기</button></div>
+  <div id="outlook-list"></div><button id="outlook-more-rows" hidden>목록 더 보기</button>
   <p id="outlook-status" role="status"></p>
 </section>
 <button class="workspace-divider vertical" id="resize-source" aria-label="파일 목록 너비 조절"></button><section class="panel review-panel" aria-labelledby="review-title"><div class="heading"><div class="section-title"><h2 id="review-title">이동 검토</h2><span id="queue-count" class="count">0건</span></div><div id="review-filters" class="review-filters" role="group" aria-label="이동 대기 상태"></div><button id="add-files" class="add-files">파일 추가 <span aria-hidden="true">+</span></button></div><div class="tabs"><button id="tab-queue" aria-pressed="true">이동 대기</button><button id="tab-history" aria-pressed="false">이동 내역</button></div><div id="queue-view"><div id="completion" class="completion" role="status" hidden><strong id="completion-message"></strong><button id="completion-history">내역 보기</button><button id="completion-close" aria-label="완료 안내 닫기">×</button></div><div id="processing" class="processing" hidden><p id="progress-text" role="status" aria-live="polite"></p><progress id="operation-progress" hidden></progress></div><div id="queue"></div><div class="approval"><p id="summary" class="hint"></p><button id="approve" class="primary" disabled>파일 이동 검토</button></div></div><section id="history-view" tabindex="-1" hidden><p class="hint">이 PC의 최근 100건 · 수정된 파일과 이름 충돌은 되돌리지 않아요.</p><div class="history-actions"><button id="clear-history">기록 지우기</button></div><div id="history"></div></section></section>
@@ -36,9 +36,10 @@
     <dl class="outlook-detail-info">
       <dt>관련 첨부</dt><dd id="outlook-attachments"></dd>
       <dt>연결 근거</dt><dd id="outlook-reason"></dd>
+      <dt class="sr">같은 대화의 연결 후보</dt><dd id="outlook-reply-folders"></dd>
       <dt>Outlook 폴더</dt><dd id="outlook-origin"></dd>
     </dl>
-    <div class="outlook-actions"><button id="outlook-original" class="primary">Outlook에서 열기</button><button id="outlook-relocate">연결 위치 변경</button><button id="outlook-toggle">이 업무에 연결</button></div>
+    <div class="outlook-actions"><button id="outlook-original" class="primary">Outlook에서 열기</button><button id="outlook-reviewed">연결 없이 확인 완료</button><button id="outlook-relocate">연결 위치 변경</button><button id="outlook-toggle">이 업무에 연결</button></div>
   </fieldset>
 </section>
 </div>
@@ -62,7 +63,7 @@
   <p id="outlook-settings-path" class="hint"></p>
   <fieldset id="outlook-controls">
     <div class="outlook-actions">
-      <button id="outlook-pick">Outlook 폴더 변경</button><button id="outlook-clear">메일 정보 지우기</button>
+      <button id="outlook-add-defaults">받은·보낸 편지함 추가</button><button id="outlook-pick">Outlook 폴더 추가</button><button id="outlook-clear">메일 정보 지우기</button>
     </div>
     <p id="outlook-source"></p><p id="outlook-updated" class="hint"></p>
     <details>
@@ -71,6 +72,7 @@
       <div class="outlook-rules">
         <label>제목 <input id="outlook-rule-subject" maxlength="160"></label>
         <label>보낸 사람 주소 <input id="outlook-rule-sender" maxlength="160"></label>
+        <label>받는 사람 <input id="outlook-rule-recipient" maxlength="160"></label>
         <label>첨부파일명 <input id="outlook-rule-attachment" maxlength="160"></label>
         <button id="outlook-save-rule">조건 저장·적용</button>
       </div>

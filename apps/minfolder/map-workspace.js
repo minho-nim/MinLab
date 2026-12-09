@@ -35,6 +35,14 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
  const panel=element('section',undefined,'transfer-panel');panel.id='transfer-panel';panel.setAttribute('aria-labelledby','transfer-title');const title=element('h2','이동할 폴더');title.id='transfer-title'
  const path=element('p','지도에서 폴더를 선택하세요.','transfer-path');path.id='transfer-path';path.tabIndex=-1;const count=element('div','','transfer-count');count.id='transfer-count'
  const heading=element('div',undefined,'transfer-heading'),useFolder=$('use-folder');useFolder.textContent=onUseTarget?'탐색 폴더를 원본으로':'이 폴더를 원본으로';useFolder.title='이 폴더를 원본으로 변경하고 파일 선택을 해제합니다.';heading.append(title,useFolder)
+ if(native)panel.classList.add('native-transfer')
+ const copyPath=element('button','경로 복사','destination-copy-path')
+ copyPath.type='button';copyPath.hidden=true
+ const manualCopy=element('label','Ctrl+C로 복사하세요.','destination-manual-copy')
+ const copyInput=element('input')
+ copyInput.type='text';copyInput.readOnly=true;copyInput.setAttribute('aria-label','복사할 전체 경로')
+ manualCopy.append(copyInput);manualCopy.hidden=true
+ if(native)heading.append(copyPath)
  const locationState=element('span',undefined,'destination-state');locationState.hidden=true
  const destinationActions=element('div',undefined,'destination-actions'),useTarget=element('button','추천 위치 사용'),pickTarget=element('button','다른 목적지 선택'),useBrowse=element('button','탐색 위치 사용')
  useTarget.id='use-move-destination';pickTarget.id='pick-move-destination';useBrowse.id='use-browsed-destination'
@@ -46,6 +54,21 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
  const originsBlock=element('div',undefined,'transfer-origins'),originList=element('ul')
  originsBlock.append(element('strong','현재 위치'),originList)
  selectedBlock.append(selectedLabel,selectedFiles);selectedBlock.hidden=true
+ const toggleFiles=element('button',undefined,'transfer-files-toggle')
+ if(native){
+  toggleFiles.type='button'
+  selectedFiles.id='transfer-selected-files'
+  toggleFiles.setAttribute('aria-controls',selectedFiles.id)
+  selectedBlock.append(toggleFiles)
+  toggleFiles.onclick=()=>setFilesExpanded(toggleFiles.getAttribute('aria-expanded')!=='true')
+ }
+ function setFilesExpanded(expanded){
+  const extra=selectedFiles.childElementCount-1
+  toggleFiles.hidden=extra<1
+  toggleFiles.textContent=expanded?'접기':`외 ${extra}개 ▾`
+  toggleFiles.setAttribute('aria-expanded',String(expanded))
+  selectedBlock.classList.toggle('files-expanded',expanded)
+ }
  let shownFiles='',shownDestination='',shownOrigins=''
  const contents=element('div',undefined,'destination-contents');contents.id='destination-contents';contents.setAttribute('aria-label','선택 폴더 내용')
  const collision=element('p','','destination-conflicts');collision.id='destination-conflicts';collision.setAttribute('role','status');let previewKey='',previewFolder=''
@@ -69,6 +92,25 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
  const progress=element('progress');progress.id='transfer-progress';progress.hidden=true;const message=element('p','','transfer-message');message.id='transfer-message';message.setAttribute('role','status')
  const move=element('button','이동 검토','primary');move.id='move-selected';move.type='button';move.onclick=onMove;move.disabled=true;move.dataset.unavailable='true'
  const location=element('div',undefined,'destination-location'),fullPath=element('small','','destination-full-path');fullPath.id='transfer-full-path';location.append(locationState,path,fullPath);panel.append(heading,location,dropHint,selectedBlock,originsBlock,count,destinationActions,contents,collision,progress,message,move);panes.append(panel)
+ if(native)heading.after(manualCopy,selectedBlock)
+ let copyFeedbackTimer
+ if(native)copyPath.onclick=async()=>{
+  const value=fullPath.textContent
+  try{
+   await navigator.clipboard.writeText(value)
+   if(fullPath.textContent!==value)return
+   manualCopy.hidden=true
+   copyPath.textContent='복사됨'
+   clearTimeout(copyFeedbackTimer)
+   copyFeedbackTimer=setTimeout(()=>{copyPath.textContent='경로 복사'},1400)
+  }catch{
+   if(fullPath.textContent!==value)return
+   manualCopy.hidden=false
+   copyInput.value=value
+   copyInput.focus()
+   copyInput.select()
+  }
+ }
  const queueLabel=native?'이동 대기':'이동·복사 대기'
  const footer=document.querySelector('footer'),actions=element('span',undefined,'workspace-utilities'),recommend=element('button',queueLabel),history=element('button','이동 내역')
  recommend.id='open-review';history.id='open-history';recommend.type=history.type='button';recommend.onclick=()=>open(false);history.onclick=()=>open(true);actions.append(recommend,history);footer.append(actions)
@@ -80,6 +122,7 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
    locationState.hidden=!destinationState||!target||!selected
    locationState.textContent=destinationState==='confirmed'?'목적지 지정됨':destinationState==='suggested'?'추천 위치':'탐색 위치'
    destinationActions.hidden=!onUseTarget||!selected
+   pickTarget.textContent=native&&selected>1?'공통 목적지 선택':'다른 목적지 선택'
    useTarget.hidden=!destinationChoice||destinationState==='confirmed'
    useTarget.textContent=destinationState==='suggested'?'추천 위치 사용':'탐색 위치 사용'
    useTarget.onclick=()=>onUseTarget?.(destinationChoice)
@@ -87,18 +130,19 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
    useBrowse.onclick=()=>onUseTarget?.(browseChoice)
    useTarget.disabled=pickTarget.disabled=useBrowse.disabled=isBusy()
 
-   const displayedNames=showFileNames?names:names.slice(0,2)
+   const displayedNames=native||showFileNames?names:names.slice(0,2)
    panel.classList.toggle('has-drop-files',showFileNames&&displayedNames.length>0)
    panel.classList.toggle('has-selection',selected>0)
    dropHint.hidden=selected>0
    selectedBlock.hidden=!displayedNames.length
    title.textContent=selected||!onUseTarget?`${operation}할 폴더`:'탐색 폴더'
    selectedLabel.textContent=`${operation}할 파일 ${selected}개`
-   const fileKey=JSON.stringify(displayedNames)
+   const fileKey=JSON.stringify([displayedNames,showFileNames])
    if(fileKey!==shownFiles){
     shownFiles=fileKey
     selectedFiles.replaceChildren()
     for(const name of displayedNames){const item=element('li',name);item.title=name;selectedFiles.append(item)}
+    if(native)setFilesExpanded(showFileNames&&displayedNames.length>1)
    }
 
    const originKey=JSON.stringify(origins)
@@ -118,11 +162,24 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
     const readablePath=displayWorkspacePath(target)
     path.replaceChildren()
     if(label){
-     if(crumbs.length>1)path.append(element('small',crumbs.slice(0,-1).join(' › '),'destination-parent'))
-     path.append(element('strong',crumbs.at(-1),'destination-name'))
+     const name=element('strong',crumbs.at(-1),'destination-name')
+     const parent=element('small',crumbs.slice(0,-1).join(' › '),'destination-parent')
+     if(!native&&crumbs.length>1)path.append(parent)
+     path.append(name)
+     if(native&&crumbs.length>1)path.append(parent)
     }else path.textContent=readablePath||'이동할 폴더를 선택하세요.'
     path.title=readablePath
     fullPath.textContent=readablePath;fullPath.title=readablePath;fullPath.hidden=!target
+    if(native){
+     fullPath.classList.add('sr')
+     manualCopy.hidden=true
+     copyInput.value=''
+     copyPath.hidden=!target
+     clearTimeout(copyFeedbackTimer)
+     copyPath.textContent='경로 복사'
+     copyPath.title=readablePath
+     panel.classList.toggle('has-location',!!target)
+    }
     if(wasRendered&&target&&recommendation&&valid)pulse(location,[{backgroundColor:'var(--mint)'},{backgroundColor:'transparent'}],180)
    }
 

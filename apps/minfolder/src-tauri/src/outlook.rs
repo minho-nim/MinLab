@@ -7,11 +7,14 @@ pub struct OutlookRequest {
     action: Action,
     entry_id: Option<String>,
     store_id: Option<String>,
+    offset: Option<u32>,
+    anchor: Option<String>,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Action {
+    Defaults,
     Pick,
     List,
     Open,
@@ -20,11 +23,12 @@ enum Action {
 #[tauri::command]
 pub async fn outlook_request(request: OutlookRequest) -> Result<Value, String> {
     let action = match request.action {
+        Action::Defaults => "defaults",
         Action::Pick => "pick",
         Action::List => "list",
         Action::Open => "open",
     };
-    if action != "pick"
+    if !matches!(action, "pick" | "defaults")
         && ![&request.entry_id, &request.store_id].iter().all(|id| {
             id.as_ref().is_some_and(|id| {
                 !id.is_empty() && id.len() <= 4096 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
@@ -33,8 +37,11 @@ pub async fn outlook_request(request: OutlookRequest) -> Result<Value, String> {
     {
         return Err("Outlook 연결 정보를 다시 선택해 주세요.".into());
     }
+    if request.anchor.as_ref().is_some_and(|s| s.len() > 4096 || !s.bytes().all(|b| b.is_ascii_hexdigit())) {
+        return Err("이전 메일 위치를 확인하지 못했어요.".into());
+    }
     let payload = serde_json::json!({
-        "action": action, "entryId": request.entry_id, "storeId": request.store_id
+        "action": action, "entryId": request.entry_id, "storeId": request.store_id, "offset": request.offset.unwrap_or(0), "anchor":request.anchor
     });
     tauri::async_runtime::spawn_blocking(move || run(action, payload))
         .await

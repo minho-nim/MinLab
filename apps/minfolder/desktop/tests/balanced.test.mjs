@@ -83,3 +83,91 @@ test('웹 복사에서 기준 폴더 선택과 빈 위치를 혼동하지 않음
     assert.equal(await page.locator('#queue input[type=checkbox]').isDisabled(),true)
   }finally{await page.close()}
 })
+
+test('native: 최소 창의 좁은 목적지 패널에서 경로를 직접 복사한다',async()=>{
+  const page=await make('native')
+  try{
+    await page.setViewportSize({width:900,height:600})
+    await page.locator('#files input[type=checkbox]').first().check()
+    await page.locator('#resize-source').focus()
+    for(let step=0;step<6;step++)await page.keyboard.press('ArrowRight')
+    const panel=page.locator('#transfer-panel')
+    const copy=panel.getByRole('button',{name:'경로 복사'})
+    const bounds=await panel.boundingBox(),button=await copy.boundingBox()
+    assert.ok(button.x>=bounds.x&&button.x+button.width<=bounds.x+bounds.width)
+    await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new DOMException('Denied','NotAllowedError')}})
+    await copy.click()
+    const input=panel.getByRole('textbox',{name:'복사할 전체 경로'})
+    const path=await panel.locator('#transfer-full-path').textContent()
+    assert.ok(path.length>0)
+    assert.deepEqual(await input.evaluate(n=>[n===document.activeElement,n.value.slice(n.selectionStart,n.selectionEnd)]),[true,path])
+    await page.keyboard.press('Control+c')
+    const search=page.locator('.source-toolbar input').first()
+    await search.focus()
+    await page.keyboard.press('Control+v')
+    assert.equal(await search.inputValue(),path)
+  }finally{await page.close()}
+})
+
+test('native: 작은 창에서 선택한 파일 전체와 추천 근거를 확인한다',async()=>{
+  const page=await make('native')
+  try{
+    await page.setViewportSize({width:900,height:600})
+    await page.locator('#resize-source').focus()
+    for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight')
+    const checks=page.locator('#files input[type=checkbox]')
+    await checks.first().check()
+    const evidence=page.locator('#recommendation-evidence')
+    await evidence.waitFor()
+    assert.ok(await evidence.evaluate(n=>n.getBoundingClientRect().bottom<=n.parentElement.getBoundingClientRect().bottom+1))
+    for(let i=1;i<4;i++)await checks.nth(i).check()
+    const visible=page.locator('#transfer-selected-files li:visible')
+    assert.equal(await visible.count(),1)
+    const toggle=page.getByRole('button',{name:'외 3개 ▾'})
+    await toggle.focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await visible.count(),4)
+    const selectedNames=await page.locator('#files .file-row.selected .file-label > div:first-child').allTextContents()
+    assert.deepEqual(await visible.allTextContents(),selectedNames)
+    await page.getByRole('button',{name:'접기',exact:true}).filter({visible:true}).and(page.locator('.transfer-files-toggle')).click()
+    assert.equal(await visible.count(),1)
+  }finally{await page.close()}
+})
+
+test('native: 선택 변경과 외부 드롭은 현재 파일 전체의 공통 추천만 표시한다',async()=>{
+  const page=await make('native')
+  try{
+    const checks=page.locator('#files input[type=checkbox]')
+    const use=page.getByRole('button',{name:'추천 위치 사용',exact:true})
+    await checks.first().check()
+    await use.waitFor()
+    await checks.nth(1).check()
+    await page.waitForFunction(()=>document.querySelector('#recommendation-evidence').textContent.includes('모든 파일에 일치하는 추천 위치가 없어요'))
+    assert.equal(await use.isVisible(),false)
+    assert.equal(await page.getByRole('button',{name:'공통 목적지 선택'}).isVisible(),true)
+
+    const paths=await page.evaluate(()=>{
+      const first=demo.entries.find(e=>e.name.startsWith('강남케이블공사_작업절차서')).path
+      const second=demoFiles.addRootFile('강남케이블공사_작업절차서_후속.docx').path
+      return [first,second,first.replace(/[^\\]+$/, '~$임시.xlsx')]
+    })
+    const drop=paths=>page.locator('#transfer-title').evaluate((node,paths)=>{
+      const r=node.getBoundingClientRect()
+      demo.callbacks[demo.events['tauri://drag-drop']]({payload:{paths,position:{x:(r.x+3)*devicePixelRatio,y:(r.y+3)*devicePixelRatio}}})
+    },paths)
+    await drop(paths)
+    await use.waitFor()
+    assert.match(await page.locator('#recommendation-evidence').textContent(),/공통 추천/)
+    assert.match(await page.locator('#status').textContent(),/1개 제외/)
+    assert.deepEqual(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='import_files').at(-1).args.paths),paths.slice(0,2))
+    await use.click()
+    await page.locator('#move-selected').click()
+    const confirmation=page.locator('#move-confirmation[open]')
+    assert.match(await confirmation.textContent(),/2개 파일 이동/)
+    assert.doesNotMatch(await confirmation.textContent(),/임시.xlsx/)
+    await confirmation.locator('button[value=cancel]').click()
+    await drop(paths.slice(2))
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('이동할 파일이 없어요'))
+    assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='import_files').length),1)
+  }finally{await page.close()}
+})

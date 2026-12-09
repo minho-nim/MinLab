@@ -360,3 +360,7 @@
 .native-transfer .files-expanded li{white-space:normal;overflow-wrap:anywhere}
 .native-transfer .transfer-count:has(.recommendation-evidence){flex:none;max-height:none;overflow:visible}
 .native-transfer.has-selection .destination-contents{min-height:0}
+
+@media(min-width:900px){
+ .source-compact .map-workspace:not(.web-balanced) .file-label>div:first-child{font-size:14px}
+}

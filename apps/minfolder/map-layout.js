@@ -9,12 +9,12 @@ export function layoutFolderMap(graph){
  inspect(root,0);if([...expanded.values()].some(n=>n>1))return
  graph.classList.add('compact-map')
  // Measure every card before writing positions; interleaving reads and writes forces layout per folder.
- const heights=new Map([...graph.querySelectorAll('.map-node')].map(branch=>{const card=branch.querySelector(':scope > .map-folder,:scope > .map-file,:scope > button,:scope > p');return [branch,card?Math.max(40,card.offsetHeight):0]}))
- const next=[],edges=[],items=[],gap=28,pad=16,width=200
+ const heights=new Map([...graph.querySelectorAll('.map-node')].map(branch=>{const card=branch.querySelector(':scope > .map-folder,:scope > .map-file,:scope > button,:scope > p');return [branch,card?Math.max(28,card.offsetHeight):0]}))
+ const next=[],edges=[],items=[],gap=16,pad=8,width=root.querySelector(':scope > .map-folder')?.offsetWidth||180
  function walk(branch,depth,parent){
   const card=branch.querySelector(':scope > .map-folder,:scope > .map-file,:scope > button,:scope > p');if(!card)return
   const y=Math.max(next[depth]??pad,parent?.y??pad),height=heights.get(branch),item={card,branch,x:pad+depth*(width+gap),y,height}
-  card.style.left=item.x+'px';card.style.top=y+'px';next[depth]=y+height+6;items.push(item);if(parent)edges.push({parent,item})
+  card.style.left=item.x+'px';card.style.top=y+'px';next[depth]=y+height+3;items.push(item);if(parent)edges.push({parent,item})
   const children=branch.querySelector(':scope > .map-children');if(children)for(const child of children.children)if(child.classList.contains('map-node'))walk(child,depth+1,item)
  }
  walk(root,0,null)

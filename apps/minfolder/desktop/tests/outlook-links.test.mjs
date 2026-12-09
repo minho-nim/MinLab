@@ -45,7 +45,7 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.addInitScript(`(${mockOutlook})(); (${installDemo})({mode:'native', view:'map'});`)
     await page.goto(server.resolvedUrls.local[0] + 'desktop/index.html')
     await page.locator('#connect').click()
-    await page.locator('#outlook-links-open').click()
+    await page.getByRole('button',{name:'Outlook 메일',exact:true}).click()
     assert.equal(await page.locator('#outlook-links[open]').count(), 0)
     assert.equal(await page.locator('.map-panel').isVisible(), true)
     await page.evaluate(() => { demo.cancelOutlookPick = true })

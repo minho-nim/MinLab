@@ -16,7 +16,7 @@ import {createSelection} from './selection.js'
 import {createDestinationPicker} from './destination-picker.js'
 import {setupFeedback} from './workspace-feedback.js'
 import {createLearning} from './learning.js'
-import {key,norm,predict,matchingProjects,openDir,transfer,filesEqual} from './core.js'
+import {isProjectRoot,key,norm,predict,matchingProjects,openDir,transfer,filesEqual} from './core.js'
 import {createExplorerWorkspace} from './explorer-workspace.js'
 import {createRelationshipView} from './relationship-view.js'
 import {matchesName} from './name-search.js'
@@ -394,7 +394,7 @@ async function loadBranch(path, maxPages=5){
 async function prepareSuggestion(rec){
   const gen=S.scanId
   const text=norm(rec.name)
-  const projects=S.folders.find(p=>p.length===1&&norm(p[0])==='계약별공사자료')
+  const projects=S.folders.find(p=>p.length===1&&isProjectRoot(p[0]))
   const accounting=S.folders.find(p=>p.length===1&&norm(p[0])==='공무및회계')
   if(accounting&&/하도급승낙|매입세금계산서|대금지급/u.test(text))await loadBranch(accounting)
   if(projects&&!/총괄장|정산현황|취합본/u.test(text)){
@@ -813,7 +813,7 @@ async function recommendSelection(droppedRecord){
  S.quickSuggestion=rec;renderTransfer();await prepareSuggestion(rec)
  if(S.quickSuggestion!==rec||gen!==S.scanId||S.busy||S.preparing)return
  if(rec.target!==null){for(const id of S.initialExpanded??[]){const node=S.entries.get(id);if(node&&!within(rec.target,node.path))S.expanded.delete(id)}await reveal(rec.target,()=>S.quickSuggestion===rec&&gen===S.scanId&&!S.busy&&!S.preparing);if(S.quickSuggestion===rec&&gen===S.scanId){revealMapFolder($('tree'),key(rec.target));rec.pending=false;renderTransfer();msg('파일명 추천 · '+parts(S.root,rec.target)+' · 확인 후 이동하세요.')}}
- else{rec.pending=false;S.selected=null;renderTree();msg(rec.reason||'추천할 위치를 찾지 못했어요. 지도에서 폴더를 골라 주세요.')}
+ else{rec.pending=false;S.selected=null;renderTree();msg('이동할 폴더를 선택하세요.')}
 }
 function openMapFile(handle){if(S.busy||S.preparing)return;const root=S.root;void openWebFile(handle,{report:msg,valid:()=>S.root===root&&!S.busy&&!S.preparing})}
 function openSourceFile(handle){if(S.busy||S.preparing)return;const context=currentSource(),root=S.root;void openWebFile(handle,{report:msg,valid:()=>S.root===root&&currentSource().scope===context.scope&&!S.busy&&!S.preparing})}

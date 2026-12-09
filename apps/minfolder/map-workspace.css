@@ -364,3 +364,8 @@
 @media(min-width:900px){
  .source-compact .map-workspace:not(.web-balanced) .file-label>div:first-child{font-size:14px}
 }
+
+.map-workspace .map-graph{--elbow:8px;--anchor:15px}
+.map-workspace .map-children>.map-node{padding-bottom:3px}
+.map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:180px;flex-basis:180px;min-height:30px}
+.map-workspace .map-folder :is(.folder-name,.map-name,.toggle,.map-toggle),.map-workspace .map-file>button{min-height:28px;padding-block:3px}

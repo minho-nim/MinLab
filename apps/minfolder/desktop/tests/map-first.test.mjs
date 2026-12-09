@@ -77,7 +77,7 @@ for(const mode of ['native','web'])test(`${mode}: 폴더 내용 확인은 원본
 for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스크롤 위치와 선택한 가지 유지`,async()=>{
  const page=await make(mode),count=mode==='native'?'#file-count':'#in-count'
  try{
-  await expand(page,mode);await page.setViewportSize({width:1100,height:900})
+  await expand(page,mode);await page.setViewportSize({width:820,height:900})
   await page.locator('#tree').evaluate(n=>n.scrollLeft=200)
   const before=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(before>0)
   await page.locator('#select-all').check();assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),before)

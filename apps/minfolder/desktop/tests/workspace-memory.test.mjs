@@ -72,7 +72,7 @@ for(const mode of ['native','web'])test(`${mode}: four explorer folders and acti
  const page=await make(mode,browser,{retainView:true})
  try{
   await page.locator('#view-columns').click()
-  await page.getByLabel('탐색 패널 수').selectOption('4')
+  await setPaneCount(page,'4')
   const panes=page.locator('.explorer-pane')
   for(const [index,folder] of ['총괄장','계약별공사자료','공무및회계'].entries()){
    await panes.nth(index).locator('.column-folder').filter({hasText:folder}).click()
@@ -84,3 +84,9 @@ for(const mode of ['native','web'])test(`${mode}: four explorer folders and acti
   assert.equal(await panes.nth(1).evaluate(n=>n.classList.contains('active')),true)
  }finally{await page.close()}
 })
+
+async function setPaneCount(page,value){
+ const count=page.getByLabel('탐색 패널 수')
+ if(!await count.isVisible())await page.getByRole('button',{name:'다중 모드',exact:true}).click()
+ await count.selectOption(value)
+}

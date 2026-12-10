@@ -196,7 +196,7 @@ try{
  [void][ReviewWin]::ShowWindow($p.MainWindowHandle,9)
  if(-not [ReviewWin]::SetWindowPos($p.MainWindowHandle,[IntPtr]::Zero,10,10,1366,768,0x0040)){throw 'Could not size the review window'}
  Start-Sleep -Milliseconds 500
- Invoke-Name '탐색 영역 확대'
+ if(-not (Named $window '작업 화면 복원')){Invoke-Name '탐색 영역 확대'}
  $null=Wait-Named $window '작업 화면 복원'
  $null=Wait-Named $window '현재 위치'
  $review=Wait-Named $window '2개 이동 검토'

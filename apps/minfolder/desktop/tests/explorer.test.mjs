@@ -31,6 +31,13 @@ for(const mode of ['web','native'])test(`${mode}: 열 탐색·초성 검색·경
     await page.locator('.column-folder').filter({hasText:'작업자료'}).waitFor()
     assert.equal(await page.locator('.folder-column').count(),3)
     assert.equal(await page.locator('.folder-crumbs [aria-current]').textContent(),'강남케이블공사')
+    const tabStrip=page.getByRole('navigation',{name:'폴더 탭'})
+    await tabStrip.getByRole('button',{name:'현재 폴더를 새 탭에서 열기'}).click()
+    await page.locator('.column-folder').filter({hasText:'작업자료'}).click()
+    await tabStrip.getByRole('button',{name:'강남케이블공사',exact:true}).click()
+    assert.equal(await page.locator('.folder-crumbs [aria-current]').textContent(),'강남케이블공사')
+    await tabStrip.getByRole('button',{name:'작업자료 탭 닫기'}).click()
+    assert.equal(await tabStrip.getByRole('button',{name:'작업자료',exact:true}).count(),0)
     const reads=mode==='native'?await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='list_directory').length):0
     await page.locator('#search').fill('ㅈㅇㅈㅊㅅ docx')
     await page.locator('.folder-result').filter({hasText:'작업절차서'}).waitFor()

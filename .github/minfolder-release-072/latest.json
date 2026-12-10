@@ -1,0 +1,11 @@
+{
+  "version": "0.7.2",
+  "notes": "MinFolder Windows · 파일명 추천과 승인 이동",
+  "pub_date": "2026-12-10T07:42:40.003Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUTg3YXVTM2lDTmdGd1lYSDVheUJEK1k5cTVObm5yTkR3dWdiRkdSWExYZFNFMXpTN3d1SkNxdllGZmpEMVhsMjIxbnRZZ1Nuck00VjBNZkVWN0JscisyL3EwVERwbGdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODg4NTU5CWZpbGU6TWluRm9sZGVyXzAuNy4yX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjcuMgpCK0FsUnRTZTRqMFNyRW10UVRBaUowazlVTHMzR0xCaWRkQzBwZ1ppMGhMbE91Z2hUYVpIOWJvNnJiNXRpUHBibzc1SkVLcnpMQW5NWWJtV0VQYzdDZz09Cg==",
+      "url": "https://github.com/minho-nim/MinLab/releases/download/minfolder-v0.7.2/MinFolder-Setup.exe"
+    }
+  }
+}

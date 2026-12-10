@@ -1,8 +1,400 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-08T12:57:21+09:00",
+  "generatedAt": "2026-12-10T10:40:51+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-586",
+        "date": "2026-12-10",
+        "title": "포트폴리오의 AI 오케스트레이션과 적용 사례",
+        "version": "",
+        "content": "작업 목적\n포트폴리오에서 AI 오케스트레이션의 역할을 설명하고 다섯 설계 항목에 정식 용어와 실제 적용 사례를 연결함.\n\n주요 변경\n- 포트폴리오에서 AI 오케스트레이션의 역할을 설명하고 다섯 설계 항목에 정식 용어와 실제 적용 사례를 연결함.\n- 설계표에서 처리 구조와 서버 구조로 이동하는 바로가기를 추가함.",
+        "reason": "설계 이름과 미노피아에서 실제로 쓰는 방식을 연결해 설명하려는 개선을 반영함.",
+        "testResult": "원본 PR에서 타입 검사·885개 자동 시험·빌드와 400px·1400px 화면 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "설계 설명과 실제 구현 범위의 정합성을 후속 변경에서도 유지할 필요가 있음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ba9990f33bbb5deef1494af1b827a4bf7e9414ab7dec220d2f8a279cf9cdf2f9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/586"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-586:prompt:2026-12-10-minoffia-pr-586-prompt",
+        "date": "2026-12-10",
+        "title": "포트폴리오의 AI 오케스트레이션과 적용 사례",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 포트폴리오에 AI 오케스트레이션의 역할을 설명하세요. 다섯 설계 항목은 정식 용어와 미노피아 적용 사례를 함께 보여 주고 처리·서버 구조로 이어지게 하세요. 구현 근거가 없는 역량이나 성과는 추가하지 마세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "885b3328745753ed6a22280c964e050aad13522b4b01a9e9b5a185b2711b3432",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/586"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-587",
+        "date": "2026-12-10",
+        "title": "설계 적용 설명과 용어 뜻풀이 분리",
+        "version": "",
+        "content": "작업 목적\n미노피아에 적용한 다섯 설계의 설명은 본문에 유지하고 용어 자체의 정의는 별도 팝업으로 구분함.\n\n주요 변경\n- 미노피아에 적용한 다섯 설계의 설명은 본문에 유지하고 용어 자체의 정의는 별도 팝업으로 구분함.\n- 마우스·키보드·클릭으로 뜻풀이를 열고 닫기 버튼·Esc로 닫게 함.\n- 회의록에서 다음 작업으로 이어지고 검토 의견·작업 기록을 다시 쓰는 설명을 체험과 연결함.",
+        "reason": "기술 용어의 뜻과 이 서비스에서의 적용을 혼동하지 않고 읽도록 개선함.",
+        "testResult": "원본 PR에서 타입 검사·자동 시험·빌드와 400px·1400px의 마우스·키보드·닫기·Esc 동작 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "새 용어를 추가할 때도 일반 정의와 실제 적용 설명을 구분할 필요가 있음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "dabb05ba652cff2989e7fa0e67ab64d2763e73b7172ce74a83f06e720e792612",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/587",
+            "https://github.com/minho-nim/minoffia/pull/588",
+            "https://github.com/minho-nim/minoffia/pull/589"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-587:prompt:2026-12-10-minoffia-pr-587-prompt",
+        "date": "2026-12-10",
+        "title": "설계 적용 설명과 용어 뜻풀이 분리",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 서비스 적용 설명은 기본 본문으로 두고 용어 정의는 별도 뜻풀이로 제공하세요. 마우스·키보드·클릭으로 열고 닫기 버튼과 Esc로 닫게 하세요. 회의록 이후 작업과 검토 의견·기록 재사용이 어떻게 이어지는지 예시 체험과 연결하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "f4870b306b32bace4ca068ba7421980f9d1a303dd7c34449d9d3324d85fef0a8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/587",
+            "https://github.com/minho-nim/minoffia/pull/588",
+            "https://github.com/minho-nim/minoffia/pull/589"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-590",
+        "date": "2026-12-10",
+        "title": "설계 연결도와 서버의 세 갈래 경로 정리",
+        "version": "",
+        "content": "작업 목적\n업무 접수·기획 승인·검증·재작업·배포의 실제 경로에 다섯 설계가 작동하는 위치를 표시함.\n\n주요 변경\n- 업무 접수·기획 승인·검증·재작업·배포의 실제 경로에 다섯 설계가 작동하는 위치를 표시함.\n- 가상 체험에서는 회의록 정리 뒤 사람이 별도로 개발을 요청·접수한다는 순서를 구분함.\n- 앱과 서버가 주고받는 정보, 데이터베이스·AI 작업·코드 검사와 배포 경로를 세 갈래로 정리함.\n- 제목을 Mino AI Workflow로 맞추고 모바일의 위아래 읽기·재작업 점선·용어 팝업 폭을 개선함.",
+        "reason": "AI 역할·승인·서버 연결을 한 도식에서 이해하고 작은 화면에서도 읽게 하려는 개선을 반영함.",
+        "testResult": "원본 PR에서 타입 검사·자동 시험·빌드와 400px·800px·1400px 도식·팝업 동작 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "도식은 설명 보강이며 실제 서버 연결이나 자동 실행 범위를 확장한 것으로 표시하지 않음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c389b726f37af40538c79d06d1454874a78939c2e0ad658930935873b65b7f98",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/590",
+            "https://github.com/minho-nim/minoffia/pull/591",
+            "https://github.com/minho-nim/minoffia/pull/592"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-590:prompt:2026-12-10-minoffia-pr-590-prompt",
+        "date": "2026-12-10",
+        "title": "설계 연결도와 서버의 세 갈래 경로 정리",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 실제 접수·승인·검증·재작업·배포 경로와 설계 위치를 연결해 보여 주세요. 회의록에서 개발이 자동 시작되는 것처럼 보이지 않게 사람의 별도 요청을 명시하세요. 서버의 데이터·AI·코드 검사와 배포 경로를 구분하고 모바일 읽기 순서·팝업 폭·제목을 정리하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "49a6919505d7a154b613f33c47863d690c8b9d59b1a417da264f13b604cf9820",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/590",
+            "https://github.com/minho-nim/minoffia/pull/591",
+            "https://github.com/minho-nim/minoffia/pull/592"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-593",
+        "date": "2026-12-10",
+        "title": "AI 평가 미달과 사람 수정 요청의 재계획 경로",
+        "version": "",
+        "content": "작업 목적\nAI 평가 기준 미달과 사람이 결과를 보고 보내는 수정 요청을 별도 분기로 표시함.\n\n주요 변경\n- AI 평가 기준 미달과 사람이 결과를 보고 보내는 수정 요청을 별도 분기로 표시함.\n- 두 분기가 기존 Claude 계획 상자로 돌아가 재개발·결과 검토로 이어지는 경로를 두 소개 도식에 반영함.",
+        "reason": "자동 재작업과 사람의 수정 요청을 구분하고 기존 계획 단계로 돌아가는 흐름을 명확히 하려는 개선을 반영함.",
+        "testResult": "원본 최종 PR에서 타입 검사·885개 시험·빌드 통과와 400px·1400px의 경로 표시 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "후속 실제 흐름이 바뀌면 두 소개 도식도 함께 갱신할 필요가 있음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "6bfb1bcf619c5ff31cd917d02238f5d1e57be53895d01533c17638fb228a900c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/593",
+            "https://github.com/minho-nim/minoffia/pull/594",
+            "https://github.com/minho-nim/minoffia/pull/595"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-10-minoffia-pr-593:prompt:2026-12-10-minoffia-pr-593-prompt",
+        "date": "2026-12-10",
+        "title": "AI 평가 미달과 사람 수정 요청의 재계획 경로",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. AI 평가 기준 미달과 사람의 수정 요청을 별도 분기로 그리세요. 두 경로는 새 계획 상자를 중복해서 만들지 말고 기존 Claude 계획으로 돌아가도록 연결하세요. 재개발 후 결과 검토로 이어지는 방향을 데스크톱과 모바일에서 명확히 보여 주세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "3b192322ca3de51d4e1f31c383a8a43cc8edf7f995f4bfb4d128dee856391646",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/593",
+            "https://github.com/minho-nim/minoffia/pull/594",
+            "https://github.com/minho-nim/minoffia/pull/595"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-577",
+        "date": "2026-12-09",
+        "title": "캐릭터 이동 방향에 맞춘 시선과 걷기",
+        "version": "0.8.40",
+        "content": "작업 목적\n캐릭터가 좌우 이동 방향을 바라보고 멈춘 뒤에도 마지막 시선을 유지하도록 수정함.\n\n주요 변경\n- 캐릭터가 좌우 이동 방향을 바라보고 멈춘 뒤에도 마지막 시선을 유지하도록 수정함.\n- 걷는 동안 흔들림·들썩임을 적용하고 방향 유지 회귀 시험을 추가함.\n- 이동 중 한쪽 방향만 바라본다는 요청은 업무 대화에서 확인하고 실제 반영 범위는 병합된 PR에서 확인함.",
+        "reason": "캐릭터 움직임이 부자연스럽고 걸을 때 한쪽 방향만 본다는 사용자 보고를 반영함.",
+        "testResult": "원본 PR에서 방향 유지 회귀 시험 추가를 확인함. 해당 PR 본문에는 시험 실행 결과가 없어 통과로 표시하지 않았음. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "원본 앱의 새 릴리스 번호와 운영 반영 여부는 확인이 필요함. 노트의 초기 기획 상태와 병합된 개발 결과를 구분할 필요가 있음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "5dfa95ef6080744b9c71d53fbc1d921f27a77c897e58d5c7a1db9b4d75f695c5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/577",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/10%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/%EB%AF%B8%EB%85%B8%ED%94%BC%EC%95%84/%EB%8C%80%ED%99%94/2026-12-09.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-577:prompt:2026-12-09-minoffia-pr-577-prompt",
+        "date": "2026-12-09",
+        "title": "캐릭터 이동 방향에 맞춘 시선과 걷기",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 캐릭터가 이동하는 가로 방향에 따라 좌우 시선을 바꾸고 멈출 때 마지막 방향을 유지하세요. 걷는 동안 자연스러운 흔들림을 적용하되 기존 이동 경로와 목적지 처리는 유지하세요. 방향 유지 동작을 회귀 시험으로 확인하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "a30dce35aa95f23798e1ddf3661c8c9bd581fe86db993ccd849eccd066ac62d2",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/577",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/10%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/%EB%AF%B8%EB%85%B8%ED%94%BC%EC%95%84/%EB%8C%80%ED%99%94/2026-12-09.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-578",
+        "date": "2026-12-09",
+        "title": "AI 활용을 설명하는 워크플로 소개 페이지",
+        "version": "",
+        "content": "작업 목적\nAI 처리와 서버 구조를 그림으로 살펴보는 정적 소개 페이지를 추가함.\n\n주요 변경\n- AI 처리와 서버 구조를 그림으로 살펴보는 정적 소개 페이지를 추가함.\n- 두 가지 예시 질문으로 앱과 Gemini의 역할을 따라가게 하고 공유 경로를 /mino-ai-workflow로 정리함.",
+        "reason": "회사에서 AI 활용과 구현 방식을 이해할 수 있도록 별도 소개를 제공하려는 작업을 반영함.",
+        "testResult": "원본 PR에서 타입 검사·자동 시험 885개·빌드와 정적 파일 경로 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "소개 페이지의 운영 반영 상태는 별도 확인이 필요함. 원본 AI 처리 엔진을 새로 구현한 작업으로 표시하지 않음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "c1aa23aa8d2b13ce1fe6fed3d72fd53300fdd7d9b38a0b88fd5052d888f31e23",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/578",
+            "https://github.com/minho-nim/minoffia/pull/579"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-578:prompt:2026-12-09-minoffia-pr-578-prompt",
+        "date": "2026-12-09",
+        "title": "AI 활용을 설명하는 워크플로 소개 페이지",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 회사에서 볼 수 있는 AI 활용 소개 페이지를 구성하세요. 처리 구조와 서버 구조를 그림으로 설명하고 예시 질문으로 앱과 AI가 맡는 역할을 구분하세요. 공유 주소는 /mino-ai-workflow로 통일하고 실제 실행과 예시 설명을 혼동하지 않도록 하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "e4029e4717d32b4efb79220ff190e1d422e2cd83f992237ec5f5552703f4d4c1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/578",
+            "https://github.com/minho-nim/minoffia/pull/579"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-580",
+        "date": "2026-12-09",
+        "title": "요청 작성부터 평가까지 처리·서버 구조 설명",
+        "version": "",
+        "content": "작업 목적\n사람이 요청을 작성하고 앱이 접수하는 시작 단계를 처리 구조에 명시함.\n\n주요 변경\n- 사람이 요청을 작성하고 앱이 접수하는 시작 단계를 처리 구조에 명시함.\n- 규칙 검사 뒤 평가 담당 AI를 표시하고 단계별 역할을 짧게 설명함.\n- 서버 그림에 요청·승인·작업 지시·진행 상태·결과가 오가는 방향을 표시함.",
+        "reason": "처리 순서와 각 AI·서버가 맡는 일을 더 명확히 설명하려는 개선을 반영함.",
+        "testResult": "원본 PR에서 타입 검사·자동 시험·빌드, 400px·1400px 화면 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "이는 소개 도식 보강이며 실제 승인·평가 절차를 변경한 것으로 표시하지 않음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "70378516ea88e43a6fd6cc574e98d66f7717b7a5f56c3251dc63f8ca5c3a5bdf",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/580",
+            "https://github.com/minho-nim/minoffia/pull/581",
+            "https://github.com/minho-nim/minoffia/pull/582"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-580:prompt:2026-12-09-minoffia-pr-580-prompt",
+        "date": "2026-12-09",
+        "title": "요청 작성부터 평가까지 처리·서버 구조 설명",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 두 소개 페이지에서 사람이 요청을 쓰는 시작부터 접수·평가까지의 순서를 보여 주세요. 각 단계의 일을 짧게 적고 규칙 검사와 평가 담당을 구분하세요. 서버와 주고받는 요청·승인·상태·결과의 방향도 표시하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "399c9612ea93ae966a7d460021a25d994aea423ba4f52f6a95e7f4d3d2fdd877",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/580",
+            "https://github.com/minho-nim/minoffia/pull/581",
+            "https://github.com/minho-nim/minoffia/pull/582"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-583",
+        "date": "2026-12-09",
+        "title": "회의록·체크리스트와 예시 평가를 따라가는 체험",
+        "version": "",
+        "content": "작업 목적\n가상 설명회 회의 메모가 회의록 정리·작업 계획·준비 체크리스트로 이어지는 체험을 추가함.\n\n주요 변경\n- 가상 설명회 회의 메모가 회의록 정리·작업 계획·준비 체크리스트로 이어지는 체험을 추가함.\n- 체크리스트 완료 수와 진행률을 직접 바꾸고 일시 정지·재개·예시 전환을 할 수 있게 함.\n- 체크리스트를 먼저 써 보고 평가 근거·점수·평균·통과 기준을 이어서 보게 하며 메모와 점수가 예시임을 표시함.",
+        "reason": "소개를 읽기 전에 결과를 직접 눌러 보며 역할과 평가 과정을 이해하게 하려는 작업을 반영함.",
+        "testResult": "원본 PR에서 타입 검사·자동 시험·빌드, 400px·1400px의 역할 순서·체크 진행률·정지와 재개·평가·예시 전환 확인이 보고됨. 이번 MinLab 기록 작성에서는 앱 시험과 실기 검증을 다시 실행하지 않았음.",
+        "nextSteps": "체험 점수를 운영 업무의 실제 성과나 실제 AI 호출 결과로 표시하지 않음.",
+        "createdAt": "2026-12-10T10:40:51+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "7edd9675c53d9084f7ef444f9857fb227719d746012ca10ad74d8296c1425836",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/583",
+            "https://github.com/minho-nim/minoffia/pull/584",
+            "https://github.com/minho-nim/minoffia/pull/585"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-583:prompt:2026-12-09-minoffia-pr-583-prompt",
+        "date": "2026-12-09",
+        "title": "회의록·체크리스트와 예시 평가를 따라가는 체험",
+        "prompt": "미노피아는 AI 역할과 개발 업무·기록을 관리하는 서비스입니다. 회의 메모가 정리·계획·체크리스트 결과로 이어지는 예시 체험을 구성하세요. 결과를 먼저 눌러 보고 완료 수가 바뀌게 하며 정지·재개와 예시 전환을 지원하세요. 규칙 검사와 AI 평가 근거·점수는 뒤이어 보여 주고 모두 가상 예시임을 명확히 표시하세요.",
+        "outcome": "원본 PR의 작업 설명과 확인 가능한 요청 맥락을 목적별로 묶어 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "ee7db01aceb0fe5ecc171003e1fe2436e135171089ae218cce8abecacf786d76",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/583",
+            "https://github.com/minho-nim/minoffia/pull/584",
+            "https://github.com/minho-nim/minoffia/pull/585"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-10T10:40:51+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minially",

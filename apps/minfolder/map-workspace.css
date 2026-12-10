@@ -369,3 +369,68 @@
 .map-workspace .map-children>.map-node{padding-bottom:3px}
 .map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:180px;flex-basis:180px;min-height:30px}
 .map-workspace .map-folder :is(.folder-name,.map-name,.toggle,.map-toggle),.map-workspace .map-file>button{min-height:28px;padding-block:3px}
+
+/* Review actions stay beside the title. Only a populated queue needs a table and approval bar. */
+dialog.workspace-tools{height:auto;bottom:auto;padding:0;border-radius:12px;box-shadow:0 12px 40px rgb(33 53 69 / .16)}
+.workspace-tools>:is(.review-panel,.results){display:flex;flex-direction:column;height:auto;max-height:inherit;padding:0;gap:0;overflow:auto}
+.workspace-tools .heading{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;flex:none}
+.workspace-tools .heading>:first-child{flex:1;min-width:0}
+.workspace-tools .heading .eyebrow{display:none}
+.workspace-tools .tools-close{margin:0;min-height:30px}
+.workspace-tools .heading .add-files{background:var(--green);color:var(--card);border-color:var(--green);margin:0}
+.workspace-tools .tabs{padding:0 16px;gap:16px;border-bottom:1px solid var(--line);flex:none}
+.workspace-tools .tabs button{background:transparent;color:var(--muted);border:0;border-radius:0;border-bottom:2px solid transparent;padding:7px 2px;font-weight:600}
+.workspace-tools .tabs button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}
+.workspace-tools #queue-view:not([hidden]){display:flex;flex-direction:column;padding:12px 16px 14px;gap:9px;overflow:auto}
+.workspace-tools .review-filters[hidden]{display:none}
+.workspace-tools #queue{min-height:0;max-height:52vh;overflow:auto}
+.workspace-tools .queue-empty{padding:0}
+.workspace-tools .review-empty-state{display:grid;justify-items:center;align-content:center;gap:6px;padding:22px 12px;background:var(--paper);border-radius:7px;text-align:center}
+.workspace-tools .review-empty-state strong{font-size:15px;color:var(--ink)}
+.workspace-tools .review-empty-state p{margin:0;color:var(--muted);font-size:12px}
+.workspace-tools #queue-view:has(.queue-empty)>:is(.approval,.actions){display:none}
+.workspace-tools .balance-state{border-radius:5px;padding:3px 5px;text-align:center;align-self:start;background:var(--attention-bg)}
+.workspace-tools .balance-state.ready{background:var(--mint)}
+.workspace-tools #history-view:not([hidden]){height:auto;max-height:58vh;overflow:auto;padding:12px 16px}
+
+.workspace-tools .heading{padding:9px 12px 6px}
+.workspace-tools .tabs{padding-inline:12px}
+.workspace-tools #queue-view:not([hidden]){padding:7px 12px 9px;gap:5px}
+.workspace-tools .review-empty-state{padding:10px 12px;gap:2px;justify-items:start;text-align:left}
+.workspace-tools .review-empty-state strong{font-size:13px}
+.workspace-tools .balanced-review .balance-row{min-height:0;padding:5px 2px;align-items:center}
+.workspace-tools .balance-file{gap:1px}
+.workspace-tools .balance-file .balance-detail-button{align-self:start;max-width:100%;padding:1px 0;min-height:22px;background:none;border:0;text-align:left;text-decoration:none;color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.workspace-tools .balance-detail-button:after{content:'▸';margin-left:4px;color:var(--muted)}
+.workspace-tools .balance-detail-button[aria-expanded=true]:after{content:'▾'}
+.workspace-tools .destination-field select{max-width:100%}
+.workspace-tools .balance-row>.balance-state{align-self:center}
+.workspace-tools #queue-view>:is(.approval,.actions){padding-block:5px 0;min-height:0}
+
+.destination-dialog.explorer-picker{width:min(580px,calc(100vw - 32px));border-radius:8px}
+.destination-dialog.explorer-picker [hidden]{display:none}
+.explorer-picker .destination-address,.explorer-picker .destination-footer{display:flex;align-items:center;gap:8px;margin-block:8px}
+.destination-address span{flex:1;min-width:0;border:1px solid var(--line);border-radius:4px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explorer-picker .destination-results{min-height:min(130px,18vh);max-height:min(300px,36vh);overflow:auto;border-block:1px solid var(--line)}
+.explorer-picker .explorer-folder{display:block;text-align:left;width:100%;padding:5px 8px;margin:0;border:0;border-radius:3px}
+/* Use the same folder mark as the column explorer in both entry points. */
+.explorer-folder::before,.workspace-tools .browse-folder::before{content:'▱';font-size:16px;line-height:1;color:var(--green);vertical-align:-1px}
+.explorer-folder::before{margin-inline-end:7px}
+.workspace-tools .browse-folder{width:30px;background:var(--card);border:1px solid var(--line)}
+.explorer-picker .explorer-folder{min-height:28px;color:var(--ink);background:var(--card)}
+.explorer-picker .explorer-folder:hover,.workspace-tools .browse-folder:hover{background:var(--paper)}
+.explorer-picker .explorer-folder[aria-pressed=true]{color:var(--green);background:var(--mint);box-shadow:inset 2px 0 var(--green)}
+.explorer-picker .destination-results{border:1px solid var(--line);border-radius:0 0 4px 4px}
+.explorer-picker .hint[role=status]{margin:8px 0 0;padding:4px 8px;border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;background:var(--paper);color:var(--muted)}
+.explorer-picker .destination-address span{background:var(--card)}
+.explorer-picker .destination-address span button:last-child{color:var(--green);font-weight:600}
+.workspace-tools .balance-row:has(>input:checked){background:var(--mint);box-shadow:inset 2px 0 var(--green)}
+.workspace-tools .balance-row>input{margin-inline-start:4px}
+.explorer-picker .destination-footer{justify-content:flex-end;margin-bottom:0}
+.workspace-tools .destination-field{flex-wrap:nowrap}
+.workspace-tools .balance-row:hover{background:var(--paper)}
+.destination-address span{overflow-x:auto;padding:2px 4px}
+.destination-address span button{background:none;border:0;padding:3px 5px;font-size:12px}
+.destination-address span button:hover{background:var(--paper)}
+.workspace-tools .balance-file .balance-detail-button:before{content:'▤';color:var(--muted);margin-right:6px}
+.destination-address select{max-width:25%;width:auto}

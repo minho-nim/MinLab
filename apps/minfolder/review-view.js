@@ -7,26 +7,51 @@ export function createReviewView({container,filters,records,isBusy,onCheck,onTar
     const rows=records(),busy=isBusy(),active=document.activeElement?.dataset.focusKey,ownedFocus=container.contains(document.activeElement)||filters.contains(document.activeElement),scroll=container.scrollTop
     lastRows=rows
     container.classList.add('balanced-review');filters.replaceChildren();container.replaceChildren()
-    const ready=rows.filter(r=>category(r)==='ready').length
-    for(const [value,label]of [['all',`전체 ${rows.length}`],['ready',`${readyLabel} ${ready}`],['need',`위치 확인 필요 ${rows.filter(r=>category(r)==='need').length}`],['failed',`처리 실패 ${rows.filter(r=>r.failed).length}`]]){
+    container.classList.toggle('queue-empty',!rows.length)
+    const counts={all:rows.length,ready:0,need:0,failed:0}
+    for(const row of rows)counts[category(row)]++
+    if(!counts[filter])filter='all'
+    filters.hidden=!counts.failed&&!(counts.ready&&counts.need)
+    for(const [value,text] of [['all','전체'],['ready',readyLabel],['need','위치 확인 필요'],['failed','처리 실패']]){
+      if(!counts[value])continue
+      const label=text+' '+counts[value]
       const b=button(label,()=>{filter=value;render();onFilter()});b.setAttribute('aria-pressed',String(value===filter));b.dataset.reviewFilter=value;b.dataset.focusKey='review-filter:'+value;b.disabled=busy;filters.append(b)
     }
-    const head=el('div',undefined,'balance-labels');head.setAttribute('aria-hidden','true');head.append(el('span',''),el('span','파일'),el('span','저장 위치'),el('span','상태'));container.append(head)
+    const head=el('div',undefined,'balance-labels');head.setAttribute('aria-hidden','true');head.append(el('span',''),el('span','파일 이름'),el('span','이동할 폴더'),el('span','상태'));if(rows.length)container.append(head)
     const visible=rows.filter(r=>filter==='all'||category(r)===filter)
-    if(!visible.length)container.append(el('p',rows.length?'이 상태에 해당하는 파일이 없어요.':'분류할 파일을 선택하거나 끌어 놓으세요.','empty'))
+    if(!rows.length){
+      const empty=el('div',undefined,'review-empty-state')
+      empty.append(el('strong','검토할 파일이 없어요'),el('p',document.getElementById('add-files')?'파일 추가를 누르거나 파일을 이 창으로 끌어오세요.':'원본 파일 목록에서 파일을 선택해 대기에 추가하세요.'))
+      container.append(empty)
+    }else if(!visible.length)container.append(el('p','이 상태에 해당하는 파일이 없어요.','empty'))
     for(const r of visible){
       const row=el('article',undefined,'queue-item qrow balance-row'+(r.failed?' failed':'')),check=el('input');check.type='checkbox';check.checked=r.checked&&r.valid;check.disabled=busy||!r.valid||r.failed
       check.dataset.unavailable=String(!r.valid||r.failed)
       check.setAttribute('aria-label',r.name+' 승인 대상');check.dataset.focusKey='queue-check:'+r.id;check.onchange=()=>{r.checked=check.checked;onCheck(r.id,check.checked)}
-      const file=el('div',undefined,'balance-file'),name=el('strong',r.name);name.title=r.name;file.append(name);file.append(el('small',r.operation+(r.recommended?' · '+(r.reason.includes('승인한')?'승인 기록 추천':'파일명 추천'):''),'recommendation-label'))
-      const info=button(expanded.has(r.id)?'상세 접기':'상세 보기',()=>{if(expanded.has(r.id))expanded.delete(r.id);else expanded.add(r.id);render()});info.className='balance-detail-button';info.setAttribute('aria-expanded',String(expanded.has(r.id)));info.dataset.focusKey='queue-info:'+r.id;info.disabled=busy;file.append(info)
+      const file=el('div',undefined,'balance-file'),name=el('strong',r.name);name.title=r.name;
+      const info=button('',()=>{if(expanded.has(r.id))expanded.delete(r.id);else expanded.add(r.id);render()});info.append(name);info.setAttribute('aria-label',r.name+' 상세 '+(expanded.has(r.id)?'접기':'보기'));info.className='balance-detail-button';info.setAttribute('aria-expanded',String(expanded.has(r.id)));info.dataset.focusKey='queue-info:'+r.id;info.disabled=busy;file.append(info);file.append(el('small',r.operation+(r.recommended?' · '+(r.reason.includes('승인한')?'승인 기록 추천':'파일명 추천'):''),'recommendation-label'))
       const select=el('select');select.setAttribute('aria-label',r.name+' 저장 위치');select.dataset.focusKey='queue-target:'+r.id;select.disabled=busy
       const placeholder=el('option','저장 위치 선택');placeholder.value='';select.append(placeholder)
-      for(const target of r.targets){const option=el('option',target.label);option.value=target.id;option.title=target.path;select.append(option)}
+      if(onPick)select.append(new Option('폴더 찾아보기…','@search'))
+      const labels=new Set(),duplicates=new Set()
+      for(const target of r.targets){
+        if(labels.has(target.label))duplicates.add(target.label)
+        labels.add(target.label)
+      }
+      for(const target of r.targets){const option=el('option',duplicates.has(target.label)?target.path:target.label);option.value=target.id;option.title=target.path;select.append(option)}
       select.value=r.target;select.title=r.targets.find(t=>t.id===r.target)?.path??'저장 위치를 선택하세요.';select.className=r.valid?'':'needs-target'
-      select.onchange=()=>onTarget(r.id,select.value)
+      select.onchange=()=>{
+        if(select.value==='@search'){select.value=r.target;onPick(r.id,select)}
+        else onTarget(r.id,select.value)
+      }
       const destination=el('div',undefined,'destination-field');destination.append(select)
-      if(onPick){const find=button('목적지 선택',()=>onPick(r.id,find));find.setAttribute('aria-label',r.name+' 목적지 선택');find.dataset.focusKey='queue-find:'+r.id;find.disabled=busy;destination.append(find)}
+      if(onPick){
+        const browse=button('',()=>onPick(r.id,browse))
+        browse.className='browse-folder'
+        browse.title='폴더 찾아보기';browse.setAttribute('aria-label',r.name+' 목적지 찾아보기')
+        browse.dataset.focusKey='queue-browse:'+r.id;browse.value=r.target;browse.disabled=busy
+        destination.append(browse)
+      }
       const state=el('span',r.failed?'처리 실패':r.valid?'위치 지정됨':'위치 확인 필요','balance-state '+(category(r)==='ready'?'ready':'need'))
       row.append(check,file,destination,state)
       if(expanded.has(r.id)||r.failed){

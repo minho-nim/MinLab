@@ -4,11 +4,72 @@ import {folderReadBadge} from './folder-read-state.js'
 import {matchesName} from './name-search.js'
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 const button=(text,run)=>{const b=el('button',text);b.type='button';b.onclick=run;return b}
+const byName=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
 export function createColumnView({viewport,getData,select,load,query,compact=()=>false,details=()=>false,fileMetadata,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
   const pages=new Map();let lastPath='',lastLeft=0
+  let sortKey='name',direction=1
+  function compare(a,b){
+    if(a.kind!==b.kind)return a.kind==='directory'?-1:1
+    if(sortKey!=='name'){
+      const x=a.entry[sortKey],y=b.entry[sortKey]
+      if(x==null&&y!=null)return 1
+      if(y==null&&x!=null)return -1
+      if(x!=null&&y!=null){
+        const difference=Number(x)-Number(y)
+        if(difference)return Math.sign(difference)*direction
+      }
+    }
+    return byName.compare(a.entry.name,b.entry.name)*(sortKey==='name'?direction:1)
+  }
+  function makeHeader(node,busy){
+    const header=el('div',undefined,'explorer-file-header')
+    const fields=fileMetadata?[['name','이름'],['modified','수정한 날짜'],['size','크기']]:[['name','이름']]
+    for(const [key,label] of fields){
+      const cell=el('div',undefined,'explorer-heading-cell')
+      if(key!=='name')cell.classList.add(key==='size'?'explorer-file-size':'explorer-file-date')
+      const sort=button(label,()=>{
+        direction=sortKey===key?-direction:key==='name'?1:-1
+        sortKey=key;pages.set(node.id,0);render()
+      })
+      sort.disabled=busy;sort.dataset.focusKey='sort:'+key
+      sort.setAttribute('aria-label',label+' 정렬')
+      if(sortKey===key){sort.dataset.direction=direction===1?'▲':'▼';sort.setAttribute('aria-label',label+' 정렬 · '+(direction===1?'오름차순':'내림차순'))}
+      cell.append(sort)
+      if(fileMetadata&&key!=='size'){
+        const grip=el('span',undefined,'explorer-column-grip')
+        grip.title=label+' 열 너비 조절'
+        grip.tabIndex=0
+        grip.setAttribute('role','separator')
+        grip.setAttribute('aria-orientation','vertical')
+        grip.setAttribute('aria-label',grip.title)
+        function resizer(){
+          const [name,date,size]=Array.from(header.children,c=>c.getBoundingClientRect().width)
+          return distance=>{
+            const delta=Math.max(key==='name'?64-name:72-date,Math.min(distance,key==='name'?date-72:size-44))
+            viewport.style.setProperty('--explorer-date-width',(date+(key==='name'?-delta:delta))+'px')
+            if(key==='modified')viewport.style.setProperty('--explorer-size-width',(size-delta)+'px')
+          }
+        }
+        grip.onkeydown=e=>{
+          if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+          e.preventDefault();resizer()(e.key==='ArrowLeft'?-8:8)
+        }
+        grip.onpointerdown=e=>{
+          if(e.button!==0)return
+          e.preventDefault();grip.setPointerCapture(e.pointerId)
+          const start=e.clientX,resize=resizer()
+          grip.onpointermove=move=>resize(move.clientX-start)
+          grip.onlostpointercapture=()=>{grip.onpointermove=null}
+        }
+        cell.append(grip)
+      }
+      header.append(cell)
+    }
+    return header
+  }
   function render(){
     const active=viewport.contains(document.activeElement)?document.activeElement.dataset.focusKey:null,priorColumns=viewport.querySelector('.folder-columns')
     if(priorColumns)lastLeft=priorColumns.scrollLeft
@@ -61,13 +122,11 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
         const col=el('section',undefined,'folder-column'),heading=el('h3',node.name);col.setAttribute('aria-label',node.name+' 폴더와 파일')
         const list=el('div',undefined,'folder-column-list');list.dataset.column=node.id
         if(showDetails){
-          const header=el('div',undefined,'explorer-file-header')
-          header.append(el('span','이름'))
-          if(fileMetadata)header.append(el('span','수정한 날짜','explorer-file-date'),el('span','크기','explorer-file-size'))
           list.classList.toggle('with-metadata',!!fileMetadata)
-          list.append(header)
+          list.append(makeHeader(node,busy))
         }
         const folders=node.children.map(id=>nodes.get(id)).filter(Boolean),items=[...folders.map(entry=>({entry,kind:'directory'})),...node.files.map(entry=>({entry,kind:'file'}))],page=Math.min(pages.get(node.id)??0,Math.max(0,Math.ceil(items.length/PAGE)-1))
+        if(showDetails)items.sort(compare)
         for(const {entry:child,kind} of items.slice(page*PAGE,(page+1)*PAGE)){
           if(kind==='file'){
             const b=button('',()=>{});b.className='column-file';b.disabled=busy;b.title=child.name;b.dataset.focusKey='column-file:'+child.id;b.dataset.fileType=fileType(child.name)
@@ -83,7 +142,11 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
           const b=button('',()=>select(child.id));b.className='column-folder';b.disabled=busy;b.title=child.path
           b.dataset.focusKey='column-folder:'+child.id;b.dataset.folder=child.id
           b.setAttribute('aria-pressed',String(chain.some(n=>n.id===child.id)))
-          b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));decorateFolder?.(b,child);list.append(b)
+          b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));if(showDetails&&fileMetadata){
+            b.lastChild.remove()
+            b.append(el('small',fileMetadata(child).date,'explorer-file-date'),el('small','','explorer-file-size'))
+          }
+          decorateFolder?.(b,child);list.append(b)
         }
         if(node.error&&!node.loading)list.append(el('p','폴더를 읽지 못했어요. '+node.error,'empty'))
         else if(!items.length)list.append(el('p',node.loading||!node.loaded?'읽는 중…':'빈 폴더예요.','empty'))

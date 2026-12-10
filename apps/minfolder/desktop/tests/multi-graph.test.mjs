@@ -50,7 +50,7 @@ for(const mode of ['native','web']){
   assert.equal(await panes.nth(0).locator('[aria-current=location]').textContent(),'업무자료')
   assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장')
   assert.equal(await tree.locator('[aria-current=location]').textContent(),'총괄장')
-  await split.selectOption('stack')
+  await panes.first().locator('.explorer-pane-heading strong').dragTo(panes.nth(1),{targetPosition:{x:100,y:4}})
   const [top,bottom]=await rects()
   assert.ok(top.x===bottom.x&&top.y<bottom.y)
   assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장')
@@ -119,8 +119,8 @@ for(const mode of ['native','web']){
  }finally{await page.close()}})
  test(`${mode}: graph reads no files, explains relationships and selects a file for recommendation`,async()=>{
  const page=await make(mode);try{
- const before=await reads(page);await page.locator('#view-graph').click();await page.locator('.relation-node').first().waitFor();assert.equal(await reads(page),before);assert.ok(await page.locator('.relation-edge').count()>0);assert.ok(await page.locator('.relation-node').count()<=220)
- const position=await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).getAttribute('transform');await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).locator('.relation-dot').click();assert.ok(await page.locator('.relationship-neighbors li small').count()>0);await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.match(await page.locator('.relationship-info').textContent(),/연결 이유/);assert.equal(await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform'),position)
+ await page.locator('#view-graph').click();await page.locator('.relation-node[aria-label="작업절차서"]').waitFor();await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).waitFor();assert.ok(await page.locator('.relation-edge').count()>0);assert.ok(await page.locator('.relation-node').count()<=220)
+ const position=await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform');await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().locator('.relation-dot').click();assert.ok(await page.locator('.relationship-neighbors li small').count()>0);await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.match(await page.locator('.relationship-info').textContent(),/연결 이유/);assert.equal(await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform'),position)
  await page.getByLabel('선택 주변만 보기',{exact:true}).check();const local=await page.locator('.relation-node').count();await page.getByLabel('선택 주변만 보기',{exact:true}).uncheck();assert.ok(await page.locator('.relation-node').count()>=local)
  const old=await page.locator('#relation-graph svg').getAttribute('viewBox');await page.getByRole('button',{name:'관계 그래프 확대',exact:true}).click();assert.notEqual(await page.locator('#relation-graph svg').getAttribute('viewBox'),old);await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();assert.equal(await page.locator('#relation-graph svg').getAttribute('viewBox'),old)
  assert.equal(await page.locator('.relationship-neighbors').isVisible(),true)
@@ -147,6 +147,27 @@ for(const mode of ['native','web'])test(`${mode}: folder tiles show cached file 
  await page.getByRole('button',{name:'상위 폴더',exact:true}).click();assert.equal(await page.locator('.folder-tile-tools [aria-current]').textContent(),'업무자료');assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
+test('native: explorer headers sort files before paging and resize aligned columns',async()=>{
+ const page=await make('native')
+ try{
+  await page.locator('#view-columns').click()
+  await page.getByRole('button',{name:'다중 모드',exact:true}).click()
+  const pane=page.locator('.explorer-pane').first()
+  const names=()=>pane.locator('.column-file').evaluateAll(rows=>rows.map(row=>row.title))
+  await pane.getByRole('button',{name:'크기 정렬',exact:true}).click()
+  assert.match((await names())[0],/견적서/)
+  await pane.getByRole('button',{name:'크기 정렬 · 내림차순'}).click()
+  assert.match((await names())[0],/위험성평가/)
+  const grip=pane.getByRole('separator',{name:'이름 열 너비 조절'})
+  const header=pane.locator('.explorer-heading-cell.explorer-file-date')
+  const x=await header.evaluate(n=>n.getBoundingClientRect().left)
+  const box=await grip.boundingBox()
+  await page.mouse.move(box.x+3,box.y+5);await page.mouse.down();await page.mouse.move(box.x+23,box.y+5);await page.mouse.up()
+  const resized=await header.evaluate(n=>n.getBoundingClientRect().left)
+  assert.ok(resized-x>=19)
+  assert.ok(Math.abs(resized-(await pane.locator('.column-file .explorer-file-date').first().boundingBox()).x)<3)
+ }finally{await page.close()}
+})
 test('pane swap keeps each folder and search with its pane across layouts',async()=>{
  const page=await make('native')
  try{
@@ -155,18 +176,10 @@ test('pane swap keeps each folder and search with its pane across layouts',async
   await panes.first().locator('.column-folder').filter({hasText:'총괄장'}).click()
   await panes.first().getByRole('searchbox').fill('xlsx')
   const id=await panes.first().getAttribute('data-pane')
-  await page.getByLabel('활성 창과 위치 교환').selectOption('2')
+  const target=await panes.nth(2).boundingBox()
+  await panes.first().locator('.explorer-pane-heading strong').dragTo(panes.nth(2),{targetPosition:{x:target.width/2,y:target.height/2}})
   assert.equal(await panes.nth(2).getAttribute('data-pane'),id)
   assert.equal(await panes.nth(2).getByRole('searchbox').inputValue(),'xlsx')
-  const layout=page.getByRole('combobox',{name:'창 배치',exact:true})
-  await layout.selectOption('stack')
-  const rows=await panes.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top))
-  assert.ok(rows[0]<rows[1]&&rows[1]<rows[2])
-  await layout.selectOption('side')
-  const cols=await panes.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().left))
-  assert.ok(cols[0]<cols[1]&&cols[1]<cols[2])
-  await panes.nth(2).locator('strong[draggable]').dragTo(panes.first().locator('strong[draggable]'))
-  assert.equal(await panes.first().getAttribute('data-pane'),id)
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
@@ -195,7 +208,7 @@ for(const mode of ['native','web'])test(`${mode}: reference-style constellations
  await page.locator('#view-columns').click();await setPaneCount(page,'4');const panes=page.locator('.explorer-pane')
  for(let i=0;i<3;i++){await panes.nth(i).locator('.column-folder').filter({hasText:'계약별공사자료'}).click();await panes.nth(i).locator('.column-folder').filter({hasText:['강남케이블공사','송도케이블공사','평택설비공사'][i]}).click()}
  await panes.nth(3).locator('.column-folder').filter({hasText:'공무및회계'}).click();await page.locator('#refresh').click();await page.locator('#view-graph').click()
- const readCount=await reads(page);assert.equal(await page.getByLabel('그래프 배경',{exact:true}).inputValue(),'light');assert.ok(await page.locator('.relation-node.hub').count()>=3);assert.equal(await page.locator('.relation-node.hub[aria-label="공무및회계"]').count(),0);assert.ok(await page.locator('.relation-node').count()>220)
+ await page.locator('.relation-node[aria-label="작업절차서"]').waitFor();await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).waitFor();const readCount=await reads(page);assert.equal(await page.getByLabel('그래프 배경',{exact:true}).inputValue(),'light');assert.ok(await page.locator('.relation-node.hub').count()>=3);assert.equal(await page.locator('.relation-node.hub[aria-label="공무및회계"]').count(),0);assert.ok(await page.locator('.relation-node').count()>220)
  const dot=page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first();assert.equal(await dot.locator('text').isVisible(),false);await dot.locator('.relation-dot').hover();assert.equal(await dot.locator('text').isVisible(),true);await page.mouse.move(5,5)
  await page.getByText('표시 설정',{exact:true}).click()
  const before=await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor);await page.getByLabel('그래프 배경',{exact:true}).selectOption('dark');assert.equal(await page.locator('#relation-graph').getAttribute('data-appearance'),'dark');assert.equal(await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor),before);assert.equal(await reads(page),readCount)
@@ -310,11 +323,13 @@ for(const mode of ['native','web'])test(`${mode}: graph camera stops at content 
  }finally{await page.close()}
 })
 
-for(const mode of ['native','web'])test(`${mode}: graph can reveal every loaded item and read closed branches on demand`,async()=>{
+for(const mode of ['native','web'])test(`${mode}: graph can reveal every loaded item and read closed branches automatically`,async()=>{
  const page=await make(mode)
  try{
   await page.locator('#view-graph').click()
   await page.locator('.relation-node').first().waitFor()
+  await page.locator('.relation-node[aria-label="작업절차서"]').waitFor()
+  await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).waitFor()
   const before=await reads(page)
   const isolated=page.locator('.relation-node[aria-label="총괄장"]')
   await isolated.waitFor()
@@ -328,9 +343,6 @@ for(const mode of ['native','web'])test(`${mode}: graph can reveal every loaded 
   await page.keyboard.press('Escape')
   await page.locator('.relation-node[aria-label="총괄장"]').waitFor()
   assert.equal(await reads(page),before)
-  await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).click()
-  await page.locator('.relation-node[aria-label="작업절차서"]').waitFor()
-  assert.ok(await reads(page)>before)
   assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })
@@ -456,3 +468,52 @@ async function setPaneCount(page,value){
  if(!await count.isVisible())await page.getByRole('button',{name:'다중 모드',exact:true}).click()
  await count.selectOption(value)
 }
+
+for(const mode of ['native','web'])test(mode+': pane dividers resize only the adjacent tracks',async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-columns').click()
+  for(const count of [2,3,4]){
+   await setPaneCount(page,String(count))
+   const panes=page.locator('.explorer-pane')
+   const sizes=()=>panes.evaluateAll(nodes=>nodes.map(n=>({w:n.offsetWidth,h:n.offsetHeight})))
+   const before=await sizes()
+   const grip=page.getByRole('separator',{name:'열 1 창 크기 조절'})
+   const box=await grip.boundingBox()
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/3)
+   await page.mouse.down();await page.mouse.move(box.x+box.width/2+48,box.y+box.height/3);await page.mouse.up()
+   const after=await sizes()
+   assert.ok(after[0].w>=before[0].w+46&&after[1].w<=before[1].w-46)
+   if(count===3)assert.equal(before[2].w,after[2].w)
+   if(count>2){
+    const row=page.getByRole('separator',{name:'행 1 창 크기 조절'})
+    await row.focus();await page.keyboard.press('ArrowDown')
+    assert.ok((await sizes())[0].h>before[0].h)
+   }
+   await panes.first().getByRole('button',{name:'패널 1 크게 보기'}).click()
+   assert.equal(await grip.count(),0)
+   await panes.first().getByRole('button',{name:'패널 1 분할 복원'}).click()
+   assert.equal((await sizes())[0].w,after[0].w)
+  }
+  assert.deepEqual(page.errors,[])
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(mode+': list spacing stays stable from one pane to split views',async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-columns').click()
+  await page.getByRole('button',{name:'다중 모드',exact:true}).click()
+  const panes=page.locator('.explorer-pane'), first=panes.first()
+  const metrics=()=>first.locator('.folder-column-list').evaluate(list=>{
+   const folder=list.querySelector('.column-folder'),file=list.querySelector('.column-file')
+   const measure=row=>[row.offsetHeight,row.children[1].getBoundingClientRect().left-row.getBoundingClientRect().left]
+   return [...measure(folder),...measure(file)]
+  })
+  const baseline=await metrics()
+  for(const count of ['2','4','1']){
+   await page.getByLabel('탐색 패널 수').selectOption(count)
+   assert.deepEqual(await metrics(),baseline)
+  }
+ }finally{await page.close()}
+})

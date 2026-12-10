@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readdir } from 'node:fs/promises';
 const source = new URL('../apps/minfolder/', import.meta.url);
 const destination = new URL('../dist/apps/minfolder/', import.meta.url);
 await mkdir(destination, { recursive: true });
@@ -8,4 +8,5 @@ for (const entry of entries) {
   if (!entry.isFile() || !(entry.name === 'index.html' || /\.(?:js|css|png)$/.test(entry.name))) continue;
   await copyFile(new URL(entry.name, source), new URL(entry.name, destination));
 }
+await cp(new URL('portfolio/', source), new URL('portfolio/', destination), { recursive: true });
 console.log('MinFolder published under dist/apps/minfolder/');

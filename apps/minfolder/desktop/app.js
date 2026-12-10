@@ -120,8 +120,17 @@ async function restoreNavigation(saved,current){
  await Promise.all(paneTasks)
 }
 
+const destinationBrowser={
+  folders:()=>folderNodes().map(node=>({id:node.id,parts:node.relative,name:node.name,path:node.path})),
+  async read(id){
+    const node=state.nodes.get(id)
+    if(!node)return {}
+    await load(node)
+    return {more:!node.done,error:node.error}
+  }
+}
 function pickTarget(id,opener){
-  destinationPicker.open({getTargets:()=>{
+  destinationPicker.open({browser:destinationBrowser,getTargets:()=>{
     const rec=state.queue.find(r=>r.file.id===id),pinned=pinnedPaths(),recent=new Set(state.history.map(h=>parentPath(h.destinationPath??'')))
     return rec?folderNodes().filter(n=>n.path!==parentPath(rec.file.path)).map(n=>({id:n.id,label:n.relative.slice(-2).join(' / ')||n.name,path:n.path,current:n.id===browsedFolder()?.id,pinned:pinned.some(p=>key(p)===key(n.relative)),recent:recent.has(n.path)})):[]
   },choose:value=>{if(state.busy||state.closing||state.installing)return;const rec=state.queue.find(r=>r.file.id===id);if(rec){rec.target=value;rec.auto=false;rec.failed=false;rec.checked=!!value;rec.reason='직접 선택한 폴더예요.';renderQueue()}}},opener)
@@ -288,7 +297,7 @@ const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()
   pickResult:({entry,parent,kind})=>{$('search').value='';browseMap(kind==='directory'?entry.id:parent.id)}
 })
 const relationshipViewport=document.createElement('div');relationshipViewport.id='relation-graph';relationshipViewport.hidden=true;$('folder-explorer').after(relationshipViewport)
-const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current)=>readTreePages(id,{current,folder:id=>{const n=state.nodes.get(id);return n&&{done:n.done,error:n.error,children:n.entries.filter(entry=>entry.kind==='directory').map(entry=>entry.id),lastReadMs:n.lastReadMs}},read:id=>{const n=state.nodes.get(id);return n&&load(n)}}),isBusy:()=>state.busy||state.closing||state.installing,dropFile:node=>recommendDroppedFiles([node.entry]),dropOnFolder:(node,target)=>{if(node.kind==='directory')return moveFolderFromField(node.entry.id,target);return dropFilesOnFolder([node.entry],target)},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
+const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current,all)=>readTreePages(id,{current,maxPages:all?Infinity:12,folder:id=>{const n=state.nodes.get(id);return n&&{done:n.done,error:n.error,children:n.entries.filter(entry=>entry.kind==='directory').map(entry=>entry.id),lastReadMs:n.lastReadMs}},read:id=>{const n=state.nodes.get(id);return n&&load(n)}}),isBusy:()=>state.busy||state.closing||state.installing,dropFile:node=>recommendDroppedFiles([node.entry]),dropOnFolder:(node,target)=>{if(node.kind==='directory')return moveFolderFromField(node.entry.id,target);return dropFilesOnFolder([node.entry],target)},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
 const tileView=createFolderTiles({viewport:tileViewport,decorateFolder:(b,node)=>b.onpointerdown=e=>startFolderDrag(e,node),decorateFile:(button,file)=>button.onpointerdown=event=>startDrag(event,file),getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 function setBrowseMode(mode,paint=true){dragAssist?.stop();if(mode!=='columns')workspace.placeTransfer(null);
@@ -495,7 +504,7 @@ function setDestination(id,{dropped=false}={}){
  renderTree();applyBusy();void load(node);return true
 }
 function pickMoveFolder(from){
- destinationPicker.open({title:'이동할 폴더 선택',allowEmpty:false,getTargets:()=>folderNodes()
+ destinationPicker.open({browser:destinationBrowser,title:'이동할 폴더 선택',allowEmpty:false,getTargets:()=>folderNodes()
   .filter(node=>canUseDestination(node))
   .map(node=>({id:node.id,label:node.relative.join(' › ')||node.name,path:node.path,current:node.id===browsedFolder()?.id})),
   choose:setDestination},from)

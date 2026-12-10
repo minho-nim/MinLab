@@ -10,7 +10,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MinFolder-Windows-installer
-          run-id: 48496033989
+          run-id: 48496824789
           github-token: ${{ github.token }}
           path: installer
       - name: 검증된 설치본을 서명 단계에 전달

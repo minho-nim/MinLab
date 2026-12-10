@@ -32,7 +32,7 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
           if (args.request.action === 'pick') return Promise.resolve(demo.cancelOutlookPick ? null : demo.newOutlookSource ?? source)
           if (args.request.action === 'list') {
             if (demo.failOutlookList) return Promise.reject('지정한 Outlook 폴더를 읽지 못했어요.')
-            if (args.request.entryId === source.entryId) return Promise.resolve({messages, limited:false})
+            if (args.request.entryId === source.entryId) return Promise.resolve({messages:[...messages,...(demo.extraMail ?? [])], limited:false})
             const older = args.request.offset > 0
             return Promise.resolve({messages:[{...messages[0], subject:older?'과거 보낸 메일':'보낸 보고 (코아망)', recipients:['office@example.test'], entryId:older?'ad':'ab', sent:true}], limited:!older, nextOffset:100, anchor:'ab'})
           }
@@ -183,6 +183,44 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.locator('#outlook-mode').selectOption('all')
     assert.equal(await page.locator('#outlook-list [data-id]').count(),4)
 
+    // Review applies to the whole loaded queue, including rows past the display limit.
+    await page.evaluate(() => {
+      demo.extraMail = Array.from({length:125}, (_, i) => ({
+        entryId:'old-'+i,subject:'기존 공지 '+i,sender:'office@example.test',received:'2026-11-01',
+      }))
+    })
+    await page.locator('#outlook-refresh').click()
+    await page.locator('#outlook-mode').selectOption('review')
+    const bulk=page.getByRole('button',{name:'불러온 125통 분류 제외'})
+    await bulk.waitFor()
+    await page.evaluate(()=>demo.cancelConfirm=true)
+    await bulk.click()
+    assert.equal((await savedMail()).skipped,undefined)
+    await page.evaluate(()=>demo.cancelConfirm=false)
+    await bulk.click()
+    assert.equal((await savedMail()).skipped.length,125)
+    await page.locator('#outlook-undo').click()
+    await bulk.waitFor()
+    await bulk.click()
+    await page.reload()
+    await page.locator('#outlook-links-open').click()
+    await page.locator('#outlook-mode').selectOption('done')
+    await page.locator('#outlook-list [data-id]').filter({hasText:'기존 공지 0'}).click()
+    assert.match(await page.locator('#outlook-reason').textContent(),/자동 분류 제외/)
+    await page.locator('#outlook-settings-open').click()
+    const rule=page.locator('#outlook-rule-subject')
+    if(!await rule.isVisible())await page.getByText('이 업무 폴더의 자동 연결 조건').click()
+    await rule.fill('기존 공지')
+    await page.locator('#outlook-rule-recipient').fill('')
+    await page.locator('#outlook-save-rule').click()
+    await page.locator('#outlook-settings-close').click()
+    await page.locator('#outlook-tab-active').click()
+    assert.doesNotMatch(await page.locator('#outlook-list').textContent(),/기존 공지/)
+    await page.evaluate(()=>demo.extraMail=[{entryId:'new-notice',subject:'새 공지',received:'2026-12-10'}])
+    await page.locator('#outlook-refresh').click()
+    await page.locator('#outlook-mode').selectOption('review')
+    await page.getByRole('button',{name:'불러온 1통 분류 제외'}).waitFor()
+    assert.match(await page.locator('#outlook-list').textContent(),/새 공지/)
     assert.equal(await page.evaluate(() => demo.calls.filter(call => ['move_file', 'move_folder'].includes(call.cmd)).length), 0)
   } finally {
     await browser?.close()

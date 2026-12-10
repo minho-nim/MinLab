@@ -69,6 +69,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   const detailsPane = $('outlook-details-pane')
   const modePicker = $('outlook-mode')
   let context, root, path, data, selected
+  let skipped = new Set(), lastReview = null
   let rowLimit = 100
   let busy = false
   let showingMail = false
@@ -84,11 +85,12 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   const current = () => folderAt(path)
   const isLinked = (mail, folder) => !folder.excluded.includes(mailKey(mail))
     && (folder.added.some(item => mailKey(item) === mailKey(mail))
-      || matchingFields(mail, folder.rule).length > 0)
+      || (!skipped.has(mailKey(mail)) && matchingFields(mail, folder.rule).length > 0))
 
   function commit(next) {
     write(root, next)
     data = next
+    skipped = new Set(next.skipped ?? [])
   }
 
   function updateFolders(...folders) {
@@ -128,13 +130,18 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
       ? '첨부 정보 미수신' : attachments.join(' · ') || '첨부 없음'
     const evidence = linked && !manual ? fields.filter(([key]) => folder.rule[key])
       .map(([key,label]) => label + ' ‘' + folder.rule[key] + '’') : []
-    $('outlook-reason').textContent = [reason, ...evidence].join(' · ')
+    const links = data.folders.filter(item => isLinked(mail, item))
+    const complete = skipped.has(mailKey(mail)) || data.reviewed?.includes(mailKey(mail))
+    $('outlook-reason').textContent = [links.length ? '연결된 업무 '+links.length+'개' : '연결된 업무 없음',
+      skipped.has(mailKey(mail)) ? '자동 분류 제외' : complete ? '확인 완료' : '',
+      linked ? reason : '', ...evidence].filter(Boolean).join(' · ')
+    $('outlook-reason').title = links.map(item => item.path).join('\n')
     $('outlook-origin').textContent = (data.sources ?? []).find(source => source.storeId === mail.storeId && source.entryId === mail.folderId)?.name ?? data.source?.name ?? ''
     $('outlook-toggle').textContent = linked ? '연결 해제' : '이 업무에 연결'
-    $('outlook-reviewed').hidden = linked || mail.sent || data.reviewed?.includes(mailKey(mail))
+    $('outlook-reviewed').hidden = links.length > 0 || mail.sent || complete
     const suggestions = $('outlook-reply-folders')
     suggestions.replaceChildren()
-    if (mail.conversationId) {
+    if (mail.conversationId && !skipped.has(mailKey(mail))) {
       const thread = data.messages.filter(other => other.storeId === mail.storeId &&
         other.conversationId === mail.conversationId && mailKey(other) !== mailKey(mail))
       for (const candidate of data.folders) {
@@ -183,9 +190,27 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     launch.textContent = context?.name ? context.name + ' · ' + label : label
     launch.title = context?.path ?? ''
     let mails
-    if (mode === 'review') mails = data.messages.filter(mail => !mail.sent && !data.reviewed?.includes(mailKey(mail)) && !data.folders.some(item => isLinked(mail, item)))
+    const reviewed = new Set(data.reviewed ?? [])
+    if (mode === 'review' || mode === 'done') mails = data.messages.filter(mail => {
+      const key = mailKey(mail)
+      const done = skipped.has(key) || reviewed.has(key)
+      return !mail.sent && done === (mode === 'done') && !data.folders.some(item => isLinked(mail, item))
+    })
     else if (mode === 'all') mails = data.messages
     else mails = related
+    const bulk = $('outlook-bulk')
+    bulk.hidden = mode !== 'review' || !mails.length
+    if (!bulk.hidden) {
+      bulk.textContent = '불러온 '+mails.length+'통 분류 제외'
+      bulk.onclick = () => run(async () => {
+        const scope = root
+        if (await confirm('현재 불러온 확인 필요 메일 '+mails.length+'통을 연결 없이 완료하고 자동 분류에서 제외할까요? 새 메일과 아직 불러오지 않은 메일은 별도로 확인합니다.') && context?.root === scope) {
+          finishReview(mails.map(mailKey), true)
+        }
+      })
+    } else bulk.onclick = null
+    $('outlook-undo').hidden = !lastReview
+    $('outlook-review-tools').hidden = bulk.hidden && !lastReview
     $('outlook-more-rows').hidden = mails.length <= rowLimit
     for (const mail of [...mails].sort((a,b) => Date.parse(b.received) - Date.parse(a.received)).slice(0,rowLimit)) {
       const row = document.createElement('div')
@@ -230,7 +255,18 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
               focus.focus()
             })
           }
-          row.append(link)
+          if (mode === 'review') {
+            const done = document.createElement('button')
+            done.className = 'outlook-row-action'
+            done.textContent = '확인 완료'
+            done.setAttribute('aria-label', title.textContent+' · 연결 없이 완료')
+            done.onclick = () => run(() => finishReview([mailKey(mail)], false))
+            const actions = document.createElement('div')
+            actions.className = 'outlook-row-buttons'
+            link.textContent = '연결'
+            actions.append(link, done)
+            row.append(actions)
+          } else row.append(link)
         }
       }
       list.append(row)
@@ -239,7 +275,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     $('outlook-empty').hidden = mails.length > 0
     $('outlook-empty').textContent = !data.source ? 'Outlook에서 읽을 메일 폴더를 연결하세요.'
       : mode === 'review' ? '확인할 메일이 없어요.'
-      : mode === 'all' ? '읽은 메일이 없어요.' : '이 업무 폴더에 연결된 메일이 없어요.'
+      : mode === 'done' ? '연결 없이 완료한 메일이 없어요.' : mode === 'all' ? '읽은 메일이 없어요.' : '이 업무 폴더에 연결된 메일이 없어요.'
     const retained = mails.find(mail => selected && mailKey(mail) === mailKey(selected))
     if (retained) showDetail(retained)
     else {
@@ -253,7 +289,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     const disabled = busy || !context?.enabled
     top.disabled = launch.disabled = disabled
     for (const id of ['outlook-controls', 'outlook-detail', 'outlook-settings-open', 'outlook-mode',
-      'outlook-defaults', 'outlook-connect', 'outlook-refresh', 'outlook-older', 'outlook-more-rows', 'outlook-browse-mail']) {
+      'outlook-bulk', 'outlook-undo', 'outlook-defaults', 'outlook-connect', 'outlook-refresh', 'outlook-older', 'outlook-more-rows', 'outlook-browse-mail']) {
       $(id).disabled = disabled
     }
     list.inert = disabled
@@ -340,6 +376,8 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
       } catch {
         data = empty()
       }
+      skipped = new Set(data.skipped ?? [])
+      lastReview = null
       invalidated = false
       modePicker.value = 'related'
     }
@@ -403,17 +441,33 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   $('outlook-defaults').onclick = $('outlook-add-defaults').onclick = connectDefaults
   $('outlook-pick').onclick = chooseSource
   $('outlook-older').onclick = () => run(() => refresh(data.sources.filter(source => source.limited), true))
-  $('outlook-reviewed').onclick = () => run(() => {
-    if (!selected) return
-    commit({...data, reviewed:[...new Set([...(data.reviewed ?? []), mailKey(selected)])]})
+  function finishReview(keys, exclude) {
+    const field = exclude ? 'skipped' : 'reviewed'
+    const saved = new Set(data[field] ?? [])
+    const added = keys.filter(key => !saved.has(key))
+    if (!added.length) return
+    commit({...data, [field]: [...saved, ...added]})
+    lastReview = {field, keys: new Set(added)}
     render()
-    status('연결 없이 확인 완료했어요.')
+    status(added.length+'통 '+(exclude ? '자동 분류 제외' : '연결 없이 확인 완료'))
+  }
+  $('outlook-reviewed').onclick = () => run(() => {
+    if (selected) finishReview([mailKey(selected)], false)
+  })
+  $('outlook-undo').onclick = () => run(() => {
+    if (!lastReview) return
+    const {field, keys} = lastReview
+    commit({...data, [field]:data[field].filter(key => !keys.has(key))})
+    lastReview = null
+    render()
+    status(keys.size+'통의 확인 처리를 되돌렸어요.')
   })
   $('outlook-refresh').onclick = () => run(refresh)
   $('outlook-clear').onclick = () => run(async () => {
     if (!await confirm('이 기준 폴더의 메일 목록·규칙·연결을 지울까요?')) return
     localStorage.removeItem(storageKey(root))
     data = empty()
+    skipped.clear(); lastReview = null
     syncInputs()
     render()
     status('이 기준 폴더의 메일 정보를 지웠어요.')

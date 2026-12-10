@@ -38,7 +38,7 @@ export const projectCaseStudies: Record<string, ProjectCaseStudy> = {
     remaining: "회사 공유폴더의 응답 속도와 Outlook 사서함 접근 권한은 실제 사용자 환경에서 확인해야 합니다.",
     sources: [
       { label: "MinFolder 포트폴리오", url: "https://minho-nim.github.io/MinLab/apps/minfolder/portfolio/" },
-      { label: "0.7.1 릴리스 노트", url: "https://github.com/minho-nim/MinLab/releases/tag/minfolder-v0.7.2" },
+      { label: "0.7.2 릴리스 노트", url: "https://github.com/minho-nim/MinLab/releases/tag/minfolder-v0.7.2" },
     ],
   },
   "proj-crossroads-ai-verdict": {

@@ -123,7 +123,44 @@ export function createExplorerWorkspace(options){
   pane.maximize=maximize
   head.append(title,search,maximize)
   const content=el('div');pane.content=content;content.className='explorer-pane-content'
-  section.append(head,content);grid.insertBefore(section,grid.querySelector('.pane-divider'));panes.push(pane)
+  const body=el('div');body.className='explorer-tab-body'
+  const strip=el('nav');strip.className='explorer-folder-tabs';strip.setAttribute('aria-label','폴더 탭')
+  const list=el('div');list.className='explorer-tab-list'
+  const plus=el('button','+');plus.type='button';plus.title='현재 폴더를 새 탭에서 열기';plus.setAttribute('aria-label',plus.title)
+  const tabs=[]
+  let currentTab
+  function openTab(id){
+   const tab={id},item=el('span'),link=el('button'),close=el('button','×')
+   link.type=close.type='button'
+   link.onclick=()=>{currentTab=tab;navigate(pane,tab.id);render()}
+   close.onclick=()=>{
+    const i=tabs.indexOf(tab)
+    tabs.splice(i,1);item.remove()
+    if(currentTab===tab){currentTab=tabs[Math.min(i,tabs.length-1)];navigate(pane,currentTab.id)}
+    render();currentTab.link.focus()
+   }
+   Object.assign(tab,{link,close,item});tabs.push(tab);currentTab=tab
+   item.append(link,close);list.append(item)
+  }
+  plus.onclick=()=>{openTab(pane.selected);render();currentTab.link.focus()}
+  openTab(selected)
+  pane.paintTabs=data=>{
+   currentTab.id=pane.selected
+   strip.hidden=!data.root
+   plus.disabled=!!data.busy
+   for(const tab of tabs){
+    const node=data.nodes.get(tab.id),names=[]
+    for(let n=node;n;n=data.nodes.get(n.parent))names.unshift(n.name)
+    tab.link.textContent=node?.name??'폴더'
+    tab.link.title=names.join(' › ')
+    tab.link.disabled=!!data.busy||!node
+    tab.link.setAttribute('aria-current',tab===currentTab?'location':'false')
+    tab.close.hidden=tabs.length===1;tab.close.disabled=!!data.busy
+    tab.close.setAttribute('aria-label',tab.link.textContent+' 탭 닫기')
+   }
+  }
+  strip.append(list,plus);body.append(strip,content)
+  section.append(head,body);grid.insertBefore(section,grid.querySelector('.pane-divider'));panes.push(pane)
   section.addEventListener('pointerdown',()=>setActive(pane))
   section.addEventListener('focusin',()=>setActive(pane))
   pane.view=createColumnView({...options,
@@ -201,6 +238,7 @@ export function createExplorerWorkspace(options){
    pane.section.setAttribute('aria-label','탐색 패널 '+number)
    pane.input.setAttribute('aria-label','패널 '+number+' 검색')
    if(!data.nodes.has(pane.selected))pane.selected=data.root?.id
+   pane.paintTabs(data)
    pane.section.hidden=multi?maximized!==null&&maximized!==pane.id:pane!==panes[active]
    pane.maximize.hidden=visibleCount===1
    pane.maximize.textContent=maximized===pane.id?'복원':'크게'

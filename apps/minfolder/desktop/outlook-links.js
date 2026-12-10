@@ -57,6 +57,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
   top.title = '기준 폴더를 연결하고 관련 메일을 봅니다.'
   top.onclick = () => {
     document.querySelector('.explorer-space-toggle[aria-pressed="true"]')?.click()
+    document.querySelector('.graph-space-toggle[aria-pressed="true"]')?.click()
     launch.click()
   }
   const dialog = $('outlook-links')

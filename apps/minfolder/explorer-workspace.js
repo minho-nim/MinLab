@@ -10,7 +10,7 @@ export function createExplorerWorkspace(options){
  const {viewport,getData,select,query}=options
  let panes=[],active=0,serial=0,rootId=null,maximized=null,lastQuery='',snapshot=null,lastGlobal=null
  let gridLayout='grid',draggedPane=null
- let multi=null,split='side',expanded=false,lastActiveFolder=null
+ let multi=null,split='side',expanded=null,lastActiveFolder=null
  const wide=matchMedia('(min-width:900px)')
  try{
   const saved=JSON.parse(localStorage.getItem(settingsKey))
@@ -86,7 +86,9 @@ export function createExplorerWorkspace(options){
  const syncDividers=createPaneDividers(grid)
  const transferSlot=el('div');transferSlot.className='explorer-move-slot'
  body.append(treePanel,grid,transferSlot);viewport.append(toolbar,body)
- const isExpanded=()=>!!(multi&&expanded&&wide.matches&&!viewport.hidden)
+ const shortWindow=matchMedia('(max-height:800px)')
+ const isExpanded=()=>!!(multi&&wide.matches&&!viewport.hidden&&(expanded??(shortWindow.matches&&panes.length>=3)))
+ shortWindow.addEventListener('change',()=>{if(!viewport.hidden)render()})
  wide.addEventListener('change',()=>{if(!viewport.hidden)render()})
 
  function add(selected){
@@ -156,7 +158,7 @@ export function createExplorerWorkspace(options){
   maximized=null
   save();render()
  }
- space.onclick=()=>{expanded=!expanded;render()}
+ space.onclick=()=>{expanded=!isExpanded();render()}
 
  function clear(){
   for(const pane of panes)pane.section.remove()
@@ -184,8 +186,8 @@ export function createExplorerWorkspace(options){
   count.disabled=!multi||!!data.busy
   count.value=String(visibleCount)
   space.hidden=!multi
-  space.textContent=expanded?'작업 화면 복원':'탐색 영역 확대'
   const full=isExpanded()
+  space.textContent=full?'작업 화면 복원':'탐색 영역 확대'
   space.setAttribute('aria-pressed',String(full))
   viewport.dataset.expanded=String(full)
   options.placeTransfer?.(full?transferSlot:null)

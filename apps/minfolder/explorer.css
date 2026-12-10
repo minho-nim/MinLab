@@ -326,3 +326,9 @@
 .explorer-folder-tabs button{background:transparent;border:0;min-height:24px;padding:2px 6px;color:inherit}
 .explorer-tab-list button:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .explorer-folder-tabs button:hover{background:var(--line)}
+
+/* Share the pane header in split mode so adding tabs preserves the file list height. */
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-pane{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-tab-body{display:contents}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-folder-tabs{grid-area:1/2;overflow:hidden}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-pane-content{grid-area:2/1/3/-1}

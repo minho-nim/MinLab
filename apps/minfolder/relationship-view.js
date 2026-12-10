@@ -50,6 +50,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  const info=el('p','읽은 항목만 표시 · 파일 본문은 읽지 않아요.');info.className='relationship-info';info.setAttribute('role','status');viewport.append(tools,surface,info)
  let signature='',layoutOptions='',layout={nodes:[],edges:[],communities:[],width:1000,height:460},selected=null,zoom=1,panX=0,panY=0,pan=null,baseInfo='',rootId=null
  const colorIds=new Map()
+ let autoRoot=null,batchRedraw=0
  let detailsKey='',drawnKey='',modelKey='',model=null,pendingRender=0,cameraKey=''
  let geometry=[],gesture=null,suppressClick=false,page=0,lastQuery='',reading=null,readStatus=''
  const motion=createRelationshipMotion({
@@ -72,6 +73,10 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const busy=isBusy();zoomIn.disabled=busy||zoom>=2.5;zoomOut.disabled=busy||zoom<=.6
  }
  function requestRender(){
+  if(reading&&!viewport.hidden){
+   if(!batchRedraw)batchRedraw=setTimeout(()=>{batchRedraw=0;if(!viewport.hidden)render()},250)
+   return
+  }
   if(!pendingRender&&!viewport.hidden)pendingRender=requestAnimationFrame(()=>{pendingRender=0;if(!viewport.hidden)render()})
  }
  function choose(node){
@@ -107,6 +112,11 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const data=getData(),q=query().trim(),width=Math.max(240,surface.clientWidth||1000),height=Math.max(100,surface.clientHeight||460)
   if(rootId!==data.root?.id){rootId=data.root?.id;colorIds.clear();page=0}
   if(q!==lastQuery){lastQuery=q;page=0}
+  if(data.root&&autoRoot!==rootId&&!reading&&!viewport.hidden&&!isBusy()){
+   autoRoot=rootId
+   const startRoot=rootId
+   queueMicrotask(()=>{if(!viewport.hidden&&rootId===startRoot&&!reading&&!isBusy())void discover(startRoot,true)})
+  }
   more.disabled=!data.root||!!data.busy
   more.textContent=reading?'읽기 중지':'하위 폴더 더 읽기'
   const selectedFolder=layout.nodes.find(n=>n.id===selected&&n.kind==='directory')
@@ -211,12 +221,16 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   if(reading){reading.abort();readStatus='읽기 중지 중';render();return}
   if(isBusy()||!rootId)return
   const folder=layout.nodes.find(n=>n.id===selected&&n.kind==='directory')
+  await discover(folder?.entry.id??rootId,true)
+ }
+ async function discover(start,all){
   const session=new AbortController();reading=session;readStatus='하위 폴더 읽는 중';render()
   try{
-   const pages=await readMore(folder?.entry.id??rootId,()=>reading===session&&!session.signal.aborted&&!viewport.hidden&&!isBusy())
+   const pages=await readMore(start,()=>reading===session&&!session.signal.aborted&&!viewport.hidden&&!isBusy(),all)
+   if(reading===session&&!session.signal.aborted&&(viewport.hidden||isBusy()))autoRoot=null
    if(reading===session)readStatus=session.signal.aborted?'읽기 중지':pages?'읽은 항목을 갱신했어요.':'추가로 읽을 수 있는 폴더가 없어요.'
   }catch{if(reading===session)readStatus='폴더 읽기 실패'}
-  finally{if(reading===session){reading=null;requestRender()}}
+  finally{if(reading===session){reading=null;clearTimeout(batchRedraw);batchRedraw=0;requestRender()}}
  }
  strength.onchange=near.onchange=names.onchange=render
  paged.onchange=()=>{page=0;render()}
@@ -274,5 +288,5 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  })
  window.addEventListener('pointerup',event=>{if(gesture?.pointer===event.pointerId&&!gesture.moved){gesture=null;motion.wake(.25)}})
  const observer=new ResizeObserver(requestRender);observer.observe(surface)
- return {render,requestRender,reset(){settings.open=false;reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
+ return {render,requestRender,reset(){clearTimeout(batchRedraw);batchRedraw=0;autoRoot=null;settings.open=false;reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
 }

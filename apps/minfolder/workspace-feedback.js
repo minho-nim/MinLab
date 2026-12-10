@@ -1,8 +1,8 @@
 // History occupies the review side panel; it never overlays the file list.
 export function setupFeedback({onHistory=()=>{}}={}){
   const $=id=>document.getElementById(id),queue=$('queue-view'),history=$('history-view'),result=$('tab-queue'),recent=$('tab-history')
-  const filters=document.querySelector('.review-filters'),heading=filters.closest('.heading').querySelector('h2'),originalTitle=heading.textContent;filters.closest('.heading').after(filters)
-  function showHistory(value){queue.hidden=value;history.hidden=!value;result.setAttribute('aria-pressed',String(!value));recent.setAttribute('aria-pressed',String(value));filters.hidden=false;filters.classList.toggle('history-filters-hidden',value);heading.textContent=value?'이동 내역':originalTitle;if(value)onHistory()}
+  const filters=document.querySelector('.review-filters'),heading=filters.closest('.heading').querySelector('h2'),originalTitle=heading.textContent;queue.prepend(filters)
+  function showHistory(value){queue.hidden=value;history.hidden=!value;result.setAttribute('aria-pressed',String(!value));recent.setAttribute('aria-pressed',String(value));heading.textContent=value?'이동 내역':originalTitle;if(value)onHistory()}
   result.onclick=()=>showHistory(false);recent.onclick=()=>showHistory(true)
   $('completion-history').onclick=()=>{showHistory(true);history.focus()}
   $('completion-close').onclick=()=>{$('completion').hidden=true}

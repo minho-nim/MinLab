@@ -51,7 +51,15 @@ function reflectFileSelection(){
   for(const check of $('inbox').querySelectorAll('[data-file-id]')){check.checked=S.checked.has(check.dataset.fileId);check.disabled=S.busy;check.closest('.entry').classList.toggle('selected',check.checked)}
 }
 function pickTarget(id,opener){
-  destinationPicker.open({getTargets:()=>{const q=S.queue.find(q=>q.id===id);return q?S.folders.filter(p=>!sameDestination(q,p)).map(p=>({id:'folder:'+key(p),label:p.slice(-2).join(' / ')||S.root.name,path:parts(S.root,p),current:key(p)===key(S.selected??[]),pinned:S.pins.some(pin=>key(pin)===key(p)),recent:S.history.some(h=>key(h.path)===key(p))})):[]},choose:value=>{if(S.busy)return;const q=S.queue.find(q=>q.id===id);if(q){q.target=value.startsWith('folder:')?S.lookup.get(value.slice(7))??null:null;q.targetHandle=q.target&&S.entries.get(key(q.target))?.handle;q.checked=q.target!==null;q.auto=false;q.failed=false;q.reason='직접 선택한 위치예요.';renderQueue()}}},opener)
+  destinationPicker.open({browser:{
+    folders:()=>S.folders.map(p=>({id:'folder:'+key(p),parts:p,name:p.at(-1)||S.root.name,path:parts(S.root,p)})),
+    async read(id){
+      const path=S.lookup.get(id.slice(7))
+      if(!path)return {}
+      const node=await readFolder(path)
+      return {more:!node?.done,error:node?.error}
+    }
+  },getTargets:()=>{const q=S.queue.find(q=>q.id===id);return q?S.folders.filter(p=>!sameDestination(q,p)).map(p=>({id:'folder:'+key(p),label:p.slice(-2).join(' / ')||S.root.name,path:parts(S.root,p),current:key(p)===key(S.selected??[]),pinned:S.pins.some(pin=>key(pin)===key(p)),recent:S.history.some(h=>key(h.path)===key(p))})):[]},choose:value=>{if(S.busy)return;const q=S.queue.find(q=>q.id===id);if(q){q.target=value.startsWith('folder:')?S.lookup.get(value.slice(7))??null:null;q.targetHandle=q.target&&S.entries.get(key(q.target))?.handle;q.checked=q.target!==null;q.auto=false;q.failed=false;q.reason='직접 선택한 위치예요.';renderQueue()}}},opener)
 }
 const dragMime='application/x-minfolder-inbox'
 let dragItem=null
@@ -76,7 +84,7 @@ const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()
   pickResult:({entry,parent,kind})=>{$('search').value='';const n=S.entries.get(kind==='directory'?entry.id:parent.id);if(n){browseMap(n.path)}}
 })
 const relationshipViewport=document.createElement('div');relationshipViewport.id='relation-graph';relationshipViewport.hidden=true;$('folder-explorer').after(relationshipViewport)
-const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current)=>readTreePages(id,{current,folder:id=>{const n=S.entries.get(id);return n&&{done:n.done,error:n.denied,children:n.children.map(key),lastReadMs:n.lastReadMs}},read:id=>{const n=S.entries.get(id);return n&&readFolder(n.path)}}),isBusy:()=>S.busy||S.preparing,dropFile:node=>{const parent=S.entries.get(node.parent.id);if(parent)void recommendDroppedFiles([{handle:node.entry.handle,parent:parent.path,sourceContext:{root:S.root,scope:S.pinScope}}])},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
+const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current,all)=>readTreePages(id,{current,maxPages:all?Infinity:12,folder:id=>{const n=S.entries.get(id);return n&&{done:n.done,error:n.denied,children:n.children.map(key),lastReadMs:n.lastReadMs}},read:id=>{const n=S.entries.get(id);return n&&readFolder(n.path)}}),isBusy:()=>S.busy||S.preparing,dropFile:node=>{const parent=S.entries.get(node.parent.id);if(parent)void recommendDroppedFiles([{handle:node.entry.handle,parent:parent.path,sourceContext:{root:S.root,scope:S.pinScope}}])},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
 const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
 const tileView=createFolderTiles({viewport:tileViewport,decorateFolder:(b,n)=>bindDrop(b,S.entries.get(n.id).path),decorateFile:(button,entry,parent)=>bindInternalDrag(button,{handle:entry.handle,parent:S.entries.get(parent.id).path,sourceContext:{root:S.root,scope:S.pinScope}}),getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry.handle,S.entries.get(parent.id)?.path),openFile:({entry})=>openMapFile(entry.handle),selectFolder:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)}})
 function setBrowseMode(mode,paint=true){dragAssist?.stop();if(mode!=='columns')workspace.placeTransfer(null);

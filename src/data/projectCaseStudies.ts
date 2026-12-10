@@ -29,6 +29,18 @@ const miniallySource =
 const valuminSource =
   "https://github.com/minho-nim/Valumin/blob/822c28b422867aa0f08ed3d05f0a2a4c4c354950/";
 export const projectCaseStudies: Record<string, ProjectCaseStudy> = {
+  "proj-minfolder": {
+    audience: "공사별 계약·정산·안전 자료와 업무 메일을 함께 관리하는 실무자를 위한 폴더 관리 앱입니다.",
+    purpose: "비슷한 이름의 문서가 반복되는 폴더에서 원본을 보면서 목적지를 고르고 승인할 수 있게 만들었습니다.",
+    flow: ["기준 폴더를 연결하고 지도나 분할 탐색기로 필요한 가지를 엽니다.", "파일을 선택해 추천 위치와 근거를 살펴보고 이동을 승인합니다.", "Windows에서는 클래식 Outlook의 관련 메일도 업무 폴더에서 찾습니다."],
+    implementation: "웹에서 파일명과 상대 경로를 읽고 Windows 앱에서 로컬 파일 작업과 Outlook 연결을 지원합니다.",
+    verification: "0.6.2 배포에서 브라우저 통합 테스트와 Windows 앱의 실행·이동 승인 취소를 확인했습니다. 포트폴리오 화면은 예시 업무 자료로 촬영했습니다.",
+    remaining: "회사 공유폴더의 응답 속도와 Outlook 사서함 접근 권한은 실제 사용자 환경에서 확인해야 합니다.",
+    sources: [
+      { label: "MinFolder 포트폴리오", url: "https://minho-nim.github.io/MinLab/apps/minfolder/portfolio/" },
+      { label: "0.6.3 릴리스 노트", url: "https://github.com/minho-nim/MinLab/releases/tag/minfolder-v0.6.3" },
+    ],
+  },
   "proj-crossroads-ai-verdict": {
     audience:
       "AI의 정책이 사람에게 어떤 영향을 주는지 선택하며 알아보고 싶은 사람을 위한 게임입니다.",

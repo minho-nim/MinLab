@@ -34,13 +34,14 @@ export async function readTreePages(rootId,{folder,read,current=()=>true,maxPage
   if(!node)continue
   if(!node.done&&!node.error){
    await read(id);pages++
+   if(maxPages===Infinity&&pages%12===0)await new Promise(resolve=>setTimeout(resolve,32))
    if(!current())break
    node=folder(id)
    if(!node)continue
   }
   for(const child of node.children)if(!known.has(child)){known.add(child);queue.push(child)}
   if(!node.done&&!node.error)queue.push(id)
-  if(node.lastReadMs>=750&&!node.done)break
+  if(maxPages!==Infinity&&node.lastReadMs>=750&&!node.done)break
  }
  return pages
 }

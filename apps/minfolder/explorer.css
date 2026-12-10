@@ -295,3 +295,22 @@
 .pane-divider[aria-orientation=vertical]{right:-6px;width:6px;top:0;bottom:0;cursor:col-resize}
 .pane-divider[aria-orientation=horizontal]{bottom:-6px;height:6px;left:0;right:0;cursor:row-resize}
 .pane-divider:hover,.pane-divider:focus-visible,.pane-divider:active{background:var(--folder-connector)}
+
+.folder-tile-view [hidden]{display:none!important}
+.folder-tile-view .folder-tile-info{grid-row:3}
+.folder-tile-view .folder-tile-tools>button[aria-pressed=true],.settlement-results button[aria-pressed=true]{background:var(--mint);color:var(--green);border-color:var(--folder-connector)}
+.settlement-collection{grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);border-block:1px solid var(--line)}
+.settlement-results,.settlement-detail{min-height:0;overflow:auto;padding:4px}
+.settlement-results button{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;text-align:left;width:100%;padding:5px;border-color:transparent}
+.settlement-results button>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settlement-detail{border-left:1px solid var(--line);font-size:12px;overflow-wrap:anywhere}
+.settlement-detail :is(strong,span,small){display:block;margin-bottom:3px}
+.settlement-detail small{color:var(--muted)}
+.tile-phrase-dialog{width:min(340px,90vw);padding:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.tile-phrase-dialog h2{margin:0 0 10px;font-size:16px}
+.tile-phrase-dialog :is(input,select){display:block;width:100%;margin-bottom:8px}
+.tile-phrase-dialog>div{display:flex;gap:4px}
+.tile-phrase-dialog>div button:last-child{margin-left:auto}
+.tile-phrase-dialog p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.tile-phrase-dialog p:empty{display:none}
+.folder-tile-tools select[aria-label="모아보기 문구"]{max-width:32%;min-width:0}

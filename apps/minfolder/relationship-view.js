@@ -36,7 +36,21 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  const more=graphButton('하위 폴더 더 읽기'),previous=graphButton('이전 항목'),next=graphButton('다음 항목')
  previous.hidden=next.hidden=true
  const paging=el('div');paging.className='relationship-paging';paging.append(previous,next)
- tools.append(label,more,cameraControls,settings,paging)
+ const expand=graphButton('그래프 크게 보기')
+ expand.className='graph-space-toggle'
+ function setExpanded(value){
+  viewport.dataset.expanded=String(value)
+  expand.setAttribute('aria-pressed',String(value))
+  expand.textContent=value?'작업 화면 복원':'그래프 크게 보기'
+ }
+ setExpanded(false)
+ expand.onclick=()=>setExpanded(viewport.dataset.expanded!=='true')
+ viewport.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&viewport.dataset.expanded==='true'){
+   setExpanded(false);expand.focus();event.stopPropagation()
+  }
+ })
+ tools.append(label,more,cameraControls,settings,paging,expand)
  document.addEventListener('pointerdown',event=>{
   if(settings.open&&!settings.contains(event.target))settings.open=false
  })
@@ -288,5 +302,5 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  })
  window.addEventListener('pointerup',event=>{if(gesture?.pointer===event.pointerId&&!gesture.moved){gesture=null;motion.wake(.25)}})
  const observer=new ResizeObserver(requestRender);observer.observe(surface)
- return {render,requestRender,reset(){clearTimeout(batchRedraw);batchRedraw=0;autoRoot=null;settings.open=false;reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
+ return {render,requestRender,restoreWorkspace:()=>setExpanded(false),reset(){setExpanded(false);clearTimeout(batchRedraw);batchRedraw=0;autoRoot=null;settings.open=false;reading?.abort();reading=null;readStatus='';page=0;motion.stop();cancelAnimationFrame(pendingRender);pendingRender=0;gesture=null;signature='';modelKey='';drawnKey='';selected=null;zoom=1;panX=panY=0;colorIds.clear()}}
 }

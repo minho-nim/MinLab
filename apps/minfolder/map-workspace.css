@@ -295,15 +295,15 @@
 
 /* Temporarily give the Explorer the space used by the source and move panels. */
 @media(min-width:900px){
- .map-first main.map-workspace:not(.web-balanced):has(#folder-explorer[data-expanded=true]:not([hidden])){
+ .map-first main.map-workspace:not(.web-balanced):has(:is(#folder-explorer,#relation-graph)[data-expanded=true]:not([hidden])){
   grid-template-rows:34px 22px minmax(0,1fr);
  }
- .map-first .web-balanced .board:has(#folder-explorer[data-expanded=true]:not([hidden])){
+ .map-first .web-balanced .board:has(:is(#folder-explorer,#relation-graph)[data-expanded=true]:not([hidden])){
   grid-template-rows:minmax(0,1fr);
  }
- .map-workspace:has(#folder-explorer[data-expanded=true]:not([hidden])) :is(#resize-explorer,.work-panels,.right){display:none}
+ .map-workspace:has(:is(#folder-explorer,#relation-graph)[data-expanded=true]:not([hidden])) :is(#resize-explorer,.work-panels,.right){display:none}
 }
-@media(max-width:899px){.explorer-space-toggle{display:none}}
+@media(max-width:899px){.graph-space-toggle,.explorer-space-toggle{display:none}}
 
 /* Give the folder name and the contents priority over the absolute path. */
 .map-workspace .native-transfer{gap:5px;container:transfer / inline-size;overflow:auto}
@@ -434,3 +434,8 @@ dialog.workspace-tools{height:auto;bottom:auto;padding:0;border-radius:12px;box-
 .destination-address span button:hover{background:var(--paper)}
 .workspace-tools .balance-file .balance-detail-button:before{content:'▤';color:var(--muted);margin-right:6px}
 .destination-address select{max-width:25%;width:auto}
+
+@media(min-width:900px){
+ .map-workspace:not(.web-balanced):has(.map-panel:is([data-view=tiles],[data-view=graph])){grid-template-rows:34px 22px clamp(264px,var(--explorer-height),calc(100% - 320px)) 8px minmax(190px,1fr)}
+ .map-workspace.web-balanced .board:has(>.panel:is([data-view=tiles],[data-view=graph])){grid-template-rows:clamp(264px,var(--explorer-height),calc(100% - 252px)) 8px minmax(190px,1fr)}
+}

@@ -322,7 +322,13 @@
 .explorer-folder-tabs[hidden],.explorer-tab-list button[hidden]{display:none}
 .explorer-tab-list{overflow-x:auto;scrollbar-width:thin;gap:3px}
 .explorer-tab-list>span{flex:none;max-width:200px;border-radius:4px}
-.explorer-tab-list>span:has([aria-current=location]){background:var(--selected,#e6eef5);box-shadow:inset 0 -2px var(--green)}
+.explorer-tab-list>span:has([aria-pressed=true]){background:var(--selected,#e6eef5);box-shadow:inset 0 -2px var(--green)}
 .explorer-folder-tabs button{background:transparent;border:0;min-height:24px;padding:2px 6px;color:inherit}
 .explorer-tab-list button:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .explorer-folder-tabs button:hover{background:var(--line)}
+
+/* Share the pane header in split mode so adding tabs preserves the file list height. */
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-pane{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-tab-body{display:contents}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-folder-tabs{grid-area:1/2;overflow:hidden}
+.explorer-tree:not([hidden])+.explorer-pane-grid .explorer-pane-content{grid-area:2/1/3/-1}

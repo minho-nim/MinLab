@@ -154,7 +154,7 @@ export function createExplorerWorkspace(options){
     tab.link.textContent=node?.name??'폴더'
     tab.link.title=names.join(' › ')
     tab.link.disabled=!!data.busy||!node
-    tab.link.setAttribute('aria-current',tab===currentTab?'location':'false')
+    tab.link.setAttribute('aria-pressed',String(tab===currentTab))
     tab.close.hidden=tabs.length===1;tab.close.disabled=!!data.busy
     tab.close.setAttribute('aria-label',tab.link.textContent+' 탭 닫기')
    }

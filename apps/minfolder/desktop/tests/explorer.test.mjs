@@ -148,3 +148,30 @@ test('탐색 열은 하위 폴더에서 좁아지고 트리 경계는 드래그�
     assert.ok(Math.abs((await tree.boundingBox()).width-before.width-80)<2)
   }finally{await page.close()}
 })
+
+test('일반 모드 탭을 다중 창으로 펼치고 탐색한 위치를 다시 탭으로 모은다',async()=>{
+ const page=await browser.newPage({viewport:{width:1366,height:768}})
+ try{
+  await page.addInitScript(installDemo,{mode:'native'})
+  await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
+  await page.locator('#view-columns').click()
+  const mode=page.getByRole('button',{name:'다중 모드',exact:true})
+  const add=page.getByRole('button',{name:'현재 폴더를 새 탭에서 열기'})
+  await add.click()
+  await page.locator('.column-folder').filter({hasText:'총괄장'}).click()
+  await mode.click()
+  const panes=page.locator('.explorer-pane:visible')
+  assert.equal(await panes.count(),2)
+  assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장')
+  await panes.first().locator('.column-folder').filter({hasText:'계약별공사자료'}).click()
+  await mode.click()
+  assert.equal(await panes.count(),1)
+  assert.deepEqual(await page.locator('.explorer-tab-list button[aria-pressed]').allTextContents(),['계약별공사자료','총괄장'])
+  for(let i=0;i<3;i++)await add.click()
+  await mode.click()
+  assert.equal(await panes.count(),4)
+  assert.equal(await panes.last().locator('.explorer-tab-list button[aria-pressed]').count(),2)
+  await mode.click()
+  assert.equal(await page.locator('.explorer-tab-list button[aria-pressed]').count(),5)
+ }finally{await page.close()}
+})

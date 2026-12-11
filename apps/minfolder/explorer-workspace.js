@@ -154,6 +154,16 @@ export function createExplorerWorkspace(options){
   const strip=el('nav');strip.className='explorer-folder-tabs';strip.setAttribute('aria-label','폴더 탭')
   const list=el('div');list.className='explorer-tab-list'
   const plus=el('button','+');plus.type='button';plus.title='현재 폴더를 새 탭에서 열기';plus.setAttribute('aria-label',plus.title)
+  const toggle=el('button');toggle.type='button';toggle.title='폴더 탭 목록'
+  toggle.setAttribute('aria-expanded','false')
+  function showTabs(open){
+   toggle.setAttribute('aria-expanded',String(open))
+   list.hidden=plus.hidden=!open
+  }
+  toggle.onclick=()=>showTabs(list.hidden)
+  toggle.ondragenter=()=>showTabs(true)
+  strip.onkeydown=e=>{if(e.key==='Escape'&&!list.hidden){showTabs(false);toggle.focus()}}
+  showTabs(false)
   const tabs=[]
   let currentTab
   function openTab(id,saved){
@@ -183,6 +193,7 @@ export function createExplorerWorkspace(options){
    }
    currentTab.id=pane.selected
    strip.hidden=!data.root
+   toggle.textContent='탭 '+tabs.length+'개'
    plus.disabled=!!data.busy
    for(const tab of tabs){
     const node=data.nodes.get(tab.id),names=[]
@@ -197,7 +208,7 @@ export function createExplorerWorkspace(options){
     tab.close.setAttribute('aria-label',tab.link.textContent+' 탭 닫기')
    }
   }
-  strip.append(list,plus);body.append(strip,content)
+  strip.append(toggle,list,plus);body.append(strip,content)
   section.append(head,body);grid.insertBefore(section,grid.querySelector('.pane-divider'));panes.push(pane)
   section.addEventListener('pointerdown',()=>setActive(pane))
   section.addEventListener('focusin',()=>setActive(pane))

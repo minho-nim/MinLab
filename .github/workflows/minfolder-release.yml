@@ -1,27 +1,34 @@
 name: MinFolder Windows 앱 배포
-on: workflow_dispatch
+on:
+  workflow_dispatch:
 permissions:
   contents: write
   actions: read
 jobs:
-  prepare:
+  publish:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: MinFolder-Windows-installer
           run-id: 48711701333
           github-token: ${{ github.token }}
           path: installer
-      - name: 검증된 설치본을 서명 단계에 전달
+      - name: 검증된 설치본 게시 및 공개 파일 재검증
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          exe=installer/MinFolder_0.7.4_x64-setup.exe
-          jq -n --rawfile unused /dev/null --arg encoding base64 '{encoding:$encoding}' > /tmp/template
-          base64 -w0 "$exe" > /tmp/content
-          jq --rawfile content /tmp/content '. + {content:$content}' /tmp/template > /tmp/blob.json
-          blob=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/blob.json --jq .sha)
-          echo "$blob $(sha256sum "$exe")"
-          echo "Installer blob $blob" >> "$GITHUB_STEP_SUMMARY"
+          cd .github/minfolder-release-074
+          cp ../../installer/MinFolder_0.7.4_x64-setup.exe MinFolder-Setup.exe
+          sha256sum -c SHA256SUMS
+          gh release upload minfolder-v0.7.4 MinFolder-Setup.exe MinFolder-Setup.exe.sig SHA256SUMS latest.json --clobber
+          gh release edit minfolder-v0.7.4 --draft=false --latest=false
+          gh release download minfolder-v0.7.4 -D downloaded
+          (cd downloaded && sha256sum -c SHA256SUMS)
+          cmp MinFolder-Setup.exe.sig downloaded/MinFolder-Setup.exe.sig
+          cmp latest.json downloaded/latest.json
+          gh release upload minfolder-updates latest.json --clobber
+          gh release download minfolder-updates -p latest.json -D channel
+          cmp latest.json channel/latest.json

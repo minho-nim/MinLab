@@ -1,0 +1,5 @@
+Photo-PPT-Toolkit.html
+examples/sample-output.*
+examples/screenshots/
+tests/*-output.pptx
+__pycache__/

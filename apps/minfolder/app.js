@@ -73,7 +73,7 @@ let browseMode=['columns','graph','tiles'].includes(localRead('minfolder.browse-
 const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()=>$('search').value,placeTransfer:workspace.placeTransfer,
   getData:()=>{
     const nodes=new Map([...S.entries].map(([id,n])=>[id,{id,name:n.path.at(-1)??S.root?.name,path:parts(S.root,n.path),parent:n.path.length?key(n.path.slice(0,-1)):null,children:n.children.map(key),files:n.files.map(h=>({id:key([...n.path,h.name]),name:h.name,handle:h})),loaded:n.loaded,done:n.done,loading:!!(n.task||n.refreshing),readSlow:!!n.readSlow,error:n.denied?(n.error||'이 위치의 접근 권한을 확인해 주세요.'):''}]))
-    return {nodes,root:nodes.get(key([])),selected:key(S.selected??[]),busy:S.busy}
+    return {nodes,root:nodes.get(key([])),selected:!S.manualDestination&&S.quickSuggestion?.target!=null?(columnView.currentFolder()??key(S.selected??[])):key(S.selected??[]),busy:S.busy}
   },select:id=>{const n=S.entries.get(id);if(n)browseMap(n.path)},
   load:(id,reset)=>{const n=S.entries.get(id);if(n)return reset?refreshBranch(n.path):readFolder(n.path)},
   retainElement:()=>dragItem?.source,

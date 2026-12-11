@@ -10,16 +10,18 @@ export function createExplorerWorkspace(options){
  const {viewport,getData,select,query}=options
  let panes=[],active=0,serial=0,rootId=null,maximized=null,lastQuery='',snapshot=null,lastGlobal=null
  let gridLayout='grid',draggedPane=null
+ let treeWidth=null
  let multi=null,split='side',expanded=null,lastActiveFolder=null
  const wide=matchMedia('(min-width:900px)')
  try{
   const saved=JSON.parse(localStorage.getItem(settingsKey))
+  if(Number.isFinite(saved?.treeWidth))treeWidth=Math.max(12,Math.min(48,saved.treeWidth))
   if(typeof saved?.multi==='boolean')multi=saved.multi
   if(['side','stack'].includes(saved?.gridLayout))gridLayout=saved.gridLayout
   if(saved?.split==='stack')split='stack'
  }catch{}
  function save(){
-  try{localStorage.setItem(settingsKey,JSON.stringify({multi,split,gridLayout}))}catch{}
+  try{localStorage.setItem(settingsKey,JSON.stringify({multi,split,gridLayout,treeWidth}))}catch{}
  }
  function setActive(pane){
   const index=panes.indexOf(pane)
@@ -85,13 +87,38 @@ export function createExplorerWorkspace(options){
  const grid=el('div');grid.className='explorer-pane-grid'
  const syncDividers=createPaneDividers(grid)
  const transferSlot=el('div');transferSlot.className='explorer-move-slot'
- body.append(treePanel,grid,transferSlot);viewport.append(toolbar,body)
+ const treeGrip=el('div')
+ treeGrip.className='explorer-tree-grip';treeGrip.tabIndex=0
+ treeGrip.title='폴더 트리 너비 조절'
+ treeGrip.setAttribute('aria-label',treeGrip.title)
+ treeGrip.setAttribute('role','separator');treeGrip.setAttribute('aria-orientation','vertical')
+ treeGrip.setAttribute('aria-valuemin','12');treeGrip.setAttribute('aria-valuemax','48')
+ function applyTreeWidth(percent){
+  treeWidth=Math.max(12,Math.min(48,percent))
+  body.style.setProperty('--tree-width',treeWidth+'%')
+  treeGrip.setAttribute('aria-valuenow',String(Math.round(treeWidth)))
+ }
+ if(treeWidth!==null)applyTreeWidth(treeWidth)
+ const visibleTreeWidth=()=>100*treePanel.getBoundingClientRect().width/body.clientWidth
+ treeGrip.onfocus=()=>treeGrip.setAttribute('aria-valuenow',String(Math.round(visibleTreeWidth())))
+ treeGrip.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();applyTreeWidth(visibleTreeWidth()+(e.key==='ArrowLeft'?-2:2));save()
+ }
+ treeGrip.onpointerdown=e=>{
+  if(e.button!==0)return
+  e.preventDefault();treeGrip.focus();treeGrip.setPointerCapture(e.pointerId)
+  const start=e.clientX,width=visibleTreeWidth()
+  treeGrip.onpointermove=move=>{if(move.pointerId===e.pointerId)applyTreeWidth(width+100*(move.clientX-start)/body.clientWidth)}
+  treeGrip.onlostpointercapture=()=>{treeGrip.onpointermove=null;save()}
+ }
+ body.append(treePanel,grid,transferSlot,treeGrip);viewport.append(toolbar,body)
  const shortWindow=matchMedia('(max-height:800px)')
  const isExpanded=()=>!!(multi&&wide.matches&&!viewport.hidden&&(expanded??(shortWindow.matches&&panes.length>=3)))
  shortWindow.addEventListener('change',()=>{if(!viewport.hidden)render()})
  wide.addEventListener('change',()=>{if(!viewport.hidden)render()})
 
- function add(selected){
+ function add(selected,initialTabs,focusedIndex=0){
   const pane={id:++serial,selected,search:''},section=el('section')
   pane.section=section;section.className='explorer-pane';section.dataset.pane=String(pane.id)
   const head=el('div');head.className='explorer-pane-heading'
@@ -129,8 +156,8 @@ export function createExplorerWorkspace(options){
   const plus=el('button','+');plus.type='button';plus.title='현재 폴더를 새 탭에서 열기';plus.setAttribute('aria-label',plus.title)
   const tabs=[]
   let currentTab
-  function openTab(id){
-   const tab={id},item=el('span'),link=el('button'),close=el('button','×')
+  function openTab(id,saved){
+   const tab=saved??{id,history:id?[id]:[],cursor:id?0:-1},item=el('span'),link=el('button'),close=el('button','×')
    link.type=close.type='button'
    link.onclick=()=>{currentTab=tab;navigate(pane,tab.id);render()}
    close.onclick=()=>{
@@ -143,8 +170,17 @@ export function createExplorerWorkspace(options){
    item.append(link,close);list.append(item)
   }
   plus.onclick=()=>{openTab(pane.selected);render();currentTab.link.focus()}
-  openTab(selected)
+  if(initialTabs){
+   for(const saved of initialTabs)openTab(saved.id,saved)
+   currentTab=tabs[focusedIndex]
+  }else openTab(selected)
+  pane.tabStates=()=>tabs.map(({id,history,cursor})=>({id,history,cursor}))
+  pane.activeTab=()=>tabs.indexOf(currentTab)
   pane.paintTabs=data=>{
+   if(pane.selected&&currentTab.history[currentTab.cursor]!==pane.selected){
+    currentTab.history.splice(currentTab.cursor+1,Infinity,pane.selected)
+    currentTab.cursor=currentTab.history.length-1
+   }
    currentTab.id=pane.selected
    strip.hidden=!data.root
    plus.disabled=!!data.busy
@@ -153,6 +189,8 @@ export function createExplorerWorkspace(options){
     for(let n=node;n;n=data.nodes.get(n.parent))names.unshift(n.name)
     tab.link.textContent=node?.name??'폴더'
     tab.link.title=names.join(' › ')
+    if(node)tab.link.dataset.tabFolder=node.id
+    else delete tab.link.dataset.tabFolder
     tab.link.disabled=!!data.busy||!node
     tab.link.setAttribute('aria-pressed',String(tab===currentTab))
     tab.close.hidden=tabs.length===1;tab.close.disabled=!!data.busy
@@ -166,6 +204,14 @@ export function createExplorerWorkspace(options){
   pane.view=createColumnView({...options,
    viewport:content,getData:()=>({... (snapshot??getData()),selected:pane.selected}),
    query:()=>multi?pane.search:query(),compact:()=>!!multi,details:()=>!!multi,
+   historyOffset:step=>{
+    let index=currentTab.cursor+step
+    while(index>=0&&index<currentTab.history.length){
+     const id=currentTab.history[index]
+     if(snapshot.nodes.has(id))return ()=>{currentTab.cursor=index;navigate(pane,id)}
+     index+=step
+    }
+   },
    select:id=>navigate(pane,id),
    pickResult:result=>{
     pane.search='';pane.input.value='';pane.selected=result.kind==='directory'?result.entry.id:result.parent.id
@@ -176,8 +222,20 @@ export function createExplorerWorkspace(options){
  }
 
  mode.onclick=()=>{
+  const open=panes.flatMap(p=>p.tabStates())
+  const focused=panes.slice(0,active).reduce((sum,p)=>sum+p.tabStates().length,0)+panes[active].activeTab()
+  clear()
   multi=!multi
-  maximized=null
+  if(multi){
+   const groups=open.slice(0,4).map(tab=>[tab])
+   groups[groups.length-1].push(...open.slice(4))
+   active=Math.min(focused,3)
+   groups.forEach((group,index)=>{
+    const selected=index===active?focused-index:0
+    add(group[selected].id,group,selected)
+   })
+  }else add(open[focused].id,open,focused)
+  lastGlobal=getData().selected
   save();render()
  }
  count.onchange=()=>{
@@ -228,7 +286,7 @@ export function createExplorerWorkspace(options){
   space.setAttribute('aria-pressed',String(full))
   viewport.dataset.expanded=String(full)
   options.placeTransfer?.(full?transferSlot:null)
-  treePanel.hidden=!multi
+  treeGrip.hidden=treePanel.hidden=!multi
   grid.dataset.count=String(visibleCount);grid.dataset.split=visibleCount===2?split:gridLayout
   grid.classList.toggle('is-maximized',maximized!==null)
   syncDividers(visibleCount,grid.dataset.split,maximized!==null)

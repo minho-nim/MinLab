@@ -367,8 +367,10 @@
 
 .map-workspace .map-graph{--elbow:8px;--anchor:15px}
 .map-workspace .map-children>.map-node{padding-bottom:3px}
-.map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:180px;flex-basis:180px;min-height:30px}
+.map-workspace .map-folder,.map-workspace .map-file,.map-workspace .compact-map .map-node>button,.map-workspace .compact-map .map-node>p{width:204px;flex-basis:204px;min-height:30px}
 .map-workspace .map-folder :is(.folder-name,.map-name,.toggle,.map-toggle),.map-workspace .map-file>button{min-height:28px;padding-block:3px}
+
+.map-folder-label{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 
 /* Review actions stay beside the title. Only a populated queue needs a table and approval bar. */
 dialog.workspace-tools{height:auto;bottom:auto;padding:0;border-radius:12px;box-shadow:0 12px 40px rgb(33 53 69 / .16)}
@@ -438,4 +440,11 @@ dialog.workspace-tools{height:auto;bottom:auto;padding:0;border-radius:12px;box-
 @media(min-width:900px){
  .map-workspace:not(.web-balanced):has(.map-panel:is([data-view=tiles],[data-view=graph])){grid-template-rows:34px 22px clamp(264px,var(--explorer-height),calc(100% - 320px)) 8px minmax(190px,1fr)}
  .map-workspace.web-balanced .board:has(>.panel:is([data-view=tiles],[data-view=graph])){grid-template-rows:clamp(264px,var(--explorer-height),calc(100% - 252px)) 8px minmax(190px,1fr)}
+}
+
+.map-workspace.browse-only :is(#resize-explorer,.work-panels,.right,.graph-space-toggle){display:none}
+.file-work-toggle{flex:none;white-space:nowrap}
+@media(min-width:900px){
+ .map-first main.map-workspace.browse-only:not(.web-balanced){grid-template-rows:34px 22px minmax(0,1fr)}
+ .map-first main.map-workspace.web-balanced.browse-only .board{grid-template-rows:minmax(0,1fr)}
 }

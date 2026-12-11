@@ -8,11 +8,18 @@ const byName=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
 const PAGE=100,RESULTS=200
 
 // Both hosts supply their existing cache. Rendering and searching never read disk.
-export function createColumnView({viewport,getData,select,load,query,compact=()=>false,details=()=>false,fileMetadata,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
+export function createColumnView({viewport,getData,select,load,query,compact=()=>false,details=()=>false,historyOffset,fileMetadata,decorateFolder,decorateFile,pickResult,selectFile,openFile}){
+  const columnWidths=new Map()
   const pages=new Map();let lastPath='',lastLeft=0
   let sortKey='name',direction=1
+  function typeName(item){
+    if(item.kind==='directory')return '파일 폴더'
+    const ext=item.entry.name.match(/\.([^.]+)$/)?.[1]
+    return ext?ext.toUpperCase()+' 파일':'파일'
+  }
   function compare(a,b){
     if(a.kind!==b.kind)return a.kind==='directory'?-1:1
+    if(sortKey==='type')return byName.compare(typeName(a),typeName(b))*direction||byName.compare(a.entry.name,b.entry.name)
     if(sortKey!=='name'){
       const x=a.entry[sortKey],y=b.entry[sortKey]
       if(x==null&&y!=null)return 1
@@ -26,12 +33,12 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
   }
   function makeHeader(node,busy){
     const header=el('div',undefined,'explorer-file-header')
-    const fields=fileMetadata?[['name','이름'],['modified','수정한 날짜'],['size','크기']]:[['name','이름']]
+    const fields=fileMetadata?[['name','이름'],['modified','수정한 날짜'],['type','유형'],['size','크기']]:[['name','이름']]
     for(const [key,label] of fields){
       const cell=el('div',undefined,'explorer-heading-cell')
-      if(key!=='name')cell.classList.add(key==='size'?'explorer-file-size':'explorer-file-date')
+      if(key!=='name')cell.classList.add(key==='size'?'explorer-file-size':key==='type'?'explorer-file-type':'explorer-file-date')
       const sort=button(label,()=>{
-        direction=sortKey===key?-direction:key==='name'?1:-1
+        direction=sortKey===key?-direction:['name','type'].includes(key)?1:-1
         sortKey=key;pages.set(node.id,0);render()
       })
       sort.disabled=busy;sort.dataset.focusKey='sort:'+key
@@ -46,11 +53,15 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
         grip.setAttribute('aria-orientation','vertical')
         grip.setAttribute('aria-label',grip.title)
         function resizer(){
-          const [name,date,size]=Array.from(header.children,c=>c.getBoundingClientRect().width)
+          const cells=Array.from(header.children)
+          const index=cells.indexOf(cell)
+          const left=cell.getBoundingClientRect().width,right=cells[index+1].getBoundingClientRect().width
+          const widths=['','--explorer-date-width','--explorer-type-width','--explorer-size-width']
+          const minimums=[64,72,52,44]
           return distance=>{
-            const delta=Math.max(key==='name'?64-name:72-date,Math.min(distance,key==='name'?date-72:size-44))
-            viewport.style.setProperty('--explorer-date-width',(date+(key==='name'?-delta:delta))+'px')
-            if(key==='modified')viewport.style.setProperty('--explorer-size-width',(size-delta)+'px')
+            const delta=Math.max(minimums[index]-left,Math.min(distance,right-minimums[index+1]))
+            if(index)viewport.style.setProperty(widths[index],(left+delta)+'px')
+            viewport.style.setProperty(widths[index+1],(right-delta)+'px')
           }
         }
         grip.onkeydown=e=>{
@@ -70,6 +81,35 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
     }
     return header
   }
+  function addFolderDivider(column,node){
+    const grip=el('span',undefined,'folder-column-divider')
+    grip.tabIndex=0
+    grip.title=node.name+' 열 너비 조절'
+    grip.setAttribute('role','separator')
+    grip.setAttribute('aria-label',grip.title)
+    grip.setAttribute('aria-orientation','vertical')
+    grip.setAttribute('aria-valuemin','80')
+    function resize(width){
+      const next=Math.max(80,Math.min(viewport.clientWidth,Math.round(width)))
+      columnWidths.set(node.id,next)
+      column.style.setProperty('--folder-column-width',next+'px')
+      grip.setAttribute('aria-valuenow',String(next))
+    }
+    if(columnWidths.has(node.id))column.style.setProperty('--folder-column-width',columnWidths.get(node.id)+'px')
+    grip.onfocus=()=>grip.setAttribute('aria-valuenow',String(column.offsetWidth))
+    grip.onkeydown=event=>{
+      if(!['ArrowLeft','ArrowRight'].includes(event.key))return
+      event.preventDefault();resize(column.offsetWidth+(event.key==='ArrowLeft'?-12:12))
+    }
+    grip.onpointerdown=event=>{
+      if(event.button!==0)return
+      event.preventDefault();grip.focus({preventScroll:true});grip.setPointerCapture(event.pointerId)
+      const start=event.clientX,width=column.getBoundingClientRect().width
+      grip.onpointermove=move=>{if(move.pointerId===event.pointerId)resize(width+move.clientX-start)}
+      grip.onlostpointercapture=()=>{grip.onpointermove=null}
+    }
+    column.append(grip)
+  }
   function render(){
     const active=viewport.contains(document.activeElement)?document.activeElement.dataset.focusKey:null,priorColumns=viewport.querySelector('.folder-columns')
     if(priorColumns)lastLeft=priorColumns.scrollLeft
@@ -79,9 +119,16 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
     if(!root){viewport.append(el('p',singleFolder?'연결한 폴더의 내용이 여기에 표시됩니다.':'폴더를 연결하면 상위·하위 폴더를 나란히 탐색할 수 있어요.','empty'));return}
     const current=nodes.get(selected)??root,chain=[]
     for(let n=current;n;n=nodes.get(n.parent))chain.unshift(n)
-    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','탐색 위치');if(singleFolder){
+    const crumbs=el('nav',undefined,'folder-crumbs');crumbs.setAttribute('aria-label','탐색 위치');const navigation=el('div',undefined,'explorer-nav-actions')
+    const parent=nodes.get(current.parent)
+    for(const [label,symbol,act] of [['뒤로','←',historyOffset?.(-1)],['앞으로','→',historyOffset?.(1)],['상위 폴더','↑',parent&&(()=>select(parent.id))],['새로 고침','⟳',()=>load(current.id,true)]]){
+      const control=button(symbol,act)
+      control.title=label;control.setAttribute('aria-label',label);control.disabled=busy||!act
+      navigation.append(control)
+    }
+    crumbs.append(navigation)
+    if(singleFolder){
       crumbs.classList.add('folder-crumbs-compact');crumbs.title=current.path
-      const parent=nodes.get(current.parent),up=button('↑',()=>select(parent.id));up.disabled=busy||!parent;up.setAttribute('aria-label','상위 폴더');crumbs.append(up)
       if(chain.length>1){
         const route=chain.slice(0,-1).map(node=>node.name).join(' › ')
         const prefix=el('span',route+' ›','explorer-path-prefix');prefix.title=route;crumbs.classList.add('has-parent');crumbs.append(prefix)
@@ -121,19 +168,20 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
       for(const node of singleFolder?[current]:chain){
         const col=el('section',undefined,'folder-column'),heading=el('h3',node.name);col.setAttribute('aria-label',node.name+' 폴더와 파일')
         const list=el('div',undefined,'folder-column-list');list.dataset.column=node.id
-        if(showDetails){
+        const detailList=showDetails||!!fileMetadata&&node===current
+        if(detailList){
           list.classList.toggle('with-metadata',!!fileMetadata)
           list.append(makeHeader(node,busy))
         }
         const folders=node.children.map(id=>nodes.get(id)).filter(Boolean),items=[...folders.map(entry=>({entry,kind:'directory'})),...node.files.map(entry=>({entry,kind:'file'}))],page=Math.min(pages.get(node.id)??0,Math.max(0,Math.ceil(items.length/PAGE)-1))
-        if(showDetails)items.sort(compare)
+        if(detailList)items.sort(compare)
         for(const {entry:child,kind} of items.slice(page*PAGE,(page+1)*PAGE)){
           if(kind==='file'){
             const b=button('',()=>{});b.className='column-file';b.disabled=busy;b.title=child.name;b.dataset.focusKey='column-file:'+child.id;b.dataset.fileType=fileType(child.name)
             b.append(el('small',fileType(child.name),'file-type'),el('span',child.name))
-            if(showDetails&&fileMetadata){
+            if(detailList&&fileMetadata){
               const {date,size}=fileMetadata(child)
-              for(const [value,cls] of [[date,'explorer-file-date'],[size,'explorer-file-size']]){
+              for(const [value,cls] of [[date,'explorer-file-date'],[typeName({entry:child,kind}),'explorer-file-type'],[size,'explorer-file-size']]){
                 const cell=el('small',value,cls);cell.setAttribute('aria-hidden','true');b.append(cell)
               }
             }
@@ -142,9 +190,9 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
           const b=button('',()=>select(child.id));b.className='column-folder';b.disabled=busy;b.title=child.path
           b.dataset.focusKey='column-folder:'+child.id;b.dataset.folder=child.id
           b.setAttribute('aria-pressed',String(chain.some(n=>n.id===child.id)))
-          b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));if(showDetails&&fileMetadata){
+          b.append(el('span','▱','folder-symbol'),el('span',child.name),el('span','›','folder-chevron'));if(detailList&&fileMetadata){
             b.lastChild.remove()
-            b.append(el('small',fileMetadata(child).date,'explorer-file-date'),el('small','','explorer-file-size'))
+            b.append(el('small',fileMetadata(child).date,'explorer-file-date'),el('small','파일 폴더','explorer-file-type'),el('small','','explorer-file-size'))
           }
           decorateFolder?.(b,child);list.append(b)
         }
@@ -160,7 +208,9 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
         folderReadBadge(readState,{loading:!!node.loading,slow:!!node.readSlow,error:node.error,retry:()=>load(node.id,true),busy})
         const retry=readState.querySelector('button')
         if(retry){retry.removeAttribute('aria-label');retry.dataset.focusKey='retry:'+node.id}
-        col.append(heading,readState,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls);columns.append(col)
+        col.append(heading,readState,list,el('p',`${folders.length}개 폴더 · ${node.files.length}개 파일${node.done?'':' · 일부만 읽음'}`,'column-count'),controls)
+        if(!singleFolder&&node!==current)addFolderDivider(col,node)
+        columns.append(col)
       }
       viewport.append(columns)
       for(const list of columns.querySelectorAll('[data-column]'))list.scrollTop=scrolls.get(list.dataset.column)??0
@@ -178,5 +228,5 @@ export function createColumnView({viewport,getData,select,load,query,compact=()=
     e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(e.key==='ArrowDown'?1:-1)))
     buttons[next].focus()
   })
-  return {render,reset(){pages.clear();lastPath='';lastLeft=0}}
+  return {render,reset(){columnWidths.clear();pages.clear();lastPath='';lastLeft=0}}
 }

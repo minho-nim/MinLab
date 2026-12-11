@@ -571,7 +571,8 @@ function renderTree(immediate=false){viewMemory?.changed();const restoreViewport
     card.classList.toggle('is-source',!S.externalSource&&id===key(S.sub))
     card.classList.toggle('is-destination',S.selected!==null&&id===key(S.selected)&&(S.externalSource||id!==key(S.sub)))
     branch.classList.toggle('on-route',S.selected!==null&&p.every((v,i)=>S.selected[i]===v))
-    const folder=button(p.at(-1)||S.root.name,()=>browseMap(p))
+    const folder=button('',()=>browseMap(p))
+    folder.append(el('span',p.at(-1)||S.root.name,'map-folder-label'))
     folder.className='map-name'
     folder.title=parts(S.root,p)
     card.append(folder)

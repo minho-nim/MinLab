@@ -45,6 +45,7 @@ const destinationPicker=createDestinationPicker({native:true,isBusy:()=>state.bu
 const outlookLinks = setupOutlookLinks({
   invoke,
   isNative: isTauri(),
+  startMailDrag: (event, linkMail) => {state.drag={linkMail, pointer:event.pointerId, files:[], x:event.clientX, y:event.clientY, active:false}},
   confirm: message => confirm(message, {title: '관련 메일', kind: 'warning'}),
   pickFolder: ({from, choose}) => destinationPicker.open({
     title: '메일 연결 위치 변경',
@@ -681,21 +682,29 @@ function startDrag(event,file){
   const files=state.checked.has(file.id)?sourceNode()?.entries.filter(e=>e.kind==='file'&&state.checked.has(e.id))??[file]:[file]
   state.drag={file,files,x:event.clientX,y:event.clientY,active:false}
 }
-function dropFolder(x,y){return document.elementFromPoint(x,y)?.closest('[data-folder]')}
+function dropFolder(x,y){return document.elementFromPoint(x,y)?.closest(state.drag?.linkMail?'[data-folder],[data-tab-folder]':'[data-folder]')}
 function clearHot(){document.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'))}
 document.addEventListener('pointermove',event=>{
-  const drag=state.drag;if(!drag)return
+  const drag=state.drag;if(!drag||(drag.linkMail&&drag.pointer!==event.pointerId))return
   if(!event.buttons){state.drag=null;dragAssist.stop();$('drag-label').hidden=true;clearHot();return}
   if(!drag.active&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6)return
   drag.active=true;window.getSelection()?.removeAllRanges()
-  dragAssist.move(event.clientX,event.clientY,{count:drag.folder?1:drag.files.length,operation:'이동'})
-  clearHot();(dropFolder(event.clientX,event.clientY)??document.elementFromPoint(event.clientX,event.clientY)?.closest('#transfer-panel'))?.classList.add('hot')
+  dragAssist.move(event.clientX,event.clientY,{count:drag.folder?1:drag.files.length,operation:drag.linkMail?'메일 연결':'이동'})
+  clearHot();(dropFolder(event.clientX,event.clientY)??(!drag.linkMail&&document.elementFromPoint(event.clientX,event.clientY)?.closest('#transfer-panel')||null))?.classList.add('hot')
 })
 document.addEventListener('pointerup',event=>{
-  const drag=state.drag;state.drag=null;dragAssist.stop();$('drag-label').hidden=true;clearHot()
+  const drag=state.drag
+  if(drag?.linkMail&&drag.pointer!==event.pointerId)return
+  const hit=drag?.active&&dropFolder(event.clientX,event.clientY)
+  state.drag=null;dragAssist.stop();$('drag-label').hidden=true;clearHot()
   if(!drag?.active)return
   state.suppressClickUntil=Date.now()+300
-  const target=dropFolder(event.clientX,event.clientY)?.dataset.folder
+  const target=hit?.dataset.folder??hit?.dataset.tabFolder
+  if(drag.linkMail){
+    const folder=state.nodes.get(target)
+    if(folder)drag.linkMail(folder)
+    return
+  }
   if(drag.folder){
     if(target)void moveFolderFromField(drag.folder.id,target)
     else status('목적지 폴더 위에 놓아 주세요.')

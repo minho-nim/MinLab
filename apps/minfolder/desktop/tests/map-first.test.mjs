@@ -7,14 +7,14 @@ import {installDemo,useBrowsedDestination} from './fixtures/demo.mjs'
 let server,browser,url
 before(async()=>{server=await createServer({configFile:false,root:fileURLToPath(new URL('../..',import.meta.url)),server:{host:'127.0.0.1',port:0}});await server.listen();url=server.resolvedUrls.local[0];browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']})})
 after(async()=>{await browser?.close();await server?.close()})
-async function make(mode,options={}){const page=await browser.newPage({viewport:{width:1600,height:1000}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',...options});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),mode==='native'?'#file-count':'#in-count');return page}
+async function make(mode,options={}){const page=await browser.newPage({viewport:{width:1600,height:1000}});await page.route('**/@vite/client',r=>r.fulfill({contentType:'application/javascript',body:''}));await page.addInitScript(installDemo,{mode,view:'map',collapsedWork:true,...options});await page.goto(url+(mode==='native'?'desktop/index.html':'index.html'));await page.locator(mode==='native'?'#connect':'#workspace').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),mode==='native'?'#file-count':'#in-count');if(options.fileWork)await page.getByRole('button',{name:'파일 작업',exact:true}).click();return page}
 async function expand(page,mode){
  const project=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'강남케이블공사',exact:true})}).locator('..')
  for(const name of ['강남케이블공사','작업자료']){const scope=name==='강남케이블공사'?page:project;await scope.locator('.map-folder').getByRole('button',{name,exact:true}).waitFor();if(mode==='native'){const toggle=scope.getByRole('button',{name:name+' 펼치기',exact:true});if(await toggle.count())await toggle.click()}else{const toggle=scope.locator('.map-folder').filter({has:page.getByRole('button',{name,exact:true})}).getByRole('button',{name:'하위 항목 펼치기',exact:true});if(await toggle.count())await toggle.click()}}
  await project.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).waitFor()
 }
 for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·이동 취소·재승인·내역·복원`,async()=>{
- const page=await make(mode),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
+ const page=await make(mode,{fileWork:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
  try{
   await expand(page,mode);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click();await useBrowsedDestination(page,mode);assert.match(await page.locator('#move-selected').textContent(),/3개 이동/);assert.equal(await page.locator('#workspace-tools').isVisible(),false)
   await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();if(mode==='native')assert.match(await page.locator('#open-review').textContent(),/0건/);await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled);assert.ok((await page.locator(count).textContent()).startsWith('3'))
@@ -26,7 +26,7 @@ for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·�
  }finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 번 확인 후 선택한 목적지로 이동`,async()=>{
- const page=await make(mode);const count=mode==='native'?'#file-count':'#in-count'
+ const page=await make(mode,{fileWork:true});const count=mode==='native'?'#file-count':'#in-count'
  try{await expand(page,mode);await page.locator('#select-all').check();const target=page.locator('.map-folder').filter({has:page.getByRole('button',{name:'작업절차서',exact:true})})
   if(mode==='native'){
    await target.scrollIntoViewIfNeeded()
@@ -45,7 +45,7 @@ for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 �
  }finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기의 다른 파일을 함께 옮기지 않음`,async()=>{
- const page=await make(mode),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
+ const page=await make(mode,{fileWork:true}),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
  try{
   await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
   await rows.filter({hasText:'송도케이블공사_위험성평가'}).locator('input').check();await expand(page,mode);await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
@@ -56,7 +56,7 @@ for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기
 })
 
 for(const mode of ['native','web'])test(`${mode}: 폴더 내용 확인은 원본·선택을 유지하고 원본 변경은 명시적으로 수행`,async()=>{
- const page=await make(mode,{destinationFiles:true}),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
+ const page=await make(mode,{destinationFiles:true,fileWork:true}),count=mode==='native'?'#file-count':'#in-count',rows=page.locator(mode==='native'?'#files .file-row':'#inbox .entry')
  try{
   await expand(page,mode)
   const folder=page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true})
@@ -75,7 +75,7 @@ for(const mode of ['native','web'])test(`${mode}: 폴더 내용 확인은 원본
  }finally{await page.close()}
 })
 for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스크롤 위치와 선택한 가지 유지`,async()=>{
- const page=await make(mode),count=mode==='native'?'#file-count':'#in-count'
+ const page=await make(mode,{fileWork:true}),count=mode==='native'?'#file-count':'#in-count'
  try{
   await expand(page,mode);await page.setViewportSize({width:820,height:900})
   await page.locator('#tree').evaluate(n=>n.scrollLeft=200)
@@ -89,5 +89,42 @@ for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스�
   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count)
   assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),revealed)
   assert.equal(await page.locator(mode==='native'?'.map-folder.selected':'.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(mode+': 긴 지도 폴더명은 두 줄에서 생략하고 펼침 버튼은 유지한다',async()=>{
+ const page=await make(mode,{fileWork:true})
+ try{
+  const card=page.locator('.map-folder').first()
+  const toggle=card.locator('[aria-expanded]')
+  const measured=await card.locator('.map-folder-label').evaluate(label=>{
+   label.textContent="2. SKT '25년_BSS Infra개발팀_MOVIOS 2.0 DR 구축 Infra관련 케이블 공사 ".repeat(3)
+   const css=getComputedStyle(label)
+   return {lines:label.clientHeight/parseFloat(css.lineHeight),clipped:label.scrollHeight>label.clientHeight,clamp:css.webkitLineClamp}
+  })
+  assert.equal(measured.clamp,'2');assert.ok(Math.abs(measured.lines-2)<.1);assert.ok(measured.clipped)
+  await toggle.click({trial:true})
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(mode+': 지도·그래프·타일은 파일 작업을 접고 탐색기는 복원한다',async()=>{
+ const page=await make(mode)
+ try{
+  const work=page.locator(mode==='native'?'.work-panels':'.right')
+  await page.evaluate(()=>{for(let i=0;i<5;i++)demoFiles.addFolderFile('총괄장','공사'+i+'.pdf')})
+  await page.locator('.map-folder').getByRole('button',{name:'총괄장',exact:true}).click()
+  await page.locator('#refresh').click()
+  for(const view of ['map','graph','tiles']){
+   await page.locator('#view-'+view).click()
+   assert.equal(await work.isVisible(),false)
+   const toggle=page.getByRole('button',{name:'파일 작업',exact:true})
+   await toggle.click()
+   assert.equal(await work.isVisible(),true)
+  }
+  assert.equal(await page.getByLabel('폴더 타일 배치').inputValue(),'treemap')
+  const areas=await page.locator('.folder-treemap .folder-tile-card').evaluateAll(nodes=>nodes.map(node=>node.offsetWidth*node.offsetHeight))
+  assert.ok(areas.length>1&&Math.max(...areas)>Math.min(...areas))
+  await page.locator('#view-columns').click()
+  assert.equal(await work.isVisible(),true)
  }finally{await page.close()}
 })

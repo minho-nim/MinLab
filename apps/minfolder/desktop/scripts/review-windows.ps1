@@ -107,7 +107,7 @@ $files=@('강남케이블공사_작업절차서_20261129.docx','송도케이블�
 $app=(Resolve-Path 'apps/minfolder/src-tauri/target/release/minfolder.exe').Path;$p=Start-Process $app -PassThru
 try{
  for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'App exited'};if($p.MainWindowHandle -ne 0){$script:window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Named $window '폴더 연결'){break}};Start-Sleep -Milliseconds 500}
- Capture '00-installed-empty';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
+ Capture '00-installed-empty';Invoke-Name '파일 작업';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
  for($i=0;$i -lt 60;$i++){$dialog=[ReviewWin]::Dialog($p.MainWindowHandle);if($dialog -ne [IntPtr]::Zero){break};Start-Sleep -Milliseconds 100}
  if($dialog -eq [IntPtr]::Zero){throw 'Picker HWND missing'};[void][ReviewWin]::SetForegroundWindow($dialog);Start-Sleep -Seconds 1
  $controls=@([ReviewWin]::Children($dialog)|ForEach-Object {@{handle=$_.ToInt64();id=[ReviewWin]::GetDlgCtrlID($_);class=[ReviewWin]::Cls($_);text=[ReviewWin]::Text($_);visible=[ReviewWin]::IsWindowVisible($_)}});$controls|ConvertTo-Json -Depth 4|Set-Content (Join-Path $out 'picker-controls.json')

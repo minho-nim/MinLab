@@ -4,6 +4,14 @@ const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==und
 // Only animate deliberate view changes. The app keeps handling input throughout.
 export function showWorkspaceView(panel, mode, views) {
  const changed=panel.dataset.view!==mode
+ const main=panel.closest('main'),toggle=main.querySelector('.file-work-toggle')
+ if(changed&&toggle){
+  toggle.hidden=mode==='columns'
+  let open=mode==='columns'
+  try{open||=localStorage.getItem('minfolder.file-work.'+mode)==='open'}catch{}
+  toggle.setAttribute('aria-expanded',String(open))
+  main.classList.toggle('browse-only',!open)
+ }
  panel.dataset.view=mode
  for(const [name,view] of Object.entries(views))view.hidden=name!==mode
  if(changed)pulse(views[mode],[
@@ -27,6 +35,16 @@ export function createMapWorkspace({native=false,isBusy,onMove,onUseTarget,onPic
  const label=element('span','고정 폴더','shortcuts-label');shortcuts.replaceChildren(label,$(native?'pin-current':'pin'),$('pins'));document.querySelector('.map-toolbar,.map-controls').before(shortcuts)
  const toolbar=document.querySelector('.map-toolbar,.map-controls'),secondary=element('div',undefined,'map-secondary');toolbar.before(secondary);secondary.append(shortcuts,toolbar)
  const options=element('details',undefined,'map-display-options'),summary=element('summary','표시 옵션'),body=element('div');options.append(summary,body);const controls=toolbar.querySelector('.map-options')??toolbar;for(const node of [...controls.children])if(!['map-fit','map-expand','map-collapse'].includes(node.id)&&!node.classList.contains('map-camera'))body.append(node);controls.prepend(options);$('map-fit').textContent='선택 경로 맞춤';$('map-fit').title='선택한 경로를 중심으로 지도를 맞춥니다.';$('map-expand').textContent='하위 2단계 펼치기';$('map-collapse').textContent='모두 접기';const collapse=element('button','선택 가지 접기');collapse.id='map-collapse-selected';collapse.type='button';$('map-collapse').before(collapse);const stop=element('button','펼침 중지');stop.id='map-stop';stop.hidden=true;stop.type='button';controls.append(stop);const expandState=element('span','','tree-expansion-state');expandState.id='tree-expansion-state';expandState.setAttribute('role','status');expandState.setAttribute('aria-live','polite');shortcuts.append(expandState)
+ const workToggle=element('button','파일 작업','file-work-toggle')
+ workToggle.type='button';workToggle.title='아래 파일 작업 영역 열기 또는 접기'
+ workToggle.setAttribute('aria-expanded','false')
+ workToggle.onclick=()=>{
+  const open=!main.classList.toggle('browse-only')
+  workToggle.setAttribute('aria-expanded',String(open))
+  const mode=main.querySelector('[data-view]')?.dataset.view
+  try{localStorage.setItem('minfolder.file-work.'+mode,open?'open':'closed')}catch{}
+ }
+ secondary.append(workToggle)
  const tools=element('dialog',undefined,'workspace-tools'),close=element('button','닫기','tools-close');tools.id='workspace-tools';tools.setAttribute('aria-label','이동 대기 및 이동 내역');close.type='button';close.onclick=()=>tools.close();tools.append(review);document.body.append(tools)
  review.querySelector('.heading').append(close)
  let opener=null

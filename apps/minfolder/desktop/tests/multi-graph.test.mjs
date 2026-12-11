@@ -313,6 +313,7 @@ for(const mode of ['native','web'])test(`${mode}: graph camera stops at content 
   assert.ok(Math.abs(x+width-home[2])<.001&&Math.abs(y+height-home[3])<.001)
   assert.deepEqual(await sweep(),[x,y,width,height])
   await page.locator('#view-tiles').click()
+  await page.getByLabel('폴더 타일 배치').selectOption('cards')
   const tiles=await page.locator('.folder-tile-card').evaluateAll(nodes=>nodes.map(n=>({
    name:n.querySelector('strong').textContent,width:n.offsetWidth,height:n.offsetHeight
   })))

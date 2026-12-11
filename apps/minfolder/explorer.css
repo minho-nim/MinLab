@@ -188,8 +188,8 @@
   .relationship-detail-tools label, .relationship-detail-heading > button { min-height: 36px; }
 }
 
-.explorer-workspace-body{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;min-height:0}
-.explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:clamp(135px,18%,245px) minmax(0,1fr)}
+.explorer-workspace-body{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;min-height:0}
+.explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:var(--tree-width,clamp(135px,18%,245px)) minmax(0,1fr)}
 .explorer-workspace-tools{gap:8px}
 .explorer-workspace-tools button{font-size:11px;padding:3px 8px;min-height:26px;white-space:nowrap}
 .explorer-workspace-tools button[aria-pressed=true]{color:var(--green);border-color:var(--green);background:var(--mint)}
@@ -228,7 +228,7 @@
  .with-metadata .explorer-file-size{text-align:right}
 }
 @media(max-width:600px){
- .explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:minmax(72px,28%) minmax(0,1fr)}
+ .explorer-workspace-body:has(.explorer-tree:not([hidden])){grid-template-columns:var(--tree-width,minmax(72px,28%)) minmax(0,1fr)}
  .explorer-workspace-tools button{padding-inline:4px}
  .explorer-workspace-tools{gap:4px}
 }
@@ -239,7 +239,7 @@
 .explorer-path-prefix{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .explorer-move-slot{display:none;min-width:0;min-height:0}
 .explorer-workspace-body:has(.explorer-move-slot>.has-selection){
- grid-template-columns:clamp(124px,15%,235px) minmax(0,1fr) clamp(244px,23%,330px)
+ grid-template-columns:var(--tree-width,clamp(124px,15%,235px)) minmax(0,1fr) clamp(244px,23%,330px)
 }
 .explorer-move-slot:has(>.has-selection){display:block}
 .explorer-move-slot>#transfer-panel.has-selection{height:100%;overflow:auto;overscroll-behavior:contain}
@@ -265,7 +265,7 @@
 .explorer-pane-grid[data-count="3"]:not(.is-maximized):not([data-split=grid])>.explorer-pane:nth-of-type(3){grid-column:auto}
 
 .folder-tile-content .folder-tile-board:has(.folder-treemap){display:block}
-.folder-treemap{position:relative;width:100%}
+.folder-treemap{position:relative;width:100%;height:100%}
 .folder-treemap>div{position:absolute;padding:1px;box-sizing:border-box}
 .folder-treemap .folder-tile-card{display:flex;flex-direction:column;width:100%;height:100%;justify-content:flex-start;gap:2px;overflow:hidden;background:var(--mint)}
 .folder-treemap .folder-tile-card::before{display:none}
@@ -332,3 +332,24 @@
 .explorer-tree:not([hidden])+.explorer-pane-grid .explorer-tab-body{display:contents}
 .explorer-tree:not([hidden])+.explorer-pane-grid .explorer-folder-tabs{grid-area:1/2;overflow:hidden}
 .explorer-tree:not([hidden])+.explorer-pane-grid .explorer-pane-content{grid-area:2/1/3/-1}
+
+.explorer-nav-actions{display:inline-flex;align-items:center;flex:none;gap:2px}
+.explorer-nav-actions button{font:16px/1 "Segoe UI Symbol",sans-serif;min-width:25px;min-height:24px;text-align:center;border:0;background:transparent}
+.explorer-nav-actions button:disabled{opacity:.4}
+.explorer-pane .folder-crumbs-compact{grid-template-columns:auto minmax(0,1fr)}
+.explorer-pane .folder-crumbs-compact.has-parent{grid-template-columns:auto minmax(0,auto) minmax(0,1fr)}
+.folder-columns:not(.single-folder-columns)>.folder-column:has(.with-metadata){flex:1 0 min(100%,520px);max-width:none}
+.explorer-pane .with-metadata{--detail-tracks:minmax(90px,1fr) var(--explorer-date-width,var(--date-default,128px)) var(--explorer-type-width,82px) var(--explorer-size-width,var(--size-default,60px));overflow:auto}
+.explorer-pane .with-metadata .explorer-file-header{grid-template-columns:var(--detail-tracks);background:var(--card);text-align:left}
+.explorer-pane .with-metadata :is(.column-folder,.column-file){display:grid;grid-template-columns:26px minmax(56px,1fr) var(--explorer-date-width,var(--date-default,128px)) var(--explorer-type-width,82px) var(--explorer-size-width,var(--size-default,60px));gap:8px}
+.explorer-pane .with-metadata :is(.explorer-file-date,.explorer-file-size,.explorer-file-type){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explorer-pane .with-metadata .explorer-file-type{color:var(--muted);font-size:11px}
+
+.explorer-tree-grip{position:absolute;grid-area:1/1/2/2;left:100%;top:0;bottom:0;width:6px;cursor:col-resize;touch-action:none;z-index:2}
+.explorer-tree-grip:is(:hover,:focus-visible,:active){background:var(--mint);box-shadow:inset 2px 0 var(--green)}
+.folder-columns:not(.single-folder-columns)>.folder-column:not(:last-child){position:relative;flex:0 0 var(--folder-column-width,clamp(116px,15%,172px));min-width:0;max-width:none}
+.folder-columns:not(.single-folder-columns)>.folder-column:not(:last-child) :is(.column-folder,.column-file)>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-columns:not(.single-folder-columns)>.folder-column:last-child{max-width:none;flex-grow:1}
+
+.folder-column-divider{position:absolute;inset:0 -4px 0 auto;width:8px;z-index:3;cursor:col-resize;touch-action:none;user-select:none}
+.folder-column-divider:is(:hover,:active,:focus-visible){background:linear-gradient(to right,transparent 3px,var(--green) 3px 5px,transparent 5px)}

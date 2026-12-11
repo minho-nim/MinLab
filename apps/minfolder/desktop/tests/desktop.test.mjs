@@ -17,6 +17,7 @@ after(async()=>{await browser?.close();await server?.close()})
 async function pageWithBridge(){
   const page=await browser.newPage({viewport:{width:1320,height:950}})
   await page.addInitScript(()=>{
+    localStorage.setItem('minfolder.file-work.map','open')
     localStorage.setItem('minfolder.browse-view.v2',JSON.stringify('map'))
     const dir=(id,name,path)=>({id,name,path,kind:'directory',size:0,modified:'0'})
     const file=(id,name,path)=>({id,name,path,kind:'file',size:2345,modified:'1'})

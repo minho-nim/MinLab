@@ -47,7 +47,7 @@ export function relocateMailFolders(root, from, to) {
   write(root, data)
 }
 
-export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
+export function setupOutlookLinks({invoke, isNative, confirm, pickFolder, startMailDrag}) {
   const $ = id => document.getElementById(id)
   const launch = $('outlook-links-open')
   launch.hidden = !isNative
@@ -224,6 +224,24 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
       const summary = document.createElement('small')
       summary.textContent = [mail.sent ? '보냄' : '받음', mail.sent ? mail.recipients?.join(', ') : mail.sender, new Date(mail.received).toLocaleDateString('ko-KR')].filter(Boolean).join(' · ')
       select.append(title, summary)
+      select.title = '위쪽 업무 폴더에 끌어 놓으면 바로가기를 만듭니다.'
+      select.onpointerdown = event => {
+        if (event.button !== 0 || busy || !context?.enabled) return
+        const origin = root
+        startMailDrag(event, destination => {
+          if (context?.root !== origin || root !== origin || !showingMail) return
+          void run(() => {
+            const folder = folderAt(destination.path)
+            if (folder.added.some(item => mailKey(item) === mailKey(mail))) {
+              status(destination.name+'에 이미 연결된 메일이에요.')
+              return
+            }
+            updateFolders(withLink(folder, mail, true))
+            render()
+            status(destination.name+'에 메일 바로가기를 만들었어요.')
+          })
+        })
+      }
       select.onclick = () => showDetail(mail)
       select.ondblclick = () => openOriginal(mail)
       select.onkeydown = event => {
@@ -397,6 +415,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder}) {
     modePicker.value = 'related'
     selected = null
     render()
+    document.querySelector('main.browse-only .file-work-toggle')?.click()
     showWorkspace(true)
     $('outlook-close').focus()
   }

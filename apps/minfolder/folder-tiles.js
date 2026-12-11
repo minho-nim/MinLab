@@ -25,7 +25,8 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
  viewport.className='folder-tile-view';viewport.setAttribute('aria-label','이름순 폴더 타일');let scope=null,rootId=null
  const toolbar=el('div',undefined,'folder-tile-tools'),up=button('상위 폴더',()=>{const data=getData(),node=data.nodes.get(scope);if(node?.parent!=null)navigate(node.parent)}),path=el('nav');path.setAttribute('aria-label','폴더 타일 경로');const criteria=el('span','이름순');const style=el('select');style.setAttribute('aria-label','폴더 타일 배치')
  style.add(new Option('이름순 카드','cards'));style.add(new Option('파일 수 트리맵','treemap'))
- try{if(localStorage.getItem('minfolder.tiles.layout')==='treemap')style.value='treemap'}catch{}
+ style.value='treemap'
+ try{if(localStorage.getItem('minfolder.tiles.layout')==='cards')style.value='cards'}catch{}
  style.onchange=()=>{try{localStorage.setItem('minfolder.tiles.layout',style.value)}catch{}render()}
  let tagged=false,selectedFile=null
  const storageKey='minfolder.tiles.phrases.v1'
@@ -112,9 +113,11 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
   results.scrollTop=scroll
   info.textContent='읽은 폴더 전체 · '+matches.length+'개'
  }
+ let tileResize=null
  let renderedScope=null
  function navigate(id){if(getData().busy)return;scope=id;selectFolder(id);render()}
  function render(){
+  tileResize?.disconnect();tileResize=null
   const data=getData();if(rootId!==data.root?.id){rootId=data.root?.id;scope=rootId}
   const current=data.nodes.get(scope)??data.root,counts=folderTileCounts(data),q=query().trim(),scrollTop=board.scrollTop;board.replaceChildren();path.replaceChildren();up.disabled=data.busy||current?.parent==null
   tag.setAttribute('aria-pressed',String(tagged));tag.disabled=!current||data.busy
@@ -160,14 +163,21 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
   let container=board
   if(weighted){
    container=el('div',undefined,'folder-treemap');board.append(container)
-   const height=Math.max(236,children.length*22)
-   container.style.height=height+'px'
-   const width=Math.max(200,board.clientWidth-16)
-   const rectangles=tileRectangles(children.map(node=>({weight:Math.max(1,counts.get(node.id).files)})),0,0,width,height)
-   for(const rect of rectangles){
-    const cell=el('div');cell.style.left=(100*rect.x/width)+'%';cell.style.top=(100*rect.y/height)+'%'
-    cell.style.width=(100*rect.width/width)+'%';cell.style.height=(100*rect.height/height)+'%';container.append(cell)
+   const weights=children.map(node=>({weight:Math.max(1,counts.get(node.id).files)}))
+   const cells=children.map(()=>{const cell=el('div');container.append(cell);return cell})
+   container.style.minHeight=Math.max(160,children.length*22)+'px'
+   function layout(){
+    const width=container.clientWidth,height=container.clientHeight
+    if(!width||!height)return
+    const rectangles=tileRectangles(weights,0,0,width,height)
+    rectangles.forEach((rect,i)=>{
+     const cell=cells[i]
+     cell.style.left=(100*rect.x/width)+'%';cell.style.top=(100*rect.y/height)+'%'
+     cell.style.width=(100*rect.width/width)+'%';cell.style.height=(100*rect.height/height)+'%'
+    })
    }
+   layout()
+   tileResize=new ResizeObserver(layout);tileResize.observe(container)
   }
   for(const [index,node] of children.entries()){
    const tile=button('',()=>navigate(node.id));tile.className='folder-tile-card';tile.title=node.path;tile.disabled=data.busy;tile.dataset.folder=node.id;decorateFolder?.(tile,node)
@@ -180,5 +190,5 @@ export function createFolderTiles({viewport,getData,query,selectFolder,selectFil
   if(!scopeChanged)board.scrollTop=scrollTop
   const count=counts.get(current.id);info.textContent=`읽은 파일 ${count.files}개${count.incomplete?' · 일부만 읽음, +는 미열람 항목 있음':''} · ${weighted?'면적은 읽은 파일 수 기준 · 0개와 미열람 폴더는 최소 면적':'폴더 이름순'}`;info.title=info.textContent
  }
- return {render,reset(){selectedFile=null;tagged=false;scope=null;rootId=null;renderedScope=null;filesPanel.open=false}}
+ return {render,reset(){tileResize?.disconnect();tileResize=null;selectedFile=null;tagged=false;scope=null;rootId=null;renderedScope=null;filesPanel.open=false}}
 }

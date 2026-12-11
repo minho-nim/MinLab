@@ -20,15 +20,15 @@ export function createDragAssist({viewport,folderAt,describe,expand,isBusy,delay
    viewport.scrollTop+=speed(point.y,rect.top,viewport.clientHeight)*650*elapsed/1000
    scrolled||=left!==viewport.scrollLeft||top!==viewport.scrollTop
   }
-  const card=folderAt(point.x,point.y),info=card&&describe(card.dataset.folder)
+  const card=folderAt(point.x,point.y),info=card&&describe(card.dataset.folder??card.dataset.tabFolder)
   clear();if(card&&viewport.contains(card)){card.classList.add(info?.canDrop===false?'drag-blocked':'drag-hover')}
   if(inside&&card&&viewport.contains(card)&&info){
    if(hover?.id!==info.id)hover={id:info.id,at:now,attempted:false}
    if(!info.opened&&!hover.attempted&&now-hover.at>=delay){hover.attempted=true;Promise.resolve(expand(info.id)).catch(()=>{})}
   }else hover=null
-  title.textContent=(point.count?'파일 '+point.count+'개 ':'파일 ')+point.operation+(info?' → '+info.name:'')
+  title.textContent=(point.operation==='메일 연결'?'메일 바로가기 연결':(point.count?'파일 '+point.count+'개 ':'파일 ')+point.operation)+(info?' → '+info.name:'')
   path.textContent=info?.path??'';path.hidden=!info?.path
-  hint.textContent=info?.canDrop===false?'현재 위치 · 다른 폴더를 고르세요.':info&&!info.opened&&inside&&viewport.contains(card)?'잠시 멈추면 하위 폴더가 펼쳐져요.':info?'놓은 뒤 승인하면 처리해요.':'목적지 폴더 위에 놓으세요.'
+  hint.textContent=info?.canDrop===false?'현재 위치 · 다른 폴더를 고르세요.':info&&!info.opened&&inside&&viewport.contains(card)?'잠시 멈추면 하위 폴더가 펼쳐져요.':info?(point.operation==='메일 연결'?'놓으면 이 폴더에 바로가기를 만들어요.':'놓은 뒤 승인하면 처리해요.'):'목적지 폴더 위에 놓으세요.'
   feedback.hidden=false;feedback.style.left=Math.max(8,Math.min(innerWidth-360,point.x+14))+'px';feedback.style.top=Math.max(8,Math.min(innerHeight-68,point.y+14))+'px'
   if(point&&inside)frame=requestAnimationFrame(tick)
  }

@@ -107,7 +107,7 @@ $files=@('강남케이블공사_작업절차서_20261129.docx','송도케이블�
 $app=(Resolve-Path 'apps/minfolder/src-tauri/target/release/minfolder.exe').Path;$p=Start-Process $app -PassThru
 try{
  for($i=0;$i -lt 60;$i++){$p.Refresh();if($p.HasExited){throw 'App exited'};if($p.MainWindowHandle -ne 0){$script:window=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if(Named $window '폴더 연결'){break}};Start-Sleep -Milliseconds 500}
- Capture '00-installed-empty';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
+ Capture '00-installed-empty';Invoke-Name '파일 작업';Invoke-Name '폴더 연결';$dialog=[IntPtr]::Zero
  for($i=0;$i -lt 60;$i++){$dialog=[ReviewWin]::Dialog($p.MainWindowHandle);if($dialog -ne [IntPtr]::Zero){break};Start-Sleep -Milliseconds 100}
  if($dialog -eq [IntPtr]::Zero){throw 'Picker HWND missing'};[void][ReviewWin]::SetForegroundWindow($dialog);Start-Sleep -Seconds 1
  $controls=@([ReviewWin]::Children($dialog)|ForEach-Object {@{handle=$_.ToInt64();id=[ReviewWin]::GetDlgCtrlID($_);class=[ReviewWin]::Cls($_);text=[ReviewWin]::Text($_);visible=[ReviewWin]::IsWindowVisible($_)}});$controls|ConvertTo-Json -Depth 4|Set-Content (Join-Path $out 'picker-controls.json')
@@ -214,8 +214,31 @@ try{
  if(@((Names)|Where-Object {$_ -like '*읽은 항목*개*표시*'}).Count -eq 0){throw 'Relationship graph summary missing'}
  Capture '09-relationship-graph'
  Click-ButtonName '폴더 타일';Start-Sleep -Milliseconds 400
- if(@((Names)|Where-Object {$_ -like '*폴더 이름순*'}).Count -eq 0){throw 'Folder tile count summary missing'}
+ if(@((Names)|Where-Object {$_ -like '*면적은 읽은 파일 수 기준*'}).Count -eq 0){throw 'Folder tile count summary missing'}
  Capture '10-folder-tiles'
  if((Get-ChildItem $root -File).Count -ne 100){throw 'View switching modified source files'}
  @{version=(Get-Content apps/minfolder/src-tauri/tauri.conf.json | ConvertFrom-Json).version;firstSourceObservedMs=$firstSourceMs;timingScope='Picker confirmation to UIAutomation detection; local runner disk, OS cache uncontrolled';candidateBuild=$true;fourExplorerPanes=$true;expandedReviewWindow="1366x768";relationshipGraph=$true;folderTiles=$true;automaticRecommendation=$recommended;compactSource=$true;recommendationEvidence=$evidence;bulkExpansion=$true;sourceFileCount=$actual;createdFolder=(Test-Path -LiteralPath $createdFolder -PathType Container);connected=$connected;screen=@{width=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width;height=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height};names=(Names)}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $out 'review.json')
 }catch{Capture '99-failure';(Names)|ConvertTo-Json|Set-Content (Join-Path $out 'error-names.json');throw}finally{Get-Process minfolder -ErrorAction SilentlyContinue|Stop-Process -Force}
+
+# Exercise the passive /UPDATE arguments used by 0.7.2, including relaunch.
+$installer=(Get-ChildItem 'apps/minfolder/src-tauri/target/release/bundle/nsis/*-setup.exe' | Select-Object -First 1).FullName
+$installDir=Join-Path $env:RUNNER_TEMP 'MinFolder-update-check'
+$setup=Start-Process -FilePath $installer -ArgumentList "/P /UPDATE /R /D=$installDir" -PassThru
+try{
+ $deadline=(Get-Date).AddMinutes(2)
+ while(-not $setup.HasExited -and (Get-Date) -lt $deadline){
+  $setup.Refresh()
+  if($setup.MainWindowHandle -ne [IntPtr]::Zero){throw 'An installer window appeared during the update'}
+  Start-Sleep -Milliseconds 100
+ }
+ if(-not $setup.HasExited -or $setup.ExitCode -ne 0){throw 'Update installer failed to finish'}
+ $installed=Join-Path $installDir 'minfolder.exe'
+ if(-not (Test-Path -LiteralPath $installed)){throw 'Updated executable missing'}
+ for($i=0;$i -lt 60;$i++){
+  $reopened=Get-Process minfolder -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $installed }
+  if($reopened){break}
+  Start-Sleep -Milliseconds 250
+ }
+ if(-not $reopened){throw 'Updated app did not relaunch'}
+ Write-Output 'Verified silent update and relaunch'
+}finally{Get-Process minfolder -ErrorAction SilentlyContinue | Stop-Process -Force}

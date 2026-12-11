@@ -316,3 +316,6 @@ footer { padding-block: 20px; color: var(--muted); font-size: 11px; }
 .outlook-row-buttons{display:flex;gap:3px;align-items:center}
 .outlook-row-buttons button{font-size:11px;padding:3px 5px}
 #outlook-status:empty,.outlook-actions:has(>#outlook-empty[hidden]+#outlook-browse-mail[hidden]){display:none}
+
+#app-info #update-progress{width:100%;height:5px;accent-color:var(--green)}
+#app-info #update-install:not(:disabled){background:var(--green);color:var(--card)}

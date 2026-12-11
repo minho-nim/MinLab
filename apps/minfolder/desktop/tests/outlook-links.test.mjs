@@ -221,6 +221,15 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.locator('#outlook-mode').selectOption('review')
     await page.getByRole('button',{name:'불러온 1통 분류 제외'}).waitFor()
     assert.match(await page.locator('#outlook-list').textContent(),/새 공지/)
+    await page.locator('#outlook-mode').selectOption('all')
+    const draggableMail=page.locator('#outlook-list [data-id]').filter({hasText:'새 공지'})
+    for(const folderName of ['총괄장','계약별공사자료','총괄장']){
+      const target=page.locator('.map-folder').getByRole('button',{name:folderName,exact:true})
+      await draggableMail.dragTo(target)
+    }
+    const linkedFolders=(await savedMail()).folders.filter(folder=>folder.added.some(item=>item.entryId==='new-notice'))
+    assert.equal(linkedFolders.length,2)
+    assert.ok(linkedFolders.every(folder=>folder.added.filter(item=>item.entryId==='new-notice').length===1))
     assert.equal(await page.evaluate(() => demo.calls.filter(call => ['move_file', 'move_folder'].includes(call.cmd)).length), 0)
   } finally {
     await browser?.close()

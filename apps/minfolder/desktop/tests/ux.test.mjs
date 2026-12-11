@@ -25,7 +25,7 @@ for(const mode of ['native','web'])test(`${mode}: 범위·전체 선택, 목적�
   await page.locator('.destination-address span button').first().click()
   await page.locator('.explorer-folder').filter({hasText:'계약별공사자료'}).dblclick()
   await page.locator('.explorer-folder').filter({hasText:'강남케이블공사'}).dblclick()
-  await page.getByRole('button',{name:'상위 폴더',exact:true}).click()
+  await page.locator('.destination-dialog').getByRole('button',{name:'상위 폴더',exact:true}).click()
   await page.locator('.explorer-folder').filter({hasText:'송도케이블공사'}).click()
   if(process.env.REVIEW_CAPTURE&&mode==='native')await page.locator('.destination-dialog').screenshot({path:process.env.REVIEW_CAPTURE})
   await page.getByRole('button',{name:'폴더 선택',exact:true}).click()

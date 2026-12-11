@@ -1,5 +1,6 @@
 // Synthetic business folders for comparing the web and desktop layouts. No company files.
 export function installDemo(options={}) {
+  if(!options.collapsedWork)for(const view of ['map','tiles','graph'])localStorage.setItem('minfolder.file-work.'+view,'open')
   if(!options.retainView||!localStorage.getItem('minfolder.browse-view.v2'))localStorage.setItem('minfolder.browse-view.v2',JSON.stringify(options.view||'map'))
   const definitions={name:options.rootName||'업무자료',children:[
     {name:'계약별공사자료',children:[

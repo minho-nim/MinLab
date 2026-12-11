@@ -31,6 +31,16 @@ for(const mode of ['web','native'])test(`${mode}: 열 탐색·초성 검색·경
     await page.locator('.column-folder').filter({hasText:'작업자료'}).waitFor()
     assert.equal(await page.locator('.folder-column').count(),3)
     assert.equal(await page.locator('.folder-crumbs [aria-current]').textContent(),'강남케이블공사')
+    const nav=page.locator('.explorer-nav-actions')
+    await nav.getByRole('button',{name:'뒤로',exact:true}).click()
+    assert.equal(await page.locator('.folder-crumbs [aria-current]').textContent(),'계약별공사자료')
+    await nav.getByRole('button',{name:'앞으로',exact:true}).click()
+    assert.equal(await page.locator('.folder-crumbs [aria-current]').textContent(),'강남케이블공사')
+    if(mode==='native'){
+      assert.deepEqual(await page.locator('.explorer-file-header button').allTextContents(),['이름','수정한 날짜','유형','크기'])
+      await page.getByRole('button',{name:'유형 정렬',exact:true}).click()
+      await nav.getByRole('button',{name:'새로 고침',exact:true}).click()
+    }
     const tabStrip=page.getByRole('navigation',{name:'폴더 탭'})
     await tabStrip.getByRole('button',{name:'현재 폴더를 새 탭에서 열기'}).click()
     await page.locator('.column-folder').filter({hasText:'작업자료'}).click()
@@ -100,4 +110,68 @@ test('열에 드래그한 파일은 승인 취소 후 대기에 남지 않고 �
     assert.equal(await page.locator('#queue select').count(),0)
     assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   }finally{await page.close()}
+})
+
+test('탐색 열은 하위 폴더에서 좁아지고 트리 경계는 드래그로 조절된다',async()=>{
+  const page=await browser.newPage({viewport:{width:1366,height:768}})
+  try{
+    await page.addInitScript(installDemo,{mode:'native'})
+    await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
+    await page.locator('#view-columns').click()
+    const first=page.locator('.folder-column').first()
+    const initial=(await first.boundingBox()).width
+    await page.locator('.column-folder').filter({hasText:'계약별공사자료'}).click()
+    const parent=(await first.boundingBox()).width
+    assert.ok(parent<initial && parent<(await page.locator('.folder-column').last().boundingBox()).width)
+    await page.locator('.column-folder').filter({hasText:'강남케이블공사'}).click()
+    const grips=page.locator('.folder-column-divider')
+    assert.equal(await grips.count(),2)
+    for(const i of [0,1]){
+      const column=page.locator('.folder-column').nth(i),before=(await column.boundingBox()).width
+      const grip=await grips.nth(i).boundingBox()
+      const x=grip.x+grip.width/2,y=grip.y+24
+      await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+64,y);await page.mouse.up()
+      assert.ok(Math.abs((await column.boundingBox()).width-before-64)<2)
+      await grips.nth(i).press('ArrowLeft')
+      assert.ok(Math.abs((await column.boundingBox()).width-before-52)<2)
+    }
+    await page.locator('.explorer-nav-actions').getByRole('button',{name:'상위 폴더'}).click()
+    await page.locator('.explorer-nav-actions').getByRole('button',{name:'상위 폴더'}).click()
+    assert.equal((await first.boundingBox()).width,initial)
+    await page.getByRole('button',{name:'다중 모드',exact:true}).click()
+    const tree=page.getByRole('navigation',{name:'폴더 트리'})
+    const before=await tree.boundingBox()
+    const box=await page.getByRole('separator',{name:'폴더 트리 너비 조절'}).boundingBox()
+    assert.ok(Math.abs(box.x-before.x-before.width)<2)
+    const x=box.x+box.width/2,y=box.y+box.height/2
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+80,y);await page.mouse.up()
+    assert.ok(Math.abs((await tree.boundingBox()).width-before.width-80)<2)
+  }finally{await page.close()}
+})
+
+test('일반 모드 탭을 다중 창으로 펼치고 탐색한 위치를 다시 탭으로 모은다',async()=>{
+ const page=await browser.newPage({viewport:{width:1366,height:768}})
+ try{
+  await page.addInitScript(installDemo,{mode:'native'})
+  await page.goto(url+'desktop/index.html');await page.locator('#connect').click()
+  await page.locator('#view-columns').click()
+  const mode=page.getByRole('button',{name:'다중 모드',exact:true})
+  const add=page.getByRole('button',{name:'현재 폴더를 새 탭에서 열기'})
+  await add.click()
+  await page.locator('.column-folder').filter({hasText:'총괄장'}).click()
+  await mode.click()
+  const panes=page.locator('.explorer-pane:visible')
+  assert.equal(await panes.count(),2)
+  assert.equal(await panes.nth(1).locator('[aria-current=location]').textContent(),'총괄장')
+  await panes.first().locator('.column-folder').filter({hasText:'계약별공사자료'}).click()
+  await mode.click()
+  assert.equal(await panes.count(),1)
+  assert.deepEqual(await page.locator('.explorer-tab-list button[aria-pressed]').allTextContents(),['계약별공사자료','총괄장'])
+  for(let i=0;i<3;i++)await add.click()
+  await mode.click()
+  assert.equal(await panes.count(),4)
+  assert.equal(await panes.last().locator('.explorer-tab-list button[aria-pressed]').count(),2)
+  await mode.click()
+  assert.equal(await page.locator('.explorer-tab-list button[aria-pressed]').count(),5)
+ }finally{await page.close()}
 })

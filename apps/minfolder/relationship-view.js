@@ -3,7 +3,7 @@ import {buildRelationships,graphPageSize,layoutRelationships} from './relationsh
 import {matchesName} from './name-search.js'
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n}
 const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value]of Object.entries(attrs))n.setAttribute(key,String(value));return n}
-const colors={dark:['#92b2d0','#7699bb','#a4bdd2','#7c9fbf','#9ab1c6','#87a5bf'],light:['#456a8a','#6083a0','#7994aa','#547792','#6c879d','#4c718e']}
+const colors={dark:['#e7aeab','#e7c77e','#a2cebd','#b8a9de','#cbcb90','#93b8ce'],light:['#aa565a','#946823','#417c6a','#796495','#738143','#507896']}
 export function createRelationshipView({viewport,getData,isBusy=()=>getData().busy,query,selectFile,openFile,selectFolder,dropFile,dropOnFolder,readMore}){
  viewport.className='relationship-view';viewport.setAttribute('aria-label','파일·폴더 관계 그래프')
  const tools=el('div');tools.className='relationship-tools'
@@ -22,7 +22,8 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  const {label:pagedLabel,input:paged}=checkbox('220개씩 나눠 보기')
  const appearance=el('select');appearance.setAttribute('aria-label','그래프 배경')
  for(const [value,text]of [['light','밝게'],['dark','어둡게']]){const o=el('option',text);o.value=value;appearance.append(o)}
- try{appearance.value=localStorage.getItem('minfolder.graph-appearance')==='dark'?'dark':'light'}catch{}
+ appearance.value='light'
+ try{if(localStorage.getItem('minfolder.graph-appearance')==='dark')appearance.value='dark'}catch{}
  const backgroundLabel=el('label','배경');backgroundLabel.append(appearance)
  const settings=el('details'),settingsToggle=el('summary','표시 설정'),settingsBody=el('div')
  settings.className='relationship-settings';settingsBody.className='relationship-settings-body'
@@ -77,7 +78,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null
  }
 
- function nodeColor(node){if(!node.degree)return appearance.value==='dark'?'#8993a4':'#687486';if(!colorIds.has(node.groupKey))colorIds.set(node.groupKey,colorIds.size%colors.dark.length);return colors[appearance.value][colorIds.get(node.groupKey)]}
+ function nodeColor(node){if(!node.degree)return appearance.value==='dark'?'#676969':'#687486';if(!colorIds.has(node.groupKey))colorIds.set(node.groupKey,colorIds.size%colors.dark.length);return colors[appearance.value][colorIds.get(node.groupKey)]}
  function camera(){
   const w=layout.width/zoom,h=layout.height/zoom
   const limit=(offset,size,visible)=>visible>=size?(size-visible)/2:Math.max(0,Math.min(size-visible,offset))
@@ -88,7 +89,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
  }
  function requestRender(){
   if(reading&&!viewport.hidden){
-   if(!batchRedraw)batchRedraw=setTimeout(()=>{batchRedraw=0;if(!viewport.hidden)render()},250)
+   if(!batchRedraw)batchRedraw=setTimeout(()=>{batchRedraw=0;if(!viewport.hidden)render()},800)
    return
   }
   if(!pendingRender&&!viewport.hidden)pendingRender=requestAnimationFrame(()=>{pendingRender=0;if(!viewport.hidden)render()})
@@ -138,7 +139,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   viewport.dataset.appearance=appearance.value;picture.classList.toggle('show-names',names.checked)
   const options=JSON.stringify([data.root?.id,strength.value,q,page,paged.checked])
   const dataKey=JSON.stringify([options,[...data.nodes.values()].map(n=>[n.id,n.name,n.parent,n.files.map(f=>[f.id,f.name,f.modified,f.size])])])
-  const key=JSON.stringify([width,height,dataKey])
+  const key=width+'x'+height+'|'+dataKey
   let changed=false
   if(signature!==key){
    motion.stop();gesture=null;changed=true
@@ -227,7 +228,7 @@ export function createRelationshipView({viewport,getData,isBusy=()=>getData().bu
   const chosen=byId.get(selected),reasons=[...new Set(incident.map(e=>e.reason))].slice(0,2)
   baseInfo=`읽은 항목 ${layout.total}개 중 ${visible.size}개 표시${canPage?' · '+(page+1)+'/'+Math.ceil(model.matched/graphPageSize)+'쪽':model?.limited?' · 연결 없는 항목을 켜면 다음 쪽을 볼 수 있어요':''}${incomplete?' · 미완료 폴더 '+incomplete+'곳':''}${readStatus?' · '+readStatus:''}`+(chosen?' · '+chosen.name+(reasons.length?' · 연결 이유: '+reasons.join(' / '):' · 일치하는 이름·경로 단서 없음'):strength.value==='compare'?' · 문서 종류별 비교 · Ctrl+휠로 확대·축소':' · 연결이 많을수록 큰 점 · Ctrl+휠로 확대·축소')
   showRelations(chosen,incident,byId,!!data.busy)
-  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed&&layout.nodes.length<=graphPageSize)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
+  info.textContent=baseInfo;info.title=baseInfo;camera();if(changed&&!reading&&layout.nodes.length<=graphPageSize)motion.wake(.72);if(focused)picture.querySelector(`[data-relation-node="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
  }
  function changePage(delta){page+=delta;zoom=1;panX=panY=0;clearSelection()}
  previous.onclick=()=>changePage(-1);next.onclick=()=>changePage(1)

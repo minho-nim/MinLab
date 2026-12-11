@@ -212,7 +212,7 @@ for(const mode of ['native','web'])test(`${mode}: reference-style constellations
  const dot=page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first();assert.equal(await dot.locator('text').isVisible(),false);await dot.locator('.relation-dot').hover();assert.equal(await dot.locator('text').isVisible(),true);await page.mouse.move(5,5)
  await page.getByText('표시 설정',{exact:true}).click()
  const before=await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor);await page.getByLabel('그래프 배경',{exact:true}).selectOption('dark');assert.equal(await page.locator('#relation-graph').getAttribute('data-appearance'),'dark');assert.equal(await page.locator('.files-panel,.selected-files').evaluate(n=>getComputedStyle(n).backgroundColor),before);assert.equal(await reads(page),readCount)
- await page.getByLabel('그래프 배경',{exact:true}).selectOption('light');await page.setViewportSize({width:1400,height:1000});await page.locator('#resize-explorer').focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowDown');await page.waitForTimeout(100)
+ await page.getByLabel('그래프 배경',{exact:true}).selectOption('light');await page.getByText('표시 설정',{exact:true}).click();await page.setViewportSize({width:1400,height:1000});await page.locator('#resize-explorer').focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowDown');await page.waitForTimeout(100)
  if(process.env.MINFOLDER_CAPTURE_DIR){await mkdir(process.env.MINFOLDER_CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.MINFOLDER_CAPTURE_DIR+'/reference-constellation-'+mode+'.png',fullPage:false})}assert.deepEqual(page.errors,[])
  }finally{await page.close()}
 })

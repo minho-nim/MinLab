@@ -244,8 +244,8 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
  width=Math.max(240,width);height=Math.max(100,height)
  const nodes=model.nodes.map(n=>({...n})),groups=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
  for(const node of nodes){
-  const base=node.kind==='directory'?3.7:2.5
-  node.radius=Math.min(15,base+2.4*(Math.sqrt(1+node.connectionWeight)-1))
+  const base=node.kind==='directory'?2.5:1.55
+  node.radius=Math.min(11,base+1.65*(Math.sqrt(1+node.connectionWeight)-1))
   if(!node.degree)continue
   if(!groups.has(node.groupKey))groups.set(node.groupKey,{name:node.group,members:[]})
   groups.get(node.groupKey).members.push(node)
@@ -276,12 +276,12 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
   if(branches.some(branch=>branch.length>1)){
    const byId=new Map(leaves.map(node=>[node.id,node]))
    let offset=.4
-   for(const branch of branches){
+   for(const [branchIndex,branch] of branches.entries()){
     const span=2*Math.PI*branch.length/leaves.length
     for(const [i,id] of branch.entries()){
      const node=byId.get(id)
      const angle=offset+span*(branch.length===1||i===0?.5:(i-1+.5)/(branch.length-1))
-     const ring=g.radius*(branch.length===1?.68:i===0?.38:.7+((i*.618)%1)*.26)
+     const ring=g.radius*(branch.length===1?.30+.65*Math.sqrt(((branchIndex+1)*.618034)%1):i===0?.38:.7+((i*.618)%1)*.26)
      node.x=g.x+Math.cos(angle)*ring;node.y=g.y+Math.sin(angle)*ring
     }
     offset+=span
@@ -289,14 +289,40 @@ export function layoutRelationships(model,{width=1000,height=460}={}){
   }else{
    for(const [i,n]of leaves.entries()){const angle=i*2.39996+.4,ring=g.radius*(.35+.65*Math.sqrt((i+.5)/leaves.length));n.x=g.x+Math.cos(angle)*ring;n.y=g.y+Math.sin(angle)*ring}
   }
-  for(let iteration=0;iteration<(leaves.length>graphPageSize?0:16);iteration++)for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
-   const a=leaves[i],b=leaves[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.hypot(dx,dy),gap=Math.max(10,a.radius+b.radius+4)
-   if(d<gap){const f=(gap-d)/d*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}
+ }
+ // Relax the seeded branches along actual links, with a small local collision grid.
+ // This is a bounded layout pass; it schedules no background animation.
+ const connected=nodes.filter(n=>n.degree)
+ const byId=new Map(connected.map(n=>[n.id,n]))
+ const springs=model.edges.map(edge=>[byId.get(edge.source),byId.get(edge.target)])
+ for(const n of connected){n.x??=width/2;n.y??=height/2}
+ for(let iteration=0;iteration<8;iteration++){
+  for(const [a,b] of springs){
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1
+   const rest=14+4*Math.sqrt(Math.max(a.degree,b.degree))
+   const f=(d-rest)/d*.07
+   a.x+=dx*f/(1+a.degree*.15);a.y+=dy*f/(1+a.degree*.15)
+   b.x-=dx*f/(1+b.degree*.15);b.y-=dy*f/(1+b.degree*.15)
+  }
+  const cells=new Map()
+  for(const n of connected){
+   const cx=Math.floor(n.x/12),cy=Math.floor(n.y/12)
+   for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
+    for(const other of cells.get(i+','+j)??[]){
+     const dx=n.x-other.x||.1,dy=n.y-other.y||.1,d=Math.hypot(dx,dy)
+     const gap=n.radius+other.radius+4
+     if(d<gap){const f=.25*(gap-d)/d;n.x+=dx*f;n.y+=dy*f;other.x-=dx*f;other.y-=dy*f}
+    }
+   }
+   addTo(cells,cx+','+cy,n)
   }
  }
  const orphans=nodes.filter(n=>!n.degree)
- for(const [i,n]of orphans.entries()){
-  for(let attempt=0;attempt<50;attempt++){const seed=i+attempt*17+1;n.x=24+((seed*.61803398875)%1)*(width-48);n.y=24+((seed*.41421356237)%1)*(height-48);if(!communities.some(g=>Math.hypot(n.x-g.x,n.y-g.y)<g.radius+16))break}
+ for(const [i,n] of orphans.entries()){
+  const angle=i*2.399963,inner=connected.length ? .68 : 0
+  const r=Math.sqrt(inner*inner+(1-inner*inner)*(i+.5)/orphans.length)
+  n.x=width/2+Math.cos(angle)*r*(width/2-20)
+  n.y=height/2+Math.sin(angle)*r*(height/2-20)
  }
  for(const n of nodes){n.x=clamp(n.x,20,width-20);n.y=clamp(n.y,20,height-20)}
  return {nodes,edges:model.edges,total:model.total,limited:model.limited,width,height,communities:communities.map(g=>({name:g.name,x:g.x,y:g.y,radius:g.radius,count:g.members.length,hub:g.hub.id}))}

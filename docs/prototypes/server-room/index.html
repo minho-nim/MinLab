@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinLab 장비실 시안</title>
+<meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. 장비실 통로 안에 서서 보는 3D 화면으로, 왼쪽 벽에 예비와 미니허브 랙, 정면에 방화벽과 미노피아 코어 스위치가 든 코어 랙, 오른쪽 벽에 미노팩 게임과 앱 랙이 U 단위로 실장되어 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ee;--ink:#121417;--mut:#4f575e;--line:#d3d8da;--tile:#e2e5e3;--panel:#fff;--rack:#16191c;--face:#2b3137;--face2:#363d44;--fink:#eef2f4;--o:#ff6a13;--b:#1f7bff;--g:#35e07a;--a:#ffb020;--r:#ff3b30;color-scheme:light}
+:root.off{--bg:#090b0d;--ink:#e6eaed;--mut:#9aa3ab;--line:#262c31;--tile:#12161a;--panel:#15191d;--face:#1f2429;--face2:#272d33;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;transition:background .4s,color .4s}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+header{position:relative;z-index:7;max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 14px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+.sub{margin:8px 0 0;color:var(--mut);max-width:56ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--panel)}
+.seg button,.ctl button{min-height:44px;padding:0 14px;border-radius:9px;border:0;background:none;font-size:15px;font-weight:600;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl button{border:1px solid var(--line);background:var(--panel)}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.alert{position:relative;z-index:7;margin:0;padding:12px max(4vw,16px);background:var(--r);color:#fff;font-weight:600;text-align:center}
+.room{border-top:1px solid var(--line)}
+.track{position:relative;height:260vh}
+.scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--wallc)}
+:root{--wallc:#cfd5d8;--ceilc:#e3e7e9;--floorc:#a3acb2}
+:root.off{--wallc:#0e1215;--ceilc:#161b1f;--floorc:#262d32}
+#cam{position:absolute;inset:0;perspective:var(--p,420px);perspective-origin:50% 50%;transition:transform .5s}
+#cam.paneled{transform:translateX(-190px)}
+#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.pl{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden}
+.flr{background-color:var(--floorc);background-image:radial-gradient(circle,rgba(0,0,0,.35) 1.6px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.25) 2px,transparent 2px),linear-gradient(rgba(0,0,0,.25) 2px,transparent 2px);background-size:12px 12px,104px 100%,100% 104px}
+.cei{background-color:var(--ceilc);background-image:linear-gradient(90deg,rgba(0,0,0,.12) 2px,transparent 2px),linear-gradient(rgba(0,0,0,.12) 2px,transparent 2px);background-size:130px 100%,100% 130px}
+.cei .lamp{position:absolute;left:calc(50% - 30px);width:60px;height:180px;border-radius:4px;background:#fbfdff;box-shadow:0 0 30px 8px rgba(230,242,255,.7)}
+.off .cei .lamp{background:#2b3237;box-shadow:none}
+.wall{padding-top:110px;background:var(--wallc)}
+.wall .tray{position:absolute;top:40px;left:0;right:0;height:22px;border-top:3px solid #8b949c;border-bottom:3px solid #8b949c;background:repeating-linear-gradient(90deg,#8b949c 0 3px,transparent 3px 26px)}
+.wall .back,.wall .front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#wE{display:flex;justify-content:center}
+.hud{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(3vw,12px);pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .hint{flex-basis:100%;margin:0;font-size:14px;color:var(--ink);text-shadow:0 1px 0 var(--wallc)}
+.hud button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.hud button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#back2{background:var(--o);color:#1a0d04;border-color:var(--o)}
+#torch{position:absolute;z-index:1;inset:0;pointer-events:none;display:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--x,50%) var(--y,55%),rgba(255,236,200,.28) 0,rgba(255,236,200,.1) 120px,transparent 260px)}
+.off #torch{display:block}
+svg .trunk{fill:none;stroke-width:7;stroke-linecap:round}
+svg .cord{fill:none;stroke-width:3;stroke-linecap:round}
+svg .hop{fill:none;stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}
+svg text{font:600 12px "IBM Plex Sans KR",sans-serif;fill:#eef2f4}
+.down svg .trunk,.down svg .cord{stroke:#7b838a;stroke-dasharray:8 10}
+.down svg circle,.still svg circle{display:none}
+.row{position:relative;display:flex;align-items:stretch}
+.vcm{position:relative;flex:0 0 28px;background-color:#111417;background-image:repeating-linear-gradient(transparent 0 19px,#2f363c 19px 24px);background-position:0 30px;border-radius:3px;box-shadow:inset 0 0 0 1px #2a3035}
+.rack{position:relative;flex:0 0 236px;background:var(--rack);border-radius:4px 4px 2px 2px;padding:30px 8px 12px 30px;box-shadow:inset 0 0 0 1px #30363c,0 28px 30px -18px rgba(0,0,0,.6)}
+.rack.cr{flex-basis:318px}
+.rack::before{content:"";position:absolute;left:23px;top:30px;bottom:12px;width:4px;background:repeating-linear-gradient(#3c434a 0 3px,transparent 3px 8px)}
+.rack h2{position:absolute;top:7px;left:30px;right:8px;margin:0;font-size:13px;font-weight:600;color:#b4bdc5;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.rack h2 .mono{font-size:11px;color:#6f7880}
+.nums{position:absolute;left:2px;top:30px;width:18px;display:grid;grid-template-rows:repeat(30,24px);font-size:9px;line-height:24px;color:#5b646c;text-align:right}
+.rk{display:grid;grid-template-rows:repeat(30,24px)}
+.eq{grid-row:var(--r)/span var(--h);margin:1px 0;border-radius:3px;position:relative}
+.blank{background:linear-gradient(#262b30,#1c2024);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.blank::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 7px 50%,#3d444b 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 7px) 50%,#3d444b 2px,transparent 2.5px)}
+.pp{background:#22272c;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:center;padding:0 8px}
+.pp i{height:9px;border-radius:1px;background:#0d1012}
+.pp i.c1{background:var(--o)}.pp i.c2{background:var(--b)}.pp i.c3{background:var(--g)}
+.brush{background:#1d2125}
+.brush::before{content:"";position:absolute;left:12px;right:12px;top:7px;bottom:7px;border-radius:2px;background:repeating-linear-gradient(90deg,#090b0d 0 2px,#2c3238 2px 3px)}
+.dsw,.fw{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:11px;color:#c8d0d6;white-space:nowrap;overflow:hidden}
+.dsw{background:linear-gradient(#3b4249,#2c3238)}
+.fw{background:linear-gradient(#5b2b27,#3e1d1a)}
+.dsw b,.fw b{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.ps{margin-left:auto;display:grid;grid-template-columns:repeat(8,10px);gap:3px}
+.ps .port{height:12px;padding-top:3px}
+.plate{display:grid;place-items:center;border:1px dashed #5c656d;background:#1a1e22;color:#8f99a2;font-size:12px;text-align:center}
+.sv{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:0 10px 0 8px;border:0;border-radius:3px;background:linear-gradient(var(--face2),var(--face));color:var(--fink);text-align:left;font-size:14px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s,opacity .3s}
+.sv:hover{background:linear-gradient(#414952,#323940)}
+.sv.out{z-index:1;transform:translateY(-3px) scale(1.04);box-shadow:0 16px 26px -10px rgba(0,0,0,.75),0 0 0 2px var(--o)}
+.leds{display:flex;gap:5px}
+.led{position:relative;z-index:6;display:block;width:8px;height:8px;border-radius:50%;background:#101a14;transition:background .2s,box-shadow .2s}
+.on .led{background:var(--g);box-shadow:0 0 6px var(--g)}
+.on.plan .led{background:var(--a);box-shadow:0 0 6px var(--a)}
+.off .on .led{box-shadow:0 0 12px 2px var(--g)}
+.off .on.plan .led{box-shadow:0 0 12px 2px var(--a)}
+.on .led.act{animation:blink var(--d,1.2s) steps(2,jump-none) infinite var(--dl,0s)}
+@keyframes blink{50%{opacity:.2}}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt{width:30px;height:16px;background:repeating-linear-gradient(90deg,#1a1e22 0 2px,transparent 2px 5px);border-radius:2px}
+.tag{font-size:12px;color:var(--a);white-space:nowrap}
+.down .sv,.down .dsw{opacity:.45}
+.core{border-radius:4px;background:linear-gradient(#4a525a,#363d44);color:var(--fink);padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px var(--o);display:flex;flex-direction:column}
+.ctop{display:flex;align-items:center;gap:10px}
+.ctop b{font-size:26px;line-height:1.1}
+.ctop .mono{margin-left:auto;font-size:11px;color:#c8d0d6}
+.core p{margin:6px 0 10px;color:#dde3e7;font-size:14px}
+.ports{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.port{height:16px;border-radius:2px;background:#0e1114;display:flex;justify-content:center;padding-top:3px}
+.port .led{width:5px;height:5px}
+.cact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.cact button{min-height:44px;padding:0 12px;border-radius:8px;border:0;font-size:14px;font-weight:600;cursor:pointer}
+#info{background:var(--o);color:#1a0d04}
+#plug{background:#1b1f23;color:#fff;box-shadow:inset 0 0 0 1px #59616a}
+#plug[aria-pressed=true]{background:var(--r)}
+.ups{background:#22272c;display:flex;align-items:center;gap:8px;padding:0 10px;color:#b4bdc5;font-size:12px}
+.ups .scr{margin-left:auto;background:#0c1410;color:var(--g);padding:2px 7px;border-radius:3px;font-size:12px;white-space:nowrap}
+.down .ups .scr{color:var(--r)}
+.tnet{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
+.tsv h3 small{font-size:13px;color:var(--mut);font-weight:500;margin-left:8px}
+.off svg.back .trunk{opacity:.7}
+.note{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 28px;color:var(--mut);font-size:14px}
+.band{max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 48px}
+.band h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+.band>p{margin:0 0 20px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td button{border:0;background:none;padding:0;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-color:var(--o);text-underline-offset:4px;cursor:pointer;min-height:24px;text-align:left}
+td .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:8px}
+td .dot.p{background:var(--a)}
+.topo{display:grid;justify-items:center}
+.tcore{background:var(--o);color:#1a0d04;border-radius:12px;padding:14px 22px;text-align:center;font-weight:700;font-size:20px;border:0;cursor:pointer;min-height:44px}
+.tcore small{display:block;font-weight:400;font-size:14px}
+.stem{width:4px;height:28px;background:var(--o)}
+.tbr{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%;padding-top:28px}
+.tbr::before{content:"";position:absolute;top:0;left:25%;right:25%;height:28px;border:4px solid var(--o);border-bottom:0;border-radius:14px 14px 0 0}
+.tsv{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px}
+.tsv h3{margin:0 0 10px;font-size:20px}
+.tsv h4{margin:12px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer}
+.chips i{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.chips i.p{background:var(--a)}
+#panel{position:fixed;z-index:8;right:16px;top:16px;bottom:16px;width:min(360px,calc(100% - 32px));overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#psvc{font-size:14px;color:var(--mut);font-weight:600}
+#pclose{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer}
+#pname{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:8px 0 10px}
+#pstat{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+#pstat i{width:9px;height:9px;border-radius:50%;background:var(--g)}
+#pstat i.p{background:var(--a)}
+#ptech{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:14px 0;list-style:none}
+#ptech li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+#panel .fine{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+#dark{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;background:radial-gradient(circle at var(--x,50%) var(--y,45%),rgba(0,0,0,0) 0,rgba(0,0,0,0) 80px,rgba(3,4,5,.86) 240px)}
+.off #dark{display:block}
+#boot{position:fixed;z-index:9;left:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:#0b0f0d;color:#bfe9cc;border:1px solid #23402e;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.7;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#log div::before{content:"[ OK ] ";color:var(--g)}
+#log div.last::before{content:"> "}
+#skip{margin-top:8px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #2c4a37;background:#122019;color:#dff5e6;font-size:14px;cursor:pointer}
+[hidden]{display:none!important}
+.still *,.still *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.hud .hint{font-size:13px}.hud button{padding:0 11px;font-size:13px}}
+@media (max-width:600px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:62vh}.tbr{grid-template-columns:minmax(0,1fr);padding-top:0}.tbr::before{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MinLab 장비실</h1>
+    <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 스크롤해 장비실 통로로 들어가고, 서버를 눌러 꺼내 보세요.</p>
+  </div>
+  <div class="bar">
+    <div class="seg" role="tablist" aria-label="보기">
+      <button role="tab" id="t-rack" data-v="rack" aria-selected="true">랙</button>
+      <button role="tab" id="t-elevation" data-v="elevation" aria-selected="false">실장도</button>
+      <button role="tab" id="t-topology" data-v="topology" aria-selected="false">토폴로지</button>
+    </div>
+    <div class="ctl">
+      <button id="lights" aria-pressed="false">불 끄기</button>
+      <button id="still" aria-pressed="false">절전 모드</button>
+      <button id="reboot">다시 부팅</button>
+    </div>
+  </div>
+</header>
+<p id="alert" class="alert" role="status" hidden>코어 스위치 연결이 끊겼어요. 미노피아가 모든 프로젝트를 관리하는 중심이라, 빠지면 랙 전체가 멈춥니다.</p>
+
+<section id="v-rack" class="room">
+  <div class="track" id="track">
+    <div class="scene" id="scene">
+      <div id="cam">
+        <div id="world">
+          <div class="pl flr" id="flr" aria-hidden="true"></div>
+          <div class="pl cei" id="cei" aria-hidden="true"><span class="lamp" style="top:8%"></span><span class="lamp" style="top:38%"></span><span class="lamp" style="top:68%"></span></div>
+          <div class="pl wall" id="wL">
+            <div class="tray" aria-hidden="true"></div><svg class="back" aria-hidden="true"></svg>
+            <div class="row"><div class="vcm" aria-hidden="true"></div><div class="rack" id="rackA"><h2><span>예비</span><span class="mono">RACK A</span></h2></div><div class="vcm" id="vAB" aria-hidden="true"></div><div class="rack" id="rackB"><h2><span>미니허브</span><span class="mono">RACK B</span></h2></div><div class="vcm" id="vB2" aria-hidden="true"></div></div>
+            <svg class="front" aria-hidden="true"></svg>
+          </div>
+          <div class="pl wall" id="wE">
+            <div class="tray" aria-hidden="true"></div><svg class="back" aria-hidden="true"></svg>
+            <div class="row"><div class="vcm" id="vL" aria-hidden="true"></div><div class="rack cr" id="coreRack"><h2><span>코어 · 네트워크</span><span class="mono">RACK C</span></h2></div><div class="vcm" id="vR" aria-hidden="true"></div></div>
+            <svg class="front" aria-hidden="true"></svg>
+          </div>
+          <div class="pl wall" id="wR">
+            <div class="tray" aria-hidden="true"></div><svg class="back" aria-hidden="true"></svg>
+            <div class="row"><div class="vcm" id="vD0" aria-hidden="true"></div><div class="rack" id="rackD"><h2><span>미노팩 · 게임</span><span class="mono">RACK D</span></h2></div><div class="vcm" id="vDE" aria-hidden="true"></div><div class="rack" id="rackE"><h2><span>미노팩 · 앱</span><span class="mono">RACK E</span></h2></div><div class="vcm" aria-hidden="true"></div></div>
+            <svg class="front" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+      <div id="torch" aria-hidden="true"></div>
+      <nav class="hud" aria-label="통로 이동">
+        <p class="hint" id="hint">스크롤하면 통로로 걸어 들어가요. 서버를 누르면 그쪽을 바라봐요.</p>
+        <button id="back2" hidden>통로 보기</button>
+        <button data-go="rackA">A 예비</button><button data-go="rackB">B 미니허브</button><button data-go="coreRack">C 코어</button><button data-go="rackD">D 미노팩 게임</button><button data-go="rackE">E 미노팩 앱</button>
+      </nav>
+    </div>
+  </div>
+  <p class="note">시안입니다. 앱 링크는 아직 연결하지 않았어요. 초록 LED는 MinLab에 등록된 프로젝트, 주황 LED는 추가할 예정인 프로젝트예요. 회색 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 벽에 예비와 미니허브, 정면에 코어, 오른쪽 벽에 미노팩 랙이 있어요.</p>
+</section>
+
+<section id="v-elevation" class="band" hidden>
+  <h2>랙 실장도</h2>
+  <p>프로젝트 17개가 어느 랙, 어느 칸에 있는지 한 장으로 봅니다. 이름을 누르면 소개가 열립니다.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>위치</th><th>프로젝트</th><th>서비스</th><th>소개</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section id="v-topology" class="band" hidden>
+  <h2>네트워크 토폴로지</h2>
+  <p>인터넷에서 방화벽을 지나 미노피아 코어로 들어오고, 분배 스위치를 거쳐 두 서비스의 프로젝트로 이어지는 구조입니다.</p>
+  <div class="topo">
+    <div class="tnet">인터넷 → FW-01 방화벽</div>
+    <div class="stem"></div>
+    <button class="tcore" data-id="minoffia">미노피아<small>코어 스위치 · 대표 서비스</small></button>
+    <div class="stem"></div>
+    <div class="tbr">
+      <div class="tsv"><h3>미니허브<small class="mono">SW-B1</small></h3><div class="chips" id="c-hub"></div></div>
+      <div class="tsv"><h3>미노팩<small class="mono">SW-D1 · SW-E1</small></h3><h4>게임</h4><div class="chips" id="c-game"></div><h4>앱</h4><div class="chips" id="c-app"></div></div>
+    </div>
+  </div>
+</section>
+
+<aside id="panel" hidden aria-labelledby="pname">
+  <div class="ph"><span id="psvc"></span><button id="pclose" aria-label="닫기">닫기</button></div>
+  <h3 id="pname"></h3>
+  <div id="pstat"><i></i><span></span></div>
+  <p id="pdesc"></p>
+  <ul id="ptech"></ul>
+  <p class="fine">실제 사이트에서는 여기서 앱 열기, 저장소, 개발일지로 이어집니다.</p>
+</aside>
+<div id="boot" class="mono" hidden aria-live="polite"><div id="log"></div><button id="skip">건너뛰기</button></div>
+
+<script>
+{
+const R=document.documentElement;
+const $=s=>document.querySelector(s);
+const SV={core:'미노피아',hub:'미니허브',game:'미노팩 · 게임',app:'미노팩 · 앱'};
+const P=[
+{id:'minoffia',n:'미노피아',s:'core',d:'여러 AI에 맡긴 일을 모아 보고, 기획과 결과를 확인한 뒤 승인하는 앱입니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:['React','TypeScript','Supabase','Cloudflare Pages']},
+{id:'minially',n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:['React','TypeScript','IndexedDB','PWA']},
+{id:'minilog',n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:['React','Cloudflare Pages','D1','Gemini API']},
+{id:'minihub',n:'미니허브',s:'hub',d:'미니로그와 미니어리를 같은 로그인으로 잇고, 앱별 활동을 모아 보는 공통 허브입니다.',t:['React','TypeScript','Cloudflare Pages','D1']},
+{id:'mimoticon',n:'미모티콘',s:'hub',d:'미니허브 저장소에 있는 앱입니다. MinLab에 추가할 예정이고 소개는 아직 쓰지 않았습니다.',t:[],p:1},
+{id:'minova',n:'MINOVA',s:'game',d:'AI 행정 시스템의 정책을 검토하고 권리, 공정성, 안전 사이에서 고르는 스토리 카드 게임입니다.',t:['React','TypeScript','Vite']},
+{id:'minsnakey',n:'MinSnakey',s:'game',d:'직접 그린 뱀으로 경주하고 친구 기록에 도전하는 손그림 레이싱 게임입니다. 미노피아로 시험 업무를 끝까지 돌린 프로젝트입니다.',t:['React','Canvas','Cloudflare Workers']},
+{id:'minoom',n:'minoom',s:'game',d:'두 개의 방에 가구를 배치하며 함께 사는 공간을 꾸미는 3D 온라인 하우스입니다.',t:['React','Three.js','React Three Fiber','Supabase']},
+{id:'miniglass',n:'MINIGLASS',s:'game',d:'시험실을 돌아다니며 관찰하고 추리하는 3D 게임입니다. MinLab에 추가할 예정입니다.',t:[],p:1},
+{id:'b2048',n:'2048 Puzzle Billiards',s:'game',d:'당구처럼 공을 쏘아 같은 숫자끼리 합치는 물리 퍼즐입니다. MinLab에 추가할 예정입니다.',t:[],p:1},
+{id:'valumin',n:'Valumin',s:'app',d:'산 물건과 구독을 얼마나 썼는지 기록하고, 한 번 쓸 때 드는 비용을 보여 주는 앱입니다.',t:['React','TypeScript','LocalStorage']},
+{id:'musclemap',n:'MuscleMap',s:'app',d:'근육 지도와 루틴을 보며 운동 종목, 세트, 휴식을 기록하는 앱입니다.',t:['React','Vite','IndexedDB']},
+{id:'nutrifit',n:'NutriFit',s:'app',d:'식사와 영양 목표를 기록하고 밥친구를 키우는 식단 관리 앱입니다.',t:['React','TypeScript','LocalStorage']},
+{id:'choicepilot',n:'ChoicePilot',s:'app',d:'고민과 선택지를 정리해 판단 기준과 다음 행동을 잡아 주는 의사결정 도우미입니다.',t:['React','TypeScript']},
+{id:'excuse',n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서로 발급하고 도장을 모으는 웹앱입니다.',t:['React','Vite','IndexedDB']},
+{id:'risk',n:'위험성평가서·작업계획서 도구',s:'app',d:'위험성평가서와 작업계획서를 자동으로 만들고 공사 일정을 관리하는 도구입니다.',t:['Python','React','TypeScript']},
+{id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 가지만 읽고, 승인을 거쳐 파일을 정리하는 Windows·웹 앱입니다.',t:['Tauri','Rust','JavaScript']}
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const pad=n=>String(n).padStart(2,'0');
+const UH=30,pos={};
+const it=(k,u,h,html='',extra={})=>({k,u,h,html,...extra});
+const ledsH=(n=1)=>`<span class="leds">${'<i class="led"></i>'.repeat(n)}</span>`;
+const portsH=n=>Array.from({length:n},(_,i)=>`<span class="port"><i class="led${i%3?' act':''}" style="--d:${(0.6+(i%5)/5).toFixed(1)}s;--dl:${(i%4)/10}s"></i></span>`).join('');
+const ppH=(on)=>Array.from({length:12},(_,i)=>`<i class="${on(i)}"></i>`).join('');
+function build(el,items){
+  const occ=new Set();let h='';
+  for(const x of items){const r=UH+2-x.u-x.h,tag=x.tag||'div';
+    h+=`<${tag} class="eq ${x.k}${x.cls?' '+x.cls:''}" style="--r:${r};--h:${x.h}${x.st||''}"${x.at||''}>${x.html}</${tag}>`;
+    for(let u=x.u;u<x.u+x.h;u++)occ.add(u)}
+  for(let u=1;u<=UH;u++)if(!occ.has(u))h+=`<div class="eq blank" style="--r:${UH+1-u};--h:1"></div>`;
+  el.insertAdjacentHTML('beforeend',`<div class="nums mono" aria-hidden="true">${Array.from({length:UH},(_,i)=>`<span>${UH-i}</span>`).join('')}</div><div class="rk">${h}</div>`)}
+const svItem=(p,b,rack)=>{pos[p.id]=rack+' U'+pad(b)+'-'+pad(b+1);
+  return it('sv',b,2,`${ledsH(1).replace('</span>','<i class="led act"></i></span>')}<span class="nm">${p.n}</span>${p.p?'<span class="tag">추가 예정</span>':'<span class="vt"></span>'}`,
+    {tag:'button',cls:p.p?'plan':'',at:` data-id="${p.id}" aria-label="${p.n}, ${pos[p.id]}"`,st:`;--d:${(0.8+((b*37)%9)/10).toFixed(1)}s;--dl:${((b*13)%7)/10}s`})};
+const of=s=>P.filter(p=>p.s===s);
+function svcRack(id,list,rack,sw,c){
+  const items=[it('pp',30,1,ppH(i=>i<list.length?c:'')),it('dsw',29,1,`${ledsH(1)}<b>${sw}</b><span>분배 스위치</span><span class="ps">${portsH(8)}</span>`),it('brush',28,1)];
+  list.forEach((p,i)=>items.push(svItem(p,25-i*3,rack)));
+  items.push(it('ups',1,2,`${ledsH(1)}UPS<span class="scr mono">정상</span>`));
+  build($('#'+id),items)}
+build($('#rackA'),[it('pp',30,1,ppH(()=>'')),it('plate',15,3,'증설 예정<br>다음 프로젝트 자리')]);
+svcRack('rackB',of('hub'),'B 미니허브','SW-B1','c1');
+svcRack('rackD',of('game'),'D 게임','SW-D1','c2');
+svcRack('rackE',of('app'),'E 앱','SW-E1','c2');
+pos.minoffia='C U06-15';
+build($('#coreRack'),[
+  it('pp',30,1,ppH(i=>i<1?'c3':i<2?'c1':i<4?'c2':'')),
+  it('brush',29,1),
+  it('fw',28,1,`<span class="leds"><i class="led"></i><i class="led act" style="--d:.7s"></i></span><b>FW-01</b><span>방화벽 · 인터넷 입구</span>`),
+  it('core',6,10,`<div class="ctop">${ledsH(1)}<b>미노피아</b><span class="mono">CORE-SW01</span></div><p>사람은 승인 세 번, 나머지는 AI 팀.</p><div class="ports" id="ports">${portsH(24)}</div><div class="cact"><button id="info">미노피아 보기</button><button id="plug" aria-pressed="false">업링크 뽑기</button></div>`,{at:' id="core"'}),
+  it('ups',1,3,`${ledsH(1)}UPS 3U<span class="scr mono" id="ups">장비 25대 정상</span>`)]);
+$('#tb').innerHTML=P.map(p=>`<tr><td>${pos[p.id]}</td><td><span class="dot${p.p?' p':''}"></span><button data-id="${p.id}">${p.n}</button></td><td>${SV[p.s]}</td><td>${p.d}</td></tr>`).join('');
+const chip=p=>`<button data-id="${p.id}"><i${p.p?' class="p"':''}></i>${p.n}</button>`;
+$('#c-hub').innerHTML=of('hub').map(chip).join('');
+$('#c-game').innerHTML=of('game').map(chip).join('');
+$('#c-app').innerHTML=of('app').map(chip).join('');
+
+/* settings */
+const store={get(k){try{return localStorage.getItem('minlab-rack-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('minlab-rack-'+k,v)}catch(e){}}};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let still=store.get('still')?store.get('still')==='1':rm;
+const th=R.dataset.theme;
+let dark=store.get('dark')?store.get('dark')==='1':(th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+const lightsBtn=$('#lights'),stillBtn=$('#still');
+function applySettings(){R.classList.toggle('off',dark);R.classList.toggle('still',still);lightsBtn.setAttribute('aria-pressed',dark);lightsBtn.textContent=dark?'불 켜기':'불 끄기';stillBtn.setAttribute('aria-pressed',still)}
+applySettings();
+lightsBtn.onclick=()=>{dark=!dark;store.set('dark',dark?'1':'0');applySettings()};
+stillBtn.onclick=()=>{still=!still;store.set('still',still?'1':'0');applySettings();if(still&&!booted)finishBoot()};
+
+/* torch */
+const torch=$('#torch');let fl=0;
+addEventListener('pointermove',e=>{if(!dark||fl)return;fl=requestAnimationFrame(()=>{const r=torch.getBoundingClientRect();torch.style.setProperty('--x',(e.clientX-r.left)+'px');torch.style.setProperty('--y',(e.clientY-r.top)+'px');fl=0})});
+
+/* power: boot and uplink */
+let booted=false,down=false,timers=[];
+const log=$('#log'),bootEl=$('#boot');
+const units=()=>[...document.querySelectorAll('#world .fw,#world .ups,#core .ctop,#ports .port,#world .dsw,#world .sv')];
+const lines=['전원 공급 장치 확인 · UPS 4대','방화벽 FW-01 기동 · 인터넷 연결','코어 스위치 미노피아 기동','분배 스위치 3대 링크 연결','B 미니허브 랙 · 서버 4대','D 미노팩 게임 랙 · 서버 5대','E 미노팩 앱 랙 · 서버 7대','프로젝트 17개 응답 확인'];
+const say=(t,last)=>{const d=document.createElement('div');d.textContent=t;if(last)d.className='last';log.append(d)};
+function finishBoot(){timers.forEach(clearTimeout);timers=[];log.textContent='';lines.forEach(l=>say(l));say('MinLab 준비 완료',1);units().forEach(el=>el.classList.add('on'));booted=true;timers.push(setTimeout(()=>bootEl.hidden=true,still?0:1200))}
+function boot(){
+  timers.forEach(clearTimeout);timers=[];booted=false;
+  units().forEach(el=>el.classList.remove('on'));
+  if(still){finishBoot();return}
+  log.textContent='';bootEl.hidden=false;
+  const at=(ms,f)=>timers.push(setTimeout(f,ms));
+  const lit=s=>document.querySelectorAll(s).forEach(el=>el.classList.add('on'));
+  at(150,()=>{say(lines[0]);lit('#world .ups')});
+  at(450,()=>{say(lines[1]);lit('#world .fw')});
+  at(800,()=>{say(lines[2]);lit('#core .ctop,#ports .port')});
+  at(1150,()=>{say(lines[3]);lit('#world .dsw')});
+  let t=1450;
+  [['#rackB',4],['#rackD',5],['#rackE',6]].forEach(([id,li])=>{
+    at(t,()=>say(lines[li]));
+    document.querySelectorAll(id+' .sv').forEach((el,i)=>at(t+60+i*110,()=>el.classList.add('on')));
+    t+=200+document.querySelectorAll(id+' .sv').length*110});
+  at(t,()=>say(lines[7]));
+  at(t+400,()=>{say('MinLab 준비 완료',1);booted=true});
+  at(t+2000,()=>bootEl.hidden=true);
+}
+$('#skip').onclick=finishBoot;
+$('#reboot').onclick=()=>{if(down)setDown(false);else boot()};
+const plug=$('#plug'),alertEl=$('#alert');
+function setDown(v){down=v;R.classList.toggle('down',v);plug.setAttribute('aria-pressed',v);plug.textContent=v?'다시 꽂기':'업링크 뽑기';alertEl.hidden=!v;$('#ups').textContent=v?'업링크 끊김':'장비 25대 정상';
+  if(v){timers.forEach(clearTimeout);timers=[];bootEl.hidden=true;document.querySelectorAll('#world .sv,#world .dsw,#ports .port').forEach(el=>el.classList.remove('on'))}else boot()}
+plug.onclick=()=>setDown(!down);
+
+/* detail panel */
+const panel=$('#panel');let outEl=null;
+function open(id,from){const p=byId[id];if(!p)return;
+  $('#psvc').textContent=SV[p.s]+' · '+(pos[id]||'');$('#pname').textContent=p.n;$('#pdesc').textContent=p.d;
+  const st=$('#pstat');st.querySelector('i').className=p.p?'p':'';st.querySelector('span').textContent=p.p?'추가 예정':'MinLab에 등록됨';
+  const ul=$('#ptech');ul.textContent='';(p.t.length?p.t:['기술 스택 정리 전']).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});
+  if(outEl)outEl.classList.remove('out');
+  outEl=document.querySelector(`#world .sv[data-id="${id}"]`);if(outEl)outEl.classList.add('out');
+  if(!$('#v-rack').hidden){const t=id==='minoffia'?coreEl:outEl;if(t)lookAt(t,1);cam.classList.toggle('paneled',innerWidth>900)}
+  panel.hidden=false;panel.dataset.from=from?'1':'';}
+function close(){panel.hidden=true;cam.classList.remove('paneled');if(outEl){outEl.classList.remove('out');outEl.focus({preventScroll:true});outEl=null}walkMode()}
+$('#pclose').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!b.closest('#panel')){if(outEl&&outEl===b){close();return}open(b.dataset.id)}});
+$('#info').onclick=()=>open('minoffia');
+
+/* the aisle in 3D: walls, floor, ceiling and a camera */
+const cam=$('#cam'),world=$('#world'),wL=$('#wL'),wR=$('#wR'),wE=$('#wE'),track=$('#track'),coreEl=$('#core');
+const AW=520,FY=560;let Y0=0,ZE=-556,PV=420;
+const C={yaw:0,x:0,y:120,z:520},G={...C};let mode='walk',lookFrom=0;
+function place(){
+  PV=innerWidth<600?300:420;cam.style.setProperty('--p',PV+'px');
+  wE.style.width=AW+'px';
+  const H=wL.offsetHeight,L=Math.max(wL.offsetWidth,wR.offsetWidth);Y0=FY-H;ZE=-L;
+  wL.style.transform=`translate3d(${-AW/2}px,${Y0}px,0px) rotateY(90deg)`;
+  wR.style.transform=`translate3d(${AW/2}px,${Y0}px,${ZE}px) rotateY(-90deg)`;
+  wE.style.transform=`translate3d(${-AW/2}px,${Y0}px,${ZE}px)`;
+  const D=420-ZE,f=$('#flr'),c=$('#cei');
+  f.style.width=c.style.width=AW+'px';f.style.height=c.style.height=D+'px';
+  f.style.transform=`translate3d(${-AW/2}px,${FY}px,${ZE}px) rotateX(90deg)`;
+  c.style.transform=`translate3d(${-AW/2}px,${Y0-8}px,420px) rotateX(-90deg)`;
+}
+const lo=(el,wall)=>{let x=0,y=0,e=el;while(e&&e!==wall){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
+const wallOf=el=>el.closest('.wall');
+function lookAt(el,s){
+  const w=wallOf(el);if(!w)return;const r=lo(el,w),lx=r.x+r.w/2,ly=r.y+r.h/2;
+  let d=Math.min(PV/s,AW-40);
+  if(w===wL)Object.assign(G,{yaw:90,x:-AW/2+d,z:-lx,y:Y0+ly});
+  else if(w===wR)Object.assign(G,{yaw:-90,x:AW/2-d,z:ZE+lx,y:Y0+ly});
+  else Object.assign(G,{yaw:0,x:-AW/2+lx,z:ZE+d,y:Y0+ly});
+  mode='look';lookFrom=scrollY;$('#back2').hidden=false;$('#hint').hidden=true;
+  hudMark(el.closest('.rack'));
+}
+function progress(){const r=track.getBoundingClientRect(),span=track.offsetHeight-innerHeight;return span>0?Math.min(1,Math.max(0,-r.top/span)):0}
+function walkTarget(){const t=progress();Object.assign(G,{yaw:0,x:0,y:120,z:520+(ZE+PV+60-520)*t})}
+function walkMode(){mode='walk';$('#back2').hidden=true;$('#hint').hidden=false;cam.classList.remove('paneled');walkTarget();hudMark(null)}
+addEventListener('scroll',()=>{if(mode==='walk')walkTarget();else if(Math.abs(scrollY-lookFrom)>60){if(!panel.hidden)close();else walkMode()}},{passive:true});
+const hudBtns=[...document.querySelectorAll('.hud [data-go]')];
+function hudMark(rack){hudBtns.forEach(b=>b.setAttribute('aria-current',!!rack&&b.dataset.go===rack.id))}
+hudBtns.forEach(b=>b.onclick=()=>{if(!panel.hidden)close();const r=$('#'+b.dataset.go);lookAt(r.id==='coreRack'?coreEl:r,r.id==='coreRack'?1:.8)});
+$('#back2').onclick=()=>{if(!panel.hidden)close();else walkMode()};
+function render(){world.style.transform=`translateZ(${PV}px) rotateY(${-C.yaw}deg) translate3d(${-C.x}px,${-C.y}px,${-C.z}px)`}
+function stepCam(){let moved=false;for(const k in G){const d=G[k]-C[k];if(Math.abs(d)>.05){C[k]+=still?d:d*.12;moved=true}else C[k]=G[k]}if(moved)render()}
+
+/* cables: front cords, rear trunks through brush panels and the overhead trays, packets */
+const NS='http://www.w3.org/2000/svg';
+let wires=[],hop=null;
+const mk=(tag,attrs)=>{const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);return el};
+const orth=(pts,R=12)=>{let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length-1;i++){const p=pts[i-1],c=pts[i],n=pts[i+1];
+  const l1=Math.hypot(c.x-p.x,c.y-p.y)||1,l2=Math.hypot(n.x-c.x,n.y-c.y)||1,r=Math.min(R,l1/2,l2/2);
+  d+=` L${c.x-(c.x-p.x)/l1*r} ${c.y-(c.y-p.y)/l1*r} Q${c.x} ${c.y} ${c.x+(n.x-c.x)/l2*r} ${c.y+(n.y-c.y)/l2*r}`}
+  const z=pts[pts.length-1];return d+` L${z.x} ${z.y}`};
+function wire(layer,d,cls,col,n,rate){const path=mk('path',{d,class:cls,stroke:col});layer.append(path);
+  const dots=Array.from({length:n},()=>{const c=mk('circle',{r:cls==='trunk'?4.5:3.5,fill:col,cx:-20,cy:-20});layer.append(c);return c});
+  return{path,dots,rate}}
+const mid=r=>r.y+r.h/2;
+const RK={rackB:{v:'#vB2',lane:8,side:'r',col:'var(--o)'},rackD:{v:'#vD0',lane:20,side:'l',col:'var(--b)'},rackE:{v:'#vDE',lane:14,side:'l',col:'var(--b)'}};
+const B=w=>w.querySelector('.back'),F=w=>w.querySelector('.front');
+function layout(){
+  if($('#v-rack').hidden)return;
+  place();
+  [wL,wR,wE].forEach(w=>{B(w).textContent='';F(w).textContent=''});wires=[];
+  const cr=lo($('#coreRack'),wE),ch=lo(coreEl,wE),cb=lo($('#coreRack .brush'),wE),fw=lo($('#coreRack .fw'),wE),vl=lo($('#vL'),wE),vr=lo($('#vR'),wE);
+  const ty0=40+11;
+  /* internet: drops from the ceiling tray behind the core rack into the firewall */
+  const ix=cr.x+cr.w-40;
+  wires.push(wire(B(wE),orth([{x:ix,y:0},{x:ix,y:cr.y+40}]),'trunk','var(--g)',2,45));
+  const lb=mk('text',{x:ix+10,y:28});lb.textContent='인터넷';B(wE).append(lb);
+  const fy=mid(fw),cyI=ch.y+20;
+  wires.push(wire(F(wE),orth([{x:fw.x,y:fy},{x:vl.x+16,y:fy},{x:vl.x+16,y:cyI},{x:ch.x,y:cyI}],8),'cord','var(--g)',1,60));
+  /* core to each distribution switch: front into the brush panel, back along the tray, out through the far brush panel */
+  [['rackB',wL,vl.x+22,cb.x+24,-6,0],['rackD',wR,vr.x+8,cb.x+cb.w-52,0,AW],['rackE',wR,vr.x+18,cb.x+cb.w-30,6,AW]].forEach(([id,w,vx,bx,dy,edgeX],k)=>{
+    const r=$('#'+id),o=RK[id],cy=ch.y+58+k*14,by=mid(cb),edge=edgeX?ch.x+ch.w:ch.x,ty=ty0+dy;
+    wires.push(wire(F(wE),orth([{x:edge,y:cy},{x:vx,y:cy},{x:vx,y:by},{x:bx,y:by}],8),'cord',o.col,1,70));
+    wires.push(wire(B(wE),orth([{x:bx,y:by},{x:bx,y:ty},{x:edgeX,y:ty}],14),'trunk',o.col,2,95));
+    const sb=lo(r.querySelector('.brush'),w),sd=lo(r.querySelector('.dsw'),w),sx=sd.x+sd.w-46,corner=w===wL?w.offsetWidth:0;
+    wires.push(wire(B(w),orth([{x:corner,y:ty},{x:sx,y:ty},{x:sx,y:mid(sb)}],14),'trunk',o.col,3,95));
+    wires.push(wire(F(w),orth([{x:sx,y:mid(sb)},{x:sx,y:mid(sd)}]),'cord',o.col,1,30));
+  });
+  if(hop)drawHop(hop.target);
+}
+function drawHop(target){
+  clearHop();
+  const r=target.closest('.rack'),o=RK[r.id];if(!o)return;
+  const w=wallOf(r),sd=lo(r.querySelector('.dsw'),w),s=lo(target,w),vx=lo($(o.v),w).x+o.lane,right=o.side==='r';
+  const a={x:right?sd.x+sd.w:sd.x,y:mid(sd)+3},b={x:right?s.x+s.w:s.x,y:mid(s)};
+  hop={...wire(F(w),orth([a,{x:vx,y:a.y},{x:vx,y:b.y},b],8),'hop',o.col,3,220),target};
+}
+function clearHop(){if(!hop)return;hop.path.remove();hop.dots.forEach(d=>d.remove());hop=null}
+document.querySelectorAll('#world .sv').forEach(el=>{
+  el.addEventListener('pointerenter',()=>drawHop(el));el.addEventListener('focus',()=>drawHop(el));
+  el.addEventListener('pointerleave',()=>{if(document.activeElement!==el)clearHop()});el.addEventListener('blur',clearHop)});
+function move(line,ts){const len=line.path.getTotalLength();if(!len)return;const n=line.dots.length;
+  line.dots.forEach((d,i)=>{const f=((ts/1000)*line.rate/len+i/n)%1,pt=line.path.getPointAtLength(f*len);d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y)})}
+function tick(ts){if(!$('#v-rack').hidden){stepCam();if(booted&&!down&&!still){wires.forEach(l=>move(l,ts));if(hop)move(hop,ts)}}requestAnimationFrame(tick)}
+addEventListener('resize',()=>{layout();if(mode==='walk')walkTarget()});
+document.fonts&&document.fonts.ready.then(layout);
+
+/* views */
+const views=['rack','elevation','topology'];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'rack';
+  views.forEach(x=>{$('#v-'+x).hidden=x!==v;$('#t-'+x).setAttribute('aria-selected',x===v)});
+  if(v==='rack')requestAnimationFrame(()=>{layout();walkMode();Object.assign(C,G);render()})}
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+addEventListener('hashchange',show);
+show();boot();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

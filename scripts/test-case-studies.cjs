@@ -22,7 +22,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
       p.setDefaultTimeout(10000);
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
-      await p.goto(base);
+      await p.goto(base + "#/start");
       await p
         .getByRole("heading", { name: "MinLab 둘러보기", exact: true })
         .waitFor();

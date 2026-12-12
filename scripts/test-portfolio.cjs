@@ -32,10 +32,20 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       viewport: { width: 1440, height: 1000 },
       acceptDownloads: true,
     });
+    const room = await context.newPage();
+    await room.goto(base);
+    await room.waitForURL(/\/server-room\/index\.html$/);
+    assert.equal(
+      new URL(await room.locator("#toarc").getAttribute("href"), room.url())
+        .href,
+      new URL("#/start", base).href,
+      "the server room links back to the project archive",
+    );
+    await room.close();
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(base);
+    await page.goto(base + "#/start");
     await page
       .getByRole("heading", { name: "MinLab 둘러보기", exact: true })
       .waitFor();

@@ -2,7 +2,11 @@
 
 AI 활용 프로젝트를 소개하고 개발일지·프롬프트를 보관하는 개인 아카이브입니다.
 
-- 메인: 프로젝트별 카드, 짧은 설명, 미리보기, 개별 GitHub 저장소
+첫 화면은 장비실입니다. 콜드 아일 컨테인먼트 양쪽 랙에 프로젝트가 서버로 꽂혀 있고, 미노피아가 가운데 코어 스위치를 맡습니다. 서버를 꺼내 프로젝트 정보를 보고, "개발 기록 보기"로 아카이브의 해당 프로젝트 페이지로 이동합니다. 소스는 [`public/server-room/index.html`](./public/server-room/index.html) 한 파일이며 Three.js를 cdnjs에서 불러옵니다.
+
+- 첫 화면: `#` 경로 없이 열면 `server-room/index.html`로 이동
+- 아카이브: `#/start`로 열거나 주소 끝에 `?archive`를 붙이면 기존 화면을 그대로 엽니다
+- 아카이브 메인: 프로젝트별 카드, 짧은 설명, 미리보기, 개별 GitHub 저장소
 - 프로젝트 페이지: 독립 앱 실행, 아카이브 복귀, 해당 프로젝트 개발일지 링크
 - 기록 화면: 개발일지·프로젝트별 작업 프롬프트
 - 기록 반영: 사용자 업데이트 요청 → Codex 기록 작성 → GitHub 배포 → 목록에 직접 표시
@@ -45,5 +49,6 @@ GitHub에는 소스, 명시적으로 선택한 기본 백업, 공개용 Codex �
 ## 사이트
 
 - 저장소: https://github.com/minho-nim/MinLab
-- 아카이브: https://minho-nim.github.io/MinLab/
+- 첫 화면(장비실): https://minho-nim.github.io/MinLab/
+- 아카이브: https://minho-nim.github.io/MinLab/#/start
 - 개발일지: https://minho-nim.github.io/MinLab/#/development-log

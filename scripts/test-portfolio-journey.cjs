@@ -52,7 +52,7 @@ async function menuNavigate(page, href) {
       page.setDefaultTimeout(12000);
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(base);
+      await page.goto(base + "#/start");
       await page.locator(".entry-landing").waitFor();
       await page.reload();
       await page

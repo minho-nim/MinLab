@@ -174,20 +174,24 @@ export function connectCatalogOnce(
       ? project
       : current;
   });
-  const previousDescriptions: Record<string, string> = {
-    "proj-1792978415000":
+  const previousDescriptions: Record<string, string[]> = {
+    "proj-1792978415000": [
       "구매한 물건·구독·멤버십의 사용 횟수와 기간을 기록해 회당 사용 단가와 목표 달성률을 확인하는 소비 가치 추적 웹앱",
-    "proj-minially":
+    ],
+    "proj-minially": [
       "일정·할 일·프로젝트를 관리하고 자주 쓰는 문구로 반복 입력을 줄이는 개인 플래너",
-    "proj-minlab-ai-office":
+    ],
+    "proj-minlab-ai-office": [
       "여러 AI의 프로젝트 업무와 기획·결과·배포 승인을 한곳에서 관리하는 개인용 도트 사무실",
+      "여러 AI에 맡긴 일을 모아 보고, 기획과 결과를 확인한 뒤 승인하는 앱",
+    ],
   };
   merged = merged.map((project) => {
     const current = catalogProjects().find(
       (candidate) => candidate.id === project.id,
     );
     return current &&
-      project.description === previousDescriptions[project.id] &&
+      previousDescriptions[project.id]?.includes(project.description) &&
       current.description !== project.description
       ? { ...project, description: current.description }
       : project;

@@ -188,7 +188,7 @@
       "id": "proj-minlab-ai-office",
       "repository": "minho-nim/minoffia",
       "name": "미노피아 (Minoffia)",
-      "description": "여러 AI에 맡긴 일을 모아 보고, 기획과 결과를 확인한 뒤 승인하는 앱",
+      "description": "역할을 나눈 AI 팀에 일을 맡기고, 사람은 기획·올리기·배포 세 번만 승인하는 AI 업무 관리 앱",
       "category": "AI 업무 관리",
       "appUrl": "https://minlab-ai-office.pages.dev/",
       "techStack": [

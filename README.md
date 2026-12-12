@@ -1,20 +1,47 @@
 # MinLab
 
-AI 활용 프로젝트를 소개하고 개발일지·프롬프트를 보관하는 개인 아카이브입니다.
+![미노피아](https://img.shields.io/badge/중심-미노피아-e07a3a?style=flat-square)
+![프로젝트](https://img.shields.io/badge/프로젝트-16개-3b2a1e?style=flat-square)
+![Three.js](https://img.shields.io/badge/첫_화면-Three.js-222222?style=flat-square&logo=threedotjs)
+![React](https://img.shields.io/badge/아카이브-React_·_Vite-4a7bd0?style=flat-square&logo=react)
+![GitHub Pages](https://img.shields.io/badge/배포-GitHub_Pages-6e5a48?style=flat-square&logo=github)
 
-첫 화면은 장비실입니다. 콜드 아일 컨테인먼트 양쪽 랙에 프로젝트가 서버로 꽂혀 있고, 미노피아가 가운데 코어 스위치를 맡습니다. 서버를 꺼내 프로젝트 정보를 보고, "개발 기록 보기"로 아카이브의 해당 프로젝트 페이지로 이동합니다. 소스는 [`public/server-room/index.html`](./public/server-room/index.html) 한 파일이며 Three.js를 cdnjs에서 불러옵니다.
+AI와 함께 만든 프로젝트를 한곳에 모은 포트폴리오입니다. 가운데에는 미노피아가 있습니다.
 
-- 첫 화면: `#` 경로 없이 열면 `server-room/index.html`로 이동
-- 아카이브: `#/start`로 열거나 주소 끝에 `?archive`를 붙이면 기존 화면을 그대로 엽니다
-- 아카이브 메인: 프로젝트별 카드, 짧은 설명, 미리보기, 개별 GitHub 저장소
-- 프로젝트 페이지: 독립 앱 실행, 아카이브 복귀, 해당 프로젝트 개발일지 링크
-- 기록 화면: 개발일지·프로젝트별 작업 프롬프트
-- 기록 반영: 사용자 업데이트 요청 → Codex 기록 작성 → GitHub 배포 → 목록에 직접 표시
-- JSON 백업·복원과 기존 변경 내역의 프롬프트 기록 변환
+> 미노피아 = 규칙(토큰 0) + 역할을 나눈 AI 팀 + 사람의 승인 3번.
+> 사람은 승인 세 번, 나머지는 AI 팀.
+
+**[장비실 열기](https://minho-nim.github.io/MinLab/)** · [아카이브](https://minho-nim.github.io/MinLab/#/start) · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
+
+## 장비실
+
+저는 통신·데이터센터 코어망 구축 일을 합니다. 그래서 포트폴리오 첫 화면도 제가 일하는 장비실을 닮게 만들었습니다.
+
+콜드 아일 컨테인먼트 양쪽에 랙이 마주 서 있고, 프로젝트는 서버로 꽂혀 있습니다. 미노피아는 가운데 코어 스위치이고, 미니허브와 미노팩 랙에는 각자 분배 스위치가 있습니다.
+
+- **출입 카드**: 카드를 찍으면 랙이 차례로 켜집니다.
+- **서버 꺼내기**: 서버를 누르면 프로젝트 정보, 앱 열기, 개발 기록 보기가 나옵니다. 뒷면에는 기술 배지가 붙어 있습니다.
+- **실제 연결**: 미노피아가 규칙을 넣어 관리하는 저장소와 미니허브 로그인을 같이 쓰는 앱만 선으로 그립니다.
+- **패치 케이블**: 서버에서 서버로 케이블을 끌면 같이 쓰는 기술을 보여 줍니다.
+- **KVM 콘솔**: `ls`, `ping`, `traceroute`, `status` 같은 명령으로 장비실을 둘러봅니다.
+- **그 밖에**: 열화상, 장애 훈련, 엉킨 케이블 정리, 라벨 프린터 방명록, 팬 소리, 휴대폰 기울이기.
+
+소스는 [`public/server-room/index.html`](./public/server-room/index.html) 한 파일이며 Three.js를 cdnjs에서 불러옵니다. `#` 경로 없이 열면 장비실로 이동하고, `#/start`나 `?archive`로 열면 기존 아카이브가 열립니다.
+
+## 프로젝트 지도
+
+| 묶음 | 프로젝트 |
+| --- | --- |
+| 코어 | [미노피아](https://minlab-ai-office.pages.dev/): 역할을 나눈 AI 팀에 일을 맡기고, 사람은 세 번만 승인하는 AI 업무 관리 앱 |
+| 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
+| 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) |
+| 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |
+
+미니허브는 로그인을 같이 쓰는 기록 앱 묶음이고, 미노팩은 그 밖의 게임과 앱 묶음입니다. 미노피아는 저장소 11곳에 작업 규칙을 넣어 관리합니다.
 
 ## 저장소 구조
 
-MinLab은 아카이브와 기록만 맡습니다. ChoicePilot·NutriFit 등 앱의 소스와 배포는 각 저장소에서 관리합니다. 프로젝트 목록·앱 주소는 [archive.config.json](./archive.config.json)에 등록합니다.
+MinLab은 아카이브와 기록만 맡습니다. 각 앱의 소스와 배포는 각 저장소에서 관리합니다. 프로젝트 목록·앱 주소는 [archive.config.json](./archive.config.json)에 등록합니다.
 
 [전체 설정 안내](./docs/archive-setup.md) · [Codex 기록 형식](./docs/codex-records.md)
 

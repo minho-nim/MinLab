@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MinLab 장비실 시안</title>
+<title>MinLab 장비실</title>
 <meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 콜드 아일 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,7 +142,7 @@ td button{border:0;background:none;padding:0;font-size:15px;font-weight:700;text
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
 .pt{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.pt #pname{margin:0}#pico{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .ic{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px;flex:none}
-#boot button{pointer-events:auto}#log{display:none}</style>
+#boot button{pointer-events:auto}#log{display:none}.pop{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));background:#0f1215;color:#e9edf0;border:1px solid #2c333a;border-radius:12px;padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-size:14px;line-height:1.6}.pop .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pop button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #2e353b;background:#15191c;color:#e8ecee;font-weight:600;cursor:pointer}.pop a{color:#8fc8ff;font-weight:700}.pop p{margin:6px 0}#pform{display:flex;gap:8px;margin-top:10px}#lbl{flex:1;min-height:40px;border-radius:8px;border:1px solid #2e353b;background:#0a0c0e;color:#fff;padding:0 10px;font-size:16px}#papp{font-weight:700}</style>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -168,6 +168,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <button id="term-btn" aria-expanded="false" aria-controls="term">터미널</button>
       <button id="real" aria-pressed="false">실제 연결</button>
       <button id="link" aria-pressed="false">케이블 연결</button>
+      <button id="prn-btn">라벨 프린터</button>
+      <button id="snd" aria-pressed="false">소리</button>
+      <button id="tilt" aria-pressed="false" hidden>기울이기</button>
       <button id="chk-btn" aria-expanded="false" aria-controls="chk">점검표 <span class="mono" id="chkn">0/16</span></button>
     </div>
   </div>
@@ -191,7 +194,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </nav>
     </div>
   </div>
-  <p class="note">시안입니다. 앱 링크는 아직 연결하지 않았어요. 개발일지 수와 기술 스택은 MinLab 저장소의 실제 기록이에요. 초록 LED는 MinLab에 등록된 프로젝트, 주황 LED는 추가할 예정인 프로젝트예요. 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 줄에 예비·미니허브·코어·예비 랙, 오른쪽 줄에 도구 앱·기록 앱·게임·새 게임 랙이 마주 서 있어요. 랙마다 서버는 4대까지만 넣었어요. 실제 연결을 켜면 미노피아가 관리하는 프로젝트와 미니허브 로그인을 같이 쓰는 앱이 선으로 보여요. 관리 여부는 각 저장소에 미노피아 작업 규칙이 들어 있는지로 확인했어요.</p>
+  <p class="note">서버를 꺼내면 앱 열기와 개발 기록 보기로 이어져요. 개발일지 수와 기술 스택은 MinLab 저장소의 실제 기록이에요. 초록 LED는 MinLab에 등록된 프로젝트, 주황 LED는 추가할 예정인 프로젝트예요. 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 줄에 예비·미니허브·코어·예비 랙, 오른쪽 줄에 도구 앱·기록 앱·게임·새 게임 랙이 마주 서 있어요. 랙마다 서버는 4대까지만 넣었어요. 실제 연결을 켜면 미노피아가 관리하는 프로젝트와 미니허브 로그인을 같이 쓰는 앱이 선으로 보여요. 관리 여부는 각 저장소에 미노피아 작업 규칙이 들어 있는지로 확인했어요.</p>
 </section>
 
 <section id="v-elevation" class="band" role="tabpanel" aria-labelledby="t-elevation" hidden>
@@ -223,10 +226,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p id="pdesc"></p>
   <dl id="pmeta"></dl>
   <ul id="ptech"></ul>
-  <div class="pact"><a id="plog" href="../#/start" hidden>개발 기록 보기</a><button id="see" hidden>장비실에서 보기</button><button id="flip" aria-pressed="false" hidden>뒷면 보기</button><button id="trace" hidden>경로 추적</button><button id="plink" hidden>다른 서버와 잇기</button><button id="plug" aria-pressed="false" hidden>업링크 뽑기</button></div>
-  <p class="fine">실제 사이트에서는 여기서 앱 열기, 저장소, 개발일지로 이어집니다.</p>
+  <div class="pact"><a id="papp" target="_blank" rel="noopener" hidden>앱 열기</a><a id="plog" href="../#/start" hidden>개발 기록 보기</a><button id="see" hidden>장비실에서 보기</button><button id="flip" aria-pressed="false" hidden>뒷면 보기</button><button id="trace" hidden>경로 추적</button><button id="plink" hidden>다른 서버와 잇기</button><button id="plug" aria-pressed="false" hidden>업링크 뽑기</button></div>
+  
 </aside>
 <div id="boot" class="mono" hidden aria-live="polite"><div id="badge" hidden><button id="tapcard">카드 찍기</button></div><div id="log"></div><button id="skip" hidden>건너뛰기</button></div>
+<div id="contact" class="pop" role="dialog" aria-label="연락처" hidden><div class="ph"><b>연락처</b><button id="cclose">닫기</button></div><p>mino · 통신·데이터센터 코어망 구축 일을 하며 AI와 함께 앱을 만듭니다.</p><p><a href="https://github.com/minho-nim" target="_blank" rel="noopener">GitHub · minho-nim</a></p><p><a href="https://github.com/minho-nim/MinLab" target="_blank" rel="noopener">MinLab 저장소</a></p></div>
+<div id="printer" class="pop" role="dialog" aria-label="라벨 프린터" hidden><div class="ph"><b>라벨 프린터</b><button id="pclose2">닫기</button></div><p>G 랙 방명록에 붙일 라벨을 출력해요. 라벨은 이 기기에만 저장돼요.</p><form id="pform"><input id="lbl" maxlength="16" placeholder="이름이나 한마디" autocomplete="off"><button>출력</button></form></div>
 <section id="term" class="mono" hidden aria-label="터미널">
   <div class="th"><span>visitor@minlab-pod01</span><button id="tclose" aria-label="터미널 닫기">닫기</button></div>
   <div id="tout" role="log" aria-live="polite"></div>
@@ -246,7 +251,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>
 {
 const P=[
-{id:'minoffia',n:'미노피아',s:'core',d:'여러 AI에 맡긴 일을 모아 보고, 기획과 결과를 확인한 뒤 승인하는 앱입니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:330,rh:326,rl:"2026-12-10",rv:"0.8.40",rt:"캐릭터 이동 방향에 맞춘 시선과 걷기",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
+{id:'minoffia',n:'미노피아',s:'core',d:'역할을 나눈 AI 팀에 일을 맡기고, 사람은 기획·올리기·배포 세 번만 승인하는 AI 업무 관리 앱입니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:330,rh:326,rl:"2026-12-10",rv:"0.8.40",rt:"캐릭터 이동 방향에 맞춘 시선과 걷기",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
 {id:'minially',m:1,n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:["React", "TypeScript", "IndexedDB", "PWA"],c:"일정 관리",live:1,rn:95,rh:59,rl:"2026-12-08",rv:"1.33.2",rt:"이전 설정·할 일 탭 코드 정리",fx:["2026-12-08", "1.34.1", "글·사진 일정 등록 알림의 시간 표시 수정"]},
 {id:'minilog',m:1,n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1", "Gemini API"],c:"블로그 관리",live:1,rn:92,rh:92,rl:"2026-12-08",rv:"0.65.5",rt:"새 화면으로 대체된 옛 코드 정리",fx:["2026-12-08", "0.66.0", "첫 실행 안내·협찬 수정 요청·내 기록 삭제"]},
 {id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그와 미니어리를 같은 로그인으로 잇고, 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:32,rh:32,rl:"2026-12-08",rv:"0.18.0",rt:"아이디·비밀번호와 얼굴·지문 로그인",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
@@ -271,6 +276,7 @@ let real=false;
 /* on the MinLab site (server-room/ folder) link servers to the archive's project pages */
 const SITE=/\/server-room\/(index\.html)?$/.test(location.pathname);
 const ARC={minoffia:'proj-minlab-ai-office',minially:'proj-minially',minilog:'proj-minilog',minihub:'proj-minihub',minova:'proj-crossroads-ai-verdict',minsnakey:'proj-snake-race',minoom:'proj-minoom',valumin:'proj-1792978415000',musclemap:'proj-musclemap',nutrifit:'proj-1792558759961',choicepilot:'proj-1792563333333',excuse:'proj-excuseoffice',minfolder:'proj-minfolder'};
+const APP={minoffia:'https://minlab-ai-office.pages.dev/',minially:'https://minially.pages.dev/',minilog:'https://mini-log.pages.dev/',minihub:'https://minihub.pages.dev/',minova:'https://minho-nim.github.io/MINOVA/',minsnakey:'https://minho-nim.github.io/MinSnakey/',minoom:'https://minho-nim.github.io/minoom/',valumin:'https://minho-nim.github.io/Valumin/',musclemap:'https://minho-nim.github.io/musclemap/',nutrifit:'https://minho-nim.github.io/NutriFit-web/',choicepilot:'https://minho-nim.github.io/ChoicePilot/',excuse:'https://minho-nim.github.io/excuseoffice/',minfolder:'https://minho-nim.github.io/MinLab/apps/minfolder/'};
 const SHORT={core:'코어',hub:'미니허브',game:'미노팩 게임',app:'미노팩 앱',spare:'예비'};
 const ACC={core:'#ff6a13',hub:'#3d8bff',game:'#22c3b0',app:'#f2c200',spare:'#8a949c'};
 const pad=n=>String(n).padStart(2,'0');
@@ -287,6 +293,8 @@ const ICI={};{let k=0;const n=Object.keys(ICO).length;for(const id in ICO){const
 const TECHC={React:'#087ea4',TypeScript:'#3178c6',JavaScript:'#f7df1e',Vite:'#646cff',Supabase:'#3ecf8e','Cloudflare Pages':'#f38020','Cloudflare Workers':'#f38020',D1:'#f38020','Gemini API':'#8e75b2',IndexedDB:'#6e5a48',PWA:'#5a0fc8',LocalStorage:'#6e5a48',Canvas:'#e34f26','GitHub Pages':'#24292f','Three.js':'#222222','React Three Fiber':'#222222',Tauri:'#24c8db',Rust:'#b7410e',Windows:'#0078d4','File System Access API':'#4a7bd0'};
 function techC(t){const b=TECHC[t]||'#555555',n=parseInt(b.slice(1),16),l=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return[b,l>0.62?'#111':'#fff']}
 function icoEl(id){const im=document.createElement('img');im.className='ic';im.alt='';im.src=ICO[id]||'';im.hidden=!ICO[id];return im}
+let tidy=store.get('minlab-rack-tidy')==='1';
+let LABELS=(()=>{try{const a=JSON.parse(store.get('minlab-rack-labels')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,6):[]}catch(e){return[]}})();
 let heat=false,linkMode=false,linkA=null,inc=null,incDone=false,badged=false;
 const REG=P.filter(p=>!p.p).length;
 const kick=()=>{if(G)G.kick()};
@@ -308,8 +316,8 @@ const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
-  if(r.svc==='spare'){add({k:'pp',u:42,h:1,n:0,grp:1});add({k:'plate',u:21,h:3})}
-  else if(r.svc==='core'){add({k:'pp',u:42,h:1,n:4,grp:2});add({k:'brush',u:41,h:1});add({k:'fw',u:40,h:1,grp:2});add({k:'core',u:6,h:10,id:'minoffia',grp:3});add({k:'ups',u:1,h:3,grp:1,big:1})}
+  if(r.svc==='spare'){add({k:'pp',u:42,h:1,n:0,grp:1});add({k:'plate',u:21,h:3});if(r.c==='A')add({k:'mess',u:27,h:4});if(r.c==='G')add({k:'gb',u:28,h:6})}
+  else if(r.svc==='core'){add({k:'pp',u:42,h:1,n:4,grp:2});add({k:'brush',u:41,h:1});add({k:'fw',u:40,h:1,grp:2});add({k:'kvm',u:38,h:1,grp:2});add({k:'core',u:6,h:10,id:'minoffia',grp:3});add({k:'ups',u:1,h:3,grp:1,big:1})}
   else{const ps=r.ids.map(id=>P.find(p=>p.id===id));add({k:'pp',u:42,h:1,n:ps.length,grp:4});add({k:'dsw',u:41,h:1,grp:4,name:'SW-'+r.c+'1'});add({k:'brush',u:40,h:1});ps.forEach((p,i)=>add({k:'sv',u:36-i*3,h:2,id:p.id,grp:r.grp}));add({k:'ups',u:1,h:2,grp:1})}
   const occ=[];L.forEach(o=>{for(let u=o.u;u<o.u+o.h;u++)occ[u]=1});
   for(let u=1;u<=42;){if(occ[u]){u++;continue}let e=u;while(e<42&&!occ[e+1])e++;for(let b=u;b<=e;){const h=e-b+1>=2?2:1;add({k:'blank',u:b,h});b+=h}u=e+1}
@@ -355,6 +363,7 @@ function openPanel(id,from3d){
   $('#see').hidden=!G||!!from3d;
   const fl=$('#flip');fl.hidden=!G;fl.setAttribute('aria-pressed','false');fl.textContent='뒷면 보기';
   $('#trace').hidden=!G;$('#plink').hidden=!G;
+  const pa=$('#papp');pa.hidden=!APP[id];if(APP[id])pa.href=APP[id];
   const pl=$('#plog');pl.hidden=!(SITE&&ARC[id]);if(!pl.hidden)pl.href='../#/projects/'+encodeURIComponent(ARC[id]);
   markSeen(id);
   panel.hidden=false;updStat();
@@ -402,13 +411,13 @@ const LINES=['전원 공급 장치 확인 · UPS '+(SRV.length+1)+'대','방화�
 const DONE=LINES.length;
 const bootEl=$('#boot'),log=$('#log');let bt=null;
 function setStage(s){stage=s;if(G)G.redraw();kick()}
-function addLine(i){const d=document.createElement('div');d.textContent=LINES[i];if(i===LINES.length-1)d.className='last';log.append(d)}
+function addLine(i){sfx(520+i*45,0.03);const d=document.createElement('div');d.textContent=LINES[i];if(i===LINES.length-1)d.className='last';log.append(d)}
 function bootDone(hide){doorsOpen=true;kick();clearTimeout(bt);if(hide)bootEl.hidden=true;else bt=setTimeout(()=>{bootEl.hidden=true},1400);
   if(!incDone){incDone=true;setTimeout(()=>{if(!still&&!down&&view==='rack'&&!inc&&document.visibilityState!=='hidden')startInc()},24000)}}
 function badgeOk(){badged=true;$('#badge').hidden=true;if(G)G.reader(true)}
-function tapCard(){if(badged)return;badgeOk();log.replaceChildren();const d=document.createElement('div');d.textContent='출입 카드 확인 · 방문자 · POD-01';log.append(d);boot(1,true)}
+function tapCard(){if(badged)return;sfx(1760,0.09);badgeOk();log.replaceChildren();const d=document.createElement('div');d.textContent='출입 카드 확인 · 방문자 · POD-01';log.append(d);boot(1,true)}
 $('#tapcard').onclick=tapCard;
-function start(){if(still){badgeOk();boot(0);return}bootEl.hidden=false;$('#badge').hidden=false}
+function start(){if(still||!G){badgeOk();boot(0);return}bootEl.hidden=false;$('#badge').hidden=false}
 function boot(from,keep){
   clearTimeout(bt);down=false;$('#alert').hidden=true;syncPlug();updStat();if(G)G.bms();
   if(!keep)log.replaceChildren();
@@ -466,7 +475,7 @@ $('#fix').onclick=endInc;
 
 /* patch cable between two servers */
 function setLink(on,a){linkMode=on;linkA=on&&a?a:null;$('#link').setAttribute('aria-pressed',String(on));if(G)G.link(on,linkA);
-  if(on){toRack();toast(linkA?`${byId[linkA].n}에서 케이블을 뽑았어요. 이을 서버를 하나 더 누르세요.`:'서버 두 대를 차례로 누르면 패치 케이블로 이어요. 같이 쓰는 기술이 보여요.',5200)}
+  if(on){toRack();toast(linkA?`${byId[linkA].n}에서 케이블을 뽑았어요. 이을 서버를 하나 더 누르세요.`:'서버에서 다른 서버로 끌거나, 두 대를 차례로 누르면 패치 케이블로 이어요. 같이 쓰는 기술이 보여요.',5200)}
   else toast('케이블 연결을 마쳤어요.',2200)}
 $('#link').onclick=()=>setLink(!linkMode);
 function setReal(on){real=on;$('#real').setAttribute('aria-pressed',String(on));if(G)G.real(on);
@@ -501,7 +510,7 @@ const ALIAS={minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048'
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
-  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['alarm','장애 훈련'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
+  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['label 한마디','G 랙 방명록에 라벨 붙이기'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['alarm','장애 훈련'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
   ls(a){if(!a){for(const r of RACKS){const n=r.items.filter(o=>o.id).length;tprint(`${r.c}  ${r.t}${n?` · 서버 ${n}대`:''}`)}return}
     const k=SVQ[norm(a)];if(!k){tprint(`'${a}' 랙을 찾지 못했어요. ls 미니허브, ls 미노팩, ls 코어처럼 써 보세요.`,'er');return}
     P.filter(p=>k==='pack'?(p.s==='game'||p.s==='app'):k.length===1?where[p.id].r.c===k:p.s===k).forEach(p=>tprint(`${pos[p.id]}  ${p.n}${p.p?' (추가 예정)':''}`))},
@@ -525,6 +534,8 @@ const CMD={
   unplug(){if(down){tprint('이미 뽑혀 있어요.','er');return}toRack();$('#plug').click();tprint('코어 업링크를 뽑았어요. 랙 전체가 멈췄어요.','er')},
   plug(){if(!down){tprint('업링크는 꽂혀 있어요.','ok');return}$('#plug').click();tprint('업링크를 다시 꽂았어요. 코어부터 부팅해요.','ok')},
   alarm(){if(inc){tprint(`이미 ${byId[inc.id].n}에 경보가 떠 있어요.`,'er');return}if(down){tprint('업링크부터 다시 꽂아 주세요.','er');return}toRack();const p=startInc();tprint(`장애 훈련 · ${p.n} 서버에 경보를 띄웠어요.`,'er')},
+  contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙 앞의 엉킨 케이블을 정리하면 같은 연락처가 나와요.');openContact()},
+  label(a){const t=(a||'').trim().slice(0,16);if(!t){tprint('라벨에 쓸 말을 붙여 주세요. 예: label 다녀갑니다','er');return}printLabel(t);tprint(`G 랙 방명록에 '${t}' 라벨을 붙였어요. 이 기기에서만 보여요.`,'ok')},
   clear(){tout.replaceChildren()},
   exit(){closeTerm();$('#term-btn').focus()}
 };
@@ -535,6 +546,36 @@ function run(line){line=line.trim();if(!line)return;tprint('$ '+line,'in');hist.
 $('#tform').onsubmit=e=>{e.preventDefault();const v=tin.value;tin.value='';run(v)};
 tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);tin.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'&&hist.length){hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||'';e.preventDefault()}});
 ['help','ls 미노팩','ping 미노피아','traceroute 미니어리','status','sudo rm -rf /'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>run(c);$('#tsug').append(b)});
+
+/* sound */
+let snd=false,AC=null,hum=null;
+function sfx(f,d){if(!snd||!AC||still)return;try{d=d||0.06;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f||1200;g.gain.setValueAtTime(0.02,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
+function setSnd(on){
+  if(on){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),dd=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+0.02*(Math.random()*2-1))/1.02;dd[i]=l*3.5}
+      const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;hum=AC.createGain();hum.gain.value=0;src.connect(f);f.connect(hum);hum.connect(AC.destination);src.start()}
+    AC.resume();hum.gain.setTargetAtTime(0.12,AC.currentTime,0.4)}catch(e){toast('이 기기에서는 소리를 낼 수 없어요.',2400);return}}
+  else if(AC&&hum)hum.gain.setTargetAtTime(0,AC.currentTime,0.15);
+  snd=on;$('#snd').setAttribute('aria-pressed',String(on));if(on)sfx(880,0.06);toast(on?'팬 소리를 켰어요. 누를 때마다 삑 소리가 나요.':'소리를 껐어요.',2400)}
+$('#snd').onclick=()=>setSnd(!snd);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(snd)AC.resume()});
+
+/* tilt */
+const tiltB=$('#tilt');
+if(window.DeviceOrientationEvent&&mq('(pointer: coarse)').matches)tiltB.hidden=false;
+tiltB.onclick=async()=>{const on=tiltB.getAttribute('aria-pressed')!=='true';
+  if(on&&typeof DeviceOrientationEvent.requestPermission==='function'){try{if(await DeviceOrientationEvent.requestPermission()!=='granted'){toast('기울기 권한을 허용하면 쓸 수 있어요.',3000);return}}catch(e){toast('이 기기에서는 기울이기를 켤 수 없어요.',2600);return}}
+  tiltB.setAttribute('aria-pressed',String(on));if(G)G.tilt(on);toRack();toast(on?'휴대폰을 기울이면 장비실을 둘러봐요.':'기울이기를 껐어요.',2600)};
+
+/* contact and label printer */
+function openContact(){$('#contact').hidden=false;try{$('#cclose').focus({preventScroll:true})}catch(e){}}
+$('#cclose').onclick=()=>{$('#contact').hidden=true};
+function printLabel(t){LABELS=[t].concat(LABELS).slice(0,6);store.set('minlab-rack-labels',JSON.stringify(LABELS));sfx(1200,0.05);setTimeout(()=>sfx(1500,0.05),90);if(G){G.redraw();G.showRack('G')}}
+function openPrinter(){$('#printer').hidden=false;try{$('#lbl').focus({preventScroll:true})}catch(e){}}
+$('#prn-btn').onclick=openPrinter;
+$('#pclose2').onclick=()=>{$('#printer').hidden=true};
+$('#pform').onsubmit=e=>{e.preventDefault();const t=$('#lbl').value.trim().slice(0,16);if(!t){$('#lbl').focus();return}
+  $('#lbl').value='';$('#printer').hidden=true;printLabel(t);toast('G 랙 방명록에 라벨을 붙였어요. 이 기기에서만 보여요.',3600)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#contact').hidden=true;$('#printer').hidden=true}});
 /* ---------- 3D ---------- */
 const UP=40,CW=512,CH=1680,X0=39,X1=473,PXM=900,FW=CW/PXM,FH=CH/PXM,UM=FH/42,RD=1.07,PLH=0.058,AW=0.6;
 const EX=X0-8,EW=X1-X0+16;
@@ -628,6 +669,24 @@ function drawItem(c,r,o){
     {const y=T+340;c.fillStyle='#181b1f';rr(c,x+12,y,w-24,50,4);c.fill();c.strokeStyle='#3b4249';c.lineWidth=2;
       for(let k=0;k<7;k++){const cx=x+48+k*60,cy=y+25;c.beginPath();c.arc(cx,cy,20,0,7);c.stroke();c.beginPath();c.arc(cx,cy,8,0,7);c.stroke()}}
     overlay(c,o,byId[o.id],x,T,w,H,x+18);
+    break}
+  case'kvm':
+    c.fillStyle=grad(c,T,H,'#3a4148','#262b30');rr(c,x,T+1,w,H-2,3);c.fill();led(c,x+16,T+H/2,'pwr',o);
+    c.fillStyle='#04140b';rr(c,x+30,T+6,128,H-12,3);c.fill();c.fillStyle=lit?'#3dff86':'#1f5a35';c.font=`600 14px ${MONO}`;c.textBaseline='middle';c.fillText('KVM-01 $_',x+40,T+H/2+1);
+    c.fillStyle='#c6ced4';c.font=`600 14px ${SANS}`;c.fillText('KVM 콘솔 · 눌러서 열기',x+172,T+H/2+1);break;
+  case'mess':
+    c.fillStyle='#0f1113';c.fillRect(x,T+2,w,H-4);
+    if(!tidy){c.textAlign='center';c.textBaseline='middle';c.fillStyle='#5c656d';c.font=`600 15px ${SANS}`;c.fillText('엉킨 케이블 뒤에 무언가 있어요',x+w/2,T+H-18);c.textAlign='left'}
+    else{c.fillStyle='#eef1f3';rr(c,x+10,T+8,w-20,H-16,6);c.fill();c.fillStyle='#111';c.textBaseline='middle';
+      c.font=`600 14px ${MONO}`;c.fillText('CONTACT · 연락처',x+26,T+34);c.font=`700 26px ${SANS}`;c.fillText('github.com/minho-nim',x+26,T+74);
+      c.fillStyle='#4a535b';c.font=`600 15px ${SANS}`;c.fillText('mino · 코어망 구축 일을 하며 AI로 만듭니다',x+26,T+112);c.fillText('누르면 연락처가 열려요',x+26,T+138)}
+    break;
+  case'gb':{
+    c.fillStyle='#14171a';c.fillRect(x,T+2,w,H-4);c.strokeStyle='#2e353b';c.lineWidth=2;c.strokeRect(x+5,T+6,w-10,H-12);
+    c.fillStyle='#c6ced4';c.font=`600 14px ${MONO}`;c.textBaseline='middle';c.fillText('GUESTBOOK · 라벨 프린터',x+18,T+26);
+    if(!LABELS.length){c.fillStyle='#8a949c';c.font=`600 16px ${SANS}`;c.fillText('라벨을 출력해 여기에 붙여 보세요',x+18,T+H/2+6);c.fillStyle='#5c656d';c.font=`500 13px ${SANS}`;c.fillText('라벨은 이 기기에만 저장돼요',x+18,T+H/2+32)}
+    LABELS.forEach((t,i)=>{const col=i%2,row=i/2|0,lw=(w-48)/2,lx=x+18+col*(lw+12),ly=T+48+row*58;c.save();c.translate(lx+lw/2,ly+20);c.rotate(((i*37)%7-3)*0.006);
+      c.fillStyle='#f7f7f2';c.fillRect(-lw/2,-18,lw,38);c.fillStyle='#111';fit(c,t,lw-20,18,700,SANS);c.textAlign='center';c.fillText(t,0,2);c.textAlign='left';c.restore()});
     break}
   case'plate':
     c.fillStyle='#0f1113';c.fillRect(x,T+2,w,H-4);c.setLineDash([8,6]);c.strokeStyle='#5c656d';c.lineWidth=2;c.strokeRect(x+6,T+8,w-12,H-16);c.setLineDash([]);
@@ -950,19 +1009,29 @@ function init3D(){
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
   function label(hit){if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id)return`${byId[o.id].n} · ${pos[o.id]}`;
-    const nm={blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
+    const nm={kvm:'KVM 콘솔 · 눌러서 열기',mess:tidy?'연락처 · 눌러서 열기':'엉킨 케이블 · 눌러서 정리',gb:'방명록 · 눌러서 라벨 출력',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
   let pd=null;const ptr={x:0,y:0,has:false,cx:0,cy:0};const tip=$('#tip');let hoverAt=null;
-  cvs.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',yaw:yawU,pitch:pitchU,moved:false};if(pd.m&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
+  cvs.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',yaw:yawU,pitch:pitchU,moved:false};if(linkMode){const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&where[h.o.id])pd.cab=h.o.id}if(pd.m&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
   cvs.addEventListener('pointermove',e=>{const rc=cvs.getBoundingClientRect();ptr.x=(e.clientX-rc.left)/rc.width*2-1;ptr.y=-((e.clientY-rc.top)/rc.height)*2+1;ptr.has=true;
     if(pd&&pd.id===e.pointerId){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6){pd.moved=true;cvs.classList.add('drag');tip.hidden=true}
-      if(pd.moved){yawU=Math.max(-1.3,Math.min(1.3,pd.yaw+dx*0.0045));if(pd.m)pitchU=Math.max(-0.6,Math.min(0.6,pd.pitch+dy*0.003))}}
+      if(pd.moved&&pd.cab){dragCable(pd.cab,e.clientX,e.clientY)}
+      else if(pd.moved){yawU=Math.max(-1.3,Math.min(1.3,pd.yaw+dx*0.0045));if(pd.m)pitchU=Math.max(-0.6,Math.min(0.6,pd.pitch+dy*0.003))}}
     else if(e.pointerType==='mouse'){hoverAt={x:e.clientX,y:e.clientY}}
     kick()});
-  const endDrag=e=>{if(!pd||pd.id!==e.pointerId)return;const was=pd;pd=null;cvs.classList.remove('drag');if(!was.moved&&e.type==='pointerup')tap(e.clientX,e.clientY)};
+  const endDrag=e=>{if(!pd||pd.id!==e.pointerId)return;const was=pd;pd=null;cvs.classList.remove('drag');if(dc){dropObj(dc);dc=null;frameKick()}
+    if(was.cab&&was.moved){if(e.type!=='pointerup')return;const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&h.o.id!==was.cab){sfx(1300,0.05);cable(was.cab,h.o.id);linkResult(was.cab,h.o.id);linkA=null}else toast('다른 서버 위에서 손을 떼면 이어져요.',2600);return}
+    if(!was.moved&&e.type==='pointerup')tap(e.clientX,e.clientY)};
   cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',endDrag);
   cvs.addEventListener('pointerleave',()=>{tip.hidden=true;hoverAt=null;ptr.has=false;kick()});
-  function tap(x,y){const h=pick(x,y);if(!h)return;
+  let dc=null;
+  function dragCable(a,cx,cy){const A=ep(a),rc=cvs.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
+    const n=new T.Vector3();cam.getWorldDirection(n);const pl=new T.Plane().setFromNormalAndCoplanarPoint(n,A.p),P2=new T.Vector3();if(!ray.ray.intersectPlane(pl,P2))return;
+    const mid=A.p.clone().lerp(P2,0.5);mid.y-=Math.min(0.3,A.p.distanceTo(P2)*0.3);if(dc)dropObj(dc);dc=tube(new T.QuadraticBezierCurve3(A.p.clone(),mid,P2),'#ff9a3c',0.008,1);tip.hidden=true;frameKick()}
+  function tap(x,y){const h=pick(x,y);if(!h)return;sfx(1400,0.035);
+    if(h.o&&h.o.k==='kvm'){openTerm();tprint('KVM-01 콘솔에 연결했어요.','ok');return}
+    if(h.o&&h.o.k==='mess'){if(!tidy)doTidy();else openContact();return}
+    if(h.o&&h.o.k==='gb'){openPrinter();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
     if(linkMode){if(!h.o||!h.o.id){toast('서버를 눌러 주세요. 서버끼리만 이을 수 있어요.',2600);return}
       const id=h.o.id;blinkId(id);if(!linkA){linkA=id;toast(`${byId[id].n}에서 케이블을 뽑았어요. 이을 서버를 하나 더 누르세요.`,4200)}
@@ -1045,12 +1114,26 @@ function init3D(){
   const FTXT='기록도구새관리실제연결출입카드리더기확인됨전력부하온도건뒷면기술정보없음미노피아미니어리로그허브모티콘분배스위치방화벽인터넷입구추가예정증설다음프로젝트자리무정전전원장치정상업링크끊김대사람은승인세번나머지는팀코어네트워크예비미노팩게임앱공식핑계발급소위험성평가서작업계획서도구콜드아일';
   if(document.fonts&&document.fonts.load){Promise.race([Promise.all([document.fonts.load(`700 24px "IBM Plex Sans KR"`,FTXT),document.fonts.load(`600 16px "IBM Plex Sans KR"`,FTXT),document.fonts.load(`600 15px "IBM Plex Mono"`,'CORE-SW01')]),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw();for(const r of RACKS){const c=r.g.children.find(m=>m.userData&&m.userData.hd);if(c){drawHead(r,c.material.map.image.getContext('2d'));c.material.map.needsUpdate=true}}},()=>{})}
   setDark();
+  /* messy cables in front of rack A that hide the contact plate */
+  const fpz=(r,u,fx,z)=>r.face.localToWorld(V((fx/CW-0.5)*FW,(0.5-((42-u)*UP+UP/2)/CH)*FH,z));
+  let mess=[];
+  function buildMess(){mess.forEach(dropObj);mess=[];const r=RK.A,cols=['#2fb5a6','#3d8bff','#ff9a3c','#e04f5f','#9aa4ac','#22c3b0'];seed=4242;
+    cols.forEach((col,k)=>{let pts;
+      if(!tidy)pts=[fpz(r,42,EX+70+k*60,0.02),fpz(r,35+rnd()*4,EX+40+rnd()*(EW-80),0.05+rnd()*0.06),fpz(r,30+rnd()*2,EX+30+rnd()*(EW-60),0.1+rnd()*0.08),fpz(r,26+rnd()*2,EX+60+rnd()*(EW-120),0.06+rnd()*0.06),fpz(r,29+rnd()*4,EX+30+rnd()*(EW-60),0.12+rnd()*0.05),fpz(r,33+rnd()*3,X1-10,0.03)];
+      else{const fx=X1+4+k*2.2;pts=[fpz(r,42,EX+70+k*60,0.02),fpz(r,41.6,fx,0.03),fpz(r,30,fx,0.03),fpz(r,22,fx,0.03)]}
+      mess.push(tube(new T.CatmullRomCurve3(pts),col,0.006,1))});frameKick()}
+  buildMess();
+  function doTidy(){tidy=true;store.set('minlab-rack-tidy','1');buildMess();drawRack(RK.A);sfx(980,0.08);toast('케이블을 정리했어요. 뒤에 연락처가 있었네요.',3600);focusOn(RK.A,RK.A.items.find(o=>o.k==='mess'),false);setTimeout(openContact,700)}
+  /* phone tilt looks around */
+  let tb0=null;const tiltH=e=>{if(e.beta==null||e.gamma==null)return;if(!tb0){tb0={b:e.beta,g:e.gamma};return}if(pd)return;
+    yawU=Math.max(-1.3,Math.min(1.3,-(e.gamma-tb0.g)*0.025));pitchU=Math.max(-0.6,Math.min(0.6,-(e.beta-tb0.b)*0.015));frameKick()};
+  function setTilt(on){tb0=null;if(on)addEventListener('deviceorientation',tiltH);else{removeEventListener('deviceorientation',tiltH);yawU=0;pitchU=0;frameKick()}}
   function blinkId(id){blinks[id]=performance.now()/1000+1.2;frameKick()}
   function flip(id){const w=where[id];if(!w)return false;
     if(!drawer||drawer.o!==w.o){focusOn(w.r,w.o,true)}
     if(!drawer)return false;if(!drawer.backTex){drawer.backTex=drawBack(drawer.o,byId[id],drawer.bw,drawer.bh);drawer.b.material[5]=M({map:drawer.backTex,roughness:0.55,metalness:0.2})}
     drawer.f=drawer.f?0:1;frameKick();return!!drawer.f}
-  return{kick:frameKick,redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,
+  return{kick:frameKick,tilt:setTilt,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,
     reader(ok){readerLed.color.set(ok?'#0b3a1c':'#3a0d0a');readerLed.emissive.set(ok?'#2bff6e':'#ff2a1a');frameKick()},
     link(on,a){if(!on){clearLinks();linkA=null}else if(a)blinkId(a);frameKick()},
     trace(id,cb){startTrace(id,cb)},focusItem(id){const w=where[id];if(!w)return;try{window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*0.85)}catch(e){}focusOn(w.r,w.o,true);openPanel(id,true)},unpull(){unpull();frameKick()}};

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinLab 장비실</title>
-<meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 콜드 아일 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
+<meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 CoolZone 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -156,9 +156,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <header class="top"><div class="in">
   <div>
-    <p class="kick">MINLAB · POD-01 · COLD AISLE</p>
+    <p class="kick">MINLAB · POD-01 · COOLZONE</p>
     <h1>MinLab 장비실</h1>
-    <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 컨테인먼트 문을 지나 콜드 아일로 들어가 장비를 꺼내 보세요.</p>
+    <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 컨테인먼트 문을 지나 CoolZone으로 들어가 장비를 꺼내 보세요.</p>
     <a class="toarc" id="toarc" href="../#/start" hidden>프로젝트 아카이브로 가기</a>
   </div>
   <div class="bar">
@@ -174,14 +174,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section id="v-rack" role="tabpanel" aria-labelledby="t-rack">
   <div class="track" id="track">
     <div class="scene" id="scene">
-      <canvas id="gl" role="img" aria-label="콜드 아일 컨테인먼트 3D 화면. 통로 왼쪽에 예비, 미니허브, 코어 랙이, 오른쪽에 도구 앱, 기록 앱, 게임, 새 게임 랙이 마주 서 있어요."></canvas>
+      <canvas id="gl" role="img" aria-label="CoolZone 컨테인먼트 3D 화면. 통로 왼쪽에 예비, 미니허브, 코어 랙이, 오른쪽에 도구 앱, 기록 앱, 게임, 새 게임 랙이 마주 서 있어요."></canvas>
       <p class="msg" id="load">장비실을 여는 중이에요</p>
       <p class="msg" id="nogl" hidden>이 기기에서는 3D 화면을 열 수 없어요. 실장도와 토폴로지에서 같은 내용을 볼 수 있어요.</p>
       <div id="tip" hidden></div>
       <div id="ur" aria-hidden="true"><div class="urs"></div><div id="urm"><span id="urt" class="mono">U42</span></div></div>
       <p id="toast" role="status" hidden></p>
       <nav class="hud" aria-label="통로 이동">
-        <p class="hint" id="hint">스크롤하면 콜드 아일로 걸어 들어가요. 옆으로 끌면 둘러보고, 서버를 누르면 꺼내 봐요.</p>
+        <p class="hint" id="hint">스크롤하면 CoolZone으로 걸어 들어가요. 옆으로 끌면 둘러보고, 서버를 누르면 꺼내 봐요.</p>
         <button id="back2" hidden>통로 보기</button>
         <button id="inc" hidden></button>
       </nav>
@@ -620,21 +620,34 @@ function drawItem(c,r,o){
     c.fillStyle='#2b3035';for(let bx=x+20;bx<x+w-20;bx+=3)c.fillRect(bx,T+12,1.2,H-24);
     break;
   case'sv':{
-    const p=byId[o.id];
-    c.fillStyle=grad(c,T,H,'#3c434a','#262b30');rr(c,x,T+2,w,H-4,4);c.fill();
-    c.fillStyle='rgba(255,255,255,.09)';c.fillRect(x+4,T+3,w-8,1.5);
-    c.fillStyle='#15181b';c.fillRect(x+3,T+8,7,H-16);c.fillRect(x+w-10,T+8,7,H-16);
-    led(c,x+22,T+24,'pwr',o);led(c,x+22,T+44,'act',o);
-    const bays=6,bw=24,bx0=x+w-16-bays*(bw+3);
-    /* name in white, no label plate */
-    const isz=24;
-    const lx=x+34+isz+8,lmax=bx0-lx-12;c.textBaseline='middle';
-    const fs=fit(c,p.n,lmax-16,24,700,SANS);c.font=`700 ${fs}px ${SANS}`;const tw=c.measureText(p.n).width;
-    drawIco(c,o.id,x+34,T+12+(fs+12)/2-isz/2,isz);c.textBaseline='middle';c.fillStyle='#f1f4f6';c.fillText(p.n,lx,T+12+(fs+12)/2+1);
-    if(p.p){c.fillStyle='#ffb020';c.font=`600 14px ${SANS}`;c.fillText('추가 예정',lx,T+H-16)}
-    else{c.fillStyle='#9aa4ac';c.font=`500 13px ${MONO}`;c.fillText(`U${pad(o.u)}-${pad(o.u+1)} · ${r.sh}`,lx,T+H-16)}
-    for(let j=0;j<bays;j++){const bx=bx0+j*(bw+3);c.fillStyle='#1a1d21';c.fillRect(bx,T+9,bw,H-18);c.strokeStyle='#4a525a';c.lineWidth=1;c.strokeRect(bx+.5,T+9.5,bw-1,H-19);c.fillStyle='#a8324c';c.fillRect(bx+6,T+H-26,bw-12,10);led(c,bx+bw/2,T+20,'drive',o)}
-    overlay(c,o,p,x,T,w,H,lx);
+    const p=byId[o.id],EAR=22,bays=8,bw=17,bg=3,bx0=x+w-EAR-8-bays*(bw+bg)+bg;
+    /* chassis */
+    c.fillStyle=grad(c,T,H,'#353b41','#24292d');rr(c,x,T+2,w,H-4,3);c.fill();
+    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x+2,T+3,w-4,1.5);
+    /* rack ears with screws and pull handles */
+    for(const ex of[x,x+w-EAR]){c.fillStyle=grad(c,T,H,'#41484e','#2c3237');c.fillRect(ex,T+3,EAR,H-6);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(ex+(ex===x?EAR-1:0),T+3,1,H-6);
+      c.fillStyle='#14171a';c.beginPath();c.arc(ex+EAR/2,T+10,3,0,7);c.fill();c.beginPath();c.arc(ex+EAR/2,T+H-10,3,0,7);c.fill()}
+    c.fillStyle='#1b1f22';rr(c,x+w-EAR+6,T+20,EAR-12,H-40,3);c.fill();
+    led(c,x+EAR/2,T+H/2-9,'pwr',o);led(c,x+EAR/2,T+H/2+9,'act',o);
+    /* bezel: perforated vent */
+    const vx0=x+EAR+8,vx1=bx0-10;c.fillStyle='#1d2124';c.fillRect(vx0,T+8,vx1-vx0,H-16);
+    c.fillStyle='#0c0e10';for(let yy=T+13,row=0;yy<T+H-10;yy+=6,row++)for(let xx=vx0+5+(row%2)*3;xx<vx1-3;xx+=6){c.fillRect(xx,yy,2.4,2.4)}
+    /* logo badge and label tape */
+    const isz=20,ix=vx0+10,iy=T+12;c.fillStyle='#1d2124';c.fillRect(ix-4,iy-3,isz+8,isz+6);drawIco(c,o.id,ix,iy,isz);
+    c.textBaseline='middle';const tx=ix+isz+12;const fs=fit(c,p.n,vx1-tx-26,17,700,SANS);c.font=`700 ${fs}px ${SANS}`;
+    const tw=c.measureText(p.n).width,th=24;
+    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(tx+1,iy-1+2,tw+16,th);c.fillStyle=p.p?'#f3d27a':'#f2f2ee';c.fillRect(tx,iy-1,tw+16,th);
+    c.fillStyle='#141414';c.fillText(p.n,tx+8,iy-1+th/2+1);
+    c.fillStyle='#1d2124';const sub=p.p?'추가 예정':`U${pad(o.u)}-${pad(o.u+1)} · ${r.sh}`;c.font=`600 12px ${p.p?SANS:MONO}`;const sw=c.measureText(sub).width;c.fillRect(tx-2,T+H-26,sw+8,16);
+    c.fillStyle=p.p?'#ffb020':'#8d979f';c.fillText(sub,tx+2,T+H-18);
+    /* drive sleds */
+    for(let j=0;j<bays;j++){const bx=bx0+j*(bw+bg);
+      if(p.p){c.fillStyle='#16191c';c.fillRect(bx,T+8,bw,H-16);c.fillStyle='#0c0e10';for(let yy=T+14;yy<T+H-12;yy+=5)c.fillRect(bx+4,yy,bw-8,2);continue}
+      c.fillStyle=grad(c,T,H,'#2f353a','#202428');c.fillRect(bx,T+8,bw,H-16);c.strokeStyle='#4b535a';c.lineWidth=1;c.strokeRect(bx+.5,T+8.5,bw-1,H-17);
+      c.fillStyle='#0c0e10';for(let yy=T+24;yy<T+H-24;yy+=4)c.fillRect(bx+4,yy,bw-8,1.6);
+      c.fillStyle='#9aa3aa';c.fillRect(bx+3,T+H-20,bw-6,8);c.fillStyle='#5b636a';c.fillRect(bx+3,T+H-14,bw-6,2);
+      led(c,bx+bw/2,T+15,'drive',o)}
+    overlay(c,o,p,x,T,w,H,tx);
     break}
   case'ups':{
     c.fillStyle=grad(c,T,H,'#2a2f33','#1a1d20');rr(c,x,T+2,w,H-4,4);c.fill();
@@ -804,7 +817,7 @@ function init3D(){
     const[c,x]=mkc(512,128);x.fillStyle='#15171a';x.fillRect(0,0,512,128);x.fillStyle='#f4f6f7';x.textAlign='center';x.textBaseline='middle';
     fit(x,inside,470,30,600,SANS);x.fillText(inside,256,64);plane(1.2,0.3,M({map:ctex(c),roughness:0.6}),0,2.1,z+face*0.021).rotation.y=face>0?0:Math.PI;
   }
-  endWall(-0.38,1,'MinLab · Containment No. 01');endWall(-2.82,1,'POD-01 · 콜드 아일');
+  endWall(-0.38,1,'MinLab · Containment No. 01');endWall(-2.82,1,'POD-01 · CoolZone');
   {const[c,x]=mkc(256,256);x.fillStyle='#15171a';x.fillRect(0,0,256,256);x.fillStyle='#f4f6f7';x.font=`700 150px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('01',128,118);
     x.font=`600 22px ${MONO}`;x.fillStyle='#9aa2a8';x.fillText('POD-01',128,222);plane(0.42,0.42,M({map:ctex(c),roughness:0.6}),-1.42,1.35,-0.357)}
   const[bmc,bmx]=mkc(320,160),bmt=ctex(bmc);

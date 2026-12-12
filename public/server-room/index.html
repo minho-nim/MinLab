@@ -142,7 +142,16 @@ td button{border:0;background:none;padding:0;font-size:15px;font-weight:700;text
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
 .pt{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.pt #pname{margin:0}#pico{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .ic{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px;flex:none}
-#boot button{pointer-events:auto}#log{display:none}.pop{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));background:#0f1215;color:#e9edf0;border:1px solid #2c333a;border-radius:12px;padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-size:14px;line-height:1.6}.pop .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pop button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #2e353b;background:#15191c;color:#e8ecee;font-weight:600;cursor:pointer}.pop a{color:#8fc8ff;font-weight:700}.pop p{margin:6px 0}#pform{display:flex;gap:8px;margin-top:10px}#lbl{flex:1;min-height:40px;border-radius:8px;border:1px solid #2e353b;background:#0a0c0e;color:#fff;padding:0 10px;font-size:16px}#papp{font-weight:700}</style>
+#boot button{pointer-events:auto}#log{display:none}.pop{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));background:#0f1215;color:#e9edf0;border:1px solid #2c333a;border-radius:12px;padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-size:14px;line-height:1.6}.pop .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pop button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #2e353b;background:#15191c;color:#e8ecee;font-weight:600;cursor:pointer}.pop a{color:#8fc8ff;font-weight:700}.pop p{margin:6px 0}#pform{display:flex;gap:8px;margin-top:10px}#lbl{flex:1;min-height:40px;border-radius:8px;border:1px solid #2e353b;background:#0a0c0e;color:#fff;padding:0 10px;font-size:16px}#papp{font-weight:700}.jump{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.jump::-webkit-scrollbar{display:none}.jump button{flex:none}
+.dock{position:absolute;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(12,14,16,.82);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dock>button,.more button{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:none;color:#f1f4f6;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dock>button[aria-pressed=true],.dock>button[aria-expanded=true],.more button[aria-pressed=true]{background:#f4f6f7;color:#111}
+.dock :focus-visible{outline-color:var(--y)}
+.more{position:absolute;right:0;bottom:calc(100% + 8px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:14px;background:rgba(12,14,16,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.4);min-width:240px}
+.more button{border-radius:10px;text-align:left}
+#toast{bottom:80px!important}
+@media (max-width:600px){.dock{bottom:10px;gap:2px;padding:4px}.dock>button{padding:0 10px;font-size:13px}#toast{bottom:68px!important}}
+</style>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -157,21 +166,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <button role="tab" id="t-rack" data-v="rack" aria-controls="v-rack" aria-selected="true">랙</button>
       <button role="tab" id="t-elevation" data-v="elevation" aria-controls="v-elevation" aria-selected="false" tabindex="-1">실장도</button>
       <button role="tab" id="t-topology" data-v="topology" aria-controls="v-topology" aria-selected="false" tabindex="-1">토폴로지</button>
-    </div>
-    <div class="ctl">
-      <button id="lights" aria-pressed="false">불 끄기</button>
-      <button id="heat" aria-pressed="false">열화상</button>
-      <button id="still" aria-pressed="false">절전 모드</button>
-      <button id="reboot">다시 부팅</button>
-    </div>
-    <div class="ctl tools">
-      <button id="term-btn" aria-expanded="false" aria-controls="term">터미널</button>
-      <button id="real" aria-pressed="false">실제 연결</button>
-      <button id="link" aria-pressed="false">케이블 연결</button>
-      <button id="prn-btn">라벨 프린터</button>
-      <button id="snd" aria-pressed="false">소리</button>
-      <button id="tilt" aria-pressed="false" hidden>기울이기</button>
-      <button id="chk-btn" aria-expanded="false" aria-controls="chk">점검표 <span class="mono" id="chkn">0/16</span></button>
     </div>
   </div>
 </div></header>
@@ -190,8 +184,22 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <p class="hint" id="hint">스크롤하면 콜드 아일로 걸어 들어가요. 옆으로 끌면 둘러보고, 서버를 누르면 꺼내 봐요.</p>
         <button id="back2" hidden>통로 보기</button>
         <button id="inc" hidden></button>
-        <button data-go="B">B 허브</button><button data-go="C">C 코어</button><button data-go="F">F 도구</button><button data-go="E">E 기록</button><button data-go="D">D 게임</button><button data-go="H">H 새 게임</button>
+        <div class="jump"><button data-go="B">B 허브</button><button data-go="C">C 코어</button><button data-go="F">F 도구</button><button data-go="E">E 기록</button><button data-go="D">D 게임</button><button data-go="H">H 새 게임</button></div>
       </nav>
+      <div class="dock" id="dock">
+        <div class="more" id="more" hidden>
+          <button id="real" aria-pressed="false">실제 연결</button>
+          <button id="lights" aria-pressed="false">불 끄기</button>
+          <button id="heat" aria-pressed="false">열화상</button>
+          <button id="snd" aria-pressed="false">소리</button>
+          <button id="still" aria-pressed="false">절전 모드</button>
+          <button id="reboot">다시 부팅</button>
+        </div>
+        <button id="term-btn" aria-expanded="false" aria-controls="term">터미널</button>
+        <button id="link" aria-pressed="false">케이블 연결</button>
+        <button id="chk-btn" aria-expanded="false" aria-controls="chk">점검표 <span class="mono" id="chkn">0/16</span></button>
+        <button id="more-btn" aria-expanded="false" aria-controls="more">더보기</button>
+      </div>
     </div>
   </div>
   <p class="note">서버를 꺼내면 앱 열기와 개발 기록 보기로 이어져요. 개발일지 수와 기술 스택은 MinLab 저장소의 실제 기록이에요. 초록 LED는 MinLab에 등록된 프로젝트, 주황 LED는 추가할 예정인 프로젝트예요. 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 줄에 예비·미니허브·코어·예비 랙, 오른쪽 줄에 도구 앱·기록 앱·게임·새 게임 랙이 마주 서 있어요. 랙마다 서버는 4대까지만 넣었어요. 실제 연결을 켜면 미노피아가 관리하는 프로젝트와 미니허브 로그인을 같이 쓰는 앱이 선으로 보여요. 관리 여부는 각 저장소에 미노피아 작업 규칙이 들어 있는지로 확인했어요.</p>
@@ -231,7 +239,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </aside>
 <div id="boot" class="mono" hidden aria-live="polite"><div id="badge" hidden><button id="tapcard">카드 찍기</button></div><div id="log"></div><button id="skip" hidden>건너뛰기</button></div>
 <div id="contact" class="pop" role="dialog" aria-label="연락처" hidden><div class="ph"><b>연락처</b><button id="cclose">닫기</button></div><p>mino · 통신·데이터센터 코어망 구축 일을 하며 AI와 함께 앱을 만듭니다.</p><p><a href="https://github.com/minho-nim" target="_blank" rel="noopener">GitHub · minho-nim</a></p><p><a href="https://github.com/minho-nim/MinLab" target="_blank" rel="noopener">MinLab 저장소</a></p></div>
-<div id="printer" class="pop" role="dialog" aria-label="라벨 프린터" hidden><div class="ph"><b>라벨 프린터</b><button id="pclose2">닫기</button></div><p>G 랙 방명록에 붙일 라벨을 출력해요. 라벨은 이 기기에만 저장돼요.</p><form id="pform"><input id="lbl" maxlength="16" placeholder="이름이나 한마디" autocomplete="off"><button>출력</button></form></div>
 <section id="term" class="mono" hidden aria-label="터미널">
   <div class="th"><span>visitor@minlab-pod01</span><button id="tclose" aria-label="터미널 닫기">닫기</button></div>
   <div id="tout" role="log" aria-live="polite"></div>
@@ -294,7 +301,6 @@ const TECHC={React:'#087ea4',TypeScript:'#3178c6',JavaScript:'#f7df1e',Vite:'#64
 function techC(t){const b=TECHC[t]||'#555555',n=parseInt(b.slice(1),16),l=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return[b,l>0.62?'#111':'#fff']}
 function icoEl(id){const im=document.createElement('img');im.className='ic';im.alt='';im.src=ICO[id]||'';im.hidden=!ICO[id];return im}
 let tidy=store.get('minlab-rack-tidy')==='1';
-let LABELS=(()=>{try{const a=JSON.parse(store.get('minlab-rack-labels')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,6):[]}catch(e){return[]}})();
 let heat=false,linkMode=false,linkA=null,inc=null,incDone=false,badged=false;
 const REG=P.filter(p=>!p.p).length;
 const kick=()=>{if(G)G.kick()};
@@ -316,7 +322,7 @@ const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
-  if(r.svc==='spare'){add({k:'pp',u:42,h:1,n:0,grp:1});add({k:'plate',u:21,h:3});if(r.c==='A')add({k:'mess',u:27,h:4});if(r.c==='G')add({k:'gb',u:28,h:6})}
+  if(r.svc==='spare'){add({k:'pp',u:42,h:1,n:0,grp:1});add({k:'plate',u:21,h:3});if(r.c==='A')add({k:'mess',u:27,h:4})}
   else if(r.svc==='core'){add({k:'pp',u:42,h:1,n:4,grp:2});add({k:'brush',u:41,h:1});add({k:'fw',u:40,h:1,grp:2});add({k:'kvm',u:38,h:1,grp:2});add({k:'core',u:6,h:10,id:'minoffia',grp:3});add({k:'ups',u:1,h:3,grp:1,big:1})}
   else{const ps=r.ids.map(id=>P.find(p=>p.id===id));add({k:'pp',u:42,h:1,n:ps.length,grp:4});add({k:'dsw',u:41,h:1,grp:4,name:'SW-'+r.c+'1'});add({k:'brush',u:40,h:1});ps.forEach((p,i)=>add({k:'sv',u:36-i*3,h:2,id:p.id,grp:r.grp}));add({k:'ups',u:1,h:2,grp:1})}
   const occ=[];L.forEach(o=>{for(let u=o.u;u<o.u+o.h;u++)occ[u]=1});
@@ -510,7 +516,7 @@ const ALIAS={minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048'
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
-  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['label 한마디','G 랙 방명록에 라벨 붙이기'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['alarm','장애 훈련'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
+  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['alarm','장애 훈련'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
   ls(a){if(!a){for(const r of RACKS){const n=r.items.filter(o=>o.id).length;tprint(`${r.c}  ${r.t}${n?` · 서버 ${n}대`:''}`)}return}
     const k=SVQ[norm(a)];if(!k){tprint(`'${a}' 랙을 찾지 못했어요. ls 미니허브, ls 미노팩, ls 코어처럼 써 보세요.`,'er');return}
     P.filter(p=>k==='pack'?(p.s==='game'||p.s==='app'):k.length===1?where[p.id].r.c===k:p.s===k).forEach(p=>tprint(`${pos[p.id]}  ${p.n}${p.p?' (추가 예정)':''}`))},
@@ -535,7 +541,6 @@ const CMD={
   plug(){if(!down){tprint('업링크는 꽂혀 있어요.','ok');return}$('#plug').click();tprint('업링크를 다시 꽂았어요. 코어부터 부팅해요.','ok')},
   alarm(){if(inc){tprint(`이미 ${byId[inc.id].n}에 경보가 떠 있어요.`,'er');return}if(down){tprint('업링크부터 다시 꽂아 주세요.','er');return}toRack();const p=startInc();tprint(`장애 훈련 · ${p.n} 서버에 경보를 띄웠어요.`,'er')},
   contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙 앞의 엉킨 케이블을 정리하면 같은 연락처가 나와요.');openContact()},
-  label(a){const t=(a||'').trim().slice(0,16);if(!t){tprint('라벨에 쓸 말을 붙여 주세요. 예: label 다녀갑니다','er');return}printLabel(t);tprint(`G 랙 방명록에 '${t}' 라벨을 붙였어요. 이 기기에서만 보여요.`,'ok')},
   clear(){tout.replaceChildren()},
   exit(){closeTerm();$('#term-btn').focus()}
 };
@@ -559,23 +564,17 @@ function setSnd(on){
 $('#snd').onclick=()=>setSnd(!snd);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(snd)AC.resume()});
 
-/* tilt */
-const tiltB=$('#tilt');
-if(window.DeviceOrientationEvent&&mq('(pointer: coarse)').matches)tiltB.hidden=false;
-tiltB.onclick=async()=>{const on=tiltB.getAttribute('aria-pressed')!=='true';
-  if(on&&typeof DeviceOrientationEvent.requestPermission==='function'){try{if(await DeviceOrientationEvent.requestPermission()!=='granted'){toast('기울기 권한을 허용하면 쓸 수 있어요.',3000);return}}catch(e){toast('이 기기에서는 기울이기를 켤 수 없어요.',2600);return}}
-  tiltB.setAttribute('aria-pressed',String(on));if(G)G.tilt(on);toRack();toast(on?'휴대폰을 기울이면 장비실을 둘러봐요.':'기울이기를 껐어요.',2600)};
-
-/* contact and label printer */
+/* contact */
 function openContact(){$('#contact').hidden=false;try{$('#cclose').focus({preventScroll:true})}catch(e){}}
 $('#cclose').onclick=()=>{$('#contact').hidden=true};
-function printLabel(t){LABELS=[t].concat(LABELS).slice(0,6);store.set('minlab-rack-labels',JSON.stringify(LABELS));sfx(1200,0.05);setTimeout(()=>sfx(1500,0.05),90);if(G){G.redraw();G.showRack('G')}}
-function openPrinter(){$('#printer').hidden=false;try{$('#lbl').focus({preventScroll:true})}catch(e){}}
-$('#prn-btn').onclick=openPrinter;
-$('#pclose2').onclick=()=>{$('#printer').hidden=true};
-$('#pform').onsubmit=e=>{e.preventDefault();const t=$('#lbl').value.trim().slice(0,16);if(!t){$('#lbl').focus();return}
-  $('#lbl').value='';$('#printer').hidden=true;printLabel(t);toast('G 랙 방명록에 라벨을 붙였어요. 이 기기에서만 보여요.',3600)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#contact').hidden=true;$('#printer').hidden=true}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#contact').hidden=true;closeMore()}});
+
+/* more menu */
+const moreEl=$('#more'),moreB=$('#more-btn');
+function closeMore(){if(moreEl.hidden)return;moreEl.hidden=true;moreB.setAttribute('aria-expanded','false')}
+moreB.onclick=e=>{e.stopPropagation();const on=moreEl.hidden;moreEl.hidden=!on;moreB.setAttribute('aria-expanded',String(on))};
+document.addEventListener('pointerdown',e=>{if(!moreEl.hidden&&!$('#dock').contains(e.target))closeMore()});
+$('#reboot').addEventListener('click',closeMore);
 /* ---------- 3D ---------- */
 const UP=40,CW=512,CH=1680,X0=39,X1=473,PXM=900,FW=CW/PXM,FH=CH/PXM,UM=FH/42,RD=1.07,PLH=0.058,AW=0.6;
 const EX=X0-8,EW=X1-X0+16;
@@ -681,13 +680,6 @@ function drawItem(c,r,o){
       c.font=`600 14px ${MONO}`;c.fillText('CONTACT · 연락처',x+26,T+34);c.font=`700 26px ${SANS}`;c.fillText('github.com/minho-nim',x+26,T+74);
       c.fillStyle='#4a535b';c.font=`600 15px ${SANS}`;c.fillText('mino · 코어망 구축 일을 하며 AI로 만듭니다',x+26,T+112);c.fillText('누르면 연락처가 열려요',x+26,T+138)}
     break;
-  case'gb':{
-    c.fillStyle='#14171a';c.fillRect(x,T+2,w,H-4);c.strokeStyle='#2e353b';c.lineWidth=2;c.strokeRect(x+5,T+6,w-10,H-12);
-    c.fillStyle='#c6ced4';c.font=`600 14px ${MONO}`;c.textBaseline='middle';c.fillText('GUESTBOOK · 라벨 프린터',x+18,T+26);
-    if(!LABELS.length){c.fillStyle='#8a949c';c.font=`600 16px ${SANS}`;c.fillText('라벨을 출력해 여기에 붙여 보세요',x+18,T+H/2+6);c.fillStyle='#5c656d';c.font=`500 13px ${SANS}`;c.fillText('라벨은 이 기기에만 저장돼요',x+18,T+H/2+32)}
-    LABELS.forEach((t,i)=>{const col=i%2,row=i/2|0,lw=(w-48)/2,lx=x+18+col*(lw+12),ly=T+48+row*58;c.save();c.translate(lx+lw/2,ly+20);c.rotate(((i*37)%7-3)*0.006);
-      c.fillStyle='#f7f7f2';c.fillRect(-lw/2,-18,lw,38);c.fillStyle='#111';fit(c,t,lw-20,18,700,SANS);c.textAlign='center';c.fillText(t,0,2);c.textAlign='left';c.restore()});
-    break}
   case'plate':
     c.fillStyle='#0f1113';c.fillRect(x,T+2,w,H-4);c.setLineDash([8,6]);c.strokeStyle='#5c656d';c.lineWidth=2;c.strokeRect(x+6,T+8,w-12,H-16);c.setLineDash([]);
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#c0c8ce';c.font=`700 21px ${SANS}`;c.fillText('증설 예정',x+w/2,T+H/2-12);
@@ -1009,7 +1001,7 @@ function init3D(){
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
   function label(hit){if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id)return`${byId[o.id].n} · ${pos[o.id]}`;
-    const nm={kvm:'KVM 콘솔 · 눌러서 열기',mess:tidy?'연락처 · 눌러서 열기':'엉킨 케이블 · 눌러서 정리',gb:'방명록 · 눌러서 라벨 출력',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
+    const nm={kvm:'KVM 콘솔 · 눌러서 열기',mess:tidy?'연락처 · 눌러서 열기':'엉킨 케이블 · 눌러서 정리',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
   let pd=null;const ptr={x:0,y:0,has:false,cx:0,cy:0};const tip=$('#tip');let hoverAt=null;
   cvs.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',yaw:yawU,pitch:pitchU,moved:false};if(linkMode){const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&where[h.o.id])pd.cab=h.o.id}if(pd.m&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
@@ -1031,7 +1023,6 @@ function init3D(){
   function tap(x,y){const h=pick(x,y);if(!h)return;sfx(1400,0.035);
     if(h.o&&h.o.k==='kvm'){openTerm();tprint('KVM-01 콘솔에 연결했어요.','ok');return}
     if(h.o&&h.o.k==='mess'){if(!tidy)doTidy();else openContact();return}
-    if(h.o&&h.o.k==='gb'){openPrinter();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
     if(linkMode){if(!h.o||!h.o.id){toast('서버를 눌러 주세요. 서버끼리만 이을 수 있어요.',2600);return}
       const id=h.o.id;blinkId(id);if(!linkA){linkA=id;toast(`${byId[id].n}에서 케이블을 뽑았어요. 이을 서버를 하나 더 누르세요.`,4200)}
@@ -1124,16 +1115,12 @@ function init3D(){
       mess.push(tube(new T.CatmullRomCurve3(pts),col,0.006,1))});frameKick()}
   buildMess();
   function doTidy(){tidy=true;store.set('minlab-rack-tidy','1');buildMess();drawRack(RK.A);sfx(980,0.08);toast('케이블을 정리했어요. 뒤에 연락처가 있었네요.',3600);focusOn(RK.A,RK.A.items.find(o=>o.k==='mess'),false);setTimeout(openContact,700)}
-  /* phone tilt looks around */
-  let tb0=null;const tiltH=e=>{if(e.beta==null||e.gamma==null)return;if(!tb0){tb0={b:e.beta,g:e.gamma};return}if(pd)return;
-    yawU=Math.max(-1.3,Math.min(1.3,-(e.gamma-tb0.g)*0.025));pitchU=Math.max(-0.6,Math.min(0.6,-(e.beta-tb0.b)*0.015));frameKick()};
-  function setTilt(on){tb0=null;if(on)addEventListener('deviceorientation',tiltH);else{removeEventListener('deviceorientation',tiltH);yawU=0;pitchU=0;frameKick()}}
   function blinkId(id){blinks[id]=performance.now()/1000+1.2;frameKick()}
   function flip(id){const w=where[id];if(!w)return false;
     if(!drawer||drawer.o!==w.o){focusOn(w.r,w.o,true)}
     if(!drawer)return false;if(!drawer.backTex){drawer.backTex=drawBack(drawer.o,byId[id],drawer.bw,drawer.bh);drawer.b.material[5]=M({map:drawer.backTex,roughness:0.55,metalness:0.2})}
     drawer.f=drawer.f?0:1;frameKick();return!!drawer.f}
-  return{kick:frameKick,tilt:setTilt,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,
+  return{kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,
     reader(ok){readerLed.color.set(ok?'#0b3a1c':'#3a0d0a');readerLed.emissive.set(ok?'#2bff6e':'#ff2a1a');frameKick()},
     link(on,a){if(!on){clearLinks();linkA=null}else if(a)blinkId(a);frameKick()},
     trace(id,cb){startTrace(id,cb)},focusItem(id){const w=where[id];if(!w)return;try{window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*0.85)}catch(e){}focusOn(w.r,w.o,true);openPanel(id,true)},unpull(){unpull();frameKick()}};

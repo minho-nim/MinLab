@@ -34,7 +34,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:700}
 .ctl button[aria-pressed=true]{background:#f4f6f7;color:#111;border-color:#f4f6f7}
 .alert{margin:0;padding:12px max(4vw,16px);background:#c62a20;color:#fff;font-weight:600;text-align:center}
 .track{position:relative;height:300vh}
-.scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#cfd5d7}
+.scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b1015}
 .scene.dk{background:#06080a}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
 #gl.drag{cursor:grabbing}
@@ -45,7 +45,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:700}
 .hud button[aria-current=true]{background:var(--y);color:#111;border-color:var(--y)}
 #back2{background:#f4f6f7;color:#111;border-color:#f4f6f7}
 #tip{position:absolute;z-index:3;left:0;top:0;pointer-events:none;padding:6px 10px;border-radius:8px;background:rgba(12,14,16,.88);color:#f1f4f6;font-size:13px;white-space:nowrap}
-.msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#1d2328;font-weight:600}
+.msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#dfe6ea;font-weight:600}
 .note{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 28px;color:var(--mut);font-size:14px}
 .band{max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 48px}
 .band h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
@@ -418,7 +418,7 @@ const bootEl=$('#boot'),log=$('#log');let bt=null;
 function setStage(s){stage=s;if(G)G.redraw();kick()}
 function addLine(i){sfx(520+i*45,0.03);const d=document.createElement('div');d.textContent=LINES[i];if(i===LINES.length-1)d.className='last';log.append(d)}
 function bootDone(hide){doorsOpen=true;kick();clearTimeout(bt);if(hide)bootEl.hidden=true;else bt=setTimeout(()=>{bootEl.hidden=true},1400);
-  if(!incDone){incDone=true;setTimeout(()=>{if(!still&&!down&&view==='rack'&&!inc&&document.visibilityState!=='hidden')startInc()},24000)}}
+}
 function badgeOk(){badged=true;$('#badge').hidden=true;if(G)G.reader(true)}
 function tapCard(){if(badged)return;sfx(1760,0.09);badgeOk();log.replaceChildren();const d=document.createElement('div');d.textContent='출입 카드 확인 · 방문자 · POD-01';log.append(d);boot(1,true)}
 $('#tapcard').onclick=tapCard;
@@ -515,7 +515,7 @@ const ALIAS={minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048'
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
-  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['alarm','장애 훈련'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
+  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
   ls(a){if(!a){for(const r of RACKS){const n=r.items.filter(o=>o.id).length;tprint(`${r.c}  ${r.t}${n?` · 서버 ${n}대`:''}`)}return}
     const k=SVQ[norm(a)];if(!k){tprint(`'${a}' 랙을 찾지 못했어요. ls 미니허브, ls 미노팩, ls 코어처럼 써 보세요.`,'er');return}
     P.filter(p=>k==='pack'?(p.s==='game'||p.s==='app'):k.length===1?where[p.id].r.c===k:p.s===k).forEach(p=>tprint(`${pos[p.id]}  ${p.n}${p.p?' (추가 예정)':''}`))},
@@ -538,7 +538,6 @@ const CMD={
   lights(){$('#lights').click();tprint(dark?'불을 껐어요. 손전등을 비춰 보세요.':'불을 켰어요.','ok')},
   unplug(){if(down){tprint('이미 뽑혀 있어요.','er');return}toRack();$('#plug').click();tprint('코어 업링크를 뽑았어요. 랙 전체가 멈췄어요.','er')},
   plug(){if(!down){tprint('업링크는 꽂혀 있어요.','ok');return}$('#plug').click();tprint('업링크를 다시 꽂았어요. 코어부터 부팅해요.','ok')},
-  alarm(){if(inc){tprint(`이미 ${byId[inc.id].n}에 경보가 떠 있어요.`,'er');return}if(down){tprint('업링크부터 다시 꽂아 주세요.','er');return}toRack();const p=startInc();tprint(`장애 훈련 · ${p.n} 서버에 경보를 띄웠어요.`,'er')},
   contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙의 연락처 판을 눌러도 열려요.');openContact()},
   clear(){tout.replaceChildren()},
   exit(){closeTerm();$('#term-btn').focus()}
@@ -733,7 +732,7 @@ function init3D(){
   let PR=Math.min(window.devicePixelRatio||1,LITE?1.5:1.75);
   R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(PR);
   const ANI=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
-  const scene=new T.Scene(),BG=new T.Color('#cfd5d7');scene.background=BG;scene.fog=new T.Fog('#cfd5d7',8,18);
+  const scene=new T.Scene(),NBG='#0b1015',BG=new T.Color(NBG);scene.background=BG;scene.fog=new T.Fog(NBG,7,17);
   const cam=new T.PerspectiveCamera(60,1,0.04,40);cam.rotation.order='YXZ';
   const ctex=(cv,rep)=>{const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
   const M=o=>new T.MeshStandardMaterial(o);
@@ -745,22 +744,24 @@ function init3D(){
   const PICK=[],OCC=[],LOAD=$('#load');
 
   /* lights */
-  const hemi=add(new T.HemisphereLight(0xffffff,0x8d949a,0.95)),amb=add(new T.AmbientLight(0xffffff,0.28));
-  const dir=add(new T.DirectionalLight(0xffffff,0.55));dir.position.set(2,6,3);
-  const pod1=add(new T.PointLight(0xeef6ff,0.55,3.4,2));pod1.position.set(0,1.9,-1.0);
-  const pod2=add(new T.PointLight(0xeef6ff,0.55,3.4,2));pod2.position.set(0,1.9,-2.2);
+  const hemi=add(new T.HemisphereLight(0xbfd3e6,0x1a1f24,0.62)),amb=add(new T.AmbientLight(0xcfe0ff,0.16));
+  const dir=add(new T.DirectionalLight(0xdfeaff,0.3));dir.position.set(2,6,3);
+  const pod1=add(new T.PointLight(0x8fd0ff,1.25,3.8,2));pod1.position.set(0,1.85,-0.9);
+  const pod2=add(new T.PointLight(0x8fd0ff,1.25,3.8,2));pod2.position.set(0,1.85,-2.3);
+  const pod3=add(new T.PointLight(0x9fd8ff,0.7,2.6,2));pod3.position.set(0,0.6,-1.6);
   const spot=add(new T.SpotLight(0xfff0d8,0,8,0.38,0.55,1.1));add(spot.target);
-  const BASE=[[hemi,0.95],[amb,0.28],[dir,0.55],[pod1,0.55],[pod2,0.55]];
+  const BASE=[[hemi,0.62],[amb,0.16],[dir,0.3],[pod1,1.25],[pod2,1.25],[pod3,0.7]];
 
   /* room */
-  {const[c,x]=mkc(512,512);x.fillStyle='#d5d8d6';x.fillRect(0,0,512,512);seed=11;
-    for(let i=0;i<2600;i++){const g=120+rnd()*110|0;x.fillStyle=`rgba(${g},${g},${g-6},.55)`;x.fillRect(rnd()*512,rnd()*512,1+rnd()*2.2,1+rnd()*2.2)}
-    x.strokeStyle='#2b2e30';x.lineWidth=5;x.strokeRect(0,0,512,512);
-    const f=plane(12,14,M({map:ctex(c,[20,23.3]),roughness:0.55,metalness:0.05}),0,0,-1);f.rotation.x=-Math.PI/2}
-  {const[c,x]=mkc(256,256);x.fillStyle='#eff1f0';x.fillRect(0,0,256,256);x.fillStyle='#8e969a';
-    for(let i=0;i<15;i++)for(let j=0;j<15;j++){x.beginPath();x.arc(16+i*15.9,16+j*15.9,4.6,0,7);x.fill()}
-    x.strokeStyle='#3a3f42';x.lineWidth=5;x.strokeRect(0,0,256,256);
-    const g=plane(1.2,2.4,M({map:ctex(c,[2,4]),roughness:0.5,metalness:0.2}),0,0.003,-1.6);g.rotation.x=-Math.PI/2}
+  const FACE_I=0.3,FACEM=[];const CEIL_I=0.95,STRIP_I=1.6,AIR_I=0.55;let airMat;
+  {const[c,x]=mkc(512,512);x.fillStyle='#3a4147';x.fillRect(0,0,512,512);seed=11;
+    for(let i=0;i<2600;i++){const g=50+rnd()*40|0;x.fillStyle=`rgba(${g},${g+4},${g+8},.5)`;x.fillRect(rnd()*512,rnd()*512,1+rnd()*2.2,1+rnd()*2.2)}
+    x.strokeStyle='#12161a';x.lineWidth=7;x.strokeRect(0,0,512,512);x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=2;x.strokeRect(6,6,500,500);
+    const f=plane(12,14,M({map:ctex(c,[20,23.3]),roughness:0.3,metalness:0.35}),0,0,-1);f.rotation.x=-Math.PI/2}
+  {const[c,x]=mkc(256,256),[ec,ex]=mkc(256,256);x.fillStyle='#4b555c';x.fillRect(0,0,256,256);x.fillStyle='#0d141a';ex.fillStyle='#000';ex.fillRect(0,0,256,256);ex.fillStyle='#3f9ee0';
+    for(let i=0;i<15;i++)for(let j=0;j<15;j++){x.beginPath();x.arc(16+i*15.9,16+j*15.9,4.6,0,7);x.fill();ex.beginPath();ex.arc(16+i*15.9,16+j*15.9,3.4,0,7);ex.fill()}
+    x.strokeStyle='#12161a';x.lineWidth=7;x.strokeRect(0,0,256,256);
+    const g=plane(1.2,2.4,airMat=M({map:ctex(c,[2,4]),emissive:'#ffffff',emissiveMap:ctex(ec,[2,4]),emissiveIntensity:AIR_I,roughness:0.35,metalness:0.4}),0,0.003,-1.6);g.rotation.x=-Math.PI/2}
   /* floor tape: green arrow tape along the walkway, yellow at the door */
   {const[c,x]=mkc(64,256);x.fillStyle='#a9e3b8';x.fillRect(0,0,64,256);x.strokeStyle='#1e7a3a';x.lineWidth=7;
     for(const y of[40,168]){x.beginPath();x.moveTo(14,y+26);x.lineTo(32,y);x.lineTo(50,y+26);x.stroke();x.beginPath();x.moveTo(14,y+50);x.lineTo(32,y+24);x.lineTo(50,y+50);x.stroke()}
@@ -768,11 +769,11 @@ function init3D(){
     for(const tx of[-1.95,1.95]){const t=plane(0.07,6,tm,tx,0.004,-0.4);t.rotation.x=-Math.PI/2}
     const y=plane(3.4,0.06,M({color:'#f2c200',roughness:0.4}),0,0.004,0.0);y.rotation.x=-Math.PI/2}
   /* ceiling */
-  const ceilMat=M({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:1});
-  {const[c,x]=mkc(256,256);x.fillStyle='#f1f2f1';x.fillRect(0,0,256,256);x.strokeStyle='#c3c8cb';x.lineWidth=4;x.strokeRect(0,0,256,256);
+  const ceilMat=M({color:'#ffffff',emissive:'#e8f3ff',emissiveIntensity:CEIL_I});
+  {const[c,x]=mkc(256,256);x.fillStyle='#1b2025';x.fillRect(0,0,256,256);x.strokeStyle='#2c3339';x.lineWidth=4;x.strokeRect(0,0,256,256);
     const cl=plane(12,14,M({map:ctex(c,[20,23.3]),roughness:0.9}),0,3.2,-1);cl.rotation.x=Math.PI/2;
-    for(const lx of[-2.4,0,2.4])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,lx,3.19,lz);p.rotation.x=Math.PI/2}}
-  {const wm=M({color:'#d9dee0',roughness:0.95});
+    for(const lx of[-2.4,0,2.4])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.07,1.8,ceilMat,lx,3.19,lz);p.rotation.x=Math.PI/2}}
+  {const wm=M({color:'#2a3137',roughness:0.9});
     const b=plane(12,3.2,wm,0,1.6,-5.6);const fr=plane(12,3.2,wm,0,1.6,4.6);fr.rotation.y=Math.PI;
     const l=plane(10.2,3.2,wm,-4.6,1.6,-0.5);l.rotation.y=Math.PI/2;const rgt=plane(10.2,3.2,wm,4.6,1.6,-0.5);rgt.rotation.y=-Math.PI/2}
   /* white CRAC unit */
@@ -798,8 +799,8 @@ function init3D(){
     box(0.6,2.0,RD-0.05,rackMat,0,1.0,-(0.05+(RD-0.05)/2),g);
     for(const sx of[-1,1])box(0.016,2.0,0.05,frameMat,sx*0.292,1.0,-0.025,g);
     box(0.6,PLH,0.05,frameMat,0,PLH/2,-0.025,g);box(0.6,0.075,0.05,frameMat,0,2.0-0.0375,-0.025,g);
-    const f=plane(FW,FH,M({map:r.tex,roughness:0.62,metalness:0.18}),0,PLH+FH/2,-0.034,g);f.userData={r};r.face=f;PICK.push(f);
-    const[hc,hx]=mkc(512,64);drawHead(r,hx);const h=plane(0.6,0.075,M({map:ctex(hc),roughness:0.6}),0,2.0-0.0375,0.001,g);h.userData={r,hd:1};PICK.push(h);
+    const f=plane(FW,FH,(FACEM[FACEM.length]=M({map:r.tex,emissive:'#ffffff',emissiveMap:r.tex,emissiveIntensity:FACE_I,roughness:0.62,metalness:0.18})),0,PLH+FH/2,-0.034,g);f.userData={r};r.face=f;PICK.push(f);
+    const[hc,hx]=mkc(512,64);drawHead(r,hx);const ht=ctex(hc);const h=plane(0.6,0.075,(FACEM[FACEM.length]=M({map:ht,emissive:'#ffffff',emissiveMap:ht,emissiveIntensity:FACE_I,roughness:0.6})),0,2.0-0.0375,0.001,g);h.userData={r,hd:1};PICK.push(h);
   }
 
   /* containment */
@@ -845,8 +846,8 @@ function init3D(){
     for(let z=-0.4;z>=-2.81;z-=0.4875)box(1.24,0.03,0.04,blk,0,2.01,z);
     for(const s of[-1,1])box(0.04,0.04,2.44,blk,s*0.6,2.01,-1.6);
     box(0.05,0.03,2.44,blk,0,2.0,-1.6)}
-  const stripMat=M({color:'#ffffff',emissive:'#eef7ff',emissiveIntensity:1});
-  box(0.03,0.012,2.3,stripMat,0,1.98,-1.6);
+  const stripMat=M({color:'#ffffff',emissive:'#7fc8ff',emissiveIntensity:STRIP_I});
+  for(const sx of[-0.42,0.42])box(0.025,0.012,2.3,stripMat,sx,1.985,-1.6);
 
   /* trays: wire mesh baskets on top, cables inside */
   const wireTex=(()=>{const[c,x]=mkc(128,128);x.clearRect(0,0,128,128);x.strokeStyle='#fff';x.lineWidth=7;for(const p of[4,68]){x.beginPath();x.moveTo(p,0);x.lineTo(p,128);x.stroke();x.beginPath();x.moveTo(0,p);x.lineTo(128,p);x.stroke()}return c})();
@@ -876,6 +877,11 @@ function init3D(){
     return cp}
   const glowTex=(()=>{const[c,x]=mkc(64,64);const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,.85)');g.addColorStop(0.55,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
   const zC=zc(2),zB=zc(1),zH=zc(3),zF=zc(0);
+  const POOLS=[];
+  function pool(w,d,col,op,x,z){const m=plane(w,d,new T.MeshBasicMaterial({map:glowTex,color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}),x,0.007,z);m.rotation.x=-Math.PI/2;m.renderOrder=1;POOLS.push(m);return m}
+  pool(1.3,2.9,'#4fa8ff',0.5,0,-1.6);
+  for(const lx of[-2.4,2.4])for(const lz of[2.4,0.6,-1.2,-3.0])pool(0.9,2.2,'#cfe4ff',0.1,lx,lz);
+  for(const r of RACKS){const p=pool(0.5,0.7,'#3dff86',0.1,r.side*(AW-0.16),zc(r.i));}
   const ROUTES=[
     {grp:2,acc:'#f5d000',fib:'#f5d000',pts:[V(-0.95,3.2,zC+0.06),V(-0.95,2.44,zC+0.06),V(-0.95,2.44,zC-0.02),V(-0.95,2.0,zC-0.02)]},
     {grp:5,acc:ACC.hub,fib:'#2fb5a6',pts:[V(-1.02,2.0,zC+0.1),V(-1.02,2.065,zC+0.1),V(-1.02,2.065,zB),V(-1.02,2.0,zB)]},
@@ -1046,7 +1052,7 @@ function init3D(){
 
   /* dark */
   function setDark(){const f=dark?0.06:1;BASE.forEach(([l,v])=>l.intensity=v*f);spot.intensity=dark?2.2:0;
-    ceilMat.emissiveIntensity=dark?0.02:1;stripMat.emissiveIntensity=dark?0.04:1;BG.set(dark?'#05070a':'#cfd5d7');scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick()}
+    ceilMat.emissiveIntensity=dark?0.02:CEIL_I;stripMat.emissiveIntensity=dark?0.04:STRIP_I;airMat.emissiveIntensity=dark?0.12:AIR_I;FACEM.forEach(m=>m.emissiveIntensity=dark?0.04:FACE_I);POOLS.forEach(p=>p.visible=!dark);BG.set(dark?'#05070a':NBG);scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick()}
 
   /* loop */
   let raf=0,last=0,inView=true;const live=()=>view==='rack'&&inView;
@@ -1069,7 +1075,7 @@ function init3D(){
     off.x+=(tx-off.x)*a;off.y+=(ty-off.y)*a;
     if(Math.abs(off.x)<0.5&&Math.abs(off.y)<0.5&&!tx&&!ty){off.x=off.y=0;cam.clearViewOffset()}else cam.setViewOffset(W,H,off.x,off.y,W,H);
     /* leds */
-    const gk=dark?1.7:1.2;
+    const gk=dark?1.7:1.5;
     for(let i=0;i<LEDS.length;i++){const L=LEDS[i];let v=0,col=CG;
       if(L.grp<=stage&&!(drawer&&drawer.o===L.o&&drawer.k>0.05)){
         const bl=(r,lo)=>still?1:(Math.sin(t*r+L.ph)>-0.2?1:lo);

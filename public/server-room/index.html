@@ -184,7 +184,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <p class="hint" id="hint">스크롤하면 콜드 아일로 걸어 들어가요. 옆으로 끌면 둘러보고, 서버를 누르면 꺼내 봐요.</p>
         <button id="back2" hidden>통로 보기</button>
         <button id="inc" hidden></button>
-        <div class="jump"><button data-go="B">B 허브</button><button data-go="C">C 코어</button><button data-go="F">F 도구</button><button data-go="E">E 기록</button><button data-go="D">D 게임</button><button data-go="H">H 새 게임</button></div>
       </nav>
       <div class="dock" id="dock">
         <div class="more" id="more" hidden>
@@ -300,7 +299,7 @@ const ICI={};{let k=0;const n=Object.keys(ICO).length;for(const id in ICO){const
 const TECHC={React:'#087ea4',TypeScript:'#3178c6',JavaScript:'#f7df1e',Vite:'#646cff',Supabase:'#3ecf8e','Cloudflare Pages':'#f38020','Cloudflare Workers':'#f38020',D1:'#f38020','Gemini API':'#8e75b2',IndexedDB:'#6e5a48',PWA:'#5a0fc8',LocalStorage:'#6e5a48',Canvas:'#e34f26','GitHub Pages':'#24292f','Three.js':'#222222','React Three Fiber':'#222222',Tauri:'#24c8db',Rust:'#b7410e',Windows:'#0078d4','File System Access API':'#4a7bd0'};
 function techC(t){const b=TECHC[t]||'#555555',n=parseInt(b.slice(1),16),l=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return[b,l>0.62?'#111':'#fff']}
 function icoEl(id){const im=document.createElement('img');im.className='ic';im.alt='';im.src=ICO[id]||'';im.hidden=!ICO[id];return im}
-let tidy=store.get('minlab-rack-tidy')==='1';
+const tidy=true;
 let heat=false,linkMode=false,linkA=null,inc=null,incDone=false,badged=false;
 const REG=P.filter(p=>!p.p).length;
 const kick=()=>{if(G)G.kick()};
@@ -540,7 +539,7 @@ const CMD={
   unplug(){if(down){tprint('이미 뽑혀 있어요.','er');return}toRack();$('#plug').click();tprint('코어 업링크를 뽑았어요. 랙 전체가 멈췄어요.','er')},
   plug(){if(!down){tprint('업링크는 꽂혀 있어요.','ok');return}$('#plug').click();tprint('업링크를 다시 꽂았어요. 코어부터 부팅해요.','ok')},
   alarm(){if(inc){tprint(`이미 ${byId[inc.id].n}에 경보가 떠 있어요.`,'er');return}if(down){tprint('업링크부터 다시 꽂아 주세요.','er');return}toRack();const p=startInc();tprint(`장애 훈련 · ${p.n} 서버에 경보를 띄웠어요.`,'er')},
-  contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙 앞의 엉킨 케이블을 정리하면 같은 연락처가 나와요.');openContact()},
+  contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙의 연락처 판을 눌러도 열려요.');openContact()},
   clear(){tout.replaceChildren()},
   exit(){closeTerm();$('#term-btn').focus()}
 };
@@ -1001,7 +1000,7 @@ function init3D(){
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
   function label(hit){if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id)return`${byId[o.id].n} · ${pos[o.id]}`;
-    const nm={kvm:'KVM 콘솔 · 눌러서 열기',mess:tidy?'연락처 · 눌러서 열기':'엉킨 케이블 · 눌러서 정리',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
+    const nm={kvm:'KVM 콘솔 · 눌러서 열기',mess:'연락처 · 눌러서 열기',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',dsw:o.name+' 분배 스위치',brush:'케이블 브러시',ups:'UPS 무정전 전원 장치',fw:'FW-01 방화벽',plate:'증설 예정 자리'}[o.k];
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
   let pd=null;const ptr={x:0,y:0,has:false,cx:0,cy:0};const tip=$('#tip');let hoverAt=null;
   cvs.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',yaw:yawU,pitch:pitchU,moved:false};if(linkMode){const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&where[h.o.id])pd.cab=h.o.id}if(pd.m&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
@@ -1022,7 +1021,7 @@ function init3D(){
     const mid=A.p.clone().lerp(P2,0.5);mid.y-=Math.min(0.3,A.p.distanceTo(P2)*0.3);if(dc)dropObj(dc);dc=tube(new T.QuadraticBezierCurve3(A.p.clone(),mid,P2),'#ff9a3c',0.008,1);tip.hidden=true;frameKick()}
   function tap(x,y){const h=pick(x,y);if(!h)return;sfx(1400,0.035);
     if(h.o&&h.o.k==='kvm'){openTerm();tprint('KVM-01 콘솔에 연결했어요.','ok');return}
-    if(h.o&&h.o.k==='mess'){if(!tidy)doTidy();else openContact();return}
+    if(h.o&&h.o.k==='mess'){openContact();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
     if(linkMode){if(!h.o||!h.o.id){toast('서버를 눌러 주세요. 서버끼리만 이을 수 있어요.',2600);return}
       const id=h.o.id;blinkId(id);if(!linkA){linkA=id;toast(`${byId[id].n}에서 케이블을 뽑았어요. 이을 서버를 하나 더 누르세요.`,4200)}
@@ -1105,16 +1104,6 @@ function init3D(){
   const FTXT='기록도구새관리실제연결출입카드리더기확인됨전력부하온도건뒷면기술정보없음미노피아미니어리로그허브모티콘분배스위치방화벽인터넷입구추가예정증설다음프로젝트자리무정전전원장치정상업링크끊김대사람은승인세번나머지는팀코어네트워크예비미노팩게임앱공식핑계발급소위험성평가서작업계획서도구콜드아일';
   if(document.fonts&&document.fonts.load){Promise.race([Promise.all([document.fonts.load(`700 24px "IBM Plex Sans KR"`,FTXT),document.fonts.load(`600 16px "IBM Plex Sans KR"`,FTXT),document.fonts.load(`600 15px "IBM Plex Mono"`,'CORE-SW01')]),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw();for(const r of RACKS){const c=r.g.children.find(m=>m.userData&&m.userData.hd);if(c){drawHead(r,c.material.map.image.getContext('2d'));c.material.map.needsUpdate=true}}},()=>{})}
   setDark();
-  /* messy cables in front of rack A that hide the contact plate */
-  const fpz=(r,u,fx,z)=>r.face.localToWorld(V((fx/CW-0.5)*FW,(0.5-((42-u)*UP+UP/2)/CH)*FH,z));
-  let mess=[];
-  function buildMess(){mess.forEach(dropObj);mess=[];const r=RK.A,cols=['#2fb5a6','#3d8bff','#ff9a3c','#e04f5f','#9aa4ac','#22c3b0'];seed=4242;
-    cols.forEach((col,k)=>{let pts;
-      if(!tidy)pts=[fpz(r,42,EX+70+k*60,0.02),fpz(r,35+rnd()*4,EX+40+rnd()*(EW-80),0.05+rnd()*0.06),fpz(r,30+rnd()*2,EX+30+rnd()*(EW-60),0.1+rnd()*0.08),fpz(r,26+rnd()*2,EX+60+rnd()*(EW-120),0.06+rnd()*0.06),fpz(r,29+rnd()*4,EX+30+rnd()*(EW-60),0.12+rnd()*0.05),fpz(r,33+rnd()*3,X1-10,0.03)];
-      else{const fx=X1+4+k*2.2;pts=[fpz(r,42,EX+70+k*60,0.02),fpz(r,41.6,fx,0.03),fpz(r,30,fx,0.03),fpz(r,22,fx,0.03)]}
-      mess.push(tube(new T.CatmullRomCurve3(pts),col,0.006,1))});frameKick()}
-  buildMess();
-  function doTidy(){tidy=true;store.set('minlab-rack-tidy','1');buildMess();drawRack(RK.A);sfx(980,0.08);toast('케이블을 정리했어요. 뒤에 연락처가 있었네요.',3600);focusOn(RK.A,RK.A.items.find(o=>o.k==='mess'),false);setTimeout(openContact,700)}
   function blinkId(id){blinks[id]=performance.now()/1000+1.2;frameKick()}
   function flip(id){const w=where[id];if(!w)return false;
     if(!drawer||drawer.o!==w.o){focusOn(w.r,w.o,true)}

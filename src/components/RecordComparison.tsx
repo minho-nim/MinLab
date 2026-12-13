@@ -23,6 +23,11 @@ export function RecordComparison({
   onChange: (id: string) => void;
 }) {
   const picker = useRef<HTMLSelectElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Long projects render every record twice (desktop list and mobile accordion), so
+  // filling every picker with every other record grows with the square of the record
+  // count. Fill a picker only once it is near the screen or touched.
+  const [ready, setReady] = useState(false);
   const [differentOnly, setDifferentOnly] = useState(false);
   const [swapped, setSwapped] = useState(false);
   const other = logs.find(
@@ -32,6 +37,23 @@ export function RecordComparison({
     setDifferentOnly(false);
     setSwapped(false);
   }, [value, current.id]);
+  useEffect(() => {
+    const node = box.current;
+    if (ready || !node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setReady(true);
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ready, logs.length]);
+  const arm = () => setReady(true);
   if (logs.length < 2) return null;
   const pair = other ? (swapped ? [other, current] : [current, other]) : [];
   const shown = fields.filter(
@@ -40,7 +62,7 @@ export function RecordComparison({
       (other && normalized(get(current)) !== normalized(get(other))),
   );
   return (
-    <div className="record-comparison-picker">
+    <div className="record-comparison-picker" ref={box}>
       <label className="log-select">
         다른 기록과 비교
         <select
@@ -48,16 +70,20 @@ export function RecordComparison({
           aria-label="개발 기록 비교"
           value={other ? value : ""}
           onChange={(event) => onChange(event.target.value)}
+          onFocus={arm}
+          onPointerDown={arm}
+          onKeyDown={arm}
         >
           <option value="">비교할 기록 선택</option>
-          {logs
-            .filter((record) => record.id !== current.id)
-            .map((record) => (
-              <option key={record.id} value={record.id}>
-                {record.date} / {record.version || "버전 미지정"} /{" "}
-                {record.title || record.task || "개발 기록"}
-              </option>
-            ))}
+          {(ready || other) &&
+            logs
+              .filter((record) => record.id !== current.id)
+              .map((record) => (
+                <option key={record.id} value={record.id}>
+                  {record.date} / {record.version || "버전 미지정"} /{" "}
+                  {record.title || record.task || "개발 기록"}
+                </option>
+              ))}
         </select>
       </label>
       {other && (

@@ -311,12 +311,43 @@ async function verifyAiWork(page, evidence) {
         "?log=" +
         encodeURIComponent('missing/" 기록 #'),
     );
-    await m
-      .getByText(
-        "이 개발일지를 찾을 수 없습니다. 아래 목록에서 다른 기록을 선택해 주세요.",
-        { exact: true },
-      )
-      .waitFor();
+    try {
+      await m
+        .getByText(
+          "이 개발일지를 찾을 수 없습니다. 아래 목록에서 다른 기록을 선택해 주세요.",
+          { exact: true },
+        )
+        .waitFor();
+    } catch (error) {
+      // CI에서만 가끔 실패해서, 실패 때 화면 상태를 남긴다(원인 찾기용).
+      const state = await m
+        .evaluate(() => {
+          const missing = document.querySelector(".record-link-missing");
+          return {
+            hash: location.hash,
+            missing: missing
+              ? {
+                  text: missing.textContent,
+                  box: missing.getBoundingClientRect().toJSON(),
+                  inClosedDetails: !!missing.closest("details:not([open])"),
+                }
+              : null,
+            disclosures: [
+              ...document.querySelectorAll(".project-records-disclosure"),
+            ].map((d) => d.open),
+            muted: [...document.querySelectorAll(".muted-copy")]
+              .map((n) => n.textContent)
+              .slice(0, 3),
+            story: !!document.querySelector(".project-story"),
+            body: document.body.innerText.slice(0, 400),
+          };
+        })
+        .catch((e) => ({ evaluateError: String(e) }));
+      console.error("missing-record state", JSON.stringify(state));
+      console.error("page errors so far", JSON.stringify(errors));
+      await m.screenshot({ path: evidence + "/missing-record-failure.png" }).catch(() => {});
+      throw error;
+    }
     assert.equal(await m.locator("[data-linked=true]").count(), 0);
     await p.goto(base + "#/about?capability=validation");
     await p

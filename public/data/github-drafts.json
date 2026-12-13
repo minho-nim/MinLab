@@ -1,8 +1,284 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-13T20:43:47+09:00",
+  "generatedAt": "2026-12-13T21:20:00+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-192",
+        "date": "2026-12-13",
+        "title": "화면 다듬기: 겹친 숫자 빼기·미모티콘 카드·짧은 문장",
+        "version": "0.19.6",
+        "content": "작업 목적\n비교 표에서 위 카드와 겹치는 숫자를 숨기고, 앱 연결에 미모티콘을 더하고, 긴 안내 문장을 줄임.\n\n주요 변경\n- 비교 표는 토큰·오류·자주 쓰는 글만 남김(계산은 그대로).\n- 앱 연결에 미모티콘 카드, 데스크톱 3칸 한 줄, 버튼은 '열기'.\n- 인사말 한 줄·가운데 정렬, 월간 표 '지난달과 같아요'는 '–'.\n- 긴 안내 문장 10여 개를 짧게.",
+        "reason": "소유자가 다른 세션에서 바꾼 화면을 보고 '고칠 거 고치고 예쁘게, 긴 문장은 간결하게' 요청.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함.",
+        "nextSteps": "실제 쓰면서 불편한 곳을 따로 점검함(PR #195).",
+        "createdAt": "2026-12-13T09:31:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "22dff1b1f0e7605fdeab9b3c320c4b18736f7ee6bfb389e71c0784317c5c1923",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/192"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T09:31:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-192:prompt:2026-12-13-hub-pr-192-prompt",
+        "date": "2026-12-13",
+        "title": "화면 다듬기: 겹친 숫자 빼기·미모티콘 카드·짧은 문장",
+        "prompt": "미니허브 화면에서 고칠 곳을 고치고 예쁘게 다듬으세요. 위 카드와 겹치는 숫자는 빼고, 긴 안내 문장은 간결하고 읽기 좋게 줄이세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "edd8615cbc69ae397f63cdf4e77c6bdf4092ed210eaa78b428e8bb3b43ff1081",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/192"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T09:31:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-195",
+        "date": "2026-12-13",
+        "title": "설정 찾기 쉽게",
+        "version": "0.19.7",
+        "content": "작업 목적\n이름 칩에 톱니를 붙이고 설정 아이콘을 톱니 모양으로, 두 사람 보기에서도 내 AI 사용량으로 가는 버튼.\n\n주요 변경\n- 오른쪽 위 이름 칩에 톱니(휴대폰은 동그라미+톱니).\n- 설정 아이콘을 해 모양에서 톱니 모양으로.\n- 앱 연결 아래 '내 앱별 AI 사용량 자세히' 버튼.",
+        "reason": "소유자가 실제 쓰면서 불편한 곳 점검 뒤 전부 고치기를 요청.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함.",
+        "nextSteps": "AI 한도 안내 문장을 지금 메뉴에 맞추기(PR #197).",
+        "createdAt": "2026-12-13T13:51:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "4046b119d4a694219e131dac1eba08bd8d07f22310cc06910deb4e69f0d41ca4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/195"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T13:51:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-195:prompt:2026-12-13-hub-pr-195-prompt",
+        "date": "2026-12-13",
+        "title": "설정 찾기 쉽게",
+        "prompt": "미니로그·미니허브를 실제로 쓰면서 불편할 만한 곳과 화면이 불편한 곳을 데스크톱·휴대폰 폭에서 점검하고, 찾은 것을 모두 고치세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "89379426bfaf6c519c1fd931ec550b4a1e6aa91de3134c15a8d5a50dd9df5b8f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/195"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T13:51:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-198",
+        "date": "2026-12-13",
+        "title": "한도 안내에서 오늘 사용량 칸으로 바로",
+        "version": "0.19.8",
+        "content": "작업 목적\n#today-usage 주소로 오면 '나만' 보기였어도 오늘 Gemini 사용 칸을 보여 줌.\n\n주요 변경\n- #today-usage: 잠깐 '두 사람 같이'로 열고 그 칸까지 내려감(기본 보기 설정은 그대로).",
+        "reason": "소유자 'ㄱㄱ'.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함. CI 첫 실행에서 미니로그 시험 1개가 시간 초과로 실패해 실패한 작업만 다시 돌려 통과함.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-13T21:20:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "9891660173dcadec9ac36bdd2f112552af323397805b4ba12b9ff7bc8bc4b88c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/198"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T21:20:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-13-hub-pr-198:prompt:2026-12-13-hub-pr-198-prompt",
+        "date": "2026-12-13",
+        "title": "한도 안내에서 오늘 사용량 칸으로 바로",
+        "prompt": "'나만' 보기를 쓰는 사람도 한도 안내 버튼을 누르면 허브의 오늘 Gemini 사용량 칸을 바로 보게 하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "12a6b19f97fe64acfea5682d76027b2072af0efd247492af0ece79300bbbd606",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/198"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T21:20:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-195",
+        "date": "2026-12-13",
+        "title": "쓰면서 불편한 곳 손보기",
+        "version": "0.68.10",
+        "content": "작업 목적\n휴대폰 원고 화면 위 막대 겹침, 데스크톱 단계 막대 가림 등 실제 쓸 때 불편한 곳을 고침.\n\n주요 변경\n- 휴대폰 원고 화면 위 막대: 새 원고는 + 아이콘, 로그아웃은 설정 맨 아래로.\n- 넓은 화면 원고 쓰기: 단계 막대를 아래 메뉴 위로.\n- 휴대폰에도 hub 버튼, 찾기 버튼은 위 막대 하나로, 설정 아이콘 톱니 모양.\n- 도구함 탭 ☆ 겹침, 협찬 기록 카드 넘침, 아래 메뉴가 맨 아래 글을 가리던 것.",
+        "reason": "소유자가 실제 쓰면서 불편한 곳 점검 뒤 전부 고치기를 요청.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함.",
+        "nextSteps": "AI 한도 안내 문장을 지금 메뉴에 맞추기(PR #197).",
+        "createdAt": "2026-12-13T13:51:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "3da5b983fc89b347a21392eb100b6c21307616e4cb202cdf85a0507b73a5985c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/195"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T13:51:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-195:prompt:2026-12-13-minilog-pr-195-prompt",
+        "date": "2026-12-13",
+        "title": "쓰면서 불편한 곳 손보기",
+        "prompt": "미니로그·미니허브를 실제로 쓰면서 불편할 만한 곳과 화면이 불편한 곳을 데스크톱·휴대폰 폭에서 점검하고, 찾은 것을 모두 고치세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "6104a77b105f3bd9a0f61114eece1e309cdb3e8b0d73760492dcac648fdc935e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/195"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T13:51:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-197",
+        "date": "2026-12-13",
+        "title": "AI 한도 안내 문장을 지금 허브 메뉴에 맞추기",
+        "version": "0.68.11",
+        "content": "작업 목적\n없어진 허브 메뉴를 가리키던 한도 안내를 '허브 › 비교 › 오늘 Gemini 사용'으로.\n\n주요 변경\n- 안내 문장과 버튼('오늘 사용량 보기')을 지금 허브 메뉴에 맞춤.",
+        "reason": "소유자 '한도 안내 문장 ㄱ'.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함.",
+        "nextSteps": "'나만' 보기에서도 오늘 사용량 칸이 보이게 하기(PR #198).",
+        "createdAt": "2026-12-13T15:15:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "00f930d540e55c83c49bf267ec0eba6cb7b4790ca998c1e244b43f9fdf7fd80c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/197"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T15:15:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-197:prompt:2026-12-13-minilog-pr-197-prompt",
+        "date": "2026-12-13",
+        "title": "AI 한도 안내 문장을 지금 허브 메뉴에 맞추기",
+        "prompt": "AI 한도 안내 문장이 지금 허브 메뉴를 가리키게 고치세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "6af9a06cfb424109caf259771be6c6401f1072926a8854ceb2763a9721675895",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/197"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T15:15:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-198",
+        "date": "2026-12-13",
+        "title": "한도 안내 버튼을 허브 오늘 사용량 칸으로",
+        "version": "0.68.12",
+        "content": "작업 목적\nAI 한도 안내 버튼이 허브 #today-usage로 바로 감.\n\n주요 변경\n- '오늘 사용량 보기' 버튼 주소를 #today-usage로.",
+        "reason": "소유자 'ㄱㄱ'.",
+        "testResult": "원본 PR에 보고된 검사 결과를 옮김. 이번 MinLab 기록 정리에서는 앱 테스트를 다시 실행하지 않았음. 미니허브 저장소는 CI 통과 뒤 병합·배포가 상시 승인돼 있어, 병합 뒤 운영 version.json으로 반영을 확인함. CI 첫 실행에서 미니로그 시험 1개가 시간 초과로 실패해 실패한 작업만 다시 돌려 통과함.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-13T21:20:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "82c69c959aa198b399c39372965674a560bba15cdd9dea76afd11b66fe1cd1cb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/198"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T21:20:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-13-minilog-pr-198:prompt:2026-12-13-minilog-pr-198-prompt",
+        "date": "2026-12-13",
+        "title": "한도 안내 버튼을 허브 오늘 사용량 칸으로",
+        "prompt": "'나만' 보기를 쓰는 사람도 한도 안내 버튼을 누르면 허브의 오늘 Gemini 사용량 칸을 바로 보게 하세요.",
+        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "b670e01dbebccd19fdc9f812965077574eb3ccfd987a1e6f7795bd4eec85f8de",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/198"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-13T21:20:00+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minlab-ai-office",

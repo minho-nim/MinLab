@@ -13,6 +13,10 @@ AI와 함께 만든 프로젝트를 한곳에 모은 포트폴리오입니다. �
 
 **[장비실 열기](https://minho-nim.github.io/MinLab/)** · [아카이브](https://minho-nim.github.io/MinLab/#/start) · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
 
+## 새 소식
+
+- **v2.2.0** — 장비실에서 360°로 둘러보고 서버를 분해해 볼 수 있어요. 더보기에서 프레임 측정기를 켤 수 있어요.
+
 ## 장비실
 
 저는 통신·데이터센터 코어망 구축 일을 합니다. 그래서 포트폴리오 첫 화면도 제가 일하는 장비실을 닮게 만들었습니다.

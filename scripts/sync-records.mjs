@@ -12,7 +12,7 @@ const requiredText = (value, label) => {
 };
 
 /** Convert explicitly authored Codex records. Never infer logs or prompts from commits. */
-export function compileCodexRecords({ config, journal }) {
+export function compileCodexRecords({ config, journal, removedProjectIds = [] }) {
   if (journal?.version !== 1 || !Array.isArray(journal.records)) throw new Error('Codex 기록 파일은 version: 1, records 배열 형식이어야 합니다.');
   const since = config.recordsSince || '';
   if (since && !Number.isFinite(Date.parse(since))) throw new Error('recordsSince 날짜 형식 오류');
@@ -23,6 +23,8 @@ export function compileCodexRecords({ config, journal }) {
   const seen = new Set();
   let generatedAt = since || '1970-01-01T00:00:00.000Z';
   for (const entry of journal.records) {
+    // Records of a project the owner took out of the archive stay in the file but are not published.
+    if (removedProjectIds.includes(entry.projectId)) continue;
     const project = config.projects.find(project => project.id === entry.projectId);
     if (!project) throw new Error('등록되지 않은 대상 프로젝트: ' + entry.projectId);
     requiredText(entry.id, '기록 ID');
@@ -72,7 +74,8 @@ async function main() {
   const root = resolve(import.meta.dirname, '..');
   const config = JSON.parse(await readFile(resolve(root, 'archive.config.json'), 'utf8'));
   const journal = JSON.parse(await readFile(resolve(root, '.minlab/records.json'), 'utf8'));
-  const feed = compileCodexRecords({ config, journal });
+  const removedProjectIds = JSON.parse(await readFile(resolve(root, 'src/data/removedProjectIds.json'), 'utf8'));
+  const feed = compileCodexRecords({ config, journal, removedProjectIds });
   const outputPath = resolve(root, 'public/data/github-drafts.json');
   const output = JSON.stringify(feed, null, 2) + '\n';
   let existing = '';

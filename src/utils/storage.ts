@@ -6,7 +6,7 @@ import { parseRecordSource } from './recordSources';
 import { connectChoicePilotOnce } from './projectLinkMigration';
 import { connectNutriFitOnce } from '../data/nutriFitProject';
 import { connectCatalogOnce } from '../data/projectCatalog';
-import { connectRiskAssessmentProjectOnce } from '../data/riskAssessmentProject';
+import { dropRemovedProjects } from '../data/removedProjects';
 import { connectBackupSnapshotOnce } from './backupSnapshot';
 import { connectPublishedRecordCopy } from './recordCopy';
 import { connectPublishedRecords } from './publishedRecords';
@@ -37,7 +37,7 @@ export const loadProjects = (): Project[] => {
         status: normalizeProjectStatus(p.status),
       }));
       saveProjects(normalizedInitial);
-      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(connectRiskAssessmentProjectOnce(connectNutriFitOnce(connectBackupSnapshotOnce(normalizedInitial, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
+      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(dropRemovedProjects(connectNutriFitOnce(connectBackupSnapshotOnce(normalizedInitial, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY)), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
     }
     const result = parseImportJson(raw);
     if (result.success && result.projects?.length) {
@@ -45,14 +45,14 @@ export const loadProjects = (): Project[] => {
         ...project,
         isSample: project.isSample,
         archived: Boolean(project.archived),
-        thumbnailUrl: project.thumbnailUrl || (project.id === 'risk-assessment-workplan-automation' ? INITIAL_PROJECTS.find(item => item.id === project.id)?.thumbnailUrl : ''),
+        thumbnailUrl: project.thumbnailUrl || '',
         workLogs: project.workLogs.map((log) => ({
           ...log,
           projectId: log.projectId || project.id,
           projectName: log.projectName || project.name,
         })),
       }));
-      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(connectRiskAssessmentProjectOnce(connectNutriFitOnce(connectChoicePilotOnce(connectBackupSnapshotOnce(normalizedProjects, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
+      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(dropRemovedProjects(connectNutriFitOnce(connectChoicePilotOnce(connectBackupSnapshotOnce(normalizedProjects, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY)), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
     }
     return INITIAL_PROJECTS;
   } catch (err) {

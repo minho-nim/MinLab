@@ -565,7 +565,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-ink-secondary leading-relaxed">
-                    본 프로그램은 실무 위험성평가서·작업계획서 문서 처리를 위한 <strong>Python 기반 자동화 도구</strong>입니다. 웹 브라우저 대신 로컬 환경 실행 또는 독립 실행 파일(.exe) 배포 형태로 개발되고 있습니다.
+                    이 프로그램은 웹 브라우저 대신 로컬 환경 실행 또는 독립 실행 파일(.exe) 배포 형태로 만든 <strong>업무 자동화 도구</strong>입니다.
                   </p>
                 </div>
 

@@ -35,12 +35,14 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     const room = await context.newPage();
     await room.goto(base);
     await room.waitForURL(/\/server-room\/index\.html$/);
+    // The project records now open in a drawer inside the server room.
+    const toarc = room.locator("#toarc");
     assert.equal(
-      new URL(await room.locator("#toarc").getAttribute("href"), room.url())
-        .href,
-      new URL("#/start", base).href,
-      "the server room links back to the project archive",
+      await toarc.evaluate((el) => el.tagName),
+      "BUTTON",
+      "the server room opens project records in place",
     );
+    assert.equal((await toarc.textContent()).trim(), "프로젝트 기록 보기");
     await room.close();
     const page = await context.newPage();
     const errors = [];

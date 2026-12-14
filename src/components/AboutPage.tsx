@@ -119,8 +119,9 @@ export function AboutPage({
       label: "현장 경험",
       title: "통신·데이터센터 프로젝트를 관리했습니다.",
       description:
-        "일정과 공정, 품질, 사업 관리를 맡았습니다. 반복해서 옮기던 문서 정보를 정리하는 업무 자동화 도구로 연결했습니다.",
-      match: (p: Project) => p.id === "risk-assessment-workplan-automation",
+        "일정과 공정, 품질, 사업 관리를 맡았습니다.",
+      match: null,
+      plain: true,
     },
     {
       label: "메인 프로젝트",
@@ -289,7 +290,7 @@ export function AboutPage({
                       </a>
                     ))}
                 </div>
-              ) : (
+              ) : "plain" in item ? null : (
                 <dl className="capability-narrative about-ai-work">
                   {aiWork.map((work) => (
                     <div key={work.title}>

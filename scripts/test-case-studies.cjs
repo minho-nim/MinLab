@@ -161,72 +161,15 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
       const valuminNotices = await p.locator(".scene-notice").allTextContents();
       assert.ok(valuminNotices.every((text) => !text.includes("WorthIt")));
       assert.ok(valuminNotices.some((text) => text.includes("예시 데이터")));
-      if (width === 390 || width === 1440) {
-        await p.goto(base + "#/projects/risk-assessment-workplan-automation");
-        await p
-          .locator(
-            '.project-story[data-project-id="risk-assessment-workplan-automation"]',
-          )
-          .waitFor();
-        assert.equal(await p.locator(".scene-tabs button").count(), 5);
-        for (const [index, name] of [
-          "import",
-          "matching",
-          "document",
-          "calendar",
-        ].entries()) {
-          await p
-            .getByRole("combobox", { name: "미리보기 기능 선택" })
-            .selectOption(String(index));
-          await p.waitForFunction(
-            (i) =>
-              document.querySelector(".scene-stories .is-active")?.dataset
-                .scene === String(i),
-            index,
-          );
-          assert.ok(
-            (
-              await p
-                .locator(".browser-showcase img.media-current")
-                .getAttribute("src")
-            ).includes(`schedule-${name}.jpg`),
-          );
-          assert.equal(
-            await p.locator(".scene-stories .is-active .scene-flow dt").count(),
-            3,
-          );
-        }
-        await p.waitForFunction(
-          () =>
-            document.querySelector(".browser-showcase .project-media")?.dataset
-              .mediaState === "ready",
-        );
-        await p.screenshot({ path: `${evidence}/schedule-${width}.png` });
-        await p
-          .getByRole("combobox", { name: "미리보기 기능 선택" })
-          .selectOption("4");
-        await p
-          .locator(
-            '.browser-showcase img.media-current[src*="schedule-export.jpg"]',
-          )
-          .waitFor();
-        assert.equal(
-          await p.locator(".browser-showcase .scene-no-image").count(),
-          0,
-          "Export uses its own real capture",
-        );
-      }
       await p.goto(base + "#/about");
       await p.locator(".about-timeline article").first().waitFor();
-      assert.ok(
-        (
-          await p
-            .locator(".about-timeline article")
-            .first()
-            .locator(".related-skills a")
-            .first()
-            .getAttribute("href")
-        ).includes("risk-assessment-workplan-automation"),
+      assert.equal(
+        await p
+          .locator(".about-timeline article")
+          .first()
+          .locator(".related-skills a")
+          .count(),
+        0,
       );
       await p
         .getByRole("button", { name: "기획 및 문제 정의 ↗", exact: true })

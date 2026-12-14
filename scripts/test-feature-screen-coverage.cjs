@@ -60,21 +60,6 @@ const siteId = "proj-1792485558773";
         6,
         "Every ChoicePilot feature has its own real capture",
       );
-      await page.goto(base + "#/projects/risk-assessment-workplan-automation");
-      await page
-        .getByRole("combobox", { name: "미리보기 기능 선택" })
-        .selectOption("4");
-      await page
-        .locator(
-          '.browser-showcase img.media-current[src*="schedule-export.jpg"]',
-        )
-        .waitFor();
-      await page.waitForFunction(
-        () =>
-          document.querySelector(".browser-showcase .project-media")?.dataset
-            .mediaState === "ready",
-      );
-      assert.equal(await page.locator(".scene-no-image").count(), 0);
       for (const [id, prefix] of [
         ["proj-1792558759961", "nutrifit-"],
         ["proj-excuseoffice", "excuse-"],

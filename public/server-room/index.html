@@ -33,7 +33,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:700}
 .ctl button{border:1px solid #2e353b;background:#15191c}
 .ctl button[aria-pressed=true]{background:#f4f6f7;color:#111;border-color:#f4f6f7}
 .alert{margin:0;padding:12px max(4vw,16px);background:#c62a20;color:#fff;font-weight:600;text-align:center}
-.track{position:relative;height:300vh}
+.track{position:relative;height:400vh}
 .scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#d3d8da}
 .scene.dk{background:#06080a}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1574,7 +1574,7 @@ function nbuf(){if(!NB){const n=AC.sampleRate*0.7|0;NB=AC.createBuffer(1,n,AC.sa
 function hiss(t,dur,f0,f1,q,vol){const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*0.25);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+dur+0.02)}
 function thump(t,f,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*0.6,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02)}
-function doorSnd(open){if(!sndOk())return;try{const t=AC.currentTime;hiss(t,0.6,open?1100:700,open?500:1000,1.2,0.06);thump(t+0.55,open?95:120,0.14,0.09)}catch(e){}}
+function doorSnd(open){if(!sndOk())return;try{const t=AC.currentTime;hiss(t,1.05,open?1100:700,open?500:1000,1.2,0.06);thump(t+1.04,open?95:120,0.14,0.09)}catch(e){}}
 function railSnd(out){if(!sndOk())return;try{const t=AC.currentTime;hiss(t,0.32,out?2600:1900,out?1700:2600,2.5,0.035);for(let i=0;i<6;i++)thump(t+0.03+i*0.045,2800+i*60,0.012,0.012,'square');if(!out)thump(t+0.32,150,0.09,0.08)}catch(e){}}
 
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(snd)AC.resume()});
@@ -2072,7 +2072,9 @@ function init3D(){
   const rackMat=M({color:'#16191c',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.66,metalness:0.45}),frameMat=M({color:'#1d2024',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.6,metalness:0.5});
   const NORAY=()=>{};const edgeMat=new T.LineBasicMaterial({color:'#8a96a2',transparent:true,opacity:0.5});
   const blk=M({color:'#17191c',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.6,metalness:0.45});
-  // Shared face printing behind the modeled sockets.
+  const feedTop=RH-.118,feedBase=.12,feedH=feedTop-feedBase,feedY=(feedTop+feedBase)/2;
+  const stripScale=.76,stripWidth=.072;
+  // Draw the recessed contacts in millimetres on the existing strip texture.
   const outletCount=14,outletRow=i=>81+i*114;
   const feedColors=['#d72020','#009847','#ebecee'];
   const pduFaces=feedNames.map(feed=>{
@@ -2085,7 +2087,15 @@ function init3D(){
     for(let j=0;j<outletCount;j++){
       const y=outletRow(j);
       rect('#a84819',5,y+52,118,2);
-      disk('#c54b18',64,y,49)
+      x.save();x.translate(64,y);x.scale(128/(stripWidth*stripScale*1000),2048/(feedH*1000));
+      const shade=x.createRadialGradient(0,4,2,0,0,21);
+      shade.addColorStop(0,'#3b3d3d');shade.addColorStop(.75,'#292a29');shade.addColorStop(1,'#080909');
+      disk(shade,0,0,21);
+      for(const side of [-1,1]){
+        disk('#686865',side*9.5,.4,3.4);disk('#050607',side*9.5,0,3);
+        rect('#121314',-4,side*16-3,8,6,1)
+      }
+      x.restore()
     }
     rect('#d8b077',5,1624,118,300);
     x.textAlign='center';x.font='bold 24px monospace';x.fillStyle='#32281d';x.fillText('PDU '+feed,64,1666,110);
@@ -2198,8 +2208,8 @@ function init3D(){
     for(const b of STAT)if(b.details)selectDetails(b.details,all)
   }
   const feeds=add(new T.Group()),serviceDepth=.36,feedDepth=RD-serviceDepth;
-  const feedTop=RH-.118,feedBase=.12,feedH=feedTop-feedBase,feedY=(feedTop+feedBase)/2;
-  const postX=.313,bankZ=serviceDepth-.09,spacing=.042,stripScale=.76;
+
+  const postX=.313,bankZ=serviceDepth-.09,spacing=.042;
   const stripZ=i=>bankZ+stripScale*(i===0?-spacing:spacing);
   const feedAt=y=>feedY+feedH*(.5-y/2048);
   const socketY=i=>feedAt(outletRow(i));
@@ -2238,18 +2248,14 @@ function init3D(){
       const y=socketY(j);
       // Match the horizontal scale of the strip so the wells remain circular.
       const outlet=(geo,depth,color)=>pair.put(geo.scale(1,stripScale,1).translate(x,y,depth),color);
-      outlet(new T.CylinderGeometry(.032,.032,.008,16,1,true).rotateX(Math.PI/2),.095,orange);
-      outlet(new T.RingGeometry(.027,.032,16),.099,orange);
-      const well=new T.CylinderGeometry(.027,.025,.007,16,1,true).rotateX(Math.PI/2);
+      outlet(new T.CylinderGeometry(.031,.032,.007,24,1,true).rotateX(Math.PI/2),.0945,'#181919');
+      outlet(new T.RingGeometry(.026,.031,24),.098,'#282929');
+      const well=new T.CylinderGeometry(.026,.025,.007,24,1,true).rotateX(Math.PI/2);
       const index=well.index.array;
       for(let k=0;k<index.length;k+=3)[index[k],index[k+1]]=[index[k+1],index[k]];
       well.computeVertexNormals();
-      outlet(well,.0955,'#9e3710');
-      outlet(new T.CircleGeometry(.025,16),.092,'#c8460e');
-      for(const dx of [-.012,.012]){
-        pair.put(new T.CircleGeometry(.0035,8).translate(x+dx,y,.093),'#171514');
-        pair.block(x,y+dx*1.52,.096,.008,.004,.006,'#ac9d80')
-      }
+      outlet(well,.0945,'#101111');
+      for(const side of [-1,1])pair.block(x,y+side*.017,.094,.007,.004,.005,'#928773')
     }
     const y=feedAt(1844);
     pair.block(x,y,.096,.048,.076,.009,'#b28a60');
@@ -2474,7 +2480,7 @@ function init3D(){
         add(new T.Mesh(coverGeo,lid),bank);
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
-          plane(.072,feedH,face,sign*(i===0?-spacing:spacing),feedY,.091,bank)
+          plane(stripWidth,feedH,face,sign*(i===0?-spacing:spacing),feedY,.091,bank)
         }
       }
     }
@@ -2658,7 +2664,20 @@ function init3D(){
     return p.finish()
   }
   const doorHeight=RH-.15,doorTrims=[doorTrim(-1,doorHeight),doorTrim(1,doorHeight)];
-  let rearOpen=null,rearMoving=false,rearLast=0;
+  let rearOpen=null,rearMoving=false;
+  // Drive both door types with bounded scene time. Reverse from the current position.
+  function doorProgress(t,open,dt,duration){
+    if(still)return open?1:0;
+    return Math.max(0,Math.min(1,t+(open?dt:-dt)/duration))
+  }
+  const doorEase=t=>t*t*(3-2*t);
+  function slideDoors(left,right,open,dt){
+    const state=left.userData;
+    state.progress=doorProgress(state.progress||0,open,dt,1.1);
+    state.k=doorEase(state.progress);
+    right.position.x=AW/2+(AW+.02)*state.k;
+    left.position.x=-right.position.x
+  }
   function fitDoors(r){
     const root=r.doorRoot=add(new T.Group());
     root.position.copy(r.g.position);root.rotation.copy(r.g.rotation);
@@ -2683,17 +2702,16 @@ function init3D(){
   function toggleRear(r){
     rearOpen=rearOpen===r?null:r;
     if(rearOpen&&FV&&nearRear(FV.x,FV.z))FV.x=r.side*(rearEdge+.47);
-    rearLast=performance.now();rearMoving=true;frameKick()
+    rearMoving=true;frameKick()
   }
-  function updateRear(){
-    const now=performance.now(),step=still?1:Math.min(1,(now-rearLast)/440);rearLast=now;
+  function updateRear(dt){
     if(rearOpen&&(!doorsOpen||!FV||cam.position.x*rearOpen.side<rearEdge||Math.abs(cam.position.z-zc(rearOpen.i))>1.25))rearOpen=null;
     rearMoving=false;
     for(const r of RACKS){
       const goal=rearOpen===r?1:0;
       if(r.doorK!==goal){
-        r.doorK+=Math.sign(goal-r.doorK)*Math.min(step,Math.abs(goal-r.doorK));
-        const angle=r.doorK*r.doorK*(3-2*r.doorK)*Math.PI/2;
+        r.doorK=doorProgress(r.doorK,goal,dt,.95);
+        const angle=doorEase(r.doorK)*Math.PI/2;
         for(const {hinge,side} of r.hinges)hinge.rotation.y=-side*angle;
         rearMoving||=r.doorK!==goal
       }
@@ -2791,7 +2809,7 @@ function init3D(){
     const red=M({color:'#c3271f',roughness:0.45,metalness:0.3}),brass=M({color:'#c9a24a',roughness:0.35,metalness:0.8});
     const LX=[-6.8,-3.4,0,3.4,6.8],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
     for(const lx of LX){const p=new T.Mesh(new T.CylinderGeometry(0.03,0.03,10.2,10),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
-    const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,1.975,z]);
+    const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,cx?1.975:ROOF-.104,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
     const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=3.02-y-.005;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.016,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
     scene.add(dropI,headI,defI);
@@ -4215,7 +4233,7 @@ function init3D(){
   addEventListener('keydown',e=>{if(FV||F||WV)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;if(e.key==='q'||e.key==='Q')eyeSet(eyeU+0.1);else if(e.key==='e'||e.key==='E')eyeSet(eyeU-0.1)});
   /* PC: keyboard to walk, turn and move between racks and servers */
   const KSKIP='input,textarea,select,[contenteditable],[role=tablist],.rtabs,#rec,#term,#find,#tl,#keys';
-  function walkBy(d){const span=Math.max(1,track.offsetHeight-innerHeight),y=Math.max(track.offsetTop,Math.min(track.offsetTop+span,window.scrollY+d*span/9));try{window.scrollTo({top:y,behavior:still?'auto':'smooth'})}catch(_){window.scrollTo(0,y)}}
+  function walkBy(d){const span=Math.max(1,track.offsetHeight-innerHeight),y=Math.max(track.offsetTop,Math.min(track.offsetTop+span,window.scrollY+d*span/13));try{window.scrollTo({top:y,behavior:still?'auto':'smooth'})}catch(_){window.scrollTo(0,y)}}
   function rackStep(d){if(!F)return;const r=F.r,ni=r.i+d*(r.side<0?1:-1),n=RACKS.find(q=>q.side===r.side&&q.i===ni);if(!n){sfx(300,0.05);return}sfx(1100,0.03);closePanel();focusOn(n,null,false)}
   function srvStep(d){if(!F)return;const L=F.r.items.filter(o=>o.id&&byId[o.id]&&!tlGone(o.id)).sort((a,b)=>b.u-a.u);if(!L.length){toast('이 랙에는 앱 서버가 없어요. ← → 로 옆 랙으로 가 보세요.',2600);return}
     let i=F.o?L.indexOf(F.o):-1;i=i<0?(d>0?0:L.length-1):i+d;if(i<0||i>=L.length){sfx(300,0.05);return}const o=L[i];sfx(1400,0.035);focusOn(F.r,o,true);openPanel(o.id,true)}
@@ -4228,7 +4246,7 @@ function init3D(){
     if(F){if(k==='ArrowLeft'||k==='a')rackStep(-1);else if(k==='ArrowRight'||k==='d')rackStep(1);else if(k==='ArrowUp'||k==='w')srvStep(-1);else if(k==='ArrowDown'||k==='s')srvStep(1);
       else if(k==='Enter'){const a=$('#papp');if(a&&!panel.hidden&&a.href&&!a.hidden&&a.offsetParent!==null)a.click();else return}else return;e.preventDefault();return}
     if(k==='ArrowUp'||k==='w')walkBy(1);else if(k==='ArrowDown'||k==='s')walkBy(-1);
-    else if(k==='ArrowLeft'||k==='a'){vrOn=false;yv=2.4;kick()}else if(k==='ArrowRight'||k==='d'){vrOn=false;yv=-2.4;kick()}else return;e.preventDefault()});
+    else if(k==='ArrowLeft'||k==='a'){vrOn=false;yv=1.6;kick()}else if(k==='ArrowRight'||k==='d'){vrOn=false;yv=-1.6;kick()}else return;e.preventDefault()});
   function escKey(){if(rearOpen){toggleRear(rearOpen);return true}if(ex&&ex.tk){$('#flip').click();kick();return true}if(F||WV){release();return true}return false}
   let doorTip=-1e9,snapNext=false;
   function walkZ(){const rc=track.getBoundingClientRect(),span=Math.max(1,track.offsetHeight-innerHeight);const p=Math.min(1,Math.max(0,-rc.top/span));let z=3.2+(-2.9-3.2)*p;if(!doorsOpen){if(z<0.15&&!badged){const n=performance.now();if(n-doorTip>5000){doorTip=n;toast('카드를 찍으면 문이 열려요.',2600)}}z=Math.max(z,0.25)}else if((doorL.userData.k||0)<0.55)z=Math.max(z,0.2);return z}
@@ -4275,20 +4293,20 @@ function init3D(){
     if(exP&&FP.size>=2){if(ex&&ex.tk){const[q1,q2]=[...FP.values()],d=Math.hypot(q1.x-q2.x,q1.y-q2.y),mx=(q1.x+q2.x)/2,my=(q1.y+q2.y)/2;exPan(mx-exP.mx,my-exP.my);if(exP.d>10)exZoomAt(ex.zt*d/exP.d,mx,my);exP.d=d;exP.mx=mx;exP.my=my}cvs.classList.add('drag');tip.hidden=true;kick();return}
     if(pinch&&FP.size>=2){pinchMove();kick();return}
     if(FV&&fg&&FP.size>=2){if(!F&&!WV&&!(ex&&ex.tk)){const[q1,q2]=[...FP.values()],d=Math.hypot(q1.x-q2.x,q1.y-q2.y),mx=(q1.x+q2.x)/2,my=(q1.y+q2.y)/2;
-      fvFwd((d-fg.d)*0.009);fvSide(-(mx-fg.mx)*0.005);fvMove(0,(my-fg.my)*0.004,0);fg.d=d;fg.mx=mx;fg.my=my}cvs.classList.add('drag');tip.hidden=true;kick();return}
+      fvFwd((d-fg.d)*.005);fvSide(-(mx-fg.mx)*.0035);fvMove(0,(my-fg.my)*.003,0);fg.d=d;fg.mx=mx;fg.my=my}cvs.classList.add('drag');tip.hidden=true;kick();return}
     if(pd&&pd.id===e.pointerId){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>(pd.m?6:12)){pd.moved=true;cvs.classList.add('drag');tip.hidden=true}
       if(pd.grab===3){pd.moved=true;carryMove(e.clientX,e.clientY);kick();return}
       if(pd.grab){if(pd.moved){if(pd.grab===1){clearTimeout(pd.lt);pd.grab=2;grabStart()}grabMove(dx,dy)}kick();return}
       if(pd.moved&&pd.cab){dragCable(pd.cab,e.clientX,e.clientY)}
       else if(pd.moved&&ex&&ex.tk&&pd.part)movePart(dx,dy);
       else if(pd.moved&&ex&&ex.tk){ex.ry=pd.ery+dx*0.01;ex.rx=Math.max(-0.7,Math.min(0.9,pd.erx+dy*0.007));ex.idle=0}
-      else if(pd.moved&&FV&&!F&&!WV){if(pd.m&&(pd.btn===2||pd.sh)){fvSide(-(e.clientX-pd.lx)*.008);fvMove(0,(e.clientY-pd.ly)*.0065,0)}else{FV.yaw=pd.fy+dx*.006;FV.pitch=Math.max(-1.05,Math.min(1.05,pd.fp+dy*.0047))}pd.lx=e.clientX;pd.ly=e.clientY}
-      else if(pd.moved){if(F){yawU=Math.max(-1.6,Math.min(1.6,pd.yaw+dx*0.0045));pitchU=Math.max(-1.1,Math.min(1.1,pd.pitch+dy*0.004))}else{const nt=performance.now(),dtm=Math.max(1,nt-(pd.vt||nt-16));pd.vx=(pd.vx||0)*0.6+0.4*((e.clientX-(pd.vlx==null?e.clientX:pd.vlx))/dtm);pd.vt=nt;pd.vlx=e.clientX;yawU=pd.yaw+dx*0.0055;pitchU=Math.max(-0.75,Math.min(1.05,pd.pitch+dy*0.004));vrOn=false;yv=0}}}
+      else if(pd.moved&&FV&&!F&&!WV){if(pd.m&&(pd.btn===2||pd.sh)){fvSide(-(e.clientX-pd.lx)*.0045);fvMove(0,(e.clientY-pd.ly)*.0035,0)}else{FV.yaw=pd.fy+dx*.004;FV.pitch=Math.max(-1.05,Math.min(1.05,pd.fp+dy*.0032))}pd.lx=e.clientX;pd.ly=e.clientY}
+      else if(pd.moved){if(F){yawU=Math.max(-1.6,Math.min(1.6,pd.yaw+dx*0.0045));pitchU=Math.max(-1.1,Math.min(1.1,pd.pitch+dy*0.004))}else{const nt=performance.now(),dtm=Math.max(1,nt-(pd.vt||nt-16));pd.vx=(pd.vx||0)*0.6+0.4*((e.clientX-(pd.vlx==null?e.clientX:pd.vlx))/dtm);pd.vt=nt;pd.vlx=e.clientX;yawU=pd.yaw+dx*.004;pitchU=Math.max(-0.75,Math.min(1.05,pd.pitch+dy*.0032));vrOn=false;yv=0}}}
     else if(e.pointerType==='mouse'){hoverAt={x:e.clientX,y:e.clientY}}
     kick()});
   const endDrag=e=>{FP.delete(e.pointerId);if(exP&&FP.size<2){exP=null;if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.ery=ex?ex.ry:0;pd.erx=ex?ex.rx:0}}}if(pinch&&FP.size<2)pinchEnd();if(FP.size<2&&fg){fg=null;if(FP.size===0)cvs.classList.remove('drag');if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.lx=q.x;pd.ly=q.y;pd.fy=FV?FV.yaw:0;pd.fp=FV?FV.pitch:0}}}
     if(!pd||pd.id!==e.pointerId)return;const was=pd;pd=null;cvs.classList.remove('drag');if(dc){dropObj(dc);dc=null;frameKick()}
-    clearTimeout(was.lt);if(was.moved&&!was.grab&&!F&&!WV&&!FV&&was.vx&&performance.now()-was.vt<80){yv=Math.max(-3.5,Math.min(3.5,was.vx*3.5))}if(was.grab===2){grabEnd();return}if(was.grab===3){carryEnd();return}
+    clearTimeout(was.lt);if(was.moved&&!was.grab&&!F&&!WV&&!FV&&was.vx&&performance.now()-was.vt<80){yv=Math.max(-1.6,Math.min(1.6,was.vx*1.6))}if(was.grab===2){grabEnd();return}if(was.grab===3){carryEnd();return}
     if(was.cab&&was.moved){if(e.type!=='pointerup')return;const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&h.o.id!==was.cab){sfx(1300,0.05);cable(was.cab,h.o.id);linkResult(was.cab,h.o.id);linkA=null}else toast('다른 서버 위에서 손을 떼면 이어져요.',2600);return}
     if(!was.moved&&e.type==='pointerup')tap(e.clientX,e.clientY)};
   cvs.addEventListener('pointerleave',()=>{hoverAt=null;hoverMark(null);tip.hidden=true});
@@ -4316,9 +4334,9 @@ function init3D(){
   cvs.addEventListener('wheel',e=>{
     if(!FV||F||WV)return;
     e.preventDefault();
-    const d=-e.deltaY*(e.deltaMode===1?.027:e.deltaMode===2?.16:.0008);
+    const d=-e.deltaY*(e.deltaMode===1?.018:e.deltaMode===2?.11:.00055);
     if(d*wheelTravel<0)wheelTravel=0;
-    wheelTravel=Math.max(-.18,Math.min(.18,wheelTravel+d));frameKick()
+    wheelTravel=Math.max(-.12,Math.min(.12,wheelTravel+d));frameKick()
   },{passive:false});
   function walkFree(dt){
     if(!FV||F||WV||!live()){stopWalk();return}
@@ -4328,12 +4346,12 @@ function init3D(){
       const k=walkCodes[code];
       x+=(k==='d')-(k==='a');z+=(k==='w')-(k==='s');y+=(k==='q')-(k==='e')
     }
-    const step=2.4*dt/Math.max(1,Math.hypot(x,z));
-    const scroll=Math.sign(wheelTravel)*Math.min(.8*dt,Math.abs(wheelTravel)*(still?1:1-Math.exp(-dt*12)));
+    const stride=1.4*dt,step=stride/Math.max(1,Math.hypot(x,z));
+    const scroll=Math.sign(wheelTravel)*Math.min(.55*dt,Math.abs(wheelTravel)*(still?1:1-Math.exp(-dt*12)));
     wheelTravel-=scroll;if(Math.abs(wheelTravel)<.001)wheelTravel=0;
-    const forward=Math.max(-2.4*dt,Math.min(2.4*dt,z*step+scroll));
+    const forward=Math.max(-stride,Math.min(stride,z*step+scroll));
     const sin=Math.sin(FV.yaw),cos=Math.cos(FV.yaw);
-    fvMove(cos*x*step-sin*forward,Math.sign(y)*dt*1.25,-sin*x*step-cos*forward);
+    fvMove(cos*x*step-sin*forward,Math.sign(y)*dt*.75,-sin*x*step-cos*forward);
   }
   cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',endDrag);
   cvs.addEventListener('pointerleave',e=>{tip.hidden=true;hoverAt=null;if(e.pointerType==='mouse')ptr.has=false;kick()});
@@ -4454,7 +4472,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     {const ta=(F||FV)?'none':'';if(cvs.style.touchAction!==ta)cvs.style.touchAction=ta}
     const walking=!(F||WV||FV);
     if(walking){const tz=walkZ();if(!wkOn){wkOn=true;wkz=snapNext?tz:cs.z;wv=0}
-      if(still){wkz=tz;wv=0}else{const d=tz-wkz,VM=1.7,AC=2.4,DC=2.6,ds=Math.sign(d)*Math.min(VM,Math.sqrt(2*DC*Math.abs(d)));
+      if(still){wkz=tz;wv=0}else{const d=tz-wkz,VM=1.25,AC=1.8,DC=2.6,ds=Math.sign(d)*Math.min(VM,Math.sqrt(2*DC*Math.abs(d)));
         const dv=ds-wv,mx=(Math.sign(dv)===Math.sign(wv)||!wv?AC:DC*1.4)*dt;wv+=Math.max(-mx,Math.min(mx,dv));wkz+=wv*dt;if((tz-wkz)*d<0){wkz=tz;wv=0}
         if(Math.abs(tz-wkz)<0.003&&Math.abs(wv)<0.05){wkz=tz;wv=0}wd+=Math.abs(wv)*dt}}else wkOn=false;
     if(F||WV||FV){}else{ct.x=0;ct.y=1.6+eyeU;ct.z=wkz;ct.yaw=yawU;ct.pitch=-0.05-eyeU*0.22+pitchU}if(eyeEl){const sh=!F&&!WV&&!FV;if(eyeEl.hidden===sh)eyeEl.hidden=!sh}
@@ -4469,12 +4487,12 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(walking){wkz=cs.z;wv=0}
     }
     // Integrate both stages together so a long frame doesn't jump ahead twice.
-    const freeInput=FV&&!F&&!WV,travel=dt*(freeInput?32:pd?18:10);
+    const freeInput=FV&&!F&&!WV,travel=dt*(freeInput?21:pd?18:10);
     for(const k of ['x','y','z','pitch'])followView(k,travel);
     if(walking&&wkOn){if(detour)wkz=cs.z;else cm.z=cs.z=wkz}
     if(snapNext){snapNext=false;for(const k of['x','y','z','pitch','yaw'])cm[k]=cs[k]=ct[k]}
     // Follow the shortest arc, with less input lag while dragging.
-    followView('yaw',dt*(freeInput?36:pd?28:11));
+    followView('yaw',dt*(freeInput?24:pd?28:11));
     const br=(!still&&!F&&!WV&&!FV)?1:0;bre+=(br-bre)*Math.min(1,dt*1.5);
     // Widen the walking view through the doors without changing rack or inspection scale.
     const inside=doorsOpen&&!F&&!WV&&ax<AW ? T.MathUtils.smoothstep(-cs.z,-.25,.85)*(1-T.MathUtils.smoothstep(-cs.z,3,4.1)) : 0;
@@ -4488,12 +4506,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
         sg.m.emissiveIntensity=(dark?0.04:STRIP_I)*sg.k}
       const k1=(SEG[0].k+SEG[1].k)/2,k2=(SEG[2].k+SEG[3].k)/2,lf=dark?0.06:1;pod1.intensity=0.62*lf*(0.3+0.7*k1);pod2.intensity=0.62*lf*(0.3+0.7*k2);if(POOLS[0])POOLS[0].material.opacity=0.16*k1}
     /* doors */
-    const fo=doorsOpen&&cs.z<1.7,ro=doorsOpen&&cs.z<-1.95,da=still?1:1-Math.exp(-dt*2.6);
+    const fo=doorsOpen&&cs.z<(frontOpen?1.85:1.7),ro=doorsOpen&&cs.z<(farOpen?-1.76:-1.95);
     if(fo!==frontOpen){frontOpen=fo;doorSnd(fo)}if(ro!==farOpen){farOpen=ro;doorSnd(ro)}
-    doorL.userData.k=(doorL.userData.k||0)+((fo?1:0)-(doorL.userData.k||0))*da;const k=doorL.userData.k;
-    doorL.position.x=-AW/2-(AW+.02)*k;doorR.position.x=AW/2+(AW+.02)*k;
-    farL.userData.k=(farL.userData.k||0)+((ro?1:0)-(farL.userData.k||0))*da;const k2=farL.userData.k;
-    farL.position.x=-AW/2-(AW+.02)*k2;farR.position.x=AW/2+(AW+.02)*k2;
+    slideDoors(doorL,doorR,fo,dt);
+    slideDoors(farL,farR,ro,dt);
     /* drawer */
     if(drawer){const e=still?1:1-Math.exp(-dt*6);if(drawer.tk===0)drawer.f=0;drawer.k+=(drawer.tk-drawer.k)*e;drawer.fl+=(drawer.f-drawer.fl)*(still?1:1-Math.exp(-dt*4));if(drawer.cy){cyStep(dt)}else{if(drawer.ph)phStep(dt);if(drawer){drawer.b.position.z=drawer.z0+(drawer.ph?drawer.ph.x:0.22*drawer.k)+0.3*Math.min(1,drawer.fl*1.6);drawer.b.rotation.y=Math.PI*Math.max(0,Math.min(1,(drawer.fl-0.25)/0.75))+(drawer.ph?drawer.ph.sw:0);if(drawer.tk===0&&drawer.k<0.01&&!ex)unpullNow()}}}
     if(spr)sprStep(t,dt);
@@ -4514,7 +4530,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       r.inView=rackView.intersectsBox(r.bounds);
       r.showLED=rackView.intersectsBox(r.ledBounds)
     }
-    updateRear();
+    updateRear(dt);
     updateLights(t,false);
     /* tray pulses */
 
@@ -4850,7 +4866,7 @@ const NET=(()=>{
     build();sync()
   }
   function build(){
-    const narrow=view.clientWidth<550,w=narrow?374:690,extra=day()?0:60,h=(narrow?568:430)+extra;
+    const narrow=view.clientWidth<550,w=narrow?374:690,extra=day()?0:78,h=(narrow?568:430)+extra;
     const width=narrow?148:174,step=narrow?45:48;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
     const links=sv('g',{},svg),cards=sv('g',{},svg);
@@ -4874,13 +4890,17 @@ const NET=(()=>{
       g.onclick=()=>{if(!drag)pick(k)};
       g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}}
     }
-    const left=narrow?91:111,packX=narrow?283:463,top=108+extra;
-    node('minoffia',w/2,36);coreKit.forEach((k,i)=>node(k,i?w-left:left,100));node('minihub',left,top);node('minopack',packX,top);
-    if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+extra+i*step));
-    if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+extra+(narrow?i:i%5)*step));
-    const base=extra+(folded.has('minihub')?186:172+3*step+32);
+    const left=narrow?91:111,packX=narrow?283:463,top=108,toolY=h-28;
+    node('minoffia',w/2,36);node('minihub',left,top);node('minopack',packX,top);
+    if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+i*step));
+    if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+(narrow?i:i%5)*step));
+    const base=(folded.has('minihub')?186:172+3*step+32);
     sv('text',{x:left,y:base-27,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards).textContent='독립 프로젝트';
     other.forEach((k,i)=>node(k,left,base+i*step));
+    if(extra){
+      sv('text',{x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards).textContent='미노피아 개발 중 만든 공통 도구';
+      coreKit.forEach((k,i)=>node(k,i?w-left:left,toolY))
+    }
     function wire(a,b,type,d){
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type},links);
@@ -4891,7 +4911,8 @@ const NET=(()=>{
     for(const [k,n] of Object.entries(nodes)){
       const {x,y}=n;
       if(byId[k].kit){
-        wire('minoffia',k,3,'M'+w/2+' 61 V72 H'+x+' V82')
+        const sign=x<w/2?-1:1,rail=sign<0?13:w-13;
+        wire('minoffia',k,3,'M'+(w/2+sign*width/2)+' 46 H'+rail+' V'+y+' H'+(x+sign*width/2))
       }else if(byId[k].dev){
         wire('minoffia',k,0,'M'+w/2+' 61 V'+(y-36)+' H'+x+' V'+(y-25))
       }else if(byId[k].m){
@@ -4903,8 +4924,8 @@ const NET=(()=>{
         for(const tool of coreKit){
           const sx=nodes[tool].x,rail=x<=left?13:x===344?245:w-13;
           const dest=x+Math.sign(rail-x)*width/2;
-          const route=y===top?'H'+x+' V'+(y-25):'H'+rail+' V'+y+' H'+dest;
-          wire(tool,k,3,'M'+sx+' 118 V'+(tool===coreKit[0]?125:131)+' '+route)
+          const lane=toolY-55-(tool===coreKit[0]?0:6);
+          wire(tool,k,3,'M'+sx+' '+(toolY-18)+' V'+lane+' H'+rail+' V'+y+' H'+dest)
         }
       }
       const hApp=hub.includes(k);

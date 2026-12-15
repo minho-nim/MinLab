@@ -2206,15 +2206,17 @@ function init3D(){
       buffer.needsUpdate=true
     }
   }
-  function selectEquipment(all){
+  function selectEquipment(all,rearOnly=false){
     if(!all&&!lastCullVP.equals(rackVP)){lastCullVP.copy(rackVP);cullRevision++}
-    selectDetails(guideBatches,all);
-    selectDetails(frontBatches,all);
+    if(!rearOnly){
+      selectDetails(guideBatches,all);
+      selectDetails(frontBatches,all);
+      for(const b of STAT)if(b.details)selectDetails(b.details,all)
+    }
     for(const r of RACKS)if(all||r.power.visible){
       selectDetails(r.bankBatches,all,r);
       selectDetails(r.powerBatches,all,r)
     }
-    for(const b of STAT)if(b.details)selectDetails(b.details,all)
   }
   const feeds=add(new T.Group()),serviceDepth=.36,feedDepth=RD-serviceDepth;
 
@@ -2477,6 +2479,9 @@ function init3D(){
     });
     return M({map,bumpMap:map,bumpScale:.00065,roughness:.59,metalness:.32})
   })();
+  // A separate camera layer for views completely enclosed by one rear rack row.
+  const rearLayer=2;
+  function includeRear(o){if(o.layers.mask&1)o.layers.enable(rearLayer)}
   function syncPower(r){
     const units=r.items.filter(o=>o.id);
     r.powerBatches=[];
@@ -2594,7 +2599,8 @@ function init3D(){
     lamps.count=0;
     r.psu={units,lamps,mask:-1};
     detailBatch(r.looms,r.powerBatches,3*96);
-    detailBatch(rowsMesh,r.powerBatches,1)
+    detailBatch(rowsMesh,r.powerBatches,1);
+    r.power.traverse(includeRear)
   }
   // The doors and handles project 60 mm beyond the 1200 mm cabinet.
   const innerRack=(()=>{
@@ -4459,13 +4465,37 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       geometry.setDrawRange(0,count);geometry.index.needsUpdate=true
     }
   }
+  // If all four corner rays enter the service space, every pixel hits the
+  // solid chassis or side panels. The perforated door never counts as a wall.
+  const rearRay=new T.Vector3();
+  function enclosedRearView(){
+    if(!FV||F||WV||TH.k||TH.tk||drawer||ex||spr||tr||SLIDES.length)return false;
+    const eye=cam.position,side=Math.sign(eye.x);
+    if(Math.abs(eye.x)<rearEdge+.05||Math.abs(eye.x)>sideFront-.1||
+       eye.z>-.4||eye.z< -3.4||eye.y>RH-.05)return false;
+    for(const x of [-1,1])for(const y of [-1,1]){
+      rearRay.set(x,y,0).unproject(cam).sub(eye);
+      if(rearRay.x*side>=0)return false;
+      const t=(side*(AW+RD)-eye.x)/rearRay.x;
+      const z=eye.z+t*rearRay.z,h=eye.y+t*rearRay.y;
+      if(z>-.41||z< -3.39||h<.06||h>RH-.06)return false
+    }
+    return true
+  }
   function rndr(){
-    selectShells(false);selectEquipment(false);
+    const rearOnly=enclosedRearView();
+    selectShells(false);selectEquipment(false,rearOnly);
     // Restrict only the main camera. A pulled-out server can extend beyond its rack.
     for(const r of RACKS)if(!r.inView){
       if(!r.face.children.length&&r.g.visible){hiddenRacks.push(r.g);r.g.visible=false}
     }
-    try{renderRoom()}finally{for(const m of hiddenRacks)m.visible=true;hiddenRacks.length=0}
+    const mask=cam.layers.mask;
+    if(rearOnly)cam.layers.set(rearLayer);
+    try{renderRoom()}finally{
+      cam.layers.mask=mask;
+      for(const m of hiddenRacks)m.visible=true;
+      hiddenRacks.length=0
+    }
   }
   function renderRoom(){const k=TH.k;if(k<=0.001||!TH.mat){R.render(scene,cam);return}
     const u=TH.u,part=k<0.999;u.uT.value=tNow;u.uH.value=R.domElement.height;const ek=1-Math.pow(1-k,2);u.uCut.value=part?ek*1.02:2;u.uE.value=part?1:0;
@@ -4686,7 +4716,9 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     r.g.updateMatrix();r.g.matrixAutoUpdate=false;
     r.bounds=new T.Box3().setFromObject(r.g).expandByScalar(0.01);
     r.ledBounds=new T.Box3().setFromObject(r.face).expandByScalar(0.04);
-    for(const child of r.g.children)if(!child.userData.r)freezeFrame(child)
+    for(const child of r.g.children)if(!child.userData.r)freezeFrame(child);
+    // Only the crossbars are fixed. The hinges remain dynamic.
+    for(const child of r.doorRoot.children)if(child.isMesh&&!child.userData.rear)freezeFrame(child)
   }
   /* perf: static meshes that share a material are drawn as one merged mesh; one that later moves, hides or changes goes back to drawing alone */
   const STAT=[],_n3=new T.Matrix3(),_v3=new T.Vector3();let statN=0;
@@ -4705,7 +4737,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(ixd){const ix=g.index.array,flip=mw.determinant()<0;for(let i=0;i<ix.length;i+=3){idx[io+i]=ix[i]+vo;idx[io+i+1]=ix[flip?i+2:i+1]+vo;idx[io+i+2]=ix[flip?i+1:i+2]+vo}io+=ix.length}
       vo+=c;o.layers.enable(1);o.layers.disable(0)}
     const G=new T.BufferGeometry();for(const nm of names)G.setAttribute(nm,new T.BufferAttribute(out[nm],L[0].geometry.attributes[nm].itemSize));if(ixd)G.setIndex(new T.BufferAttribute(idx,1));G.computeBoundingSphere();G.computeBoundingBox();
-    const m=L[0].isLineSegments?new T.LineSegments(G,b.mat):new T.Mesh(G,b.mat);m.renderOrder=L[0].renderOrder;m.matrixAutoUpdate=false;m.raycast=()=>{};m.userData.stat=1;scene.add(m);b.mesh=m;
+    const m=L[0].isLineSegments?new T.LineSegments(G,b.mat):new T.Mesh(G,b.mat);m.renderOrder=L[0].renderOrder;m.matrixAutoUpdate=false;m.raycast=()=>{};m.userData.stat=1;scene.add(m);b.mesh=m;if(b.fixed)includeRear(m);
     // Large merged meshes span the entire room. Rebuild bounds only when
     // the batch itself changes. Cabinet shells already have their own ranges.
     if(!b.fixed&&m.isMesh&&ni>3000){
@@ -4787,6 +4819,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     for(const b of BAKE){const nm=want(b.bk);if(b.o.material===b.dk||b.o.material===b.bk){if(b.o.userData.__m===b.o.material)b.o.userData.__m=nm;b.o.material=nm}}
     for(const b of STAT){if(!DR.has(b.mat))continue;const bk=DKM.has(b.mat)?b.mat:DR.get(b.mat),nm=want(bk);if(b.mat!==nm){b.mat=nm;b.sig=mSig(nm);if(b.mesh)b.mesh.material=nm}}frameKick()}
   if(dark)bakeDark();
+  for(const r of RACKS){
+    r.g.traverse(includeRear);r.doorRoot.traverse(includeRear)
+  }
+  scene.traverse(o=>{if(o.isLight)includeRear(o)});
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
   return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){if(on)stopWalk();held=!!on;if(!held)frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,

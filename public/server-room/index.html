@@ -1166,7 +1166,7 @@ const projectIds=P.filter(p=>!p.kit).map(p=>p.id);
 // A shared development resource is not an app login, launcher entry or runtime dependency.
 const kitPeers=id=>byId[id].kit?projectIds:coreKit;
 const kitSummary=id=>byId[id].kit?'공통 개발 도구 · 프로젝트 '+projectIds.length+'개':'공통 개발 도구 · 노트와 스킬';
-const SVFIX={minonotes:2,minoskills:2,minihub:4,minsnakey:1};
+const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1};
 const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
 const SRV=RACKS.filter(r=>r.ids);
 const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
@@ -1424,7 +1424,7 @@ function setLink(on,a){linkMode=on;linkA=on&&a?a:null;$('#link').setAttribute('a
 $('#link').onclick=()=>setLink(!linkMode);
 function setReal(on,quiet){real=on;$('#real').setAttribute('aria-pressed',String(on));if(G)G.real(on&&stage>=4&&!tlDate);
   if(quiet)return;
-  if(on){toRack();const n=P.filter(devLinked).length;toast(`주황은 개발·관리 ${n}개, 파랑은 미니허브 로그인이에요. 장비를 열면 보라색 케이블로 공통 도구가 연결돼요.`,6500)}
+  if(on){toRack();const n=P.filter(devLinked).length;toast(`주황은 개발·관리 ${n}개, 파랑은 미니허브 로그인과 미노팩 앱 실행이에요. 장비를 열면 보라색 케이블로 공통 도구가 연결돼요.`,6500)}
   else toast('연결선을 껐어요. 다시 누르면 보여요.',2200)}
 $('#real').setAttribute('aria-pressed',String(real));
 $('#real').onclick=()=>setReal(!real);
@@ -1433,6 +1433,7 @@ function linkResult(a,b){const A=byId[a],B=byId[b];const sh=A.t.filter(x=>B.t.in
   t+=!A.t.length||!B.t.length?'추가 예정 서버라 아직 기술 정보가 없어요':sh.length?`같이 쓰는 기술: ${sh.join(', ')}`:'겹치는 기술이 없어요';
   const pair=[a,b].sort().join('+');
   if(!!A.kit!==!!B.kit)t+=' · '+(A.kit?A.n:B.n)+'을 개발할 때 함께 써요';
+  else if((a==='minopack'&&packApps.includes(b))||(b==='minopack'&&packApps.includes(a)))t+=' · 미노팩에서 열 수 있는 앱이에요';
   else if(pair==='minially+minihub'||pair==='minihub+minilog')t+=' · 미니허브 로그인으로 실제로 이어져 있어요';
   else if(pair==='minially+minilog')t+=' · 미니허브 로그인 하나로 같이 쓰는 앱이에요';
   else if((a==='minoffia'&&B.m)||(b==='minoffia'&&A.m))t+=' · 미노피아가 작업 규칙을 넣어 관리하는 프로젝트예요';
@@ -1444,12 +1445,16 @@ const HUBL=['minihub','minially','minilog'];
 function linkedTo(id){const s=new Set([id]);const p=byId[id];if(!p)return s;
   for(const k of kitPeers(id))s.add(k);
   if(id==='minoffia')P.forEach(q=>{if(devLinked(q))s.add(q.id)});else if(devLinked(p))s.add('minoffia');
-  if(HUBL.includes(id))HUBL.forEach(x=>s.add(x));return s}
+  if(HUBL.includes(id))HUBL.forEach(x=>s.add(x));
+  if(id==='minopack')packApps.forEach(x=>s.add(x));
+  else if(packApps.includes(id))s.add('minopack');
+  return s}
 function focusNote(id){const p=byId[id],n=focusSet.size-1,hub=HUBL.includes(id);
   if(p.kit)return `${p.n} · ${n}개 프로젝트에서 함께 쓰는 개발 도구예요.`;
+  if(id==='minopack')return`미노팩에서 여는 앱 ${packApps.length}개 · 미노피아와 노트, 스킬`;
   if(!n)return`${p.n}에 실제로 이어진 서버가 아직 없어요. 다른 서버는 잠시 꺼 뒀어요.`;
   if(id==='minoffia')return`개발·관리 서버와 공통 도구 ${n}대만 켜 뒀어요.`;
-  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':p.m?' · 미노피아 관리':''}${hub?' · 미니허브 로그인':''}.`}
+  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':p.m?' · 미노피아 관리':''}${hub?' · 미니허브 로그인':packApps.includes(id)?' · 미노팩 앱 실행':''}.`}
 function setFocus(id,quiet){focusSet=id?linkedTo(id):null;const b=$('#pfocus');b.setAttribute('aria-pressed',String(!!focusSet));b.textContent=focusSet?'모두 켜기':'연결만 보기';
   if(G)G.redraw();if(focusSet){if(G)focusSet.forEach(x=>G.blink(x));toast(focusNote(id),4200)}else if(!quiet&&!panel.hidden)toast('모든 서버를 다시 켰어요.',2000)}
 $('#pfocus').onclick=()=>{if(!panelId)return;toRack();setFocus(focusSet?null:panelId)};
@@ -1716,8 +1721,8 @@ function aboutMe(){const box=mk('div','ri rabout');
     '앱마다 무엇을 확인했고 무엇이 남았는지 소개에 같이 적어요.'].forEach(t=>ul.append(mk('li','',t)));box.append(ul);
   box.append(mk('h3','','구성'));
   const grp=(t,ids)=>{const g=mk('div','rchips');g.append(mk('span','rct',t));ids.forEach(id=>{const p=byId[id];if(!p)return;const b=mk('button','rchip');b.type='button';b.append(icoOr(id),p.n);b.onclick=()=>{recProj=id;rproj.value=id;recTab='i';recRender()};g.append(b)});box.append(g)};
-  grp('미노피아',['minoffia',...coreKit]);grp('공유 서버',['minihub',...P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id)]);
-  grp('미노팩',P.filter(p=>p.s!=='core'&&p.s!=='hub').map(p=>p.id));
+  grp('미노피아',['minoffia',...coreKit]);grp('미니허브',['minihub',...P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id)]);
+  grp('미노팩',['minopack',...P.filter(p=>p.s!=='core'&&p.s!=='hub'&&p.id!=='minopack').map(p=>p.id)]);
   box.append(mk('h3','','연락'));
   const ac=mk('div','racts');
   for(const [t,h] of [['메일 보내기','mailto:lmh000603@naver.com'],['GitHub','https://github.com/minho-nim'],['MinLab 저장소','https://github.com/minho-nim/MinLab']]){const a=mk('a','',t);a.href=h;if(h[0]==='h'){a.target='_blank';a.rel='noopener'}ac.append(a)}
@@ -1805,7 +1810,7 @@ function drawItem(c,r,o){
     c.fillStyle=grad(c,T,H,'#2c3135','#1f2327');rr(c,x,T+1,w,H-2,3);c.fill();
     c.fillStyle='#eceff1';c.fillRect(x+10,T+8,62,H-16);c.fillStyle='#16191c';c.font=`600 13px ${MONO}`;c.textBaseline='middle';c.fillText('PP-'+r.c,x+14,T+H/2+1);
     const pw=(w-96)/24,plug=o.n?o.n+2:0;
-    for(let j=0;j<24;j++){const px=x+84+j*pw+(j>=12?4:0);c.fillStyle='#07090a';c.fillRect(px,T+15,pw-4,13);if(j<plug){c.fillStyle=ACC[r.svc];c.fillRect(px+1,T+9,pw-6,6);c.fillStyle='#22c4e8';c.fillRect(px+2,T+17,pw-8,9);c.fillStyle='#f2c200';c.fillRect(px+1,T+30,pw-6,6)}}
+    for(let j=0;j<24;j++){const px=x+84+j*pw+(j>=12?4:0);c.fillStyle='#07090a';c.fillRect(px,T+15,pw-4,13);if(o.n&&j>=(r.c==='C'?18:23)){c.fillStyle='#f5d000';c.fillRect(px+1,T+17,pw-6,9)}else if(j<plug){c.fillStyle=ACC[r.svc];c.fillRect(px+1,T+9,pw-6,6);c.fillStyle='#22c4e8';c.fillRect(px+2,T+17,pw-8,9);c.fillStyle='#f2c200';c.fillRect(px+1,T+30,pw-6,6)}}
     break}
   case'dsw':{
     c.fillStyle=grad(c,T,H,'#434b53','#2c3238');rr(c,x,T+1,w,H-2,3);c.fill();
@@ -1999,7 +2004,7 @@ function init3D(){
   const BASE=[[hemi,0.72],[amb,0.18],[dir,0.62],[pod1,0.62],[pod2,0.62],[pod3,0]];const BAKE=[],DKM=new Map();
 
   /* room */
-  const FACE_I=0.12,FACEM=[];const CEIL_I=1,STRIP_I=1.2,AIR_I=0.28;let airMat;
+  const FACE_I=0.12,FACEM=[];const CEIL_I=1,STRIP_I=1.2;
   /* fine grain for powder-coated steel and painted walls: colour map plus bump map */
   const grain=(base,n,amp,rep2)=>{const[c,x]=mkc(256,256);x.fillStyle=base;x.fillRect(0,0,256,256);seed=n;
     for(let i=0;i<9000;i++){const v=rnd()<0.5?255:0;x.fillStyle=`rgba(${v},${v},${v},${amp*rnd()})`;x.fillRect(rnd()*256,rnd()*256,1,1)}return ctex(c,rep2)};
@@ -2010,17 +2015,40 @@ function init3D(){
     for(let i=0;i<7000;i++){const g=150+rnd()*105|0;x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2)}
     for(let i=0;i<40;i++){x.strokeStyle='rgba(120,120,120,.5)';x.lineWidth=1;const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+10+rnd()*40,b+(rnd()-0.5)*6);x.stroke()}
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t})();
-  {const[c,x]=mkc(512,512),[bc,bx]=mkc(512,512);x.fillStyle='#d6d9d6';x.fillRect(0,0,512,512);bx.fillStyle='#909090';bx.fillRect(0,0,512,512);seed=11;
-    for(let i=0;i<3200;i++){const g=118+rnd()*110|0,px=rnd()*512,py=rnd()*512,s=1+rnd()*2.4;x.fillStyle=`rgba(${g},${g},${g-6},.55)`;x.fillRect(px,py,s,s);bx.fillStyle=`rgb(${g-20},${g-20},${g-20})`;bx.fillRect(px,py,s,s)}
-    x.strokeStyle='#2b2e30';x.lineWidth=6;x.strokeRect(0,0,512,512);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;x.strokeRect(6,6,500,500);
-    bx.strokeStyle='#202020';bx.lineWidth=8;bx.strokeRect(0,0,512,512);bx.strokeStyle='#c8c8c8';bx.lineWidth=4;bx.strokeRect(7,7,498,498);
-    const bt=new T.CanvasTexture(bc);bt.wrapS=bt.wrapT=T.RepeatWrapping;bt.repeat.set(33.3,23.3);
-    const f=plane(20,14,M({map:ctex(c,[33.3,23.3]),bumpMap:bt,bumpScale:0.016,roughnessMap:spec,roughness:0.58,metalness:0.05}),0,0,-1);f.rotation.x=-Math.PI/2}
-  {const[c,x]=mkc(256,256),[ec,ex]=mkc(256,256);x.fillStyle='#5a646b';x.fillRect(0,0,256,256);x.fillStyle='#0d141a';ex.fillStyle='#000';ex.fillRect(0,0,256,256);ex.fillStyle='#3f9ee0';
-    for(let i=0;i<15;i++)for(let j=0;j<15;j++){x.beginPath();x.arc(16+i*15.9,16+j*15.9,4.6,0,7);x.fill();ex.beginPath();ex.arc(16+i*15.9,16+j*15.9,3.4,0,7);ex.fill()}
-    x.strokeStyle='#12161a';x.lineWidth=7;x.strokeRect(0,0,256,256);
-    const hb=new T.CanvasTexture(c);hb.wrapS=hb.wrapT=T.RepeatWrapping;hb.repeat.set(2,5);
-    const g=plane(1.2,3.0,airMat=M({map:ctex(c,[2,5]),bumpMap:hb,bumpScale:0.01,emissive:'#ffffff',emissiveMap:ctex(ec,[2,5]),emissiveIntensity:AIR_I,roughness:0.42,metalness:0.55}),0,0.003,-1.9);g.rotation.x=-Math.PI/2}
+  // One 600 mm grid. The five rack bays start at z=-0.4 and run toward -Z.
+  const [ventPanel,ventCtx]=mkc(512,512);
+  {const pitch=.6,front=-.4;
+    const [c,x]=mkc(512,512),v=ventCtx;
+    x.fillStyle='#d6d9d6';x.fillRect(0,0,512,512);seed=11;
+    for(let i=0;i<3200;i++){const g=118+rnd()*110|0,px=rnd()*512,py=rnd()*512,s=1+rnd()*2.4;x.fillStyle=`rgba(${g},${g},${g-6},.55)`;x.fillRect(px,py,s,s)}
+    x.strokeStyle='#505557';x.lineWidth=4;x.strokeRect(0,0,512,512);
+    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.strokeRect(4,4,504,504);
+    v.drawImage(c,0,0);
+    // Shade the punched edges in the texture to keep the geometry flat.
+    for(const [color,dy,r] of [['#fff',1,5.8],['#899196',-1,5.4],['#303a41',0,4.7]]){
+      v.fillStyle=color;v.beginPath();
+      for(let i=0;i<24;i++)for(let j=0;j<24;j++){
+        const u=26+i*20,w=26+j*20+dy;
+        v.moveTo(u+r,w);v.arc(u,w,r,0,Math.PI*2)
+      }
+      v.fill()
+    }
+    for(const tile of [c,ventPanel]){
+      const pos=[],uv=[],idx=[];
+      for(let i=-17;i<17;i++)for(let j=-13;j<12;j++){
+        const inside=i>=-1&&i<1&&j>=-5&&j<0;
+        if(inside!==(tile===ventPanel))continue;
+        const l=i*pitch,r=(i+1)*pitch,z=front+j*pitch,h=front+(j+1)*pitch,n=pos.length/3;
+        pos.push(l,0,z,l,0,h,r,0,z,r,0,h);uv.push(0,1,0,0,1,1,1,0);
+        idx.push(n,n+1,n+2,n+2,n+1,n+3)
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      g.setIndex(idx);g.computeVertexNormals();
+      add(new T.Mesh(g,M({map:ctex(tile),roughnessMap:spec,roughness:.58,metalness:.05})))
+    }
+  }
   /* floor tape: green arrow tape along the walkway, yellow at the door (v42: taken off, user) */
   if(0){const[c,x]=mkc(64,256);x.fillStyle='#a9e3b8';x.fillRect(0,0,64,256);x.strokeStyle='#1e7a3a';x.lineWidth=7;
     for(const y of[40,168]){x.beginPath();x.moveTo(14,y+26);x.lineTo(32,y);x.lineTo(50,y+26);x.stroke();x.beginPath();x.moveTo(14,y+50);x.lineTo(32,y+24);x.lineTo(50,y+50);x.stroke()}
@@ -2055,8 +2083,6 @@ function init3D(){
     }
     x.fillStyle='#171b1e';x.fillRect(121,0,14,864);x.fillRect(6,372,22,116);
     x.fillStyle='#82898e';x.fillRect(12,388,8,84);
-    x.fillStyle='#1d2226';x.fillRect(0,10,256,55);
-    x.fillStyle='#efad78';x.font='bold 26px monospace';x.fillText('HotZone',16,47);
     return M({map:ctex(c),roughness:.8})
   })();
   for(const r of RACKS){
@@ -2270,9 +2296,10 @@ function init3D(){
     plane(w,len,m,0,0,0,g).rotation.x=-Math.PI/2;
     for(const s of[-1,1]){const p=plane(len,h,ms,s*w/2,h/2,0,g);p.rotation.y=Math.PI/2}
     const rm=M({color,metalness:0.4,roughness:0.4});for(const s of[-1,1])box(0.008,0.008,len,rm,s*w/2,h,0,g);return g}
+  const fibreRadius=.003; // 6 mm outside diameter, shared by tray and rack runs
   for(const s of[-1,1]){
     tray('#f2c200',4.4,0.2,0.08,V(s*0.95,2.42,-1.4));
-    for(let k=0;k<3;k++)cyl(0.009,4.4,M({color:'#f5d000',roughness:0.5}),V(s*0.95-0.04+k*0.04,2.435,-1.4),V(0,0,1));
+    for(let k=0;k<3;k++)cyl(fibreRadius,4.4,M({color:'#f5d000',roughness:0.5}),V(s*0.95-0.04+k*0.04,2.435,-1.4),V(0,0,1));
     for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.78,frameMat,V(s*1.04,2.81,z),V(0,1,0));cyl(0.006,0.78,frameMat,V(s*0.86,2.81,z),V(0,1,0))}
   }
   tray('#1b1d1f',1.9,0.2,0.07,V(0,2.5,zc(2)),Math.PI/2);
@@ -2376,10 +2403,8 @@ function init3D(){
       }
       fill('#24282d',246,68,276,444);
       // The opening doubles as atlas space for the aisle floor, ceiling and end wall.
-      fill('#809099',254,76,104,428);
-      for(let y=80;y<504;y+=84){
-        fill('#56616a',254,y,104,2);
-        for(const x of [260,339])fill('#515e69',x,y+8,12,68)
+      for(let row=0;row<5;row++)for(let col=0;col<2;col++){
+        ctx.drawImage(ventPanel,255+col*51,80+row*84,51,84)
       }
       fill('#495561',362,76,76,428);
       for(let y=78;y<504;y+=84){
@@ -2500,40 +2525,62 @@ function init3D(){
   const POOLS=[];
   function pool(w,d,col,op,x,z){const m=plane(w,d,new T.MeshBasicMaterial({map:glowTex,color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}),x,0.007,z);m.rotation.x=-Math.PI/2;m.renderOrder=1;POOLS.push(m);return m}
   pool(1.3,2.9,'#4fa8ff',0.16,0,-1.6);
-  const ROUTES=[
-    {grp:2,acc:'#f5d000',fib:'#f5d000',pts:[V(-0.95,3.2,zC+0.06),V(-0.95,2.44,zC+0.06),V(-0.95,2.44,zC-0.02),V(-0.95,2.0,zC-0.02)]},
-    {grp:5,acc:ACC.hub,fib:'#f5d000',pts:[V(-0.97,2.0,zC+0.1),V(-0.97,2.44,zC+0.1),V(-0.97,2.44,zB),V(-0.97,2.0,zB)]},
-    {grp:6,acc:ACC.game,fib:'#f5d000',pts:[V(-0.9,2.0,zC-0.1),V(-0.9,2.52,zC-0.1),V(0.9,2.52,zC-0.1),V(0.9,2.0,zC-0.1)]},
-    {grp:8,acc:ACC.app,fib:'#f5d000',pts:[V(-0.86,2.0,zC+0.03),V(-0.86,2.54,zC+0.03),V(1.0,2.54,zC+0.03),V(1.0,2.45,zC+0.03),V(1.0,2.45,zB),V(1.0,2.0,zB)]},
-    {grp:7,acc:ACC.game,fib:'#f5d000',pts:[V(-0.82,2.0,zC-0.06),V(-0.82,2.56,zC-0.06),V(0.92,2.56,zC-0.06),V(0.92,2.44,zC-0.06),V(0.92,2.44,zH),V(0.92,2.0,zH)]},
-    {grp:9,acc:ACC.app,fib:'#f5d000',pts:[V(-0.78,2.0,zC+0.08),V(-0.78,2.58,zC+0.08),V(0.96,2.58,zC+0.08),V(0.96,2.46,zC+0.08),V(0.96,2.46,zF),V(0.96,2.0,zF)]}];
-  for(const rt of ROUTES){rt.c=route(rt.pts);add(new T.Mesh(cableTube(rt.c,96,0.009,6),M({color:rt.fib,roughness:0.45})));
-    rt.sp=[];for(let k=0;k<3;k++){const s=mkSprite(rt.acc,0.06);s.visible=false;rt.sp.push(s)}
-    rt.len=rt.c.getLength()}
-
   /* cabling like a real room: finger cable managers between racks, cyan fibre from the patch panels,
      white/blue copper from the servers to the top switch, bundles tied with velcro, up into the trays */
   scene.updateMatrixWorld(true);
   const MGZ=[-0.43,-1.0,-1.6,-2.2,-2.8,-3.37];
   const mgr=z=>MGZ.reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
-  {const fd=new T.BoxGeometry(0.075,0.025,0.008),fm=M({color:'#25292d',bumpMap:powder,bumpScale:0.003,roughness:0.55,metalness:0.35});
-    const n=2*MGZ.length*2*42,fi=new T.InstancedMesh(fd,fm,n),mm=new T.Matrix4();let k=0;
-    for(const s of[-1,1])for(const zm of MGZ){for(const dz of[-0.027,0.027])for(let u=0;u<42;u++){mm.makeTranslation(s*(AW-.0375),PLH+UM*(u+0.5),zm+dz);fi.setMatrixAt(k++,mm)}
-      box(0.006,FH,0.062,fm,s*(AW-.002),PLH+FH/2,zm);for(const y of[PLH+0.01,PLH+FH-0.01])box(0.08,0.02,0.062,fm,s*(AW-.0375),y,zm)}
+  const managerDepth=.04,managerX=AW-managerDepth/2;
+  {const skipU=4,bottom=PLH+skipU*UM,height=FH-skipU*UM;
+    const fd=new T.BoxGeometry(managerDepth,.025,.008),fm=M({color:'#25292d',bumpMap:powder,bumpScale:.003,roughness:.55,metalness:.35});
+    const n=2*MGZ.length*2*(42-skipU),fi=new T.InstancedMesh(fd,fm,n),mm=new T.Matrix4();let k=0;
+    for(const s of[-1,1])for(const zm of MGZ){
+      for(const dz of[-.027,.027])for(let u=skipU;u<42;u++){
+        mm.makeTranslation(s*managerX,PLH+UM*(u+.5),zm+dz);fi.setMatrixAt(k++,mm)
+      }
+      box(.006,height,.062,fm,s*(AW-.002),bottom+height/2,zm);
+      for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
+    }
     fi.count=k;scene.add(fi)}
   const BUCK={'#22c4e8':[],'#eef1f3':[],'#2f6fd6':[]},TIES=[],TAGS=[];
   const OFF=[[0,0,0],[.007,.005,.006],[-.006,.006,-.005],[.005,-.007,.006],[-.007,-.004,.005],[.008,.001,-.007],[-.002,.008,.004],[.004,.003,-.008],[-.005,-.008,-.002]];
   const ofs=(i,sc)=>{const o=OFF[i%OFF.length];return V(o[0]*sc,o[1]*sc,o[2]*sc)};
-  function strand(port,pts,col,i,sc,end){const d=ofs(i,sc||1),fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
+  function strand(port,pts,col,i,sc,end){const d=typeof i==='number'?ofs(i,sc||1):i,fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
     const q=[port,fw,...pts.map(v=>v.clone().add(d))];if(end)q.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.004,end.z),end);
     const c=route(q.filter((v,j)=>!j||v.distanceTo(q[j-1])>2e-3),0.03);
     BUCK[col].push(cableTube(c,Math.min(260,Math.max(16,c.getLength()*55|0)),0.0032,5));
     TAGS.push(V(fw.x,fw.y-0.016,fw.z));if(end)TAGS.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.02,end.z))}
   function ties(a,b,step,rad){const d=b.clone().sub(a),L=d.length();d.normalize();for(let t=step/2;t<L;t+=step)TIES.push([a.clone().addScaledVector(d,t),d.clone(),rad])}
   const PPW=(EW-96)/24,ppx=j=>EX+84+j*PPW+(j>=12?4:0)+(PPW-4)/2;
+  const ROUTES=[
+    {grp:2,acc:'#f5d000',fib:'#f5d000',pts:[V(-0.95,3.2,zC+0.06),V(-0.95,2.44,zC+0.06),V(-0.95,2.44,zC-0.02)]},
+    {grp:5,acc:ACC.hub,fib:'#f5d000',pts:[V(-0.97,2.44,zC+0.1),V(-0.97,2.44,zB)]},
+    {grp:6,acc:ACC.game,fib:'#f5d000',pts:[V(-0.9,2.52,zC-0.1),V(0.9,2.52,zC-0.1)]},
+    {grp:8,acc:ACC.app,fib:'#f5d000',pts:[V(-0.86,2.54,zC+0.03),V(1.0,2.54,zC+0.03),V(1.0,2.45,zC+0.03),V(1.0,2.45,zB)]},
+    {grp:7,acc:ACC.game,fib:'#f5d000',pts:[V(-0.82,2.56,zC-0.06),V(0.92,2.56,zC-0.06),V(0.92,2.44,zC-0.06),V(0.92,2.44,zH)]},
+    {grp:9,acc:ACC.app,fib:'#f5d000',pts:[V(-0.78,2.58,zC+0.08),V(0.96,2.58,zC+0.08),V(0.96,2.46,zC+0.08),V(0.96,2.46,zF)]}];
+  // The last six ports on the core panel feed the five racks and the ceiling uplink.
+  function panelLead(r,port,tray){
+    const pp=r.items.find(o=>o.k==='pp'),s=r.side;
+    const pin=fp(r,pp,ppx(port));pin.x=s*(AW+.034);
+    const lane=port-23,z=mgr(zc(r.i)+.3*s)+lane*.007;
+    const x=s*(managerX-.012),y=2.038-lane*.007;
+    return [pin,V(x,pin.y,pin.z),V(x,pin.y,z),V(x,y,z),
+      V(s*(AW+.09),y,z),V(tray.x,y+.055,z),V(tray.x,2.23,tray.z)]
+  }
+  for(const [i,rt] of ROUTES.entries()){
+    const overhead=rt.pts.slice(i===0?1:0);
+    const start=i===0?[rt.pts[0]]:panelLead(RK.C,23-i,overhead[0]);
+    const target=i===0?RK.C:RACKS.find(r=>r.grp===rt.grp);
+    rt.pts=[...start,...overhead,...panelLead(target,23,overhead.at(-1)).reverse()];
+    rt.c=route(rt.pts,.065);
+    add(new T.Mesh(cableTube(rt.c,144,fibreRadius,6),M({color:rt.fib,roughness:.45})));
+    rt.sp=[];for(let k=0;k<3;k++){const s=mkSprite(rt.acc,.06);s.visible=false;rt.sp.push(s)}
+    rt.len=rt.c.getLength()
+  }
   const SIDEI={};for(const r of RACKS)SIDEI[r.c]=r.i;
   for(const r of RACKS){const s=r.side,zr=zc(r.i),it=k=>r.items.find(o=>o.k===k),pp=it('pp');if(!pp||!pp.n)continue;
-    const ln=-0.07+r.i*0.045,zf=mgr(zr-0.3*s),zl=mgr(zr+0.3*s),zx=zc(2)-0.06+r.i*0.035,xf=s*(AW-.02),xc=s*(AW-.0375);
+    const ln=-0.07+r.i*0.045,zf=mgr(zr-0.3*s),zl=mgr(zr+0.3*s),zx=zc(2)-0.06+r.i*0.035,xf=s*(AW-.02),xc=s*managerX;
     /* fibre: patch panel -> left manager -> over the top -> yellow tray -> toward the core */
     const yp=fp(r,pp,ppx(0)).y-0.035,np=Math.min(LITE?4:6,pp.n+2),tx=s*(0.95+ln);
     const zp=fp(r,pp,ppx((np-1)/2)).z;
@@ -2550,15 +2597,19 @@ function init3D(){
           strand(pt,[V(xf,pt.y,pt.z),V(xf,pt.y,zl),V(xc,ys-0.03,zl),V(xf,ys-0.03,e.z)],col,li,0.9,e);li++}}}
     ties(V(xc,ylo,zl),V(xc,ys-0.05,zl),0.16,0.016);
     const gx=s*(1.22+ln*0.8),U=[V(xf,ys,zl),V(xc,1.99,zl),V(s*(AW+.08),2.08,zl),V(gx,2.12,zl),V(gx,2.645,zl),V(gx,2.645,zc(2)+0.3*(zc(2)>zr?1:-1))];
-    for(let j=0;j<(LITE?2:4);j++)strand(fp(r,sw,EX+EW*(0.86+0.03*j)),U,'#eef1f3',j+2,1);
-    ties(U[3],U[4],0.12,0.013);ties(U[4],U[5],0.4,0.013)}
+    const radius=LITE ? .0066 : .008;
+    for(let j=0;j<(LITE?2:4);j++){
+      const offset=V(j%2 ? .0033 : -.0033,0,LITE ? 0 : j<2 ? -.0033 : .0033);
+      strand(fp(r,sw,EX+EW*(.86+.03*j)),U,'#eef1f3',offset)
+    }
+    ties(U[3],U[4],.18,radius);ties(U[4],U[5],.4,radius)}
   function mergeG(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index.count}
     const hu=gs.every(g=>g.attributes.uv),Pa=new Float32Array(nv*3),Na=new Float32Array(nv*3),Ua=hu?new Float32Array(nv*2):null,Ia=new(nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
     for(const g of gs){Pa.set(g.attributes.position.array,ov*3);Na.set(g.attributes.normal.array,ov*3);if(hu)Ua.set(g.attributes.uv.array,ov*2);const ix=g.index.array;for(let i=0;i<ix.length;i++)Ia[oi+i]=ix[i]+ov;ov+=g.attributes.position.count;oi+=ix.length;g.dispose()}
     const m=new T.BufferGeometry();m.setAttribute('position',new T.BufferAttribute(Pa,3));m.setAttribute('normal',new T.BufferAttribute(Na,3));if(hu)m.setAttribute('uv',new T.BufferAttribute(Ua,2));m.setIndex(new T.BufferAttribute(Ia,1));return m}
   for(const col in BUCK)if(BUCK[col].length)scene.add(new T.Mesh(mergeG(BUCK[col]),M({color:col,roughness:col==='#22c4e8'?0.35:0.6,metalness:0.05})));
-  {const im=new T.InstancedMesh(new T.TorusGeometry(1,0.18,4,10),M({color:'#15171a',roughness:0.85}),TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),z=V(0,0,1);
-    TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(z,d);mm.compose(p,q,V(rad,rad,rad*1.6));im.setMatrixAt(i,mm)});scene.add(im);
+  {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),M({color:'#15171a',roughness:0.85}),TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
+    TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});scene.add(im);
     const tm=new T.InstancedMesh(new T.BoxGeometry(0.003,0.016,0.011),M({color:'#f5cc00',roughness:0.5}),TAGS.length);
     TAGS.forEach((p,i)=>{mm.makeTranslation(p.x,p.y,p.z);tm.setMatrixAt(i,mm)});scene.add(tm)}
   /* MinLab tags: graphite plate, service colour notch on the left, the rack letter in a ring, service name */
@@ -2600,16 +2651,16 @@ function init3D(){
   function tube(curve,col,rad,op){const m=new T.Mesh(new T.TubeGeometry(curve,Math.max(24,curve.getLength()*60|0),rad||0.006,6,false),new T.MeshBasicMaterial({color:col,transparent:op<1,opacity:op||1}));scene.add(m);return m}
   function dropObj(m){scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.material){if(m.material.map&&m.material.map!==glowTex)m.material.map.dispose();m.material.dispose()}}
 
-  /* real connections: Minopia rules in the repo (orange), shared Minihub login (blue) */
+  /* real connections: Minopia rules in the repo (orange), Minihub login and Minopack launches (blue) */
   let realG=null;const realSp=[];
   /* real connections: out of the server, up the rack front, over the top into the yellow tray,
      along the row, across the black tray above the core rack, then down to the other end */
   function trayPath(a,b,lane){const zx=zc(2)+lane*0.6;
-    const up=(e,l)=>{const s=e.r.side,z=e.p.z,zm=mgr(zc(e.r.i)+0.3*s)+l*0.22,tx=s*(0.95+l);return[e.p,V(s*(AW-.015),e.p.y,z),V(s*(AW-.015),e.p.y,zm),V(s*(AW-.0375),1.99,zm),V(s*(AW+.08),2.08,zm),V(tx,2.12,zm),V(tx,2.445,zm)]};
+    const up=(e,l)=>{const s=e.r.side,z=e.p.z,zm=mgr(zc(e.r.i)+0.3*s)+l*0.22,tx=s*(0.95+l);return[e.p,V(s*(AW-.015),e.p.y,z),V(s*(AW-.015),e.p.y,zm),V(s*managerX,1.99,zm),V(s*(AW+.08),2.08,zm),V(tx,2.12,zm),V(tx,2.445,zm)]};
     const A=up(a,lane),B=up(b,lane).reverse(),mid=[];
     if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.445,zx),V(xa,2.505,zx),V(xb,2.505,zx),V(xb,2.445,zx))}
-    if(a.r===b.r&&a.r.c==='C'){
-      const x=a.r.side*(AW-.06),z=zc(a.r.i)+a.r.side*.24;
+    if(a.r===b.r&&(a.r.c==='C'||a.o.id==='minopack')){
+      const x=a.r.side*(AW-.06),z=zc(a.r.i)+a.r.side*(.24+lane*.2);
       return [a.p,V(x,a.p.y,a.p.z),V(x,a.p.y,z),V(x,b.p.y,z),V(x,b.p.y,b.p.z),b.p]
     }
     const p=[...A,...mid,...B];return p.filter((q,i)=>!i||q.distanceTo(p[i-1])>2e-3)}
@@ -2625,21 +2676,22 @@ function init3D(){
       const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.25,roughness:0.38,metalness:0.1,transparent:true,opacity:0.88});
       const mesh=new T.Mesh(cableTube(c,Math.max(48,c.getLength()*70|0),rad,8),mat);mesh.raycast=NORAY;scene.add(mesh);realG.push(mesh);
       for(const[id,E]of[[a,A],[b,B]])if(!boots.has(id)){boots.add(id);const bt=box(0.026,0.013,0.018,bootM,E.p.x+E.r.side*0.012,E.p.y,E.p.z);bt.raycast=NORAY;realG.push(bt)}
-      const tp=byId[b].kit?pts.slice(1,-1):pts.filter(q=>q.y>1.98),pk=new T.Mesh(new T.TubeGeometry(route(tp,0.03),40,0.03,5,false),new T.MeshBasicMaterial({visible:false}));scene.add(pk);
+      const tp=byId[b].kit||(kind==='p'&&A.r===B.r)?pts.slice(1,-1):pts.filter(q=>q.y>1.98),pk=new T.Mesh(new T.TubeGeometry(route(tp,0.03),40,0.03,5,false),new T.MeshBasicMaterial({visible:false}));scene.add(pk);
       const i=REAL.length;pk.userData={cab:i};
       const hc=kind==='m'?'#ffc08a':'#a9cdff',sp=[0.05,0.034,0.022].map(z=>mkSprite(hc,z));
-      const rel=byId[b].kit?'개발 도구':byId[b].dev?'미노피아 개발':kind==='m'?'미노피아 작업 규칙':'미니허브 로그인';
+      const rel=kind==='p'?'미노팩 앱 실행':byId[b].kit?'개발 도구':byId[b].dev?'미노피아 개발':kind==='m'?'미노피아 작업 규칙':'미니허브 로그인';
       REAL.push({a,b,kind,c,len:c.getLength(),mat,pk,sp,k:0.88,ph:Math.random(),
         tA:tagAt(A,byId[b]?byId[b].n:b,rel,col),tB:tagAt(B,byId[a]?byId[a].n:a,rel,col)})};
     let k=0;for(const p of P.filter(devLinked))add1('minoffia',p.id,'m',-0.06+((k++)%7)*0.02,0.006);
-    let h=0;for(const id of['minially','minilog'])add1('minihub',id,'h',0.065-(h++)*0.016,0.0065)}
+    let h=0;for(const id of['minially','minilog'])add1('minihub',id,'h',0.065-(h++)*0.016,0.0065);
+    packApps.forEach((id,i)=>add1('minopack',id,'p',.08+i*.014,.005))}
   function setReal(on){realOn=on;if(on&&!realG)buildReal();if(realG)realG.forEach(m=>m.visible=on);
     for(const q of REAL){const j=PICK.indexOf(q.pk);if(on&&j<0)PICK.push(q.pk);else if(!on&&j>=0)PICK.splice(j,1);if(!on){q.sp.forEach(s=>s.visible=false);q.tA.visible=q.tB.visible=false}}
     if(!on){cabHot=-1;cabP=null}frameKick()}
   function cabTap(i){const q=REAL[i];if(!q)return;cabHot=i;cabT=tNow+8;cabP={i,t0:tNow};blinkId(q.a);blinkId(q.b);sfx(1100,0.06);
     const A=byId[q.a]?byId[q.a].n:q.a,B=byId[q.b]?byId[q.b].n:q.b;
-    toast(byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 미노피아가 작업 규칙을 넣어 관리하는 앱이에요.`:`${A} ↔ ${B} · 미니허브 로그인을 같이 써요.`,4200);frameKick()}
-  function cabLabel(i){const q=REAL[i],A=byId[q.a]?byId[q.a].n:q.a,B=byId[q.b]?byId[q.b].n:q.b;return byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 작업 규칙 케이블`:`${A} ↔ ${B} · 로그인 케이블`}
+    toast(q.kind==='p'?`${A} → ${B} · 미노팩에서 이 앱을 열어요.`:byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 미노피아가 작업 규칙을 넣어 관리하는 앱이에요.`:`${A} ↔ ${B} · 미니허브 로그인을 같이 써요.`,4200);frameKick()}
+  function cabLabel(i){const q=REAL[i],A=byId[q.a]?byId[q.a].n:q.a,B=byId[q.b]?byId[q.b].n:q.b;return q.kind==='p'?`${A} → ${B} · 앱 실행 케이블`:byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 작업 규칙 케이블`:`${A} ↔ ${B} · 로그인 케이블`}
   // Share a trunk to the overhead tray per tool and rack. Keep the front clear.
   const kitCables=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({
     color:'#b895ff',emissive:'#573889',emissiveIntensity:.38,roughness:.54,metalness:.08
@@ -2690,7 +2742,7 @@ function init3D(){
       q.mat.opacity=q.k;q.mat.emissiveIntensity=hot?(still?1:0.85+0.3*Math.sin(t*5)):0.25;
       q.tA.visible=cabHot===i||(!!hid&&q.b===hid);q.tB.visible=cabHot===i||(!!hid&&q.a===hid);
       const show=!down&&(hot||!any),sp=hot?0.95:0.32;
-      let u,dir=1;if(still)u=0.6;else if(q.kind==='m')u=((t*sp)/q.len+q.ph)%1;else{const w=((t*sp)/q.len+q.ph)%2;u=w<1?1-w:w-1;dir=w<1?-1:1}
+      let u,dir=1;if(still)u=0.6;else if(q.kind!=='h')u=((t*sp)/q.len+q.ph)%1;else{const w=((t*sp)/q.len+q.ph)%2;u=w<1?1-w:w-1;dir=w<1?-1:1}
       q.sp.forEach((s,j)=>{s.visible=show&&!(still&&j);if(!s.visible)return;const uu=Math.min(1,Math.max(0,u-dir*j*0.028/q.len*3));s.position.copy(q.c.getPointAt(uu));s.material.opacity=(hot?1:0.75)*(1-j*0.28)*Math.min(1,Math.min(uu,1-uu)*14+0.15)})});
     if(cabP){const q=REAL[cabP.i],u=(t-cabP.t0)/1.3;if(u>=1){blinkId(q.b);cabP=null}else{const s=q.sp[0];s.visible=true;s.position.copy(q.c.getPointAt(Math.max(0,u)));s.scale.set(0.09,0.09,1);s.material.opacity=1}}
     if(!cabP)REAL.forEach(q=>q.sp[0].scale.set(0.05,0.05,1))}
@@ -3567,7 +3619,7 @@ function init3D(){
 
   /* dark */
   function setDark(){backdropMat.color.setScalar(dark?0.035:1);const f=dark?0.06:1;BASE.forEach(([l,v])=>l.intensity=v*f);spot.intensity=dark?3.6:0;spot.visible=!!dark;
-    ceilMat.emissiveIntensity=dark?0.02:CEIL_I;stripMat.emissiveIntensity=dark?0.04:STRIP_I;airMat.emissiveIntensity=dark?0.12:AIR_I;FACEM.forEach(m=>m.emissiveIntensity=dark?0.04:FACE_I);POOLS.forEach(p=>p.visible=!dark);EMG.forEach(m=>m.emissiveIntensity=dark?2.6:0.12);BG.set(dark?'#05070a':NBG);scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick();bakeDark()}
+    ceilMat.emissiveIntensity=dark?0.02:CEIL_I;stripMat.emissiveIntensity=dark?0.04:STRIP_I;FACEM.forEach(m=>m.emissiveIntensity=dark?0.04:FACE_I);POOLS.forEach(p=>p.visible=!dark);EMG.forEach(m=>m.emissiveIntensity=dark?2.6:0.12);BG.set(dark?'#05070a':NBG);scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick();bakeDark()}
 
   /* thermal camera: one override shader paints every surface from a heat field: cold CoolZone, hot zone behind the racks, servers by their activity */
   const TH={k:0,tk:0,mat:null,u:null,hide:[],n:0,bg:new T.Color('#140026')};
@@ -3825,7 +3877,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const f=new T.Mesh(new T.PlaneGeometry(30,30),fl);f.rotation.x=-Math.PI/2;f.position.y=-0.2;es.add(f);
     for(const sd of[-1,1]){const w=new T.Mesh(new T.BoxGeometry(0.3,2.2,7),dk);w.position.set(sd*1.1,1.0,0);es.add(w)}
     const env=pm.fromScene(es,0.035).texture;scene.environment=env;pm.dispose();
-    scene.traverse(o=>{if(!o.material)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial)m.envMapIntensity=m.metalness>0.3?0.85:m.metalness>0.1?0.5:0.28});if(airMat)airMat.envMapIntensity=0;
+    scene.traverse(o=>{if(!o.material)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial)m.envMapIntensity=m.metalness>0.3?0.85:m.metalness>0.1?0.5:0.28});
     BASE[0][1]*=0.88;if(!dark)hemi.intensity=BASE[0][1];frameKick()}}catch(e){}
   // Only cabinet frames are fixed. Doors, drawers and overlays stay dynamic.
   const fixedMeshes=new WeakSet(),rackOwner=new Map();
@@ -3892,7 +3944,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const list=[];scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.stat)return;const m=o.material;
       if(!m||Array.isArray(m)||!m.isMeshStandardMaterial||m.transparent||m.opacity<1||!m.visible||m.alphaMap||m.vertexColors)return;
       const em=m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>0&&m.emissiveIntensity>0,face=FACEM.includes(m)&&m.emissiveMap===m.map;
-      if(em&&!face&&m!==airMat)return;const g=o.geometry;if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal)return;list.push(o)});
+      if(em&&!face)return;const g=o.geometry;if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal)return;list.push(o)});
     for(const o of list){const m=o.material,g=subdiv(o),pa=g.attributes.position,na=g.attributes.normal,n=pa.count,col=new Float32Array(n*3);
       _nm.getNormalMatrix(o.matrixWorld);const mt=m.metalness,dfc=m.color,f0=[0,1,2].map(k=>0.04*(1-mt)+[dfc.r,dfc.g,dfc.b][k]*mt),eI=m.envMapIntensity==null?1:m.envMapIntensity;
       const hasMap=!!m.map,face=FACEM.includes(m),add=face?m.emissiveIntensity:0,side=m.side===T.DoubleSide;
@@ -3903,9 +3955,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
           out[0]+=L.c.r*fo;out[1]+=L.c.g*fo;out[2]+=L.c.b*fo}
         for(let k=0;k<3;k++){const ck=['r','g','b'][k],alb=dfc[ck];const sp=f0[k]*eI*0.8*ET[k]*0.7;
           col[i*3+k]=hasMap?(alb*(1-mt)*out[k]+sp+add*m.emissive[ck]*alb):(alb*(1-mt)*out[k]+sp)}}
-      g.setAttribute('color',new T.BufferAttribute(col,3));const bk=bmat(m.map,m.side,m.alphaTest);if(!DKM.has(bk)){const o2={map:m.map||null,vertexColors:true,side:m.side,roughness:0.62,metalness:0.15,envMapIntensity:0.3,alphaTest:m.alphaTest||0};if(face||m===airMat){o2.emissiveMap=m.emissiveMap;o2.emissive=m.emissive.clone();o2.emissiveIntensity=face?0.04:0.12}DKM.set(bk,new T.MeshStandardMaterial(o2))}const e={o,std:m,bk,dk:DKM.get(bk),ov:null};
+      g.setAttribute('color',new T.BufferAttribute(col,3));const bk=bmat(m.map,m.side,m.alphaTest);if(!DKM.has(bk)){const o2={map:m.map||null,vertexColors:true,side:m.side,roughness:0.62,metalness:0.15,envMapIntensity:0.3,alphaTest:m.alphaTest||0};if(face){o2.emissiveMap=m.emissiveMap;o2.emissive=m.emissive.clone();o2.emissiveIntensity=0.04}DKM.set(bk,new T.MeshStandardMaterial(o2))}const e={o,std:m,bk,dk:DKM.get(bk)};
       o.geometry=g;o.material=bk;
-      if(m===airMat&&m.emissiveMap){const ov=new T.Mesh(o.geometry,new T.MeshBasicMaterial({map:m.emissiveMap,color:new T.Color(1,1,1).multiplyScalar(m.emissiveIntensity),blending:T.AdditiveBlending,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));ov.raycast=()=>{};ov.renderOrder=2;o.add(ov);e.ov=ov}
       BAKE.push(e)}
     window.__bake=()=>({n:BAKE.length,mats:BM.size});}catch(e){console.warn('bake',e)}
   try{const skip=new Set(PICK.concat(OCC,realG||[],WALL||[])),mov=new Set();for(const g of[doorL,doorR,farL,farR,...CCTV])g.traverse(o=>mov.add(o));const bk=new Map();scene.updateMatrixWorld(true);const nob=T.Object3D.prototype.onBeforeRender;
@@ -3928,7 +3979,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* v42: lights off swaps the baked flat materials for lit ones (same merged meshes), so the torch still works */
   function bakeDark(){if(!BAKE.length)return;const DR=new Map();for(const[k,v]of DKM){DR.set(k,v);DR.set(v,k)}
     const want=bk=>dark?DKM.get(bk):bk;
-    for(const b of BAKE){const nm=want(b.bk);if(b.o.material===b.dk||b.o.material===b.bk){if(b.o.userData.__m===b.o.material)b.o.userData.__m=nm;b.o.material=nm}if(b.ov)b.ov.visible=!dark}
+    for(const b of BAKE){const nm=want(b.bk);if(b.o.material===b.dk||b.o.material===b.bk){if(b.o.userData.__m===b.o.material)b.o.userData.__m=nm;b.o.material=nm}}
     for(const b of STAT){if(!DR.has(b.mat))continue;const bk=DKM.has(b.mat)?b.mat:DR.get(b.mat),nm=want(bk);if(b.mat!==nm){b.mat=nm;b.sig=mSig(nm);if(b.mesh)b.mesh.material=nm}}frameKick()}
   if(dark)bakeDark();
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
@@ -4021,7 +4072,7 @@ const FIB=(()=>{
   return{size,kick,stop(){if(raf)cancelAnimationFrame(raf);raf=0}};
 })();
 
-const GUN=id=>byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':id==='minihub'?'U-04 · DIST':id==='minopack'?'U-01 · LAUNCHER':['minially','minilog','mimoticon'].includes(id)?'U-02 · EDGE':'U-01 · EDGE';
+const GUN=id=>byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':['minially','minilog','mimoticon'].includes(id)?'U-02 · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
 const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');

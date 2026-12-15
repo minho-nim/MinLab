@@ -1424,7 +1424,7 @@ function setLink(on,a){linkMode=on;linkA=on&&a?a:null;$('#link').setAttribute('a
 $('#link').onclick=()=>setLink(!linkMode);
 function setReal(on,quiet){real=on;$('#real').setAttribute('aria-pressed',String(on));if(G)G.real(on&&stage>=4&&!tlDate);
   if(quiet)return;
-  if(on){toRack();const n=P.filter(devLinked).length;toast(`주황은 개발·관리 ${n}개, 파랑은 미니허브 로그인이에요. 장비를 열면 보라색으로 공통 도구가 연결돼요.`,6500)}
+  if(on){toRack();const n=P.filter(devLinked).length;toast(`주황은 개발·관리 ${n}개, 파랑은 미니허브 로그인이에요. 장비를 열면 보라색 케이블로 공통 도구가 연결돼요.`,6500)}
   else toast('연결선을 껐어요. 다시 누르면 보여요.',2200)}
 $('#real').setAttribute('aria-pressed',String(real));
 $('#real').onclick=()=>setReal(!real);
@@ -2640,26 +2640,49 @@ function init3D(){
     const A=byId[q.a]?byId[q.a].n:q.a,B=byId[q.b]?byId[q.b].n:q.b;
     toast(byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 미노피아가 작업 규칙을 넣어 관리하는 앱이에요.`:`${A} ↔ ${B} · 미니허브 로그인을 같이 써요.`,4200);frameKick()}
   function cabLabel(i){const q=REAL[i],A=byId[q.a]?byId[q.a].n:q.a,B=byId[q.b]?byId[q.b].n:q.b;return byId[q.b].kit?`${A} → ${B} · 개발 도구`:byId[q.b].dev?`${A} → ${B} · 개발 연결`:q.kind==='m'?`${A} → ${B} · 작업 규칙 케이블`:`${A} ↔ ${B} · 로그인 케이블`}
-  // Draw shared tool paths in one batch only for the selected device.
-  const kitLines=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({
-    color:0xc59aff,transparent:true,opacity:.94,depthWrite:false
+  // Share a trunk to the overhead tray per tool and rack. Keep the front clear.
+  const kitCables=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({
+    color:'#b895ff',emissive:'#573889',emissiveIntensity:.38,roughness:.54,metalness:.08
   }));
-  kitLines.raycast=NORAY;kitLines.visible=false;scene.add(kitLines);
+  kitCables.raycast=NORAY;kitCables.visible=false;scene.add(kitCables);
   let kitSource=null;
-  function syncKitLines(){
+  function syncKitCables(){
     const id=realOn&&!down&&!ex&&!tlDate&&F?.o?.id||null;
-    if(id===kitSource)return;
-    kitSource=id;kitLines.visible=!!id;
-    if(!id)return;
-    const points=[];
-    for(const peer of kitPeers(id)){
-      const tool=byId[id].kit?id:peer,app=byId[id].kit?peer:id;
-      const a=ep(tool),b=ep(app),lane=tool===coreKit[0] ? .09 : .115;
-      const path=aislePath(a,a.p.y,b,b.p.y,ROOF-lane,lane,lane);
-      for(let j=1;j<path.length;j++)points.push(path[j-1],path[j])
+    kitCables.visible=!!id;
+    if(!id||id===kitSource)return;
+    kitSource=id;
+    const pieces=[];
+    function run(pts,radius){
+      const path=route(pts.filter((v,i)=>!i||v.distanceTo(pts[i-1])>.001),.032);
+      pieces.push(cableTube(path,Math.max(24,Math.ceil(path.getLength()*52)),radius,7))
     }
-    kitLines.geometry.dispose();
-    kitLines.geometry=new T.BufferGeometry().setFromPoints(points)
+    for(const tool of byId[id].kit?[id]:coreKit){
+      const lane=tool===coreKit[0]?0:1,port=.79+.045*lane;
+      const groups=new Map();
+      for(const key of byId[id].kit?[tool,...projectIds]:[tool,id]){
+        const {r,o}=where[key],p=fp(r,o,EX+EW*port);
+        // Face coordinates run toward the right cable manager on both rows.
+        const side=r.side,x=side*(AW-.056-lane*.012),z=mgr(zc(r.i)+.3*side)-side*(.014+lane*.012);
+        const start=V(side*(AW+.033),p.y,p.z),plug=V(side*(AW+.006),p.y,p.z);
+        pieces.push(new T.BoxGeometry(.03,.014,.016).translate(side*(AW+.019),p.y,p.z));
+        run([start,plug,V(x,p.y-.004,p.z),V(x,p.y-.016,z),V(x,p.y+.04,z)],.0045);
+        if(!groups.has(r))groups.set(r,{x,z,lo:Infinity,hi:0});
+        const g=groups.get(r);g.lo=Math.min(g.lo,p.y+.036);g.hi=Math.max(g.hi,p.y+.04)
+      }
+      const trayY=2.44+lane*.014,cross=zc(2)+.09+lane*.018;
+      for(const [r,{x,z,lo,hi}] of groups){
+        if(groups.size===1){run([V(x,lo,z),V(x,hi,z)],.005);continue}
+        const rail=r.side*(.96+lane*.018);
+        run([V(x,lo,z),V(x,1.98,z),V(r.side*(AW+.09),2.13,z),
+          V(rail,2.15,z),V(rail,trayY,z),V(rail,trayY,cross)],.005)
+      }
+      if([...groups.keys()].some(r=>r.side!==RK.C.side)){
+        const rail=.96+lane*.018;
+        run([V(-rail,trayY,cross),V(-rail,trayY+.075,cross),V(rail,trayY+.075,cross),V(rail,trayY,cross)],.005)
+      }
+    }
+    kitCables.geometry.dispose();kitCables.geometry=mergeG(pieces);
+    for(const g of pieces)g.dispose()
   }
   function cabUpdate(t,dt){if(!realOn||!REAL.length)return;if(cabHot>=0&&t>cabT){cabHot=-1;cabP=null}
     const hid=(F&&F.o&&F.o.id)||null,any=!!hid||cabHot>=0,ka=still?1:Math.min(1,dt*6);
@@ -3706,7 +3729,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     /* packets */
     for(const rt of ROUTES){const show=!still&&!down&&rt.grp<=stage;rt.sp.forEach((s,j)=>{s.visible=show;if(show){const u=((t*0.45)/rt.len+j/3)%1;s.position.copy(rt.c.getPointAt(u))}})}
     beaconMat.emissiveIntensity=down||inc?(still||Math.sin(t*(down?8:5))>0?3:0.1):0.6;
-    syncKitLines();cabUpdate(t,dt);
+    syncKitCables();cabUpdate(t,dt);
     for(const L of links){const u=still?0.5:((t*0.4)/L.len)%1;L.s.position.copy(L.c.getPointAt(u))}
     if(tr&&!tr.done){tr.u=Math.min(1,tr.u+dt*1.1/tr.len);tr.s.position.copy(tr.c.getPointAt(tr.u));while(tr.i<tr.hops.length&&tr.u>=tr.at[tr.i]-1e-3)emitHop();if(tr.u>=1){while(tr.i<tr.hops.length)emitHop();finishTrace()}}
     else if(tr)tr.s.visible=false;

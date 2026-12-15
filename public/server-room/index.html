@@ -2119,14 +2119,18 @@ function init3D(){
   // Only opaque, contiguous cabinet bodies occlude the opposite face.
   // Test both depth limits of the box. Each projected extreme lies at a corner.
   function behindCabinets(bounds){
-    const eye=cam.position,side=Math.sign(eye.x),wall=AW+feedDepth;
-    const distance=Math.abs(eye.x)-wall;
+    const eye=cam.position,lo=bounds.min,hi=bounds.max;
+    // From the aisle, use the inner face of the opaque body on either side.
+    // Flip the depth axis so the same projection also works from the rear.
+    const inside=Math.abs(eye.x)<AW+bodyDepth;
+    const side=inside?(lo.x>0?-1:1):Math.sign(eye.x);
+    const wall=inside?-(AW+bodyDepth):AW+feedDepth;
+    const distance=side*eye.x-wall;
     if(distance<cam.near*4)return false;
-    const lo=bounds.min,hi=bounds.max;
     const nearX=side>0?hi.x:-lo.x,farX=side>0?lo.x:-hi.x;
     if(nearX>=wall-.002)return false;
     for(let i=0;i<2;i++){
-      const t=distance/(Math.abs(eye.x)-(i?farX:nearX));
+      const t=distance/(side*eye.x-(i?farX:nearX));
       if(eye.y+(lo.y-eye.y)*t<.003||eye.y+(hi.y-eye.y)*t>RH-.003||
          eye.z+(lo.z-eye.z)*t<zc(4)-.297||eye.z+(hi.z-eye.z)*t>zc(0)+.297)return false
     }
@@ -2180,7 +2184,11 @@ function init3D(){
     }
     return true
   }
+  let cullRevision=0;
+  const lastCullVP=new T.Matrix4();
   function selectDetails(list,all,rack){
+    if(!all&&list.revision===cullRevision)return;
+    list.revision=all?-1:cullRevision;
     for(const {mesh,buffer,ranges,instanced} of list){
       let changed=false;
       for(const part of ranges){
@@ -2199,6 +2207,7 @@ function init3D(){
     }
   }
   function selectEquipment(all){
+    if(!all&&!lastCullVP.equals(rackVP)){lastCullVP.copy(rackVP);cullRevision++}
     selectDetails(guideBatches,all);
     selectDetails(frontBatches,all);
     for(const r of RACKS)if(all||r.power.visible){
@@ -2302,12 +2311,17 @@ function init3D(){
   }
   // One open slot per U. The rounded stop retains the bundle at the open edge.
   function guideFinger(depth){
-    return mergeG([
-      new T.BoxGeometry(depth,.018,.006),
-      new T.BoxGeometry(.008,.026,.009).translate(-depth/2,0,0),
-      ...[-1,1].map(end=>new T.CylinderGeometry(.004,.004,.009,8)
-        .rotateX(Math.PI/2).translate(-depth/2,end*.013,0))
-    ])
+    // Extrude the same two semicircles without the overlapping box and hidden half cylinders.
+    const outline=new T.Shape();
+    outline.moveTo(.004,.013);
+    for(const end of [1,-1])for(let i=0;i<=4;i++){
+      const angle=(i+(end<0?4:0))*Math.PI/4;
+      outline.lineTo(.004*Math.cos(angle),end*.013+.004*Math.sin(angle))
+    }
+    const stop=new T.ExtrudeGeometry(outline,{depth:.009,bevelEnabled:false});
+    stop.translate(-depth/2,0,-.0045);
+    stop.setIndex(Array.from({length:stop.attributes.position.count},(_,i)=>i));
+    return mergeG([new T.BoxGeometry(depth,.018,.006),stop])
   }
   const guideMat=M({color:'#101418',roughness:.58,metalness:.27});
   const rearGuide=(()=>{
@@ -2808,7 +2822,9 @@ function init3D(){
     /* All drops meet the overhead mains, including the two through the centre roof beam. */
     const red=M({color:'#c3271f',roughness:0.45,metalness:0.3}),brass=M({color:'#c9a24a',roughness:0.35,metalness:0.8});
     const LX=[-6.8,-3.4,0,3.4,6.8],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
-    for(const lx of LX){const p=new T.Mesh(new T.CylinderGeometry(0.03,0.03,10.2,10),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
+    for(const lx of LX){
+      const radius=lx===0 ? .045 : .03; // Keep the centre main visible beyond the roof beam.
+      const p=new T.Mesh(new T.CylinderGeometry(radius,radius,10.2,16),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
     const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,cx?1.975:ROOF-.104,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
     const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=3.02-y-.005;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.016,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
@@ -3330,6 +3346,7 @@ function init3D(){
     {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),tieMat,TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
       TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
+    frontBatches.revision=-1;
     for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*96);
     tagMat.map.needsUpdate=true
   }
@@ -4319,21 +4336,32 @@ function init3D(){
   // Integrate held keys in room units per second, independent of OS key repeat.
   const moveKeys=new Set(),walkCodes={KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',KeyQ:'q',KeyE:'e',
     ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
-  let wheelTravel=0;
-  function stopWalk(){moveKeys.clear();wheelTravel=0}
+  let wheelTravel=0,walkTime=null;
+  function stopWalk(){moveKeys.clear();wheelTravel=0;walkTime=null}
+  function advanceWalk(now){
+    const start=walkTime??now;
+    if(now<start)return;
+    walkTime=now;
+    if(!moveKeys.size&&!wheelTravel)return;
+    // Keep short taps between frames and never integrate an idle interval as motion.
+    for(let left=Math.min(.25,(now-start)/1000);left>1e-6;left-=.025)walkFree(Math.min(.025,left))
+  }
   addEventListener('blur',stopWalk);
   document.addEventListener('visibilitychange',stopWalk);
   document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select,[contenteditable]'))stopWalk()});
-  addEventListener('keyup',e=>moveKeys.delete(e.code));
+  addEventListener('keyup',e=>{
+    if(moveKeys.has(e.code)){advanceWalk(e.timeStamp);moveKeys.delete(e.code);frameKick()}
+  });
   addEventListener('keydown',e=>{
     if(!FV||F||WV||!live()||e.altKey||e.ctrlKey||e.metaKey||!walkCodes[e.code])return;
     if(e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
     e.preventDefault();
-    if(!e.repeat){moveKeys.add(e.code);frameKick()}
+    if(!e.repeat){advanceWalk(e.timeStamp);moveKeys.add(e.code);frameKick()}
   });
   cvs.addEventListener('wheel',e=>{
     if(!FV||F||WV)return;
     e.preventDefault();
+    advanceWalk(e.timeStamp);
     const d=-e.deltaY*(e.deltaMode===1?.018:e.deltaMode===2?.11:.00055);
     if(d*wheelTravel<0)wheelTravel=0;
     wheelTravel=Math.max(-.12,Math.min(.12,wheelTravel+d));frameKick()
@@ -4448,15 +4476,21 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   let raf=0,last=0,inView=true,held=false;const live=()=>view==='rack'&&inView&&!held;
   function frameKick(){if(!raf&&live())raf=requestAnimationFrame(frame)}
   const dirv=new T.Vector3();
-  let bre=0;
+  let bre=0,prevWalk=null;
   /* v34 walking: speed builds up, holds, then eases to a stop (no sliding); small step bob while moving */
   let wkOn=false,wkz=0,wv=0,wd=0,bobOn=(()=>{try{return localStorage.getItem('minlab-bob')!=='0'}catch(e){return true}})();
-  function followView(key,step){
+  function followView(key,step,ramp=0){
     const decay=still?0:Math.exp(-step),angle=key==='yaw';
     const gap=angle?arc(ct.yaw-cm.yaw):ct[key]-cm[key];
     const lag=angle?arc(cm.yaw-cs.yaw):cm[key]-cs[key];
     cs[key]+=lag*(1-decay)+gap*(1-(1+step)*decay);
-    cm[key]+=gap*(1-decay)
+    cm[key]+=gap*(1-decay);
+    if(ramp&&!still&&step>1e-5){
+      // The moving target only reaches ct at the end of this frame.
+      const mean=(1-decay)/step;
+      cm[key]+=ramp*(decay-mean);
+      cs[key]+=ramp*((2+step)*decay-2*mean)
+    }
   }
   function update(t,dt){tNow=t;
     for(let i=0;i<backdropLED.length;i++)backdropLED[i].visible=still||Math.sin(t*(2+i*0.31)+i)>0.25;
@@ -4488,7 +4522,14 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     }
     // Integrate both stages together so a long frame doesn't jump ahead twice.
     const freeInput=FV&&!F&&!WV,travel=dt*(freeInput?21:pd?18:10);
-    for(const k of ['x','y','z','pitch'])followView(k,travel);
+    for(const k of ['x','y','z','pitch']){
+      const moving=freeInput&&prevWalk&&prevWalk.view===FV&&!detour&&!snapNext&&k!=='pitch';
+      followView(k,travel,moving?ct[k]-prevWalk[k]:0)
+    }
+    if(freeInput&&!detour){
+      prevWalk=prevWalk||{};
+      prevWalk.view=FV;prevWalk.x=ct.x;prevWalk.y=ct.y;prevWalk.z=ct.z
+    }else prevWalk=null;
     if(walking&&wkOn){if(detour)wkz=cs.z;else cm.z=cs.z=wkz}
     if(snapNext){snapNext=false;for(const k of['x','y','z','pitch','yaw'])cm[k]=cs[k]=ct[k]}
     // Follow the shortest arc, with less input lag while dragging.
@@ -4608,10 +4649,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(idle&&last&&now-last<31){if(!still&&live())raf=requestAnimationFrame(frame);else last=0;return}
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
-    // Bound each collision step even when the renderer misses several frames.
-    const elapsed=last?Math.min(.25,(now-last)/1000):dt;
-    if(FV)for(let remaining=elapsed;remaining>1e-6;remaining-=.05)walkFree(Math.min(.05,remaining));
-    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();glowSync();rndr();LOAD.hidden=true;if(!still&&live())frameKick();else last=0}
+    if(FV)advanceWalk(now);
+    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();glowSync();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel))frameKick();else last=0}
   function size(){W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
   size();

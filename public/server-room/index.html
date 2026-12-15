@@ -2055,6 +2055,30 @@ function init3D(){
     for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.58,frameMat,V(s*1.13,2.91,z),V(0,1,0));cyl(0.006,0.58,frameMat,V(s*1.31,2.91,z),V(0,1,0))}}
 
   /* patch routes with moving packets */
+  // Keep the original cross sections at every bend. Only skip intermediate
+  // rings on a straight run with an unchanged frame and no texture mapping.
+  function cableTube(path,n,r,sides){
+    const tube=new T.TubeGeometry(path,n,r,sides,false),stride=sides+1;
+    const keep=[0],a=new T.Vector3(),b=new T.Vector3(),pos=tube.attributes.position;
+    for(let i=1;i<n;i++){
+      const t=tube.tangents[i];
+      if(t.dot(tube.tangents[i-1])>1-1e-10&&t.dot(tube.tangents[i+1])>1-1e-10){
+        a.fromBufferAttribute(pos,(i-1)*stride);
+        b.fromBufferAttribute(pos,(i+1)*stride).sub(a).normalize();
+        if(t.dot(b)>1-1e-9)continue
+      }
+      keep.push(i)
+    }
+    keep.push(n);
+    const out=new T.BufferGeometry();
+    for(const [name,attr] of Object.entries(tube.attributes)){
+      const width=stride*attr.itemSize,data=new Float32Array(width*keep.length);
+      keep.forEach((i,j)=>data.set(attr.array.subarray(i*width,(i+1)*width),j*width));
+      out.setAttribute(name,new T.BufferAttribute(data,attr.itemSize))
+    }
+    out.setIndex(new T.BufferAttribute(tube.index.array.slice(0,(keep.length-1)*sides*6),1));
+    tube.dispose();return out
+  }
   function route(pts,rad){rad=rad||0.07;const cp=new T.CurvePath();let prev=pts[0];
     for(let i=1;i<pts.length;i++){const p=pts[i];
       if(i<pts.length-1){const n=pts[i+1],a=p.clone().sub(prev),b=n.clone().sub(p),ra=Math.min(rad,a.length()/2),rb=Math.min(rad,b.length()/2);
@@ -2246,7 +2270,7 @@ function init3D(){
     {grp:8,acc:ACC.app,fib:'#f5d000',pts:[V(-0.86,2.0,zC+0.03),V(-0.86,2.54,zC+0.03),V(1.0,2.54,zC+0.03),V(1.0,2.45,zC+0.03),V(1.0,2.45,zB),V(1.0,2.0,zB)]},
     {grp:7,acc:ACC.game,fib:'#f5d000',pts:[V(-0.82,2.0,zC-0.06),V(-0.82,2.56,zC-0.06),V(0.92,2.56,zC-0.06),V(0.92,2.44,zC-0.06),V(0.92,2.44,zH),V(0.92,2.0,zH)]},
     {grp:9,acc:ACC.app,fib:'#f5d000',pts:[V(-0.78,2.0,zC+0.08),V(-0.78,2.58,zC+0.08),V(0.96,2.58,zC+0.08),V(0.96,2.46,zC+0.08),V(0.96,2.46,zF),V(0.96,2.0,zF)]}];
-  for(const rt of ROUTES){rt.c=route(rt.pts);add(new T.Mesh(new T.TubeGeometry(rt.c,96,0.009,6,false),M({color:rt.fib,roughness:0.45})));
+  for(const rt of ROUTES){rt.c=route(rt.pts);add(new T.Mesh(cableTube(rt.c,96,0.009,6),M({color:rt.fib,roughness:0.45})));
     rt.sp=[];for(let k=0;k<3;k++){const s=mkSprite(rt.acc,0.06);s.visible=false;rt.sp.push(s)}
     rt.len=rt.c.getLength()}
 
@@ -2266,7 +2290,7 @@ function init3D(){
   function strand(port,pts,col,i,sc,end){const d=ofs(i,sc||1),fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
     const q=[port,fw,...pts.map(v=>v.clone().add(d))];if(end)q.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.004,end.z),end);
     const c=route(q.filter((v,j)=>!j||v.distanceTo(q[j-1])>2e-3),0.03);
-    BUCK[col].push(new T.TubeGeometry(c,Math.min(260,Math.max(16,c.getLength()*55|0)),0.0032,5,false));
+    BUCK[col].push(cableTube(c,Math.min(260,Math.max(16,c.getLength()*55|0)),0.0032,5));
     TAGS.push(V(fw.x,fw.y-0.016,fw.z));if(end)TAGS.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.02,end.z))}
   function ties(a,b,step,rad){const d=b.clone().sub(a),L=d.length();d.normalize();for(let t=step/2;t<L;t+=step)TIES.push([a.clone().addScaledVector(d,t),d.clone(),rad])}
   const PPW=(EW-96)/24,ppx=j=>EX+84+j*PPW+(j>=12?4:0)+(PPW-4)/2;
@@ -2358,7 +2382,7 @@ function init3D(){
     const bootM=new T.MeshStandardMaterial({color:'#24292d',roughness:0.5,metalness:0.2});
     const add1=(a,b,kind,ln,rad)=>{const A=ep(a),B=ep(b),pts=trayPath(A,B,ln),c=route(pts,0.035),col=kind==='m'?'#ff7a1f':'#3d8bff';
       const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.25,roughness:0.38,metalness:0.1,transparent:true,opacity:0.88});
-      const mesh=new T.Mesh(new T.TubeGeometry(c,Math.max(48,c.getLength()*70|0),rad,8,false),mat);mesh.raycast=NORAY;scene.add(mesh);realG.push(mesh);
+      const mesh=new T.Mesh(cableTube(c,Math.max(48,c.getLength()*70|0),rad,8),mat);mesh.raycast=NORAY;scene.add(mesh);realG.push(mesh);
       for(const[id,E]of[[a,A],[b,B]])if(!boots.has(id)){boots.add(id);const bt=box(0.026,0.013,0.018,bootM,E.p.x+E.r.side*0.012,E.p.y,E.p.z);bt.raycast=NORAY;realG.push(bt)}
       const tp=pts.filter(q=>q.y>1.98),pk=new T.Mesh(new T.TubeGeometry(route(tp,0.03),40,0.03,5,false),new T.MeshBasicMaterial({visible:false}));scene.add(pk);
       const i=REAL.length;pk.userData={cab:i};
@@ -2608,6 +2632,22 @@ function init3D(){
     x.fillStyle='rgba(170,235,255,.85)';x.font='500 16px system-ui,sans-serif';x.fillText('전체 기록 '+(p.rn||0)+'건 · 30일 '+(p.rh||0)+'건'+((XAI[id]||[]).length?' · '+XAI[id].join(', '):''),30,284);
     return c}
   const hScan=(()=>{const[c,x]=mkc(4,64);for(let y=0;y<64;y+=4){x.fillStyle='rgba(180,240,255,.16)';x.fillRect(0,y,4,1.5)}const t=ctex(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,3);return t})();
+  // Local coordinates let the whole batch follow its parent while it rotates or zooms.
+  function lightDots(parent,count,diameter){
+    const geom=new T.BufferGeometry();
+    const pos=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage);
+    const rgba=new T.BufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage);
+    geom.setAttribute('position',pos);geom.setAttribute('color',rgba);
+    const mat=new T.PointsMaterial({map:glowTex,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+    const dots=new T.Points(geom,mat);dots.frustumCulled=false;dots.raycast=NORAY;parent.add(dots);
+    dots.onBeforeRender=(_,scene,camera)=>{
+      mat.size=diameter*parent.scale.x*camera.projectionMatrix.elements[5]
+    };
+    return {pos,rgba,flush(visible){
+      dots.visible=visible;
+      if(visible)pos.needsUpdate=rgba.needsUpdate=true
+    }}
+  }
   function holoMake(r,o,g,cx,cy,bw,bh){holoKill();if(!o||!o.id||!byId[o.id])return;
     const HW=0.46,HH=0.2875,top=FH/2-0.03;let y=cy+bh/2+0.05+HH/2+0.06;if(y+HH/2>top)y=top-HH/2;const z=0.28;
     const root=new T.Group();root.position.set(cx,y,z);g.add(root);
@@ -2619,8 +2659,10 @@ function init3D(){
     const cm=new T.MeshBasicMaterial({color:'#6fe3ff',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
     const cone=new T.Mesh(new T.CylinderGeometry(HW*0.48,0.03,ch,24,1,true),cm);cone.scale.z=0.35;cone.position.set(0,-HH/2-ch/2,-z+0.12);cone.rotation.x=0;root.add(cone);
     const em=new T.MeshBasicMaterial({map:glowTex,color:'#7fe9ff',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});const emit=new T.Mesh(new T.PlaneGeometry(0.16,0.05),em);emit.rotation.x=-Math.PI/2;emit.position.set(0,-HH/2-ch,-z+0.12);root.add(emit);
-    const dots=[];for(let i=0;i<(LITE?8:14);i++){const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#9ff0ff',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));s.scale.set(0.022,0.022,1);root.add(s);dots.push({s,u:Math.random(),a:Math.random()*6.28,r:0.04+Math.random()*0.2})}
-    holo={g,root,card,f,b,mats,sm,cm,em,dots,ch,cz:-z+0.12,k:still?1:0,tk:1,flip:0,fl:0,t0:0};sfx(880,0.05);setTimeout(()=>sfx(1320,0.04),90)}
+    const dots=Array.from({length:LITE?8:14},()=>({u:Math.random(),a:Math.random()*6.28,r:0.04+Math.random()*0.2}));
+    const lights=lightDots(root,dots.length,0.022),color=new T.Color('#9ff0ff');
+    dots.forEach((d,i)=>lights.rgba.setXYZW(i,color.r,color.g,color.b,0));
+    holo={g,root,card,f,b,mats,sm,cm,em,dots,lights,ch,cz:-z+0.12,k:still?1:0,tk:1,flip:0,fl:0,t0:0};sfx(880,0.05);setTimeout(()=>sfx(1320,0.04),90)}
   function holoKill(){if(!holo)return;for(const m of[holo.f,holo.b]){const i=PICK.indexOf(m);if(i>=0)PICK.splice(i,1)}holo.g.remove(holo.root);disposeServer(holo.root);holo=null}
   function holoTap(){if(!holo)return;holo.flip^=1;sfx(holo.flip?1200:980,0.04);toast(holo.flip?'뒷면은 최근 업데이트와 고친 것이에요.':'앞면은 앱 소개와 최근 14일 기록이에요.',2200)}
   function holoUpdate(t,dt){if(!holo)return;const on=drawer&&drawer.tk&&drawer.k>0.6&&!drawer.ph&&!drawer.cy&&!(ex&&ex.k>0.02);holo.tk=on?1:0;
@@ -2629,8 +2671,14 @@ function init3D(){
     const flick=still?1:(k<1?(0.55+0.45*Math.sin(t*90)*Math.sin(t*37)):(0.93+0.07*Math.sin(t*23)));
     holo.card.scale.set(1,Math.max(0.02,ease),1);holo.mats.forEach(m=>m.opacity=0.97*ease*flick);holo.sm.opacity=0.35*ease;holo.cm.opacity=0.07*ease;holo.em.opacity=0.8*ease;
     if(!still){hScan.offset.y=(t*0.35)%1;holo.fl+=(holo.flip-holo.fl)*(1-Math.exp(-dt*5));holo.card.rotation.y=holo.fl*Math.PI+Math.sin(t*0.6)*0.22;holo.card.position.y=Math.sin(t*1.4)*0.012;
-      for(const d of holo.dots){d.u=(d.u+dt*0.35)%1;const yy=-holo.ch-0.175+d.u*(holo.ch+0.2);d.s.position.set(Math.cos(d.a+t*0.8)*d.r*(0.3+d.u),yy,holo.cz+Math.sin(d.a+t*0.8)*d.r*0.35);d.s.material.opacity=ease*0.8*Math.sin(d.u*Math.PI)}}
-    else{holo.card.rotation.y=holo.flip*Math.PI;holo.dots.forEach(d=>d.s.visible=false)}
+      holo.dots.forEach((d,i)=>{
+        d.u=(d.u+dt*0.35)%1;
+        const yy=-holo.ch-0.175+d.u*(holo.ch+0.2);
+        holo.lights.pos.setXYZ(i,Math.cos(d.a+t*0.8)*d.r*(0.3+d.u),yy,holo.cz+Math.sin(d.a+t*0.8)*d.r*0.35);
+        holo.lights.rgba.setW(i,ease*0.8*Math.sin(d.u*Math.PI))
+      })
+    }else holo.card.rotation.y=holo.flip*Math.PI;
+    holo.lights.flush(!still);
     if(holo.tk===0&&holo.k<=0&&!drawer)holoKill()}
   const SLIDES=[];
   function slot(r,o,inward,done){const top=(43-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);if(done)done();
@@ -2752,7 +2800,7 @@ function init3D(){
       add(new T.Mesh(new T.BoxGeometry(bw*0.92,bh-0.06,0.006),M({map:xtex(256,256,(x)=>{x.fillStyle='#0d4f2f';x.fillRect(0,0,256,256);x.fillStyle='#16181a';for(let r=0;r<8;r++)for(let c=0;c<4;c++)x.fillRect(16+c*60,14+r*30,44,14);x.fillStyle='#d9b24a';x.fillRect(0,250,256,6)}),roughness:0.6})),[0,0.01,-0.12],[0,0,0]);
       for(let k=0;k<4;k++){const fc=new T.Group();fc.add(new T.Mesh(new T.BoxGeometry(0.004,bh*0.72,0.09),[supT,supT,supT,supT,supT,supT]));const h2=new T.Mesh(new T.BoxGeometry(0.012,0.03,0.03),fin);h2.position.set(0.008,0,0);fc.add(h2);add(fc,[-0.15+k*0.1,0.0,-0.17],[0,0,-0.18-k*0.02])}
       for(const sd of[-1,1]){const ft=new T.Group(),tw=bw/2-0.02;ft.add(new T.Mesh(new T.BoxGeometry(tw,bh*0.82,0.03),xm('#1c2125',0.6,0.4)));
-        for(let k=0;k<3;k++)for(const zz of[0.0155,-0.0155]){const bl=new T.Mesh(new T.CircleGeometry(0.052,24),new T.MeshBasicMaterial({map:fanTex,side:T.DoubleSide}));bl.position.set(0,(k-1)*0.12,zz);if(zz<0)bl.rotation.y=Math.PI;ft.add(bl);fans.push(bl)}
+        for(let k=0;k<3;k++)for(const zz of[0.0155,-0.0155]){const bl=new T.Object3D();bl.position.set(0,(k-1)*0.12,zz);if(zz<0)bl.rotation.y=Math.PI;ft.add(bl);fans.push(bl)}
         const hd=new T.Mesh(new T.BoxGeometry(0.03,0.02,0.01),xm('#c8102e',0.5,0.1));hd.position.set(0,bh*0.41-0.02,-0.02);ft.add(hd);add(ft,[sd*(tw/2+0.005),0,-0.225],[sd*0.05,0,-0.3])}
     }else{
     const pcb=new T.Mesh(new T.BoxGeometry(bw*0.92,0.003,bd*0.86),M({map:xtex(512,512,(x)=>{x.fillStyle='#0d4f2f';x.fillRect(0,0,512,512);x.strokeStyle='rgba(190,220,120,.35)';x.lineWidth=2;
@@ -2761,7 +2809,7 @@ function init3D(){
     add(pcb,[0,yb,0],[0,-0.02,0]);
     const nF=big?4:6,fwd=big?0.118:0.078,fst=big?0.122:0.084;for(let i=0;i<nF;i++){const f=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(fwd,fh,0.026),dark);f.add(fr);
       const hd=new T.Mesh(new T.BoxGeometry(0.03,0.005,0.012),xm('#c8102e',0.5,0.1));hd.position.set(0,fh/2+0.002,0);f.add(hd);
-      for(const zz of[0.0135,-0.0135]){const bl=new T.Mesh(new T.CircleGeometry(Math.min(big?0.054:0.032,fh*0.44),22),new T.MeshBasicMaterial({map:fanTex,side:T.DoubleSide}));bl.position.z=zz;if(zz<0)bl.rotation.y=Math.PI;f.add(bl);fans.push(bl)}
+      for(const zz of[0.0135,-0.0135]){const bl=new T.Object3D();bl.position.z=zz;if(zz<0)bl.rotation.y=Math.PI;f.add(bl);fans.push(bl)}
       add(f,[-(nF-1)/2*fst+i*fst,yb+fh/2,0.13],[0,0,0])}
     /* front drive cage with its backplane */
     {const tt=M({map:xtex(512,96,(x)=>{x.fillStyle='#3a4046';x.fillRect(0,0,512,96);x.fillStyle='#1d2125';if(big){for(let r=0;r<3;r++)for(let i=0;i<4;i++){x.fillRect(10+i*125,6+r*30,115,24);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(10+i*125,6+r*30,115,3);x.fillStyle='#1d2125'}}else{for(let i=0;i<24;i++){x.fillRect(8+i*21,10,15,76)}x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<24;i++)x.fillRect(8+i*21,10,15,3)}}),roughness:0.5,metalness:0.45});
@@ -2806,18 +2854,23 @@ function init3D(){
     for(const q of tp){if(q===cpu)continue;const into=q.kind==='nic'||q.kind==='psu'||q.kind==='ai',A=into?q.end:hub,B=into?hub:q.end;
       const mid=A.clone().lerp(B,0.5);mid.y+=0.07+A.distanceTo(B)*0.25;const c=new T.QuadraticBezierCurve3(A.clone(),mid,B.clone()),col=FC[q.kind]||'#53c8ff';
       const ln=new T.Line(new T.BufferGeometry().setFromPoints(c.getPoints(32)),new T.LineBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false}));X.add(ln);
-      const sp=[];for(let j=0;j<3;j++){const g=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));g.scale.set(0.026,0.026,1);X.add(g);sp.push(g)}
-      flows.push({c,ln,sp,q,u:Math.random()})}
+      flows.push({c,ln,q,u:Math.random()})}
+    const lights=flows.length?lightDots(X,flows.length*3,0.026):null,point=new T.Vector3();
     /* blueprint turntable under the parts */
     const[rc2,rx2]=mkc(512,512);rx2.strokeStyle='#9fe3ff';rx2.lineWidth=4;rx2.beginPath();rx2.arc(256,256,248,0,7);rx2.stroke();rx2.lineWidth=2;rx2.beginPath();rx2.arc(256,256,214,0,7);rx2.stroke();
     for(let i=0;i<120;i++){const a2=i/120*Math.PI*2,l2=i%10?10:24;rx2.beginPath();rx2.moveTo(256+(248-l2)*Math.cos(a2),256+(248-l2)*Math.sin(a2));rx2.lineTo(256+248*Math.cos(a2),256+248*Math.sin(a2));rx2.stroke()}
     rx2.fillStyle='#9fe3ff';rx2.font=`600 20px ${MONO}`;rx2.textAlign='center';rx2.fillText('MINLAB · EXPLODED VIEW',256,30+8);rx2.fillText(p.id.toUpperCase().slice(0,16),256,488);
     const ring=new T.Mesh(new T.PlaneGeometry(0.62,0.62),new T.MeshBasicMaterial({map:ctex(rc2),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=yb-0.09;X.add(ring);
+    // One spinning blade mesh. The anchors still follow their own sliding fan trays.
+    const blades=new T.InstancedMesh(
+      new T.CircleGeometry(core?0.052:Math.min(big?0.054:0.032,fh*0.44),core?24:22),
+      new T.MeshBasicMaterial({map:fanTex,side:T.DoubleSide}),fans.length);
+    blades.instanceMatrix.setUsage(T.DynamicDrawUsage);X.add(blades);
     // Draw opaque foreground parts first so depth testing can reject the room behind them.
     X.traverse(m=>{
       if(m.isMesh&&[].concat(m.material).every(mat=>!mat.transparent&&mat.depthWrite))m.renderOrder=-2
     });
-    return{X,parts,pick,labs,fans,flows,ring,sel:null}}
+    return{X,parts,pick,labs,fans,blades,fanMatrix:new T.Matrix4(),flows,lights,point,ring,sel:null}}
   function explode(id){const w=where[id];if(!w)return false;
     if(ex&&ex.tk){ex.tk=0;railSnd(false);frameKick();return false}
     if(!drawer||drawer.o!==w.o)focusOn(w.r,w.o,true);if(!drawer)return false;exKill();drawer.f=0;setTimeout(exzSync,0);
@@ -2858,11 +2911,26 @@ function init3D(){
       if(l.isLine)l.material.opacity=lo*0.7*dim*(q&&q===ex.sel?0:1);
       else{l.material.opacity=lo*dim;const sc=(W/H<1?1.45:1)*(1+0.35*(q?q.lift:0));l.scale.set(0.135*sc,0.04*sc,1);if(q&&q.end){l.position.y=q.end.y+q.m.userData.h*0.5+0.05+0.07*q.lift}}}
     const fo=ez((k-0.88)/0.12);
+    let dot=0;
     for(const f of ex.flows){const hot=!ex.sel||f.q===ex.sel||ex.sel.kind==='cpu',w=fo*(hot?1:0.15);f.ln.material.opacity=w*(ex.sel&&hot?0.75:0.4);
       f.u+=still?0:dt*(ex.sel&&hot?0.75:0.38);
-      f.sp.forEach((g,j)=>{const u=(f.u+j/3)%1;g.position.copy(f.c.getPoint(u));g.material.opacity=w*Math.sin(u*Math.PI);g.visible=w>0.01})}
+      const color=f.ln.material.color;
+      for(let j=0;j<3;j++){
+        const u=(f.u+j/3)%1,p=f.c.getPoint(u,ex.point);
+        ex.lights.pos.setXYZ(dot,p.x,p.y,p.z);
+        ex.lights.rgba.setXYZW(dot++,color.r,color.g,color.b,w*Math.sin(u*Math.PI))
+      }
+    }
+    if(ex.lights)ex.lights.flush(fo>0);
     ex.ring.material.opacity=0.55*lo;if(!still)ex.ring.rotation.z+=dt*0.25;
-    if(!still)for(const f of ex.fans)f.rotation.z-=dt*(4+18*(1-e2));for(const q of ex.parts)if(q.m.userData.halo){const hl=q.m.userData.halo;hl.material.opacity=lo*(0.45+(still?0.3:0.3*Math.sin(t*3)));hl.scale.setScalar(1+(still?0:0.08*Math.sin(t*3)))}
+    for(let i=0;i<ex.fans.length;i++){
+      const f=ex.fans[i];
+      if(!still)f.rotation.z-=dt*(4+18*(1-e2));
+      f.parent.updateMatrix();f.updateMatrix();
+      ex.blades.setMatrixAt(i,ex.fanMatrix.multiplyMatrices(f.parent.matrix,f.matrix))
+    }
+    ex.blades.instanceMatrix.needsUpdate=true;
+    for(const q of ex.parts)if(q.m.userData.halo){const hl=q.m.userData.halo;hl.material.opacity=lo*(0.45+(still?0.3:0.3*Math.sin(t*3)));hl.scale.setScalar(1+(still?0:0.08*Math.sin(t*3)))}
     if(ex.fl&&!ex.sel&&t>ex.fl.t){ex.fl.m.traverse(c=>{if(c.material&&c.material.emissive)c.material.emissive.set('#000')});ex.fl=null}}
   function exTap(x,y){const rc=cvs.getBoundingClientRect();ndc.set((x-rc.left)/rc.width*2-1,-((y-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
     const h=ray.intersectObjects(ex.pick,false)[0];const unlit=()=>{if(ex.fl){ex.fl.m.traverse(c=>{if(c.material)for(const mt of[].concat(c.material))if(mt&&mt.emissive)mt.emissive.set('#000')});ex.fl=null}};
@@ -3095,6 +3163,13 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   let bre=0;
   /* v34 walking: speed builds up, holds, then eases to a stop (no sliding); small step bob while moving */
   let wkOn=false,wkz=0,wv=0,wd=0,bobOn=(()=>{try{return localStorage.getItem('minlab-bob')!=='0'}catch(e){return true}})();
+  function followView(key,step){
+    const decay=still?0:Math.exp(-step),angle=key==='yaw';
+    const gap=angle?arc(ct.yaw-cm.yaw):ct[key]-cm[key];
+    const lag=angle?arc(cm.yaw-cs.yaw):cm[key]-cs[key];
+    cs[key]+=lag*(1-decay)+gap*(1-(1+step)*decay);
+    cm[key]+=gap*(1-decay)
+  }
   function update(t,dt){tNow=t;
     for(let i=0;i<backdropLED.length;i++)backdropLED[i].visible=still||Math.sin(t*(2+i*0.31)+i)>0.25;
     const a=still?1:1-Math.exp(-dt*5);
@@ -3123,14 +3198,13 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(!rear&&cs.z< -0.08)ct.x=cs.x;
       if(walking){wkz=cs.z;wv=0}
     }
-    const a2=still?1:1-Math.exp(-dt*((pd||(FV&&!F&&!WV))?16:9.5));
-    for(const k of['x','y','z','pitch']){cm[k]+=(ct[k]-cm[k])*a2;cs[k]+=(cm[k]-cs[k])*a2}
+    // Integrate both stages together so a long frame doesn't jump ahead twice.
+    const travel=dt*((pd||(FV&&!F&&!WV))?18:10);
+    for(const k of ['x','y','z','pitch'])followView(k,travel);
     if(walking&&wkOn){if(detour)wkz=cs.z;else cm.z=cs.z=wkz}
     if(snapNext){snapNext=false;for(const k of['x','y','z','pitch','yaw'])cm[k]=cs[k]=ct[k]}
     // Follow the shortest arc, with less input lag while dragging.
-    const turn=still?1:1-Math.exp(-dt*(pd?26:12));
-    cm.yaw+=arc(ct.yaw-cm.yaw)*turn;
-    cs.yaw+=arc(cm.yaw-cs.yaw)*turn;
+    followView('yaw',dt*(pd?28:11));
     const br=(!still&&!F&&!WV&&!FV)?1:0;bre+=(br-bre)*Math.min(1,dt*1.5);
     {const fv=FOV0+(spr&&F&&spr.r===F.r?8*Math.max(0,Math.min(1,spr.s)):0);if(Math.abs(cam.fov-fv)>0.05){cam.fov=fv;cam.updateProjectionMatrix()}}
     cam.position.set(cs.x+shk*Math.sin(t*71),cs.y+shk*Math.sin(t*97),cs.z);cam.rotation.set(cs.pitch,cs.yaw,0);
@@ -3456,7 +3530,9 @@ const NET=(()=>{
   const box=$('#gmap'),info=$('#ginfo');if(!box)return null;
   const HUBA=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id),GAM=P.filter(p=>p.s==='game').map(p=>p.id),APPS=P.filter(p=>p.s==='app').map(p=>p.id);
   let mode='',svg=null,N={},LK={},cur='minoffia',idleT=0,hov=null,hovT=0;
-  function rp(pts,r){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),rr=Math.min(r,l1/2,l2/2);
+  function rp(pts,r){
+    pts=pts.filter(([x,y],i)=>!i||x!==pts[i-1][0]||y!==pts[i-1][1]);
+    let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),rr=Math.min(r,l1/2,l2/2);
       d+=` L${b[0]+(a[0]-b[0])*rr/l1} ${b[1]+(a[1]-b[1])*rr/l1} Q${b[0]} ${b[1]} ${b[0]+(c[0]-b[0])*rr/l2} ${b[1]+(c[1]-b[1])*rr/l2}`}
     const e=pts[pts.length-1];return d+` L${e[0]} ${e[1]}`}
   function layout(nar){const L={nodes:{},links:{}};const nd=(id,x,y,w,h)=>L.nodes[id]={x,y,w,h};

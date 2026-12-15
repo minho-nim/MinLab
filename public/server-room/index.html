@@ -199,6 +199,9 @@ html.recon{overflow:hidden}
 #pinc p{margin:0 0 8px;font-size:14px}
 #pinc .rec{font-weight:600}
 #fix{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--r);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+#ledInfo{font-size:13px;line-height:1.55;margin:8px 0 12px;color:inherit}
+#ledInfo summary{cursor:pointer;font-weight:600}
+#ledInfo div{white-space:pre-line;padding:6px 0;color:var(--mut)}
 #pmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 12px;font-size:14px}
 #pmeta dt{color:var(--mut)}#pmeta dd{margin:0}
 #flip[aria-pressed=true]{background:var(--ink);color:var(--panel)}
@@ -603,7 +606,7 @@ html.gated #rec{z-index:260}
       </div>
     </div>
   </div>
-  <p class="note">서버를 꺼내면 앱 화면과 소개가 나오고, 소개·기록 보기를 누르면 그 프로젝트의 소개와 개발일지, 프롬프트를 장비실 안에서 읽을 수 있어요. 아래 소개·기록 버튼은 모든 프로젝트의 기록을 한곳에서 보여 줘요. 개발일지 수와 기술 스택은 MinLab 저장소의 실제 기록이에요. 초록 LED는 MinLab에 등록된 프로젝트예요. 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 줄에 예비·미니허브·코어·예비 랙, 오른쪽 줄에 도구 앱·기록 앱·게임·퍼즐·추리 게임 랙이 마주 서 있어요. 랙마다 서버는 4대까지만 넣었어요. 연결선은 미노피아가 관리하는 프로젝트(주황)와 미니허브 로그인을 같이 쓰는 앱(파랑)을 랙 위 트레이로 이어 보여 줘요. 아래 연결선 버튼으로 끌 수 있어요. 관리 여부는 각 저장소에 미노피아 작업 규칙이 들어 있는지로 확인했어요.</p>
+  <p class="note">서버를 꺼내면 앱 화면과 소개가 나오고, 소개·기록 보기를 누르면 그 프로젝트의 소개와 개발일지, 프롬프트를 장비실 안에서 읽을 수 있어요. 아래 소개·기록 버튼은 모든 프로젝트의 기록을 한곳에서 보여 줘요. 개발일지 수와 기술 스택은 MinLab 저장소의 실제 기록이에요. 활동등은 최근 7일 안에 개발일지가 있으면 하늘색으로 깜빡이고, 8~30일 전 기록만 있으면 초록색으로 켜져요. 빈 칸은 블랭킹 패널로 막은 빈 유닛이에요. 왼쪽 줄에 예비·미니허브·코어·예비 랙, 오른쪽 줄에 도구 앱·기록 앱·게임·퍼즐·추리 게임 랙이 마주 서 있어요. 랙마다 서버는 4대까지만 넣었어요. 연결선은 미노피아가 관리하는 프로젝트(주황)와 미니허브 로그인을 같이 쓰는 앱(파랑)을 랙 위 트레이로 이어 보여 줘요. 아래 연결선 버튼으로 끌 수 있어요. 관리 여부는 각 저장소에 미노피아 작업 규칙이 들어 있는지로 확인했어요.</p>
 </section>
 
 <section id="v-elevation" class="band" role="tabpanel" aria-labelledby="t-elevation" hidden>
@@ -632,6 +635,7 @@ html.gated #rec{z-index:260}
   <div class="pt"><img id="pico" alt="" hidden><h3 id="pname"></h3></div>
   <div id="pstat"><i></i><span></span></div>
   <div id="pkvm" class="kvm"><div class="kvm-scr" id="kscr"><p class="kvm-ns mono" id="kns">NO SIGNAL</p><iframe id="kfr" title="앱 화면 미리보기" tabindex="-1" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms"></iframe><a id="kgo" target="_blank" rel="noopener" aria-label="앱 열기"></a></div><div class="kvm-bar mono"><span><i id="kled"></i>KVM-01</span><span id="kst">앱 화면</span></div></div>
+  <details id="ledInfo"><summary></summary><div></div></details>
   <p id="pdesc"></p>
   <dl id="pmeta"></dl>
   <ul id="ptech"></ul>
@@ -1078,17 +1082,67 @@ $('.tcore').onclick=()=>openPanel('minoffia');
 
 /* panel */
 const panel=$('#panel');
+// LC rows run top to bottom. Switch ports follow the servers from top to bottom.
+const coreRows=['C','B','D','H','E','F'];
+const activity=Object.create(null);
+let activityReady=false,activityFailed=false,loadActivity;
+function syncActivity(logs){
+  const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  const since=n=>new Date(Date.parse(today)-(n-1)*86400000).toISOString().slice(0,10);
+  const week=since(7),month=since(30);
+  for(const p of P){
+    const dates=logs[p.id].map(a=>a.date?.slice(0,10)).filter(d=>d&&d<=today);
+    activity[p.id]={week:dates.filter(d=>d>=week).length,month:dates.filter(d=>d>=month).length,last:dates[0]}
+    if(logs[p.id].length){
+      const latest=logs[p.id][0];
+      p.rh=activity[p.id].month;p.rn=logs[p.id].length;
+      p.rl=latest.date;p.rt=latest.title;p.rv=(latest.version||'').replace(/^v/,'')
+    }
+  }
+  activityReady=true;activityFailed=false;mapActivity();updStat();kick()
+}
+function mapActivity(){
+  for(const r of RACKS){
+    r.channels=r.items.filter(o=>o.id).reverse().map(o=>o.id);
+    r.signal={week:0,month:0};
+    for(const id of r.channels){
+      const a=activity[id];if(!a)continue;
+      r.signal.week+=a.week;r.signal.month+=a.month
+    }
+  }
+}
+mapActivity();
+function ledDetails(id){
+  const el=$('#ledInfo'),rack=where[id].r,core=id==='minoffia';
+  const scope=core?'전체':rack.svc==='hub'?rack.sh:'미노팩 '+rack.sh;
+  const groups=core?coreRows.map(c=>RK[c]):[rack];
+  const count=groups.reduce((n,r)=>n+r.signal.week,0);
+  el.querySelector('summary').textContent=activityReady?'활동등 · '+scope+' · 7일간 개발일지 '+count+'건':activityFailed?'개발일지 연결 실패':'개발일지 확인 중';
+  const lines=['하늘색 점멸 · 최근 7일 기록 있음','초록색 고정 · 8~30일 전 기록만 있음','꺼짐 · 최근 30일 기록 없음'];
+  if(activityReady){
+    lines.push('',core?'오른쪽 활동등 · 랙별 7일 기록':'스위치 왼쪽부터 · 7일 기록과 최근 날짜')
+    for(const r of groups){
+      const names=r.channels.filter(k=>activity[k].week).map(k=>byId[k].n);
+      if(core)lines.push(r.c+' · '+r.sh+'  '+r.signal.week+'건'+(names.length?' ('+names.join(', ')+')':r.signal.month?' · 30일 '+r.signal.month+'건':''));
+      else r.channels.forEach((k,i)=>lines.push((i+1)+' · '+byId[k].n+'  '+activity[k].week+'건'+(activity[k].last?' · '+activity[k].last:' · 기록 없음')))
+    }
+  }
+  const body=el.querySelector('div');
+  body.textContent=activityReady?lines.join('\n'):'기록이 확인될 때까지 활동등은 꺼져 있어요.'
+}
+
 function statText(id){const p=byId[id];
   if(id==='minoffia'&&down)return['x','업링크가 뽑혀 있어요. 다시 꽂으면 코어부터 다시 부팅해요.'];
   if(p.p)return['p','MinLab에 추가할 예정이에요'];
   if(inc&&inc.id===id&&!down)return['x','장애 경보가 떠 있어요'];
   if(down)return['x','코어 연결이 끊겨 멈춰 있어요'];
-  return['',(p.live?'MinLab에 등록되어 동작 중이에요 · 바로 열 수 있는 앱':'MinLab에 등록되어 있어요')+` · 최근 30일 기록 ${p.rh||0}건, LED가 그만큼 빨리 깜빡여요`];}
-function updStat(){if(!panelId)return;const[c,t]=statText(panelId);$('#pstat i').className=c;$('#pstat span').textContent=t}
+  return['',(p.live?'MinLab에 등록되어 동작 중이에요 · 바로 열 수 있는 앱':'MinLab에 등록되어 있어요')+(activityReady?' · 최근 30일 기록 '+activity[id].month+'건':'')];}
+function updStat(){if(!panelId)return;ledDetails(panelId);const[c,t]=statText(panelId);$('#pstat i').className=c;$('#pstat span').textContent=t}
 function syncPlug(){const b=$('#plug');b.textContent=down?'다시 꽂기':'업링크 뽑기';b.setAttribute('aria-pressed',String(down))}
 function openPanel(id,from3d){
   if(G&&!doorsOpen){cardNudge();return}
-  const p=byId[id];panelId=id;
+  const p=byId[id];panelId=id;$('#ledInfo').open=false;
+  if(!activityReady)loadActivity();
   $('#psvc').textContent=where[id].r.t;
   $('#pname').textContent=p.n;{const pi=$('#pico');pi.src=ICO[id]||'';pi.hidden=!ICO[id]}
   const ul=$('#ptech');ul.replaceChildren(...p.t.map(x=>{const li=document.createElement('li');li.textContent=x;const[bg,fg]=techC(x);li.style.background=bg;li.style.color=fg;return li}));ul.hidden=!p.t.length;
@@ -1097,7 +1151,7 @@ function openPanel(id,from3d){
   const row=(k,v)=>{if(!v)return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)};
   row('분류',p.c);row('위치',pos[id]);
   if(id!=='minoffia')row('관리',p.m?'미노피아 작업 규칙이 저장소에 들어가 있어요':id==='minfolder'?'MinLab 저장소 안이라 미노피아가 건드리지 않아요':'아직 연결 전이에요');
-  if(p.rn){row('개발일지',`${p.rn}건 · 최근 30일 ${p.rh}건`);row('최근 기록',`${p.rl}${p.rv?' · v'+p.rv:''} · ${p.rt}`)}
+  if(p.rn){row('개발일지',`${p.rn}건`);row('최근 기록',`${p.rl}${p.rv?' · v'+p.rv:''} · ${p.rt}`)}
   else row('개발일지','아직 MinLab 개발일지는 없어요');
   
   $('#plug').hidden=true;/* v43: 업링크 뽑기 taken out (user) */syncPlug();
@@ -1180,7 +1234,7 @@ let bootFast=false,afterBoot=null;
 function bootDone(hide){doorsOpen=badged;if(doorsOpen)pendGo();kick();if(afterBoot){const f=afterBoot;afterBoot=null;setTimeout(f,120)}clearTimeout(bt);const waitCard=!badged&&!$('#badge').hidden;if(hide&&!waitCard)bootEl.hidden=true;else if(!waitCard)bt=setTimeout(()=>{bootEl.hidden=true},1400);
 }
 let cardT=null;
-function badgeOk(){badged=true;if(stage>=DONE&&!doorsOpen){doorsOpen=true;kick();pendGo()}clearTimeout(cardT);$('#badge').hidden=true;log.hidden=false;if(G)G.reader(true)}
+function badgeOk(){if(!activityReady)loadActivity();badged=true;if(stage>=DONE&&!doorsOpen){doorsOpen=true;kick();pendGo()}clearTimeout(cardT);$('#badge').hidden=true;log.hidden=false;if(G)G.reader(true)}
 function tapCard(){if(badged)return;sfx(1760,0.09);badgeOk();log.replaceChildren();const d=document.createElement('div');d.textContent='출입 카드 확인 · 방문자 · POD-01';log.append(d);bootEl.hidden=false;clearTimeout(cardT);cardT=setTimeout(()=>{if(stage>=DONE)bootEl.hidden=true},1600)}
 $('#tapcard').onclick=tapCard;
 function start(){if(!G){badgeOk();boot(0);return}boot(0);log.hidden=true;$('#badge').hidden=false;bootEl.hidden=false}
@@ -1400,9 +1454,10 @@ function recLoad(){if(RD)return Promise.resolve(RD);if(recLoading)return recLoad
     for(const e of (j&&j.drafts)||[]){const k=RID[e.projectId];if(!k||!e.record)continue;(e.kind==='log'?L:Q)[k].push(e.record)}
     const by=(x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||'').localeCompare(x.createdAt||'');
     for(const k in L){L[k].sort(by);Q[k].sort(by)}
-    RD={L,P:Q};recCounts();return RD}).catch(e=>{recLoading=null;throw e});
+    RD={L,P:Q};recCounts();syncActivity(L);return RD}).catch(e=>{recLoading=null;throw e});
   return recLoading}
 const cnt=(k,id)=>RD?(id&&id!=='@me'?(RD[k][id]||[]).length:RP.reduce((n,p)=>n+RD[k][p.id].length,0)):null;
+loadActivity=()=>recLoad().catch(()=>{activityFailed=true;updStat()});
 function recCounts(){const a=cnt('L',recProj),b=cnt('P',recProj);$('#rt-l span').textContent=a==null?'':a;$('#rt-p span').textContent=b==null?'':b}
 function openRec(id,tab){if(!recEl.hidden){recProj=id||'';recTab=tab||'i';rproj.value=recProj;recRender();return}
   recRet=document.activeElement;recProj=id&&(byId[id]||id==='@me')?id:'';recTab=tab||'i';recQ='';rq.value='';
@@ -1612,7 +1667,7 @@ function drawItem(c,r,o){
     led(c,x+16,T+H/2,'pwr',o);
     c.fillStyle='#e6ebef';c.font=`600 15px ${MONO}`;c.textBaseline='middle';c.fillText(o.name,x+30,T+H/2+1);
     c.fillStyle='#a9b2b9';c.font=`600 13px ${SANS}`;c.fillText('분배 스위치',x+96,T+H/2+1);
-    for(let j=0;j<12;j++){const px=x+w-14-(12-j)*18;c.fillStyle='#0a0c0e';c.fillRect(px,T+18,14,14);led(c,px+7,T+10,'port',o)}
+    for(let j=0;j<12;j++){const px=x+w-14-(12-j)*18;c.fillStyle='#0a0c0e';c.fillRect(px,T+18,14,14);led(c,px+7,T+10,'port',o,{channel:j})}
     break}
   case'brush':
     c.fillStyle='#1c1f22';rr(c,x,T+1,w,H-2,3);c.fill();
@@ -1685,12 +1740,12 @@ function drawItem(c,r,o){
     const sx=x+12,swd=w-24;let y=T+120;
     for(let j=0;j<8;j++){const sup=j===3||j===4,hh=sup?27:31;c.fillStyle=sup?'#262b30':'#1f2428';rr(c,sx,y,swd,hh-3,3);c.fill();
       c.fillStyle='#3a4148';c.fillRect(sx+4,y+3,6,hh-9);c.fillRect(sx+swd-10,y+3,6,hh-9);
-      c.fillStyle='#9aa4ac';c.font=`600 11px ${MONO}`;c.textBaseline='middle';c.fillText(sup?'SUP'+(j-2):'LC'+(j<3?j+1:j-1),sx+16,y+(hh-3)/2+1);
+      c.fillStyle='#9aa4ac';c.font=`600 11px ${MONO}`;c.textBaseline='middle';c.fillText(sup?'SUP'+(j-2):'R-'+coreRows[j<3?j:j-2],sx+16,y+(hh-3)/2+1);
       if(sup){c.fillStyle='#c6ced4';c.font=`600 11px ${MONO}`;c.fillText(j===3?'ACTIVE':'STANDBY',sx+60,y+(hh-3)/2+1);c.fillStyle='#0b0d0f';c.fillRect(sx+140,y+6,24,hh-15);c.fillRect(sx+172,y+6,30,hh-15);
-        led(c,sx+swd-44,y+(hh-3)/2,'core',o);led(c,sx+swd-28,y+(hh-3)/2,'core',o,j===3?{bl:1}:undefined)}
+        led(c,sx+swd-44,y+(hh-3)/2,'core',o);led(c,sx+swd-28,y+(hh-3)/2,'core',o)}
       else{const used=[22,16,10,20,6,12][j<3?j:j-2],p0=sx+52,pw=(swd-80)/12;for(let r2=0;r2<2;r2++)for(let k=0;k<12;k++){const px=p0+k*pw,py=y+3+r2*12;c.fillStyle='#090b0d';c.fillRect(px,py,pw-5,10);
         if(r2*12+k<used){c.fillStyle='#2fb5a6';c.fillRect(px+2,py+2,pw-9,6)}}
-        led(c,sx+swd-18,y+(hh-3)/2,'core',o,{bl:1})}
+        led(c,sx+swd-18,y+(hh-3)/2,'core',o,{rackCode:coreRows[j<3?j:j-2]})}
       y+=hh}
     {const yy=y+2,ph=T+H-6-yy;c.fillStyle='#181b1f';rr(c,sx,yy,swd,ph,3);c.fill();const pw=(swd-12)/4;
       for(let k=0;k<4;k++){const px=sx+6+k*pw;c.fillStyle='#2c3238';rr(c,px,yy+3,pw-6,ph-6,2);c.fill();c.strokeStyle='#14171a';c.lineWidth=1.5;for(let q=0;q<5;q++){c.beginPath();c.moveTo(px+8+q*7,yy+6);c.lineTo(px+8+q*7,yy+ph-6);c.stroke()}
@@ -1992,7 +2047,13 @@ function init3D(){
     g.fillStyle='#cfe6f2';g.font=`700 14px ${MONO}`;g.textBaseline='middle';g.textAlign='left';g.fillText(t,24,13);if(sub){g.textAlign='right';g.fillStyle='#7d93a3';g.fillText(sub,504,13);g.textAlign='left'}};
   let wSelT=-1,wSelD=-1;
   /* v34: a wall screen is drawn and sent to the GPU only when what it shows has changed */
-  function wKey(i,t){if(i===0)return Math.floor(Date.now()/1000);if(i===1){let k=wSelT+':';P.forEach((p,j)=>{const a=p.p?0.5:(ACTK[p.id]||0);k+=p.p?'p':(Math.sin(t*(1.5+12*a)+j*1.7)>-0.2?'1':'0')});return k}
+  function wallLed(p,t){
+    if(p.p)return '#ffb547';
+    const a=activity[p.id];
+    if(a?.week)return still||Math.sin(t*3.6)>0?'#50d6ff':'#286884';
+    return a?.month?'#57f08f':'#38464e'
+  }
+  function wKey(i,t){if(i===0)return Math.floor(Date.now()/1000);if(i===1)return wSelT+':'+activityReady+':'+(still||Math.sin(t*3.6)>0);
     if(i===2)return Math.floor((t*0.18)%1*30)+':'+wSelD;if(i===3)return Math.floor(t/1.2);
     if(i===4){const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4),pw=0.62+0.05*Math.sin(t*0.9);return tv.toFixed(1)+hv.toFixed(0)+Math.round(pw*100)}return t}
   function wDraw(i,t){const{g,tx}=WCV[i];{const k=wKey(i,t);if(WCV[i].k===k)return;WCV[i].k=k}
@@ -2000,9 +2061,8 @@ function init3D(){
       g.fillStyle='#eaf6ff';g.font=`700 46px ${MONO}`;g.fillText(tm,18,70);g.fillStyle='#7d93a3';g.font=`600 14px ${SANS}`;g.fillText('한국 시간',20,104);
       g.fillStyle='#57f08f';g.font=`700 20px ${SANS}`;g.textAlign='right';g.fillText(`서버 ${REG}대 정상`,500,62);g.fillStyle='#ffb547';g.fillText(`예정 ${P.length-REG}대`,500,92);
       g.fillStyle='#7d93a3';g.font=`600 13px ${MONO}`;g.fillText(`30일 기록 ${REC.h}건`,500,122);g.textAlign='left'}
-    else if(i===1){wHead(g,'SERVER STATUS',`${REG}/${P.length}`);P.forEach((p,k)=>{const c=k%4,r=k/4|0,x=6+c*126.5,y=28+r*28.5;const on=wSelT===k;
-      g.fillStyle=on?'#1d3a52':'#0f171e';g.fillRect(x,y,122,25);const a=p.p?0.5:(ACTK[p.id]||0);const bl=p.p?1:(Math.sin(t*(1.5+12*a)+k*1.7)>-0.2?1:0.25);
-      g.fillStyle=p.p?`rgba(255,181,71,${bl})`:`rgba(87,240,143,${bl})`;g.beginPath();g.arc(x+11,y+12.5,4.5,0,7);g.fill();
+    else if(i===1){wHead(g,'DEV ACTIVITY','7D / 30D');P.forEach((p,k)=>{const c=k%4,r=k/4|0,x=6+c*126.5,y=28+r*28.5;const on=wSelT===k;
+      g.fillStyle=on?'#1d3a52':'#0f171e';g.fillRect(x,y,122,25);g.fillStyle=wallLed(p,t);g.beginPath();g.arc(x+11,y+12.5,4.5,0,7);g.fill();
       g.fillStyle=p.p?'#b98a4c':'#dbe8f0';g.font=`600 13px ${SANS}`;g.fillText(p.n.length>9?p.n.slice(0,8)+'…':p.n,x+22,y+13,96)})}
     else if(i===2){wHead(g,'DEV RECORDS · 30D',`${REC.h}건`);const bw=500/30,sw=(t*0.18)%1,si=Math.floor(sw*30);
       WDAYS.forEach(([d,n],k)=>{const h=Math.max(1.5,n/WMAX*96),x=6+k*bw;const hi=k===si||k===wSelD;g.fillStyle=hi?'#9fe3ff':'#2d7fb0';g.fillRect(x+1,134-h,bw-3,h)});
@@ -2150,38 +2210,21 @@ function init3D(){
         fill('#899798',681,169+i*8,14,3);fill('#65d395',699,169+i*8,34-i*7,3)
       }
       fill('#24282d',246,68,276,444);
-      fill('#d2d9dc',254,76,260,427);
-      const poly=(color,...pts)=>{
-        ctx.beginPath();ctx.moveTo(...pts[0]);for(const pt of pts.slice(1))ctx.lineTo(...pt);
-        ctx.closePath();ctx.fillStyle=color;ctx.fill()
-      };
-      poly('#7b838d',[254,76],[514,76],[428,113],[340,113]);
-      poly('#536170',[254,503],[514,503],[428,256],[340,256]);
-      for(let i=0;i<6;i++){
-        const u=1/(1+i*0.38);
-        fill('#c7d1d7',384-118*u,132-55*u,236*u,5*u);
-        fill('#eaf8ff',384-47*u,128-55*u,94*u,4*u);
-        fill('#333e48',384-126*u,145+356*u,252*u,2);
-        fill('#64717b',382,145+356*u,4,12*u)
+      // The opening doubles as atlas space for the aisle floor, ceiling and end wall.
+      fill('#809099',254,76,104,428);
+      for(let y=80;y<504;y+=84){
+        fill('#56616a',254,y,104,2);
+        for(const x of [260,339])fill('#515e69',x,y+8,12,68)
       }
-      for(const side of [-1,1]){
-        ctx.save();ctx.translate(384,0);ctx.scale(side,1);
-        for(let i=4;i>=0;i--){
-          const u=1/(1+i*.48),v=1/(1+(i+1)*.48),x=130*u,w=x-130*v;
-          const y=t=>145-69*t;
-          poly('#343a43',[x,y(u)],[x-w,y(v)],[x-w,145+358*v],[x,145+358*u]);
-          for(let j=0;j<27;j++){
-            const line=76-145+j*15.8;
-            poly('#828d99',[x,145+line*u],[x-w,145+line*v],[x-w,145+(line+5)*v],[x,145+(line+5)*u]);
-            if(j%3===1)fill('#79e3c5',x-6*u,145+(line+7)*u,3*u,3*u)
-          }
-          fill('#a6afb8',x-4*u,y(u),4*u,427*u)
-        }
-        ctx.restore()
+      fill('#495561',362,76,76,428);
+      for(let y=78;y<504;y+=84){
+        fill('#202830',362,y,76,4);
+        for(const x of [369,427])fill('#e1eff1',x,y+7,4,74)
       }
-      fill('rgba(201,226,234,.17)',254,76,260,427);
-      fill('#333940',380,76,8,427);fill('#7c848a',383,76,1,427);
-      for(const x of [368,396])fill('#a7afb6',x,233,5,78);
+      fill('#87929a',442,76,50,428);
+      fill('#414e58',465,76,4,428);
+      fill(band(496,16,'#eef1f2','#75838d'),496,76,16,428);
+      fill('#343b42',0,501,246,11);fill('#343b42',522,501,246,11);
       ctx.restore()
     }
     fill('#1c2229',2544,0,128,512);
@@ -2229,6 +2272,7 @@ function init3D(){
     sc.fillRect(168,136,134,160);
     sc.fillRect(9,3,42,18);
     const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false});
+    const panes=[];
     for(const s of [-1,1]){
       const pieces=[];
       function panel(start,width,w,h){
@@ -2236,9 +2280,36 @@ function init3D(){
         for(let i=0;i<uv.count;i++)uv.setX(i,(start+2+uv.getX(i)*(width-4))/sheet.width);
         pieces.push(g);return g
       }
+      // Flat images at different depths give the glass a moving view into the aisle.
+      // All opaque panels share the existing backdrop mesh.
+      function podFront(start,h,depth,x,centerZ){
+        const z=depth/2,inner=depth-.04;
+        function tile(u,v,du,dv,width,height){
+          const g=new T.PlaneGeometry(width,height),uv=g.attributes.uv;
+          for(let i=0;i<uv.count;i++)uv.setXY(i,(start+u+uv.getX(i)*du)/sheet.width,1-(v+(1-uv.getY(i))*dv)/512);
+          pieces.push(g);return g
+        }
+        tile(1,1,244,510,1.08,h).translate(-1.14,h/2,z);
+        tile(523,1,244,510,1.08,h).translate(1.14,h/2,z);
+        tile(247,1,274,66,1.2,.3).translate(0,2.1,z);
+        tile(443,80,48,420,1.2,1.95).translate(0,.975,z-inner);
+        tile(255,80,102,420,1.2,inner).rotateX(-Math.PI/2).translate(0,.012,z-inner/2);
+        tile(363,80,74,420,1.2,inner).rotateX(Math.PI/2).translate(0,1.95,z-inner/2);
+        const trim=(width,height,x,y,offset=0)=>tile(247,85,5,400,width,height).translate(x,y,z+offset);
+        for(const side of [-1,1]){
+          panel(0,840,inner,1.95).rotateY(-side*Math.PI/2).translate(side*.6,.975,z-inner/2);
+          trim(.036,1.95,side*.582,.975,.012);
+          for(const y of [.89,1.21])trim(.047,.035,side*.06,y,.026);
+          tile(497,82,14,416,.022,.34).translate(side*.06,1.05,z+.044)
+        }
+        trim(.057,1.95,0,.975,.014);
+        for(const y of [.018,1.932])trim(1.2,.036,0,y,.016);
+        panes.push(new T.PlaneGeometry(1.18,1.92).translate(s*x,.975,centerZ+z+.005))
+      }
       function bank(start,width,x,z,w,h,depth,edge,yaw){
         const panels=pieces.length;
-        panel(start,width,w,h).translate(0,h/2,depth/2);
+        if(width===768)podFront(start,h,depth,x,z);
+        else panel(start,width,w,h).translate(0,h/2,depth/2);
         for(const end of [-1,1])panel(edge,128,depth,h).rotateY(end*Math.PI/2).translate(end*w/2,h/2,0);
         panel(edge,128,w,depth).rotateX(-Math.PI/2).translate(0,h,0);
         if(!yaw)panel(edge,128,w,h).rotateY(Math.PI).translate(0,h/2,-depth/2);
@@ -2257,6 +2328,7 @@ function init3D(){
         backdropLED.push(dot)
       }
     }
+    const windows=add(new T.Mesh(mergeG(panes),glass));windows.raycast=NORAY;
     return mat
   })();
   const zC=zc(2),zB=zc(1),zH=zc(3),zF=zc(0);
@@ -2337,7 +2409,7 @@ function init3D(){
 
   /* LED halos */
   scene.updateMatrixWorld(true);
-  const LEDS=[];for(const r of RACKS)for(const L of r.leds){L.r=r;LEDS.push(L)}
+  const LEDS=[];for(const r of RACKS)for(const L of r.leds){L.r=r;L.index=LEDS.length;LEDS.push(L)}
   const ledTex=(()=>{const[c,x]=mkc(64,64);const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.32,'rgba(255,255,255,1)');g.addColorStop(0.42,'rgba(255,255,255,.35)');g.addColorStop(0.62,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
   const hm=new T.MeshBasicMaterial({map:ledTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
   const inst=new T.InstancedMesh(new T.PlaneGeometry(0.022,0.022),hm,LEDS.length);inst.frustumCulled=false;scene.add(inst);
@@ -2467,7 +2539,7 @@ function init3D(){
   function pull(r,o){
     unpullNow();if(!o||(o.k!=='sv'&&o.k!=='core'))return;
     const top=(43-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);
-    for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
+    for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)&&!isSignal(L)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
     const bw=EW/PXM,bh=hp/PXM,bd=0.5,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH;
     const g=new T.Group();r.face.add(g);
     const hole=plane(bw,bh,new T.MeshBasicMaterial({color:'#030405'}),cx,cy,0.001,g);
@@ -2497,7 +2569,7 @@ function init3D(){
   /* spread rack: pinch a focused rack open and its gear fans out like an accordion */
   const holeM=new T.MeshBasicMaterial({color:'#030405'});let spr=null,pinch=null,sprHint=false;
   function cropBox(r,o,bd){const top=(43-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);
-    for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
+    for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)&&!isSignal(L)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
     const bw=EW/PXM,bh=hp/PXM,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH,tx=ctex(c);
     const b=new T.Mesh(new T.BoxGeometry(bw,bh,bd),[sideMat,sideMat,sideMat,sideMat,M({map:tx,roughness:0.55,metalness:0.2}),sideMat]);b.position.set(cx,cy,-bd/2+0.003);return{b,tx,cx,cy,bw,bh,z0:-bd/2+0.003}}
   function sprMake(r){sprKill();if(drawer)unpullNow();const g=new T.Group();r.face.add(g);const L=[];const its=r.items.filter(o=>o.k!=='blank');
@@ -2552,7 +2624,13 @@ function init3D(){
     d.b.position.copy(c.p);d.b.rotation.set(Math.max(-0.25,Math.min(0.25,c.v.y*0.18)),0,Math.max(-0.3,Math.min(0.3,-c.v.x*0.12)));
     if(c.ret&&c.p.distanceTo(c.home)<0.004&&c.v.length()<0.05){d.cy=null;d.b.rotation.set(0,0,0);d.b.position.copy(c.home)}}
   // Preserve individual blink phases. Repack instances only when the visible rack set changes.
-  const activeLED=[],ledMatrix=new T.Matrix4();
+  const activeLED=[],ledMatrix=new T.Matrix4(),recentColor=new T.Color('#37c8ff');
+  const isSignal=L=>L.rackCode||L.channel!=null||L.kind==='act';
+  function signalFor(L){
+    if(L.rackCode)return RK[L.rackCode].signal;
+    if(L.channel!=null)return activity[L.r.channels[L.channel]];
+    return activity[L.o.id]
+  }
   let ledMask=-1;
   const ledTransforms=inst.instanceMatrix.array.slice();
   function updateLights(t,all){
@@ -2571,26 +2649,44 @@ function init3D(){
       inst.instanceMatrix.needsUpdate=inst2.instanceMatrix.needsUpdate=true
     }
     const gk=dark?2.1:1.5;
+    const moving=drawer&&drawer.b.visible?drawer:null;
+    if(moving)moving.b.updateWorldMatrix(true,false);
+    let shifted=false;
     let changed=false;
     for(let i=0;i<activeLED.length;i++){const L=activeLED[i];let v=0,col=CG;
-      if(L.grp<=stage&&!(L.o.id&&tlGone(L.o.id))&&!(drawer&&drawer.o===L.o&&drawer.k>0.05)&&!(spr&&spr.r===L.r&&spr.s>0.02)&&!(focusSet&&L.o.id&&!focusSet.has(L.o.id))){
+      const attached=moving&&moving.o===L.o&&isSignal(L);
+      if(attached){
+        const top=(43-L.o.u-L.o.h)*UP;
+        ledMatrix.makeTranslation((L.x-EX-EW/2)/PXM,(top+L.o.h*UP/2-L.y)/PXM,.251);
+        ledMatrix.premultiply(moving.b.matrixWorld);
+        inst.setMatrixAt(i,ledMatrix);inst2.setMatrixAt(i,ledMatrix);shifted=L.onDrawer=true
+      }else if(L.onDrawer){
+        ledMatrix.fromArray(ledTransforms,L.index*16);
+        inst.setMatrixAt(i,ledMatrix);inst2.setMatrixAt(i,ledMatrix);shifted=true;L.onDrawer=false
+      }
+      if(L.grp<=stage&&!(L.o.id&&tlGone(L.o.id))&&!(drawer&&drawer.o===L.o&&drawer.k>0.05&&!attached)&&!(spr&&spr.r===L.r&&spr.s>0.02)&&!(focusSet&&L.o.id&&!focusSet.has(L.o.id))){
         const bl=(r,lo)=>still?1:(Math.sin(t*r+L.ph)>-0.2?1:lo);
         if(L.o.id&&blinks[L.o.id]>t){col=CW2;v=still?1.4:(Math.sin(t*22)>0?1.6:0.2)}
         else if(inc&&!down&&L.o.id===inc.id&&L.kind!=='pwr'){col=CR;v=still?1:(Math.sin(t*9+L.ph)>0?1:0.1)}
         else if(down&&L.kind==='core'){col=CR;v=still?1:(Math.sin(t*7)>0?1:0.1)}
         else if(down&&L.kind==='ups'){col=CA;v=still?1:(Math.sin(t*5+L.ph)>0?1:0.15)}
         else if(down&&L.grp>=4)v=0;
+        else if(isSignal(L)){
+          const a=signalFor(L);
+          if(a?.week){col=recentColor;v=still?1:.62+.38*Math.sin(t*3.6+L.ph)}
+          else if(a?.month)v=.85
+        }
         else switch(L.kind){
           case'pwr':col=L.plan?CA:CG;v=1;break;
-          case'act':v=L.plan?0:L.o.id?act(L,t):bl(L.sp,0.12);break;
           case'drive':v=L.plan?0:(still?0.85:(Math.sin(t*L.sp*2+L.ph)*Math.sin(t*L.sp*3.1+L.ph*2)>-0.15?1:0.1));break;
           case'port':v=bl(L.sp*1.6,0.2);break;
-          case'core':v=L.bl?bl(L.sp*1.4,0.25):1;break;
+          case'core':v=1;break;
           case'ups':v=1;break}
       }
       if(!repack&&L.lastV===v&&L.lastCol===col&&L.lastGain===gk)continue;
       L.lastV=v;L.lastCol=col;L.lastGain=gk;changed=true;
       TMP.copy(col).multiplyScalar(v*gk);inst.setColorAt(i,TMP);TMP2.copy(TMP).multiplyScalar(dark?0.16:0.07);inst2.setColorAt(i,TMP2)}
+    if(shifted)inst.instanceMatrix.needsUpdate=inst2.instanceMatrix.needsUpdate=true;
     if(changed)inst.instanceColor.needsUpdate=inst2.instanceColor.needsUpdate=true;
   }
   function ledPlace(){const m=new T.Matrix4(),lp=new T.Matrix4();LEDS.forEach((L,i)=>{lp.makeTranslation((L.x/CW-0.5)*FW,(0.5-L.y/CH)*FH,0.004);m.multiplyMatrices(L.r.face.matrixWorld,lp);m.toArray(ledTransforms,i*16)});ledMask=-1}
@@ -2605,7 +2701,7 @@ function init3D(){
     for(const L of LEDS)if(L.o===o){L.y+=(u0-o.u)*UP;if(L.r!==R){const k=L.r.leds.indexOf(L);if(k>=0)L.r.leds.splice(k,1);R.leds.push(L);L.r=R}}
     pos[o.id]=`${R.c} ${R.sh} U${pad(o.u)}-${pad(o.u+o.h-1)}`;where[o.id]={r:R,o};
     try{const btn=[...document.querySelectorAll('#c-'+r.c+' button')].find(x=>x.textContent.includes(byId[o.id].n));if(btn&&R!==r){const c=document.getElementById('c-'+R.c);if(c)c.append(btn)}}catch(e){}
-    drawRack(r);if(R!==r)drawRack(R);unpullNow();ledPlace();clearLinks();realRebuild();thSrv();
+    mapActivity();drawRack(r);if(R!==r)drawRack(R);unpullNow();ledPlace();clearLinks();realRebuild();thSrv();
     focusOn(R,o,false);slot(R,o,true);setTimeout(()=>{seatHit({hits:0},2.4)},420);
     toast(`${byId[o.id].n} 서버를 ${R.c}랙 U${pad(o.u)} 자리로 옮겼어요. 새로고침하면 처음 자리로 돌아가요.`,3600);if(typeof openPanel==='function')setTimeout(()=>{openPanel(o.id,true)},60);frameKick()}
   function realRebuild(){if(!realG)return;for(const m of realG)dropObj(m);for(const q of REAL){const j=PICK.indexOf(q.pk);if(j>=0)PICK.splice(j,1);dropObj(q.pk);q.sp.forEach(dropObj);dropObj(q.tA);dropObj(q.tB)}realG=null;REAL=[];cabHot=-1;cabP=null;if(realOn)setReal(true)}
@@ -2954,7 +3050,7 @@ function init3D(){
   let savedView=null;
   function setFree(on,reset=false){
     if(on===!!FV)return;
-    vrOn=false;yv=0;wv=0;wkOn=false;
+    stopWalk();vrOn=false;yv=0;wv=0;wkOn=false;
     if(on){
       if(!doorsOpen)bootQuick();
       release();
@@ -3067,9 +3163,43 @@ function init3D(){
   cvs.addEventListener('wheel',e=>{if(!F||!e.ctrlKey||(ex&&ex.tk))return;e.preventDefault();if(!spr||spr.r!==F.r){if(e.deltaY>0)return;sprMake(F.r)}spr.tg=Math.max(0,Math.min(1,spr.tg-e.deltaY*0.02));clearTimeout(wzT);wzT=setTimeout(()=>{if(spr){spr.tg=spr.tg>0.35?1:0;if(spr.tg)toastOnce('spr','펼친 장비를 누르면 그 장비로 가요. 오므리면 다시 접혀요.',3000)}frameKick()},220);frameKick()},{passive:false});
   cvs.addEventListener('contextmenu',e=>{if(F&&drawer)e.preventDefault()});
   cvs.addEventListener('contextmenu',e=>{if(FV)e.preventDefault()});
-  cvs.addEventListener('wheel',e=>{if(!FV||F||WV)return;e.preventDefault();fvFwd(-e.deltaY*(e.deltaMode?0.06:0.0022))},{passive:false});
-  addEventListener('keydown',e=>{if(!FV||F||WV||e.altKey||e.ctrlKey||e.metaKey)return;const tg=e.target;if(tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable))return;
-    const m={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0],q:[0,0,1],e:[0,0,-1]}[e.key.toLowerCase()];if(!m)return;e.preventDefault();fvFwd(m[1]*0.14);fvSide(m[0]*0.14);if(m[2])fvMove(0,m[2]*0.08,0)});
+  // Integrate held keys in room units per second, independent of OS key repeat.
+  const moveKeys=new Set(),walkCodes={KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',KeyQ:'q',KeyE:'e',
+    ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+  let wheelTravel=0;
+  function stopWalk(){moveKeys.clear();wheelTravel=0}
+  addEventListener('blur',stopWalk);
+  document.addEventListener('visibilitychange',stopWalk);
+  document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select,[contenteditable]'))stopWalk()});
+  addEventListener('keyup',e=>moveKeys.delete(e.code));
+  addEventListener('keydown',e=>{
+    if(!FV||F||WV||!live()||e.altKey||e.ctrlKey||e.metaKey||!walkCodes[e.code])return;
+    if(e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    e.preventDefault();
+    if(!e.repeat){moveKeys.add(e.code);frameKick()}
+  });
+  cvs.addEventListener('wheel',e=>{
+    if(!FV||F||WV)return;
+    e.preventDefault();
+    const d=-e.deltaY*(e.deltaMode?0.06:0.0022);
+    if(d*wheelTravel<0)wheelTravel=0;
+    wheelTravel=Math.max(-0.48,Math.min(0.48,wheelTravel+d));frameKick()
+  },{passive:false});
+  function walkFree(dt){
+    if(!FV||F||WV||!live()){stopWalk();return}
+    if(!moveKeys.size&&!wheelTravel)return;
+    let x=0,z=0,y=0;
+    for(const code of moveKeys){
+      const k=walkCodes[code];
+      x+=(k==='d')-(k==='a');z+=(k==='w')-(k==='s');y+=(k==='q')-(k==='e')
+    }
+    const step=1.55*dt/Math.max(1,Math.hypot(x,z));
+    const scroll=Math.sign(wheelTravel)*Math.min(2*dt,Math.abs(wheelTravel)*(still?1:1-Math.exp(-dt*12)));
+    wheelTravel-=scroll;if(Math.abs(wheelTravel)<.001)wheelTravel=0;
+    const forward=Math.max(-2*dt,Math.min(2*dt,z*step+scroll));
+    const sin=Math.sin(FV.yaw),cos=Math.cos(FV.yaw);
+    fvMove(cos*x*step-sin*forward,Math.sign(y)*dt*.85,-sin*x*step-cos*forward);
+  }
   cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',endDrag);
   cvs.addEventListener('pointerleave',e=>{tip.hidden=true;hoverAt=null;if(e.pointerType==='mouse')ptr.has=false;kick()});
   let dc=null;
@@ -3086,6 +3216,7 @@ function init3D(){
       else if(linkA===id)toast('다른 서버를 눌러 주세요.',2400);
       else{cable(linkA,id);linkResult(linkA,id);linkA=null}
       return}
+    if(h.o?.k==='dsw'&&activityReady)toast(h.r.sh+' · 최근 7일 개발일지 '+h.r.signal.week+'건 · 왼쪽부터 '+h.r.channels.map(id=>byId[id].n+' '+activity[id].week+'건').join(', '),4600);
     if(h.o&&h.o.id){focusOn(h.r,h.o,true);openPanel(h.o.id,true)}
     else{closePanel();focusOn(h.r,h.o,false)}}
 
@@ -3158,8 +3289,6 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   let raf=0,last=0,inView=true,held=false;const live=()=>view==='rack'&&inView&&!held;
   function frameKick(){if(!raf&&live())raf=requestAnimationFrame(frame)}
   const dirv=new T.Vector3();
-  const ACTK={};for(const p of P)ACTK[p.id]=p.p?0:Math.min(1,Math.log1p(p.rh||0)/Math.log1p(120));
-  const act=(L,t)=>{const k=ACTK[L.o.id]||0;if(still)return k>0.05?1:0.4;return k<0.05?0.22+0.12*Math.sin(t*1.3+L.ph):(Math.sin(t*(1.2+13*k)+L.ph)>-0.2?1:0.1)};
   let bre=0;
   /* v34 walking: speed builds up, holds, then eases to a stop (no sliding); small step bob while moving */
   let wkOn=false,wkz=0,wv=0,wd=0,bobOn=(()=>{try{return localStorage.getItem('minlab-bob')!=='0'}catch(e){return true}})();
@@ -3255,6 +3384,12 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     /* torch */
     if(dark){spot.position.copy(cam.position);dirv.set(ptr.has?ptr.x:0,ptr.has?ptr.y:0,0.5).unproject(cam).sub(cam.position).normalize();spot.target.position.copy(cam.position).addScaledVector(dirv,3)}
     /* hover */
+    if(drawer||ex||pd||moveKeys.size||wheelTravel){
+      if(!tip.hidden)tip.hidden=true;
+      if(hv)hoverMark(null);
+      if(hoverAt&&!pd)cvs.style.cursor=drawerHit(hoverAt.x,hoverAt.y)?'grab':'';
+      hoverAt=null
+    }
     if(hoverAt&&!pd){const h=pick(hoverAt.x,hoverAt.y);hoverMark(h&&h.locked?null:h);if(h){const rc=scn.getBoundingClientRect();tip.textContent=label(h);tip.style.transform=`translate(${Math.min(hoverAt.x-rc.left+14,W-220)}px,${hoverAt.y-rc.top+16}px)`;tip.hidden=false;cvs.style.cursor='pointer'}else{tip.hidden=true;cvs.style.cursor=drawerHit(hoverAt.x,hoverAt.y)?'grab':''}hoverAt=null}
   }
   /* minimap */
@@ -3298,13 +3433,16 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* perf: when nothing moves, draw at about 30 fps */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
-  function busy(){return !!(segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP||Math.abs((doorL.userData.k||0)-(frontOpen?1:0))>0.002||Math.abs((farL.userData.k||0)-(farOpen?1:0))>0.002)}
+  function busy(){return !!(moveKeys.size||wheelTravel||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP||Math.abs((doorL.userData.k||0)-(frontOpen?1:0))>0.002||Math.abs((farL.userData.k||0)-(farOpen?1:0))>0.002)}
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
     if(idle&&last&&now-last<31){if(!still&&live())raf=requestAnimationFrame(frame);else last=0;return}
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
+    // Bound each collision step even when the renderer misses several frames.
+    const elapsed=last?Math.min(.25,(now-last)/1000):dt;
+    if(FV)for(let remaining=elapsed;remaining>1e-6;remaining-=.05)walkFree(Math.min(.05,remaining));
     wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();glowSync();rndr();LOAD.hidden=true;if(!still&&live())frameKick();else last=0}
   function size(){W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
@@ -3436,7 +3574,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   if(dark)bakeDark();
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
-  return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){held=!!on;if(!held)frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
+  return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){if(on)stopWalk();held=!!on;if(!held)frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
     reader(ok){readerLed.color.set(ok?'#0b3a1c':'#3a0d0a');readerLed.emissive.set(ok?'#2bff6e':'#ff2a1a');frameKick()},
     link(on,a){if(!on){clearLinks();linkA=null}else if(a)blinkId(a);frameKick()},
     trace(id,cb){startTrace(id,cb)},slot,explode,focusItem(id){const w=where[id];if(!w)return;if(!doorsOpen){cardNudge();return}try{window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*0.85)}catch(e){}focusOn(w.r,w.o,true);openPanel(id,true)},unpull(){unpull();frameKick()}};

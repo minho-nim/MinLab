@@ -62,7 +62,10 @@ const pageHtml = html.replace(marker, `
       assert.deepEqual(shown.sort(),[...ids].sort(),width+'px 구성도 누락');
       await page.evaluate(key=>document.querySelector('[data-app="'+CSS.escape(key)+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true})),id);
       assert((await page.locator('#ginfo').innerText()).includes(app.name));
-      assert.equal(await page.locator('#netview [data-rel="3"]:visible').count(),app.peers.length);
+      // A vertical SVG path can have zero bounding-box width and a visible stroke.
+      const links=await page.locator('#netview [data-rel="3"]').evaluateAll(groups =>
+        groups.filter(g=>getComputedStyle(g).display!=='none' && g.querySelector('path').getTotalLength()>0).length);
+      assert.equal(links,app.peers.length,width+'px '+id+' 공통 도구 연결 수');
     }
     assert.deepEqual(errors,[]);
     console.log(app.name,app.position,'등록 확인 · 전체 장비',apps.length);

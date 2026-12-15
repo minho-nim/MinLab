@@ -199,6 +199,20 @@
         "Windows",
         "File System Access API"
       ]
+    },
+    {
+      "id": "proj-minopack",
+      "repository": "minho-nim/minopack",
+      "name": "미노팩 (MINOPACK)",
+      "description": "서울 한강 풍경을 배경으로 생활 도구와 게임을 모아 새 탭에서 여는 개인용 앱 런처",
+      "category": "앱 런처",
+      "appUrl": "https://minho-nim.github.io/minopack/",
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "PWA"
+      ]
     }
   ]
 }

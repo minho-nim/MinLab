@@ -1,8 +1,150 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-15T08:30:00+09:00",
+  "generatedAt": "2026-12-15T14:46:43+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-status-640-644",
+        "date": "2026-12-15",
+        "title": "현재 상태 문서를 운영 0.8.66까지 갱신",
+        "version": "",
+        "content": "작업 목적\n12월 13일 문서에 운영 0.8.63과 모바일 메뉴·사무실 상태 표현을 반영함.\n\n주요 변경\n- 12월 13일 문서에 운영 0.8.63과 모바일 메뉴·사무실 상태 표현을 반영함.\n- 후속 12월 15일 문서에는 12월 14일 운영 0.8.66 배포와 목록 접기·폭 조절·새 채팅·담당 AI 표시를 반영함.\n- 데모로 확인한 UI 점검 범위와 실제 운영 배포 상태를 구분해 기록함.",
+        "reason": "현재 상태 문서가 실제 소스·운영 상태보다 뒤처져 있어 갱신해 달라는 요청을 반영함.",
+        "testResult": "원본 PR #640에 타입 검사·시험·빌드 통과가 보고됨. #644는 상태 문서 네 줄만 변경했으며 12월 14일 운영 0.8.66 배포 성공을 기록함. 이번 MinLab 기록 정리에서는 앱 시험·실제 기기 검사를 다시 실행하지 않았음.",
+        "nextSteps": "UI 변경의 실제 사용자 환경 확인 항목은 원본 STATUS의 미검증 목록을 이어서 관리할 필요가 있음.",
+        "createdAt": "2026-12-15T14:46:43+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "65454f07b8dcc8857a072e2c93b9d2f1791134712d123be8031b7f91e9daf814",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/640",
+            "https://github.com/minho-nim/minoffia/pull/644"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-status-640-644:prompt:2026-12-15-minoffia-status-640-644-prompt",
+        "date": "2026-12-15",
+        "title": "현재 상태 문서를 운영 0.8.66까지 갱신",
+        "prompt": "미노피아의 현재 상태 문서를 확인된 소스·운영 버전에 맞춰 갱신하세요. 최근 목록 조작과 담당 AI 표시, 사무실 상태 표현을 반영하고 데모에서만 확인한 항목은 실제 사용자 검증과 구분하세요. 문서 갱신만으로 앱 버전을 새로 만들지 마세요.",
+        "outcome": "원본 PR과 관련 세션 노트의 요청 맥락을 목적별로 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "8e8cef0527a50486b01dd6d8c7b7e67f0809fbf88cd1bbc28acdac037c1e16d3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/640",
+            "https://github.com/minho-nim/minoffia/pull/644"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-14-minially-edge-notes-199",
+        "date": "2026-12-14",
+        "title": "Windows 화면 가장자리 메모·자동 숨김·고정",
+        "version": "1.34.13",
+        "content": "작업 목적\nWindows 메모 편집기에서 메모 하나를 좌우 가장자리에 붙이고 마우스로 펼치기·자동 숨김·펼친 상태 고정을 할 수 있게 함.\n\n주요 변경\n- Windows 메모 편집기에서 메모 하나를 좌우 가장자리에 붙이고 마우스로 펼치기·자동 숨김·펼친 상태 고정을 할 수 있게 함.\n- 기존 메모 편집기·자동 저장·충돌 보존·동기화·일정 및 할 일 연결을 재사용하고 붙이기를 해제해도 내용을 유지함.\n- 한글 조합·입력 직후·편집 팝업·저장 실패 중에는 숨김을 보류하고 숨긴 창의 입력 초점을 해제함.\n- 창 설정에는 메모 내용 없이 ID·위치·모니터·고정 상태만 저장하며 복원·트레이 열기·보조 모니터 분리를 처리함.\n- 웹·PWA·모바일에는 붙이기 버튼을 숨기고 알림·업데이트는 본창에서만 실행함. 이 버전은 Windows 검사 실패로 설치 파일을 공개하지 않았음.",
+        "reason": "Windows에서 메모를 가장자리에 두고 필요할 때 펼치거나 고정해서 사용하려는 요청을 반영함.",
+        "testResult": "원본 PR에 단위 129개·데스크톱 23개·관련 화면 10개·Electron 창 검사 통과가 보고됨. 후속 Windows 배포 검사에서는 예상 28px와 실제 32px 차이로 실패해 공개가 차단됨. 이번 MinLab 기록 정리에서는 앱 시험·실제 기기 검사를 다시 실행하지 않았음.",
+        "nextSteps": "최소 폭 문제는 후속 1.34.14에서 수정함. 사용자 PC의 다중 모니터·배율 조합은 직접 검증하지 못했다고 세션 노트에 명시됨.",
+        "createdAt": "2026-12-15T14:46:43+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "1d92f958bf329cdb3a79e60fb6c7b73f46914ad310092f8afb9ab1ad465d834c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/199"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-14-minially-edge-notes-199:prompt:2026-12-14-minially-edge-notes-199-prompt",
+        "date": "2026-12-14",
+        "title": "Windows 화면 가장자리 메모·자동 숨김·고정",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·Windows 앱입니다. Windows에서 메모 하나를 화면 좌우에 붙여 자동 숨김·마우스로 펼치기·핀 고정을 지원하세요. 기존 편집·저장·동기화·연결과 해제 후 내용을 보존하세요. 한글 입력·저장 실패 중 숨김을 막고 복원·다중 모니터·트레이를 처리하되 웹·모바일에는 창 조작을 표시하지 마세요.",
+        "outcome": "원본 PR과 관련 세션 노트의 요청 맥락을 목적별로 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "970599c8f89710012325875658e484ce8eb835bef8ebde8479504a3350910679",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/199"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-14-minially-edge-width-200",
+        "date": "2026-12-14",
+        "title": "Windows 가장자리 메모 최소 폭 수정과 공개",
+        "version": "1.34.14",
+        "content": "작업 목적\nWindows가 작은 창을 최소 32px로 늘리는 동작에 맞춰 접힌 탭의 실제 폭과 오른쪽 좌표를 함께 수정함.\n\n주요 변경\n- Windows가 작은 창을 최소 32px로 늘리는 동작에 맞춰 접힌 탭의 실제 폭과 오른쪽 좌표를 함께 수정함.\n- 실제 창 폭·작업 영역 밖 넘침을 검사하고 PR에도 Windows 창 검사를 추가함.\n- 기존 메모 자동 숨김·고정·저장·복원·입력 보호를 유지하며 웹·Windows 1.34.14를 공개함.",
+        "reason": "공개 전 Windows 검사에서 드러난 최소 폭 불일치를 실제 배치까지 바로잡기 위한 후속 수정임.",
+        "testResult": "원본 PR과 12월 15일 세션 노트에 최종 CI 단위 129개·데스크톱 24개·동기화 27개·화면 303개, Windows 창·설치·업데이트 검사 통과가 보고됨. 당시 운영 버전·설치 파일 SHA512·크기·업데이트 피드와 운영 화면도 확인했다고 기록됨. 이번 MinLab 기록 정리에서는 앱 시험·실제 기기 검사를 다시 실행하지 않았음.",
+        "nextSteps": "사용자 PC의 실제 다중 모니터·배율 조합은 추가 확인이 필요함. Linux 헤드리스의 포인터·모니터 좌표는 시험에서 모의 주입한 범위임.",
+        "createdAt": "2026-12-15T14:46:43+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "c8dc45c1a0565daff55eb2681fe6aec389e7942e7177f6187cff0cc7f95b8d40",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/200",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20기록/세션/2026-12-15%200007%20minihub%20Windows%20가장자리%20메모.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-14-minially-edge-width-200:prompt:2026-12-14-minially-edge-width-200-prompt",
+        "date": "2026-12-14",
+        "title": "Windows 가장자리 메모 최소 폭 수정과 공개",
+        "prompt": "미니어리 Windows 가장자리 메모가 실제 최소 창 폭 32px를 사용하도록 수정하세요. 오른쪽 좌표도 함께 맞춰 작업 영역을 넘지 않게 하고 기대값만 느슨하게 바꾸지 마세요. PR에서 실제 Windows 창 검사를 실행하며 기존 저장·복원·자동 숨김·고정·입력 보호를 유지하세요.",
+        "outcome": "원본 PR과 관련 세션 노트의 요청 맥락을 목적별로 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "c1bec486d0f5a95838fadd875ed72303cd81b8d36c78db14c1d6878fb34e4538",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/200",
+            "https://github.com/minho-nim/minoffia-notes/blob/main/50%20기록/세션/2026-12-15%200007%20minihub%20Windows%20가장자리%20메모.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minlab-ai-office",
@@ -1017,6 +1159,54 @@
     },
     {
       "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-12-minihub-readme-189-190",
+        "date": "2026-12-12",
+        "title": "미니허브 소개 README와 실제 화면",
+        "version": "",
+        "content": "작업 목적\n저장소 첫 소개를 앱 구성과 공통 로그인·허브·미노피아·MinLab의 연결을 이해하도록 다시 구성함.\n\n주요 변경\n- 저장소 첫 소개를 앱 구성과 공통 로그인·허브·미노피아·MinLab의 연결을 이해하도록 다시 구성함.\n- 실행·배포·기술 문서를 표로 정리하고 미니어리·미니로그의 실제 체험 화면과 체험 링크를 추가함.\n- 로그인이 필요한 화면은 임의의 이미지로 채우지 않고 확인 가능한 체험 화면만 사용함.",
+        "reason": "처음 보는 사람도 저장소의 역할을 이해하고 실제 앱 화면을 볼 수 있게 해 달라는 요청을 반영함.",
+        "testResult": "원본 PR에 미니로그 운영 체험 화면을 1400px에서 촬영해 사용했다고 기록됨. 문서·그림만 바뀌어 앱 시험은 실행하지 않았다고 명시됨. 이번 MinLab 기록 정리에서는 앱 시험·실제 기기 검사를 다시 실행하지 않았음.",
+        "nextSteps": "로그인이 필요한 앱 화면은 별도 확인 후 추가할 수 있음. 이번 작업에서는 새 프로젝트를 등록하지 않았음.",
+        "createdAt": "2026-12-15T14:46:43+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "69686678c98a940b28e76520a5b97569f98bb3af2c401079782db3902eac40d8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/189",
+            "https://github.com/minho-nim/minihub/pull/190"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-12-minihub-readme-189-190:prompt:2026-12-12-minihub-readme-189-190-prompt",
+        "date": "2026-12-12",
+        "title": "미니허브 소개 README와 실제 화면",
+        "prompt": "미니허브는 여러 앱의 공통 로그인과 활동을 모으는 서비스입니다. 저장소 README를 한 줄 소개·앱 구성·허브와 미노피아·MinLab 연결·실행과 배포 안내로 구성하세요. 실제 체험 화면과 링크를 넣고 코드에서 확인한 기능만 설명하세요. 로그인 뒤 화면은 추측해서 만들지 마세요.",
+        "outcome": "원본 PR과 관련 세션 노트의 요청 맥락을 목적별로 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "a490630a76d9d6047ffc577266d3bc4d6edd406b9c32787064589675947a1984",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/189",
+            "https://github.com/minho-nim/minihub/pull/190"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
       "projectId": "proj-minilog",
       "record": {
         "id": "codex:proj-minilog:2026-12-12-log-pr-178",
@@ -1890,6 +2080,52 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-12T19:08:36+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-11-minoffia-notes-deploy-618",
+        "date": "2026-12-11",
+        "title": "노트 서버 함수 배포 상태 문서 반영",
+        "version": "",
+        "content": "작업 목적\n현재 상태 문서에 notes-push 0.8.47 서버 함수의 12월 11일 배포 완료를 반영함. 사이트 배포와 서버 함수 배포를 구분함.\n\n주요 변경\n- 현재 상태 문서에 notes-push 0.8.47 서버 함수의 12월 11일 배포 완료를 반영함. 사이트 배포와 서버 함수 배포를 구분함.",
+        "reason": "검토와 배포 요청 뒤 실제 서버 함수 반영 상태를 문서에 남기는 작업을 반영함.",
+        "testResult": "원본 PR에서 notes-push 0.8.47의 12월 11일 배포 완료와 사이트 배포 불필요를 확인함. 별도 시험 결과는 본문에 없어 추가로 통과를 주장하지 않았음. 이번 MinLab 기록 정리에서는 앱 시험·실제 기기 검사를 다시 실행하지 않았음.",
+        "nextSteps": "문서 반영 작업이며 이번 MinLab 업데이트에서 서버 함수를 다시 배포하지 않았음.",
+        "createdAt": "2026-12-15T14:46:43+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "30977693e231424cbf3abb2d1cfdcdf6efcc694d6df60dce14afbc88de0d9d7e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/618"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-11-minoffia-notes-deploy-618:prompt:2026-12-11-minoffia-notes-deploy-618-prompt",
+        "date": "2026-12-11",
+        "title": "노트 서버 함수 배포 상태 문서 반영",
+        "prompt": "미노피아는 개발 업무와 노트를 관리하는 서비스입니다. 검토 후 배포한 노트 서버 함수의 버전과 날짜를 현재 상태 문서에 기록하세요. 서버 함수 배포와 사이트 배포를 구분하고 실제 확인한 범위만 완료로 표시하세요.",
+        "outcome": "원본 PR과 관련 세션 노트의 요청 맥락을 목적별로 정리함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "448d3579273e2580e36e19632d1afd09f99affc021796f0421304bbbb11cdfd9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/618"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T14:46:43+09:00"
         }
       }
     },
@@ -25193,100 +25429,6 @@
     },
     {
       "kind": "log",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-26-schedule-template-export",
-        "date": "2026-10-26",
-        "title": "회사 일정 업로드 양식 보존과 출력 조건 점검",
-        "version": "1.1.1",
-        "content": "작업 목적\n앱에서 내려받은 일정 파일이 회사 서버의 양식과 달라 업로드되지 않는 문제를 점검함. 원래 엑셀 양식의 구조와 필요한 입력 조건을 유지하도록 수정함.\n\n주요 변경\n- 시트 이름·숨김 시트·목록 선택·서식을 원본 업로드 양식에 맞춰 출력하도록 보완함.\n- 원본 양식에서 캘린더·사원 목록을 가져와 등록자·참여자를 선택하도록 연결함.\n- 종일 일정은 날짜만 출력하고, 시간은 임의로 반올림하지 않도록 유지함.\n- 서버의 15분 단위 조건에 맞지 않는 일정은 수정할 항목을 안내하도록 처리함.\n- 예제 계약·일정·작업자와 예제 불러오기·복원 버튼을 제거하고 빈 상태에서 시작하도록 정리함.",
-        "reason": "사용자가 실제 회사 업로드 양식과 동일한 구조로 파일을 내보내고 예제 없이 자신의 문서를 사용하기를 요청했음.",
-        "testResult": "양식 출력 관련 검사 8개와 배포용 파일 생성을 통과한 작업 결과를 확인함. 회사 서버에서 실제 업로드 성공 여부는 아직 확인하지 못했음.",
-        "nextSteps": "회사 서버에서 파일을 올려 최종 수용 여부를 확인할 필요가 있음.",
-        "createdAt": "2026-10-26T08:01:57.668Z",
-        "source": {
-          "repository": "",
-          "fingerprint": "d5bb102763dd16d0dd9d32cdcf4d9debad2a744be19e613991bf2d6d2687310a",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/7a3fe83",
-            "https://github.com/minho-nim/MinLab/commit/cc1c6fb"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-26T08:01:57.668Z"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-26-schedule-template-export:prompt:task",
-        "date": "2026-10-26",
-        "title": "회사 양식을 유지하는 일정 파일 내보내기",
-        "prompt": "공사 일정 앱의 출력 파일이 회사 서버의 업로드 양식과 맞지 않는 부분을 확인해 주세요. 원본 엑셀과 출력 파일을 먼저 비교한 뒤 양식에 맞춰 고쳐 주세요.\n\n시트 이름·숨김 목록·서식·선택 항목을 원본에 맞춰 주세요. 원본에서 캘린더와 사원 목록을 가져와 업로드용 계정을 선택할 수 있도록 구성해 주세요.\n\n종일 일정과 시간 지정 일정의 입력 조건을 구분해 주세요. 원본 문서의 시각을 임의로 반올림하지 말고 조건에 맞지 않는 일정은 수정할 항목을 안내해 주세요. 예제 데이터와 예제 불러오기 버튼은 제거해 주세요.\n\n원본 양식의 구조와 필요한 입력 조건이 출력 파일에 유지되는지 확인해 주세요. 파일 형식 점검과 실제 회사 서버의 업로드 결과를 구분하고 확인하지 않은 업로드를 성공으로 기록하지 말아 주세요.",
-        "outcome": "원본 양식 보존과 출력 검사를 보완하고 서버 수용 여부는 후속 확인으로 남김.",
-        "source": {
-          "repository": "",
-          "fingerprint": "3b010553c727e0633e63f41d45d83147a8393c1531f5b11983837cb4031115a1",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/7a3fe83",
-            "https://github.com/minho-nim/MinLab/commit/cc1c6fb"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-26T08:01:57.668Z"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-26-schedule-upload-and-worker-parser",
-        "date": "2026-10-26",
-        "title": "드래그 업로드와 계약 목록 확인·작업자 추출 개선",
-        "version": "1.2.0",
-        "content": "작업 목적\n파일을 올리고 매칭 결과를 확인하는 흐름을 간편하게 정리함. 실제 작업절차서에서 작업자가 빠지던 원인을 수정함.\n\n주요 변경\n- 계약목록과 작업절차서를 끌어다 놓아 업로드하도록 추가함.\n- 올린 계약 목록을 화면에서 확인·검색하고 매칭 실패 사유도 표시함.\n- 명칭을 작업절차서로 통일하고 작업자 역할은 요청한 다섯 가지와 직접 입력으로 정리함.\n- 작업자 표에서 제목 칸만 찾던 처리를 보완하고 실제 회사명과 합쳐진 셀을 기준으로 명단을 읽도록 수정함.\n- 원본에 회사명이 없는 경우 임의로 채우지 않고 빈 값으로 유지함.",
-        "reason": "사용자가 드래그 업로드와 계약 목록 표시, 실패 사유 안내를 요청했으며 실제 문서의 작업자 추출이 되지 않는다고 제보했음.",
-        "testResult": "서로 다른 실제 문서 3건에서 작업자 추출을 확인함. 문서 읽기 관련 검사 7개와 코드 점검·배포용 파일 생성을 통과했고 공개 앱 배포를 확인함. 개인정보가 있는 원본 문서는 기록에 첨부하지 않았음.",
-        "nextSteps": "다른 형태의 합쳐진 셀과 작업자 표에서도 항목이 맞게 읽히는지 추가 확인할 필요가 있음.",
-        "createdAt": "2026-10-26T08:01:57.668Z",
-        "source": {
-          "repository": "",
-          "fingerprint": "28565b3c721a8d241334a299c8c4c4df41d3dc9d89d4b5b512bcec1b4ba6b4e7",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/8a20199"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-26T08:01:57.668Z"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-26-schedule-upload-and-worker-parser:prompt:task",
-        "date": "2026-10-26",
-        "title": "문서 업로드부터 작업자 확인까지 이어지는 일정 준비",
-        "prompt": "공사 일정 앱에서 파일을 올리고 계약·작업자를 확인하는 과정이 번거롭습니다. 업로드부터 계약 검색, 매칭 확인, 작업자 명단까지 끊기지 않게 정리해 주세요.\n\n계약목록과 작업절차서를 끌어다 놓아 업로드할 수 있게 해 주세요. 올린 계약 목록을 화면에서 확인하고 검색할 수 있도록 하며, 매칭에 실패하면 그 이유도 함께 보여 주세요.\n\n실제 문서에서 작업자가 빠지는 원인을 확인해 주세요. 회사명과 합쳐진 셀을 고려해 회사명·역할·이름·연락처를 정확히 읽고, 역할은 작업자·신호수·관리감독자·관리책임자·안전관리자와 직접 입력으로 정리해 주세요.\n\n작업절차서라는 명칭을 일관되게 사용해 주세요. 원본에 없는 회사명이나 연락처를 임의로 만들지 말고 개인정보가 있는 업무 문서는 공개 기록에 첨부하지 말아 주세요. 확인한 문서 범위와 추가로 점검할 형식은 구분해 주세요.",
-        "outcome": "드래그 업로드·목록 검색·실패 안내를 추가하고 실제 문서의 작업자 누락을 수정함.",
-        "source": {
-          "repository": "",
-          "fingerprint": "1746054ad5480f3586348f013d999b3863eeca984b054e4beec22b127ff15055",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/8a20199"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-26T08:01:57.668Z"
-        }
-      }
-    },
-    {
-      "kind": "log",
       "projectId": "proj-1792485558773",
       "record": {
         "id": "codex:proj-1792485558773:2026-10-23-codex-record-workflow",
@@ -25604,138 +25746,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-10-23T14:12:56+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-risk-assessment-web-link-and-schedule-roster",
-        "date": "2026-10-23",
-        "title": "기존 자동화 도구에 일정 앱과 작업자 정보 연결",
-        "version": "0.1.0",
-        "content": "작업 목적\n기존 자동화 도구 안에서 공사 일정도 볼 수 있도록 연결함. 작업자 표시는 회사 업로드용 계정 대신 원본 문서의 현장 명단을 사용하도록 정리함.\n\n주요 변경\n- 기존 프로젝트 항목을 유지하면서 일정 앱 주소와 설명을 연결함.\n- 기존 개발일지와 프롬프트를 보존하며 실행 주소를 갱신하도록 처리함.\n- 시간을 임의로 반올림하지 않고 원본 문서의 시각을 유지함.\n- 작업자의 역할·회사명·이름·연락처로 일정 확인과 검색이 가능하도록 연결함.\n- 회사 업로드용 등록자·참여자 계정과 실제 현장 작업자를 구분해 표시함.",
-        "reason": "사용자가 작업자 일정은 원본 문서의 명단을 기준으로 보고, 별도 계정은 회사 업로드에만 사용하기를 요청했음.",
-        "testResult": "MinLab 배포용 파일 생성에 성공함. 당시 일정 앱의 별도 빌드와 실제 업무 문서 분석은 확인하지 않았음.",
-        "nextSteps": "당시 다음 작업으로 공개 앱 반영과 실제 문서의 작업자 추출 확인을 계획함.",
-        "createdAt": "2026-10-23T13:56:23+09:00",
-        "source": {
-          "repository": "",
-          "fingerprint": "fd3c55565530bb329eb8a031905227260c436b130a34a60876d937e13f09135b",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T13:56:23+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-risk-assessment-web-link-and-schedule-roster:prompt:request-1",
-        "date": "2026-10-23",
-        "title": "원본 문서와 실제 작업자를 기준으로 한 일정 관리",
-        "prompt": "공사 일정 앱을 위험성평가서·작업계획서 프로젝트에 연결해 주세요. 프로젝트를 새로 만들지 말고, 기존 항목에서 문서와 일정을 함께 볼 수 있게 해 주세요.\n\n일정의 작업 시각은 원본 문서 값을 유지하고 불필요한 반올림을 제거해 주세요. 작업자의 회사명·역할·이름·연락처를 문서에서 읽어 일정 표시와 검색에 사용해 주세요.\n\n회사 시스템 업로드에 사용하는 등록자·참여자 계정과 실제 현장 작업자 명단을 구분해 주세요. 업로드용 계정이 현장 작업자로 잘못 표시되지 않게 해 주세요.\n\n기존 개발일지·프롬프트·프로젝트 정보는 보존해 주세요. 원본 문서와 일정의 정보가 일치하는지 확인하고, 아직 확인하지 못한 문서 형식은 후속 점검 대상으로 정리해 주세요.",
-        "outcome": "일정 앱과 원본 시각·현장 작업자 정보를 연결함.",
-        "source": {
-          "repository": "",
-          "fingerprint": "bee59eeb418a2b41299ff2949bbd13073ae02e0e95d455b8496d434203fe9664",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T13:56:23+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-schedule-docx-fields-preview",
-        "date": "2026-10-23",
-        "title": "작업명·연락처 추출과 원본 문서 미리보기 추가",
-        "version": "1.1.0",
-        "content": "작업 목적\n일정에 들어가는 작업명과 연락처를 원본 문서의 표에 맞춰 읽도록 개선함. 같은 문서를 다시 내려받지 않고 내용도 확인할 수 있게 구성함.\n\n주요 변경\n- 일정내용은 문서 첫 표의 작업명으로 채우고 작업 목적은 별도로 유지함.\n- 회사명·역할·이름·연락처 열의 제목을 찾아 같은 행의 작업자 정보를 읽도록 변경함.\n- 입력한 캘린더명을 브라우저에 저장하고 직접 수정할 수 있도록 구성함.\n- 일정 상세 화면에서 원본 문서의 글·표·이미지를 바로 볼 수 있게 추가함. 원본 파일은 현재 접속 중에만 임시 보관함.",
-        "reason": "사용자가 회사 업로드 양식에 맞는 작업명과 작업자 추출, 캘린더명 저장, 다운로드 없는 원본 확인을 요청했음.",
-        "testResult": "문서 항목 추출 검사 3건과 코드 점검·배포용 파일 생성을 통과함. 공개 앱에서 가상 문서를 올려 작업명·작업자 정보와 원본 표시를 확인함. 캘린더명이 새로고침 후에도 유지되는 것을 확인함.",
-        "nextSteps": "다양한 업무 문서의 합쳐진 셀과 원본 표시 모양은 추가 확인이 필요함.",
-        "createdAt": "2026-10-23T14:38:40+09:00",
-        "source": {
-          "repository": "",
-          "fingerprint": "663e01ae989a8821695a57c67cf39f38b9d29df226565b6f92dd474ae3b90674",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T14:38:40+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-schedule-docx-fields-preview:prompt:request-1",
-        "date": "2026-10-23",
-        "title": "일정 정보와 원본 문서를 한 화면에서 확인",
-        "prompt": "공사 일정 앱이 읽은 문서 정보를 원본과 바로 비교할 수 있게 해 주세요. 일정 내용에는 작업절차서 첫 표의 작업명을 쓰고, 작업 목적은 별도 항목으로 남겨 주세요.\n\n작업자 표의 회사명·역할·이름·연락처 열 제목을 기준으로 같은 행의 정보를 읽어 주세요. 합쳐진 셀과 빈 값 때문에 다른 열의 정보가 섞이지 않도록 처리해 주세요.\n\n한 번 입력한 캘린더명은 브라우저에 저장하고 이후에도 직접 수정할 수 있게 해 주세요. 매칭 목록과 일정 상세에서 원본 문서의 글·표·이미지를 바로 보여 주세요.\n\n원본 확인은 파일을 다시 내려받는 방식보다 화면 안의 미리보기로 제공해 주세요. 일정 정보가 원본과 일치하고 새로고침 후에도 캘린더명이 유지되는지 확인해 주세요.",
-        "outcome": "문서 항목 추출·캘린더명 저장·원본 미리보기를 개선함.",
-        "source": {
-          "repository": "",
-          "fingerprint": "9aa46f29632b90b7ec8549b641f8422aec18718f94ca1ea6f162a4d497cfa252",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T14:38:40+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-schedule-public-preview",
-        "date": "2026-10-23",
-        "title": "로그인 없이 사용할 수 있는 일정 앱 공개",
-        "version": "1.0.0",
-        "content": "작업 목적\n앱을 열 때 로그인을 요구하거나 오류가 나던 문제를 해결하고자 함. MinLab 안에서 바로 사용할 수 있는 공개 일정 앱으로 연결함.\n\n주요 변경\n- 일정 앱을 MinLab에 함께 배포해 별도 로그인 없이 열리도록 구성함.\n- 기존에 저장된 편집용 주소를 공개 실행 주소로 바꾸고 사용자 기록은 유지함.\n- 문서의 원래 시각과 작업자 명단 표시 기능을 공개 앱에 반영함.\n- 공개 예시의 연락처·사원 계정을 가상 값으로 교체함. 문서와 엑셀 처리는 사용자 브라우저 안에서 수행함.",
-        "reason": "사용자가 미리보기의 로그인 요구와 접속 오류를 제보해, 다른 사람도 바로 이용할 수 있는 실행 경로가 필요했음.",
-        "testResult": "코드 점검과 배포용 파일 생성, 주소 전환·기록 보존 검사 1건을 통과함. 공개 앱과 MinLab 미리보기에서 로그인 없이 문서 분석 화면과 일정표가 열리는 것을 확인함. 당시 실제 업무 문서 분석은 확인하지 않았음.",
-        "nextSteps": "실제 업무 문서의 작업자 추출과 회사 업로드용 엑셀 결과를 추가 확인할 필요가 있음.",
-        "createdAt": "2026-10-23T14:10:11+09:00",
-        "source": {
-          "repository": "",
-          "fingerprint": "eed48c417783b7cab26f191117be88028202f9af16d28b2d5ec9b813329b7ae5",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T14:10:11+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "risk-assessment-workplan-automation",
-      "record": {
-        "id": "codex:risk-assessment-workplan-automation:2026-10-23-schedule-public-preview:prompt:request-1",
-        "date": "2026-10-23",
-        "title": "로그인 없이 열리는 공사 일정 도구",
-        "prompt": "MinLab에서 공사 일정 앱을 열면 로그인 화면이나 접속 오류가 나옵니다. 원인을 확인하고, 누구나 로그인 없이 쓸 수 있는 공개 주소로 연결해 주세요.\n\n일정 앱을 공개 주소로 배포하고 MinLab의 실행 버튼과 미리보기가 같은 앱으로 연결되게 해 주세요. 기존에 저장된 편집용 주소도 공개 주소로 이어지도록 수정해 주세요.\n\n기존 프로젝트 기록과 사용자 데이터는 유지해 주세요. 문서 분석과 엑셀 처리는 사용자 브라우저에서 수행하고, 공개 예시의 계정과 연락처는 가상 값으로 구성해 주세요.\n\n공개 주소와 MinLab 미리보기에서 로그인 없이 앱이 열리는지 확인해 주세요. 문서 분석 화면과 일정표가 표시되는 범위를 설명하고 확인하지 못한 부분은 따로 남겨 주세요.",
-        "outcome": "공개 일정 앱 배포와 MinLab 실행 경로를 연결함.",
-        "source": {
-          "repository": "",
-          "fingerprint": "992a6e2c3d152c63765da2cdc27e9696a71b95440d31eba61b9ac61e12817720",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-10-23T14:10:11+09:00"
         }
       }
     }

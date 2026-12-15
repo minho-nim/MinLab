@@ -2087,6 +2087,7 @@ function init3D(){
   });
   // Coordinates are in the rear service space, measured out from the PSU faces.
   // Each post carries two vertical 0U strips. Their sockets face the opposite post.
+  const recess=.030,frontDepth=.034+recess,bodyDepth=frontDepth+.016,serverDepth=.5-recess;
   const feeds=add(new T.Group()),serviceDepth=.36,feedDepth=RD-serviceDepth;
   const feedTop=RH-.118,feedBase=.12,feedH=feedTop-feedBase,feedY=(feedTop+feedBase)/2;
   const postX=.313,bankZ=serviceDepth-.09,spacing=.042,stripScale=.76;
@@ -2104,7 +2105,7 @@ function init3D(){
       pieces.push(g)
     }
     function block(x,y,z,w,h,d,color){put(new T.BoxGeometry(w,h,d).translate(x,y,z),color)}
-    function cord(curve,radius,color){put(new T.TubeGeometry(curve,Math.max(24,Math.ceil(curve.getLength()*72)),radius,6,false),color)}
+    function cord(curve,radius,color,minSteps=24){put(new T.TubeGeometry(curve,Math.max(minSteps,Math.ceil(curve.getLength()*72)),radius,6,false),color)}
     function finish(){
       const geo=mergeG(pieces);
       geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));return geo
@@ -2177,12 +2178,123 @@ function init3D(){
     }
     return rows
   }
+  // Share one print sheet across all folded circuit flags.
+  function tileUV(g,col,row,cols,rows){
+    const uv=g.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(col+.02+.96*uv.getX(i))/cols,
+      1-(row+.98-.96*uv.getY(i))/rows);
+    return g
+  }
+  // One open slot per U. The rounded stop retains the bundle at the open edge.
+  function guideFinger(depth){
+    return mergeG([
+      new T.BoxGeometry(depth,.018,.006),
+      new T.BoxGeometry(.008,.026,.009).translate(-depth/2,0,0),
+      ...[-1,1].map(end=>new T.CylinderGeometry(.004,.004,.009,8)
+        .rotateX(Math.PI/2).translate(-depth/2,end*.013,0))
+    ])
+  }
+  const guideMat=M({color:'#101418',roughness:.58,metalness:.27});
+  const rearGuide=(()=>{
+    const pieces=[],finger=guideFinger(.071).rotateY(Math.PI/2);
+    for(const side of [-1,1]){
+      pieces.push(new T.BoxGeometry(.051,FH,.005).translate(side*.221,PLH+FH/2,.078),
+        new T.BoxGeometry(.005,FH,.074).translate(side*.245,PLH+FH/2,.113));
+      for(let u=0;u<rackU;u++)pieces.push(finger.clone()
+        .translate(side*.198,PLH+UM*(u+.5),.113))
+    }
+    finger.dispose();
+    return mergeG(pieces)
+  })();
+  // Fold around the jacket before the free end drops away from the connector.
+  function cableFlag(width,length,radius){
+    const g=new T.PlaneGeometry(width,length,1,4),{position,uv}=g.attributes;
+    const profile=[[0,-radius,1],[radius,0,.94],[0,radius,.86],
+      [-length*.35,radius+.002,.58],[-length,radius+.004,0]];
+    for(let i=0;i<position.count;i++){
+      const [y,z,v]=profile[i>>1];
+      position.setY(i,y);position.setZ(i,z);uv.setY(i,v)
+    }
+    g.computeVertexNormals();return g
+  }
+  const flagMat=M({map:xtex(512,2048,c=>{
+    c.textAlign='center';c.textBaseline='middle';
+    feedNames.forEach((id,j)=>{
+      for(let row=0;row<=outletCount;row++){
+        c.save();c.translate(j*128+64,row*128+64);
+        c.fillStyle=j%2?'#faf9f1':'#ffd32a';c.fillRect(-64,-64,128,128);
+        c.fillStyle='#161719';
+        if(row){
+          c.translate(0,10);c.rotate(-Math.PI/2);c.font='bold 68px monospace';
+          c.fillText(id+'-'+pad(row),0,0,96)
+        }else{
+          c.font='bold 42px monospace';c.fillText(id+' IN',0,0,116)
+        }
+        c.restore()
+      }
+    })
+  }),side:T.DoubleSide});
+  // Four hot-swap supplies fit within the existing 1U rear panel.
+  // Each row shares one geometry, including the moulded IEC cable ends.
+  const psuCenter=strip=>.165-.061*strip;
+  const inletX=strip=>psuCenter(strip)+.012;
+  const psuRow=(()=>{
+    const row=parts(),black='#050708',metal='#525b61',rim='#92989a';
+    for(const sign of [-1,1])for(let strip=0;strip<2;strip++){
+      const cx=sign*psuCenter(strip),x=sign*inletX(strip),fan=cx-sign*.014;
+      const disk=(px,py,z,r,color,n=16)=>row.put(
+        new T.CircleGeometry(r,n).translate(px,py,z),color);
+      row.block(cx,0,.021,.060,.038,.006,'#0b0d0f');
+      row.block(cx,0,.024,.058,.035,.002,'#343c42');
+      for(const edge of [-1,1])row.block(cx,edge*.017,.025,.058,.001,.002,rim);
+      // Dark fan recess, blades, guard rings and crossed retaining wires.
+      disk(fan,0,.0251,.014,black,24);
+      for(let k=0;k<7;k++){
+        const blade=new T.CircleGeometry(1,8).scale(.003,.0058,1).rotateZ(.58)
+          .translate(0,.008,0).rotateZ(k*Math.PI*2/7).translate(fan,0,.0254);
+        row.put(blade,'#202529')
+      }
+      for(const r of [.009,.0135])row.put(new T.RingGeometry(r-.00065,r,24)
+        .translate(fan,0,.026),metal);
+      for(const a of [-1,1])row.put(new T.BoxGeometry(.036,.00085,.0008)
+        .rotateZ(a*Math.PI/4).translate(fan,0,.0266),rim);
+      disk(fan,0,.0272,.0055,black);
+      for(const dx of [-1,1])for(const dy of [-1,1]){
+        const px=fan+.0125*dx,py=.014*dy;
+        disk(px,py,.0274,.00165,rim,8);disk(px,py,.0275,.00082,black,6)
+      }
+      // Latch, indicator bezel, socket flange and raised grip ribs.
+      row.block(x,0,.027,.028,.023,.004,black);
+      row.block(x,0,.032,.024,.018,.008,'#15181b');
+      // The plug shoulders taper into the round strain relief.
+      const grip=new T.CylinderGeometry(.008,.010,.015,12).scale(1.24,1,.86);
+      row.put(grip.rotateX(Math.PI/2).translate(x,0,.0415),'#070809');
+      for(const z of [.037,.04,.043]){
+        const radius=.0105-(z-.037)*.13;
+        row.put(new T.CylinderGeometry(radius,radius,.0012,12,1,true)
+          .scale(1.24,1,.86).rotateX(Math.PI/2).translate(x,0,z),rubber)
+      }
+      row.block(x+sign*.006,.014,.029,.014,.005,.008,'#65131b');
+      row.block(x+sign*.006,.014,.033,.01,.003,.001,'#a6272a');
+      disk(x-sign*.009,.014,.026,.0028,black,12);
+      row.block(x,-.014,.028,.022,.002,.004,'#252a2c');
+    }
+    return row.finish()
+  })();
+  const psuIndicators=(()=>{
+    const lamps=[];
+    for(const sign of [-1,1])for(let strip=0;strip<2;strip++)
+      lamps.push(new T.CircleGeometry(.00185,12).translate(sign*(inletX(strip)-.009),.014,.027));
+    return mergeG(lamps)
+  })();
+  const psuLight=new T.MeshBasicMaterial({color:'#b3ff49'});
   function syncPower(r){
     const units=r.items.filter(o=>o.id);
     if(!r.power){
       const g=add(new T.Group(),feeds);
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;
+      add(new T.Mesh(rearGuide,guideMat),g);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
         bank.position.set(sign*postX,0,bankZ);
@@ -2195,13 +2307,28 @@ function init3D(){
         }
       }
     }
-    if(r.looms){r.power.remove(r.looms);r.looms.geometry.dispose();r.looms=null}
-    if(!units.length)return;
-    const loom=parts();
+    if(r.looms){
+      r.power.remove(r.looms);
+      // Release instance buffers, keeping the shared PSU geometry.
+      r.looms.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry.dispose());
+      r.looms=null
+    }
+    if(!units.length){r.psu=null;return}
+    const loom=parts(),flags=[];
+    for(let col=0;col<4;col++){
+      const sign=col<2?-1:1;
+      flags.push(tileUV(new T.PlaneGeometry(.029,.016),col,0,4,16)
+        .rotateY(-sign*.85).translate(sign*(postX-.101),.079,stripZ(col%2)+.006))
+    }
     // All four strips use the same row for a server, in descending rack order.
     const heights=units.map(o=>PLH+(o.u-1+o.h/2)*UM),rows=powerRows(heights);
+    const rowsMesh=new T.InstancedMesh(psuRow,hardware,units.length);
+    const lamps=new T.InstancedMesh(psuIndicators,psuLight,units.length);
+    const matrix=new T.Matrix4();
     units.forEach((o,i)=>{
       const y=heights[i];
+      matrix.makeTranslation(0,y,0);
+      rowsMesh.setMatrixAt(i,matrix);
       loom.block(0,y,.009,.396,o.h*UM-.005,.018,'#242a31');
       for(const side of [-1,1]){
         const fx=side*.049;
@@ -2217,33 +2344,54 @@ function init3D(){
       const py=socketY(rows[i]);
       for(const sign of [-1,1])for(let strip=0;strip<2;strip++){
         // The outer PSU takes the closer strip. The inner lead passes behind it.
-        const z=stripZ(strip),x=sign*(.165-.061*strip),px=(postX-.131)*sign;
-        const stripe=(sign<0?['#47b7d6','#abdcff']:['#efa034','#ffd784'])[strip];
-        loom.block(x,y,.022,.058,.036,.008,steel);
-        loom.block(x,y,.029,.036,.027,.012,rubber);
-        loom.block(x,y,.041,.024,.017,.020,'#161b20');
-        loom.block(x,y,.049,.0245,.0175,.002,stripe);
-        loom.block(x+sign*.023,y+.010,.027,.005,.003,.003,'#7af299');
-        loom.put(new T.CylinderGeometry(.0046,.008,.014,10).rotateX(Math.PI/2).translate(x,y,.057),rubber);
-        // Short moulded plug, tapered boot and narrow identification ring.
-        const plug=(offset,length,base,tip,color)=>loom.put(
-          new T.CylinderGeometry(tip,base,length,12).rotateZ(sign*Math.PI/2)
-            .translate(sign*(postX-offset),py,z),color);
-        plug(.106,.018,.016,.014,rubber);
-        plug(.116,.003,.014,.013,stripe);
-        plug(.124,.015,.011,.0046,rubber);
-        // Leave both boots along their axes. The two leads have separate bend radii.
-        const mid=V(x+sign*(.005+.020*strip),(y+py)/2-.014-.006*strip,.153+.030*strip);
-        const tangent=V(sign*(.006+.012*strip),(py-y)*.32,.033);
+        const z=stripZ(strip),x=sign*inletX(strip);
+        const phase=rows[i]*2.4+r.i*1.7+sign*1.3+strip*3.1;
+        // Round socket base and angled grip. Profile dimensions are in mm.
+        const mould=(profile,origin,angle,psu=false)=>{
+          const g=new T.LatheGeometry(profile.map(([d,r])=>new T.Vector2(r*.001,d*.001)),12);
+          if(psu)g.rotateX(Math.PI/2);else g.rotateZ(angle);
+          loom.put(g.translate(origin.x,origin.y,origin.z),'#090a0b')
+        };
+        const base=V(sign*(postX-.092),py,z),tilt=sign*.79;
+        const axis=V(-Math.sin(tilt),Math.cos(tilt),0);
+        const elbow=base.clone().add(V(-sign*.012,0,0));
+        mould([[0,19],[6,19],[9,18],[15,17],[19,14],[21,9],[21,0]],base,sign*Math.PI/2);
+        mould([[0,13],[19,13],[23,12],[26,10],[27,7]],elbow,tilt);
+        const boot=[[0,8],[4,7.6],[5,6],[6,6],[6,7],[10,6.6],[11,5.4],
+          [12,5.4],[12,6],[16,5.6],[17,4.6],[18,4.6],[18,5],[22,3.8]];
+        mould(boot,elbow.clone().addScaledVector(axis,.027),tilt);
+        mould(boot,V(x,y,.049),0,true);
+        const end=elbow.clone().addScaledVector(axis,.049);
+        // Enter the side slot before turning out through the open front of the channel.
+        const gap=PLH+UM*(o.u-1+Math.floor(o.h/2));
+        const seat=V(sign*(.222-.013*strip),gap+.005-strip*.010,.152);
         const lead=new T.CurvePath();
-        lead.add(new T.CubicBezierCurve3(V(x,y,.063),V(x,y,.102),
-          mid.clone().sub(tangent),mid));
-        lead.add(new T.CubicBezierCurve3(mid,mid.clone().add(tangent),
-          V(px-sign*(.034+.011*strip),py,z),V(px,py,z)));
-        loom.cord(lead,.0037,'#0c1014')
+        const throat=V(sign*.198,seat.y,.11+.012*strip);
+        const across=V(sign*(.014-.007*strip),0,.006);
+        lead.add(new T.CubicBezierCurve3(V(x,y,.071),V(x,y,.103),
+          throat.clone().sub(across),throat));
+        lead.add(new T.CubicBezierCurve3(throat,throat.clone().add(across),
+          seat.clone().add(V(0,0,-.02)),seat));
+        const slack=.008*Math.sin(phase);
+        const bend=V(sign*(.173-.026*strip+.005*Math.cos(phase)),
+          (gap+py)/2+.002-.02*strip+slack,.193+.031*strip);
+        const tangent=V(-sign*.027,(py-gap)*.21+.008,.016+.014*strip);
+        lead.add(new T.CubicBezierCurve3(seat,seat.clone().add(V(0,0,.024)),
+          bend.clone().sub(tangent),bend));
+        lead.add(new T.CubicBezierCurve3(bend,bend.clone().add(tangent),
+          end.clone().addScaledVector(axis,.036+.013*strip),end));
+        loom.cord(lead,.0038,'#050607',48);
+        const col=(sign<0?0:2)+strip;
+        const tag=(p,angle)=>flags.push(tileUV(cableFlag(.008,.022,.0041),col,rows[i]+1,4,16)
+          .rotateZ(angle).rotateY(-sign*.26).translate(p.x,p.y,p.z));
+        tag(lead.curves[0].getPoint(strip ? .38 : .72),sign*((strip ? -.3 : 2.61)+.09*Math.sin(phase)));
+        tag(lead.curves[3].getPoint(strip ? .7 : .62),sign*((strip ? .44 : -.30)+.10*Math.cos(phase)))
       }
     });
-    r.looms=add(new T.Mesh(loom.finish(),hardware),r.power)
+    r.looms=add(new T.Mesh(loom.finish(),hardware),r.power);
+    r.looms.add(new T.Mesh(mergeG(flags),flagMat),rowsMesh,lamps);
+    lamps.count=0;
+    r.psu={units,lamps,mask:-1}
   }
   // The doors and handles project 60 mm beyond the 1200 mm cabinet.
   const innerRack=(()=>{
@@ -2331,11 +2479,11 @@ function init3D(){
     for(const y of [.022,RH-.022])box(.575,.044,serviceDepth,frameMat,0,y,-RD+serviceDepth/2,g);
     for(const side of [-1,1])box(.018,FH,.03,frameMat,side*.227,PLH+FH/2,-feedDepth-.015,g);
     syncPower(r);
-    {const rb=box(.6,RH,feedDepth-.05,rackMat,0,RH/2,-(feedDepth+.05)/2,g);
+    {const rb=box(.6,RH,feedDepth-bodyDepth,rackMat,0,RH/2,-(feedDepth+bodyDepth)/2,g);
       const el=new T.LineSegments(new T.EdgesGeometry(rb.geometry),edgeMat);el.raycast=NORAY;rb.add(el)}
-    for(const sx of[-1,1])box(0.016,RH,0.05,frameMat,sx*0.292,RH/2,-0.025,g);
-    box(0.6,PLH,0.05,frameMat,0,PLH/2,-0.025,g);box(0.6,0.075,0.05,frameMat,0,RH-0.0375,-0.025,g);
-    const f=plane(FW,FH,(FACEM[FACEM.length]=M({map:r.tex,bumpMap:r.tex,bumpScale:0.0035,emissive:'#ffffff',emissiveMap:r.tex,emissiveIntensity:FACE_I,roughness:0.55,metalness:0.3})),0,PLH+FH/2,-0.034,g);f.userData={r};r.face=f;PICK.push(f);
+    for(const sx of[-1,1])box(.016,RH,.016,frameMat,sx*.292,RH/2,-bodyDepth+.008,g);
+    box(0.6,PLH,bodyDepth,frameMat,0,PLH/2,-bodyDepth/2,g);box(0.6,0.075,bodyDepth,frameMat,0,RH-0.0375,-bodyDepth/2,g);
+    const f=plane(FW,FH,(FACEM[FACEM.length]=M({map:r.tex,bumpMap:r.tex,bumpScale:0.0035,emissive:'#ffffff',emissiveMap:r.tex,emissiveIntensity:FACE_I,roughness:0.55,metalness:0.3})),0,PLH+FH/2,-frontDepth,g);f.userData={r};r.face=f;PICK.push(f);
     const[hc,hx]=mkc(512,64);drawHead(r,hx);const ht=ctex(hc);const h=plane(0.6,0.075,(FACEM[FACEM.length]=M({map:ht,emissive:'#ffffff',emissiveMap:ht,emissiveIntensity:FACE_I,roughness:0.6})),0,RH-0.0375,0.001,g);h.userData={r,hd:1};PICK.push(h);
   }
 
@@ -2771,26 +2919,61 @@ function init3D(){
   scene.updateMatrixWorld(true);
   const MGZ=[-0.43,-1.0,-1.6,-2.2,-2.8,-3.37];
   const mgr=z=>MGZ.reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
-  const managerDepth=.04,managerX=AW-managerDepth/2;
+  // Keep the fingers inside the rack posts and leave the aisle clear.
+  const managerDepth=frontDepth-.008,managerX=AW+managerDepth/2;
+  const gapY=y=>PLH+Math.round((y-PLH)/UM)*UM;
   {const skipU=4,bottom=PLH+skipU*UM,height=FH-skipU*UM;
-    const fd=new T.BoxGeometry(managerDepth,.025,.008),fm=M({color:'#25292d',bumpMap:powder,bumpScale:.003,roughness:.55,metalness:.35});
-    const n=2*MGZ.length*2*(rackU-skipU),fi=new T.InstancedMesh(fd,fm,n),mm=new T.Matrix4();let k=0;
+    const fm=guideMat,finger=guideFinger(managerDepth);
+    const n=4*MGZ.length*(rackU-skipU),fi=new T.InstancedMesh(finger,fm,n),mm=new T.Matrix4();let k=0;
     for(const s of[-1,1])for(const zm of MGZ){
+      mm.makeRotationY(s<0?Math.PI:0);
       for(const dz of[-.027,.027])for(let u=skipU;u<rackU;u++){
-        mm.makeTranslation(s*managerX,PLH+UM*(u+.5),zm+dz);fi.setMatrixAt(k++,mm)
+        mm.setPosition(s*managerX,PLH+UM*(u+.5),zm+dz);fi.setMatrixAt(k++,mm)
       }
-      box(.006,height,.062,fm,s*(AW-.002),bottom+height/2,zm);
+      box(.006,height,.062,fm,s*(AW+managerDepth),bottom+height/2,zm);
       for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
     }
     fi.count=k;scene.add(fi)}
   const BUCK={'#22c4e8':[],'#eef1f3':[],'#2f6fd6':[]},TIES=[],TAGS=[];
+  // Print the same physical endpoint at both ends. Cell order is never a cable ID.
+  const frontLoom=add(new T.Group());
+  const frontMaterials=Object.fromEntries(Object.keys(BUCK).map(color=>[color,
+    M({color,roughness:color==='#22c4e8'?.35:.6})]));
+  const tieMat=M({color:'#15171a',roughness:.85});
+  const printSheet=mkc(1024,1024),ink=printSheet[1];
+  const tagMat=M({map:ctex(printSheet[0]),side:T.DoubleSide});
+  let tagCount=0;
+  function labelLine(curve,upper,lower,white=false){
+    const cell=tagCount++,col=cell%16,row=Math.floor(cell/16),panel=upper.startsWith('PP-');
+    ink.fillStyle=white?'#fffdf4':'#ffda31';ink.fillRect(col*64,row*64,64,64);
+    ink.fillStyle='#121515';ink.font='bold 23px monospace';ink.textAlign='center';
+    ink.fillText(upper,col*64+32,row*64+(panel?24:31),58);
+    ink.fillText(lower,col*64+32,row*64+(panel?44:53),58);
+    const length=curve.getLength();
+    for(const end of [false,true]){
+      const fibre=panel&&!end;
+      const t=Math.min(.2,(fibre ? .027 : .034)/length);
+      const p=curve.getPoint(end?1-t:t),side=Math.sign(p.x);
+      const flag=fibre?cableFlag(.008,.011,.0034):cableFlag(.010,.014,.0034);
+      if(fibre){
+        // Turn the fibre tab up so the panel bundle passes beneath its print.
+        flag.rotateZ(Math.PI);
+        const uv=flag.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setXY(i,1-uv.getX(i),1-uv.getY(i))
+      }
+      tileUV(flag,col,row,16,16);
+      TAGS.push(flag.rotateZ(white?-.17:.13).rotateY(-side*Math.PI/2)
+        .translate(p.x,p.y,p.z))
+    }
+  }
   const OFF=[[0,0,0],[.007,.005,.006],[-.006,.006,-.005],[.005,-.007,.006],[-.007,-.004,.005],[.008,.001,-.007],[-.002,.008,.004],[.004,.003,-.008],[-.005,-.008,-.002]];
   const ofs=(i,sc)=>{const o=OFF[i%OFF.length];return V(o[0]*sc,o[1]*sc,o[2]*sc)};
-  function strand(port,pts,col,i,sc,end){const d=typeof i==='number'?ofs(i,sc||1):i,fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
+  function strand(port,pts,col,i,sc,end,upper,lower){const d=typeof i==='number'?ofs(i,sc||1):i,fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
     const q=[port,fw,...pts.map(v=>v.clone().add(d))];if(end)q.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.004,end.z),end);
     const c=route(q.filter((v,j)=>!j||v.distanceTo(q[j-1])>2e-3),0.03);
     BUCK[col].push(cableTube(c,Math.min(260,Math.max(16,c.getLength()*55|0)),0.0032,5));
-    TAGS.push(V(fw.x,fw.y-0.016,fw.z));if(end)TAGS.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.02,end.z))}
+    labelLine(c,upper,lower,col!=='#22c4e8')
+  }
   function ties(a,b,step,rad){const d=b.clone().sub(a),L=d.length();d.normalize();for(let t=step/2;t<L;t+=step)TIES.push([a.clone().addScaledVector(d,t),d.clone(),rad])}
   const PPW=(EW-96)/24,ppx=j=>EX+84+j*PPW+(j>=12?4:0)+(PPW-4)/2;
   const ROUTES=[
@@ -2833,9 +3016,9 @@ function init3D(){
   // The last six ports on the core panel feed the five racks and the ceiling uplink.
   function panelLead(r,port){
     const pp=r.items.find(o=>o.k==='pp'),s=r.side;
-    const pin=fp(r,pp,ppx(port));pin.x=s*(AW+.034);
-    const z=mgr(zc(r.i)+.3*s)+(port-23)*.007,x=s*(managerX-.012);
-    return [pin,V(x,pin.y,pin.z),V(x,pin.y,z),V(s*.86,RH-.08,z),
+    const pin=fp(r,pp,ppx(port));pin.x=s*(AW+frontDepth);
+    const z=mgr(zc(r.i)+.3*s)+(port-23)*.007,x=s*(managerX-.004);
+    return [pin,V(x,pin.y,pin.z),V(x,gapY(pin.y),z),V(s*managerX,RH-.08,z),
       ...entry(r,-.022+(port-23)*.007)]
   }
   for(const [i,rt] of ROUTES.entries()){
@@ -2845,43 +3028,59 @@ function init3D(){
     rt.pts=[...start,...overhead,...panelLead(target,23).reverse()];
     rt.c=route(rt.pts,.065);
     add(new T.Mesh(cableTube(rt.c,144,fibreRadius,6),M({color:rt.fib,roughness:.45})));
+    rt.panelEnd=target.c;
     rt.sp=[];for(let k=0;k<3;k++){const s=mkSprite(rt.acc,.06);s.visible=false;rt.sp.push(s)}
     rt.len=rt.c.getLength()
   }
-  const SIDEI={};for(const r of RACKS)SIDEI[r.c]=r.i;
-  for(const r of RACKS){const s=r.side,zr=zc(r.i),it=k=>r.items.find(o=>o.k===k),pp=it('pp');if(!pp||!pp.n)continue;
-    const ln=-0.07+r.i*0.045,zf=mgr(zr-0.3*s),zl=mgr(zr+0.3*s),zx=zc(2)-0.06+r.i*0.035,xf=s*(AW-.02),xc=s*managerX;
-    /* fibre: patch panel -> left manager -> over the top -> yellow tray -> toward the core */
-    const yp=fp(r,pp,ppx(0)).y-0.035,np=Math.min(LITE?4:6,pp.n+2),tx=s*(0.95+ln);
-    const zp=fp(r,pp,ppx((np-1)/2)).z;
-    const F=[V(xf,yp,zp),V(xf,yp,zf),V(s*.86,RH-.08,zf),...entry(r,.003),V(tx,2.69,zx)];
-    if(s>0)F.push(V(tx,2.775,zx),V(-(0.95+ln),2.775,zx),V(-(0.95+ln),2.69,zx),V(-(0.95+ln),2.69,zx+0.3));
-    else F.push(V(tx,2.69,zx+0.25*(zx>zr?1:-1)));
-    for(let j=0;j<np;j++)strand(fp(r,pp,ppx(j)),F,'#22c4e8',j,1);
-    ties(F[0],F[1],0.09,0.014);
-    /* copper: servers -> right manager -> up -> top switch; uplink bundle -> green tray */
-    const sw=it('dsw')||it('fw'),ys=fp(r,sw,EX+EW*0.5).y;const srcs=r.items.filter(o=>o.k==='sv'||o.k==='core');let li=0,ylo=ys;
-    for(const o of srcs){const ports=o.k==='core'?[-0.09,-0.03,0.03,0.09]:[0];
-      for(const dy of ports){const pt=fp(r,o,EX+EW*0.9);pt.y+=dy;ylo=Math.min(ylo,pt.y);
-        for(const col of LITE?['#eef1f3']:['#eef1f3','#2f6fd6']){const e=fp(r,sw,EX+EW*(0.58+0.035*(li%8)));
-          strand(pt,[V(xf,pt.y,pt.z),V(xf,pt.y,zl),V(xc,ys-0.03,zl),V(xf,ys-0.03,e.z)],col,li,0.9,e);li++}}}
-    ties(V(xc,ylo,zl),V(xc,ys-0.05,zl),0.16,0.016);
-    const gx=s*(1.22+ln*0.8),U=[V(xf,ys,zl),V(s*.86,RH-.08,zl),...entry(r,.034),V(s*1.02,2.8,zr+s*.184),V(gx,2.895,zl),V(gx,2.895,zc(2)+0.3*(zc(2)>zr?1:-1))];
-    const radius=LITE ? .0066 : .008;
-    for(let j=0;j<(LITE?2:4);j++){
-      const offset=V(j%2 ? .0033 : -.0033,0,LITE ? 0 : j<2 ? -.0033 : .0033);
-      strand(fp(r,sw,EX+EW*(.86+.03*j)),U,'#eef1f3',offset)
+  function syncFront(){
+    for(const mesh of [...frontLoom.children]){
+      frontLoom.remove(mesh);mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()
     }
-    ties(U[9],U[10],.4,radius)}
+    TIES.length=TAGS.length=tagCount=0;
+    for(const list of Object.values(BUCK))list.length=0;
+    // Panel numbers follow the actual 24 sockets from the left.
+    ROUTES.forEach((rt,i)=>labelLine(rt.c,i?'C-'+pad(24-i):'UP',rt.panelEnd+'-24'));
+    for(const r of RACKS){const s=r.side,zr=zc(r.i),it=k=>r.items.find(o=>o.k===k),pp=it('pp');if(!pp||!pp.n)continue;
+      const ln=-0.07+r.i*0.045,zf=mgr(zr-0.3*s),zl=mgr(zr+0.3*s),zx=zc(2)-0.06+r.i*0.035,xf=s*managerX,xc=s*managerX;
+      /* fibre: patch panel -> left manager -> over the top -> yellow tray -> toward the core */
+      const yp=gapY(fp(r,pp,ppx(0)).y-.035),np=Math.min(LITE?4:6,pp.n+2),tx=s*(0.95+ln);
+      const zp=fp(r,pp,ppx((np-1)/2)).z;
+      const F=[V(xf,yp,zp),V(xf,yp,zf),V(s*managerX,RH-.08,zf),...entry(r,.003),V(tx,2.69,zx)];
+      if(s>0)F.push(V(tx,2.775,zx),V(-(0.95+ln),2.775,zx),V(-(0.95+ln),2.69,zx),V(-(0.95+ln),2.69,zx+0.3));
+      else F.push(V(tx,2.69,zx+0.25*(zx>zr?1:-1)));
+      for(let j=0;j<np;j++)strand(fp(r,pp,ppx(j)),F,'#22c4e8',j,1,null,'PP-'+r.c,pad(j+1));
+      ties(F[0],F[1],0.09,0.014);
+      /* copper: servers -> right manager -> up -> top switch; uplink bundle -> green tray */
+      const sw=it('dsw')||it('fw'),ys=fp(r,sw,EX+EW*0.5).y;const srcs=r.items.filter(o=>o.k==='sv'||o.k==='core');let li=0,ylo=ys;
+      // Match the front artwork of the switch and firewall.
+      const uplinkX=j=>EX+EW-14-(4-j)*(sw.k==='fw'?20:18)+(sw.k==='fw'?7.5:7);
+      for(const o of srcs){const ports=o.k==='core'?[-0.09,-0.03,0.03,0.09]:[0];
+        for(const dy of ports){ylo=Math.min(ylo,fp(r,o).y+dy);
+          for(const col of LITE?['#eef1f3']:['#eef1f3','#2f6fd6']){const e=fp(r,sw,sw.k==='dsw'?EX+EW-14-(12-li%8)*18+7:EX+EW*(.58+.035*(li%8)));
+            const white=col==='#eef1f3';
+            const pt=fp(r,o,EX+EW*(white ? .865 : .9));pt.y+=dy;
+            const unit=o.u+Math.floor(o.h/2+dy/UM);
+            const source=r.c+'U'+pad(o.k==='core'?unit:o.u);
+            strand(pt,[V(xf,gapY(pt.y),pt.z+s*.026),V(xf,gapY(pt.y),zl),V(xc,gapY(ys-.03),zl),V(xf,gapY(ys-.03),e.z+s*.023)],col,li,.9,e,source,white?'WHT':'BLU');li++}}}
+      ties(V(xc,ylo,zl),V(xc,ys-0.05,zl),0.16,0.016);
+      const gx=s*(1.22+ln*0.8),U=[V(xf,gapY(ys),zl),V(s*managerX,RH-.08,zl),...entry(r,.034),V(s*1.02,2.8,zr+s*.184),V(gx,2.895,zl),V(gx,2.895,zc(2)+0.3*(zc(2)>zr?1:-1))];
+      const radius=LITE ? .0066 : .008;
+      for(let j=0;j<(LITE?2:4);j++){
+        const offset=V(j%2 ? .0033 : -.0033,0,LITE ? 0 : j<2 ? -.0033 : .0033);
+        strand(fp(r,sw,uplinkX(j)),U,'#eef1f3',offset,1,null,sw.name||'FW-01',pad((sw.k==='fw'?1:9)+j))
+      }
+      ties(U[9],U[10],.4,radius)}
+    for(const col in BUCK)if(BUCK[col].length)frontLoom.add(new T.Mesh(mergeG(BUCK[col]),frontMaterials[col]));
+    {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),tieMat,TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
+      TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});frontLoom.add(im);
+      frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
+    tagMat.map.needsUpdate=true
+  }
+  syncFront();
   function mergeG(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index.count}
     const hu=gs.every(g=>g.attributes.uv),Pa=new Float32Array(nv*3),Na=new Float32Array(nv*3),Ua=hu?new Float32Array(nv*2):null,Ia=new(nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
     for(const g of gs){Pa.set(g.attributes.position.array,ov*3);Na.set(g.attributes.normal.array,ov*3);if(hu)Ua.set(g.attributes.uv.array,ov*2);const ix=g.index.array;for(let i=0;i<ix.length;i++)Ia[oi+i]=ix[i]+ov;ov+=g.attributes.position.count;oi+=ix.length;g.dispose()}
     const m=new T.BufferGeometry();m.setAttribute('position',new T.BufferAttribute(Pa,3));m.setAttribute('normal',new T.BufferAttribute(Na,3));if(hu)m.setAttribute('uv',new T.BufferAttribute(Ua,2));m.setIndex(new T.BufferAttribute(Ia,1));return m}
-  for(const col in BUCK)if(BUCK[col].length)scene.add(new T.Mesh(mergeG(BUCK[col]),M({color:col,roughness:col==='#22c4e8'?0.35:0.6,metalness:0.05})));
-  {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),M({color:'#15171a',roughness:0.85}),TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
-    TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});scene.add(im);
-    const tm=new T.InstancedMesh(new T.BoxGeometry(0.003,0.016,0.011),M({color:'#f5cc00',roughness:0.5}),TAGS.length);
-    TAGS.forEach((p,i)=>{mm.makeTranslation(p.x,p.y,p.z);tm.setMatrixAt(i,mm)});scene.add(tm)}
   /* MinLab tags: graphite plate, service colour notch on the left, the rack letter in a ring, service name */
   for(const r of RACKS){const[c,x]=mkc(256,96),ac=ACC[r.svc]||'#8a949c';x.fillStyle='#1d2228';x.fillRect(0,0,256,96);
     x.fillStyle=ac;x.beginPath();x.moveTo(0,0);x.lineTo(30,0);x.lineTo(14,96);x.lineTo(0,96);x.fill();
@@ -2908,7 +3107,7 @@ function init3D(){
   const CG=new T.Color('#36f07e'),CA=new T.Color('#ffaa1e'),CR=new T.Color('#ff3326'),CW2=new T.Color('#ffffff'),TMP=new T.Color();
   const blinks={};
   /* points on rack fronts and paths through the aisle */
-  function fp(r,o,fx){const T0=(rackU+1-o.u-o.h)*UP,H0=o.h*UP;return r.face.localToWorld(V(((fx==null?EX+EW*0.5:fx)/CW-0.5)*FW,(0.5-(T0+H0/2)/CH)*FH,0.02))}
+  function fp(r,o,fx){const T0=(rackU+1-o.u-o.h)*UP,H0=o.h*UP;return r.face.localToWorld(V(((fx==null?EX+EW*0.5:fx)/CW-0.5)*FW,(0.5-(T0+H0/2)/CH)*FH,0.001))}
   const ax=(r,d)=>r.side*(AW-(d||0.1));
   function aislePath(a,ya,b,yb,top,da,db){const xa=ax(a.r,da),xb=ax(b.r,db),za=zc(a.r.i)+(da?0:0),zb=zc(b.r.i);top=top||1.93;
     const p=[a.p,V(xa,ya,a.p.z)];
@@ -2985,8 +3184,8 @@ function init3D(){
         const {r,o}=where[key],p=fp(r,o,EX+EW*port);
         // Face coordinates run toward the right cable manager on both rows.
         const side=r.side,x=side*(AW-.056-lane*.012),z=mgr(zc(r.i)+.3*side)-side*(.014+lane*.012);
-        const start=V(side*(AW+.033),p.y,p.z),plug=V(side*(AW+.006),p.y,p.z);
-        pieces.push(new T.BoxGeometry(.03,.014,.016).translate(side*(AW+.019),p.y,p.z));
+        const start=V(side*(AW+frontDepth-.001),p.y,p.z),plug=V(side*(AW+frontDepth-.028),p.y,p.z);
+        pieces.push(new T.BoxGeometry(.03,.014,.016).translate(side*(AW+frontDepth-.015),p.y,p.z));
         run([start,plug,V(x,p.y-.004,p.z),V(x,p.y-.016,z),V(x,p.y+.04,z)],.0045);
         if(!groups.has(r))groups.set(r,{x,z,lo:Infinity,hi:0});
         const g=groups.get(r);g.lo=Math.min(g.lo,p.y+.036);g.hi=Math.max(g.hi,p.y+.04)
@@ -3077,7 +3276,7 @@ function init3D(){
     unpullNow();if(!o||(o.k!=='sv'&&o.k!=='core'))return;
     const top=(rackU+1-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);
     for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)&&!isSignal(L)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
-    const bw=EW/PXM,bh=hp/PXM,bd=0.5,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH;
+    const bw=EW/PXM,bh=hp/PXM,bd=serverDepth,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH;
     const g=new T.Group();r.face.add(g);
     const hole=plane(bw,bh,new T.MeshBasicMaterial({color:'#030405'}),cx,cy,0.001,g);
     const fm=M({map:ctex(c),roughness:0.55,metalness:0.2});
@@ -3170,7 +3369,26 @@ function init3D(){
   }
   let ledMask=-1;
   const ledTransforms=inst.instanceMatrix.array.slice();
+  function updatePowerLights(r){
+    if(!r.power.visible||!r.psu)return;
+    const p=r.psu;
+    let mask=0;
+    for(let i=0;i<p.units.length;i++){
+      const o=p.units[i];
+      if(o.grp<=stage&&!(down&&o.grp>=4)&&!tlGone(o.id))mask|=1<<i
+    }
+    if(mask===p.mask)return;
+    p.mask=mask;
+    const m=new T.Matrix4();
+    p.lamps.count=0;
+    for(let i=0;i<p.units.length;i++)if(mask&(1<<i)){
+      const o=p.units[i];
+      p.lamps.setMatrixAt(p.lamps.count++,m.makeTranslation(0,PLH+(o.u-1+o.h/2)*UM,0))
+    }
+    p.lamps.instanceMatrix.needsUpdate=true
+  }
   function updateLights(t,all){
+    for(const r of RACKS)updatePowerLights(r);
     let mask=0;
     for(let i=0;i<RACKS.length;i++)if(all||RACKS[i].showLED)mask|=1<<i;
     const repack=mask!==ledMask;
@@ -3194,7 +3412,7 @@ function init3D(){
       const attached=moving&&moving.o===L.o&&isSignal(L);
       if(attached){
         const top=(rackU+1-L.o.u-L.o.h)*UP;
-        ledMatrix.makeTranslation((L.x-EX-EW/2)/PXM,(top+L.o.h*UP/2-L.y)/PXM,.251);
+        ledMatrix.makeTranslation((L.x-EX-EW/2)/PXM,(top+L.o.h*UP/2-L.y)/PXM,serverDepth/2+.001);
         ledMatrix.premultiply(moving.b.matrixWorld);
         inst.setMatrixAt(i,ledMatrix);inst2.setMatrixAt(i,ledMatrix);shifted=L.onDrawer=true
       }else if(L.onDrawer){
@@ -3238,7 +3456,7 @@ function init3D(){
     for(const L of LEDS)if(L.o===o){L.y+=(u0-o.u)*UP;if(L.r!==R){const k=L.r.leds.indexOf(L);if(k>=0)L.r.leds.splice(k,1);R.leds.push(L);L.r=R}}
     pos[o.id]=`${R.c} ${R.sh} U${pad(o.u)}-${pad(o.u+o.h-1)}`;where[o.id]={r:R,o};
     try{const btn=[...document.querySelectorAll('#c-'+r.c+' button')].find(x=>x.textContent.includes(byId[o.id].n));if(btn&&R!==r){const c=document.getElementById('c-'+R.c);if(c)c.append(btn)}}catch(e){}
-    syncPower(r);if(R!==r)syncPower(R);
+    syncPower(r);if(R!==r)syncPower(R);syncFront();
     mapActivity();drawRack(r);if(R!==r)drawRack(R);unpullNow();ledPlace();clearLinks();realRebuild();thSrv();
     focusOn(R,o,false);slot(R,o,true);setTimeout(()=>{seatHit({hits:0},2.4)},420);
     toast(`${byId[o.id].n} 서버를 ${R.c}랙 U${pad(o.u)} 자리로 옮겼어요. 새로고침하면 처음 자리로 돌아가요.`,3600);if(typeof openPanel==='function')setTimeout(()=>{openPanel(o.id,true)},60);frameKick()}
@@ -3322,7 +3540,7 @@ function init3D(){
     if(holo.tk===0&&holo.k<=0&&!drawer)holoKill()}
   const SLIDES=[];
   function slot(r,o,inward,done){const top=(rackU+1-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);if(done)done();
-    const bw=EW/PXM,bh=hp/PXM,bd=0.5,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH,g=new T.Group();r.face.add(g);
+    const bw=EW/PXM,bh=hp/PXM,bd=serverDepth,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH,g=new T.Group();r.face.add(g);
     plane(bw,bh,new T.MeshBasicMaterial({color:'#030405'}),cx,cy,0.001,g);
     const tx=ctex(c),b=new T.Mesh(new T.BoxGeometry(bw,bh,bd),[sideMat,sideMat,sideMat,sideMat,M({map:tx,roughness:0.55,metalness:0.2}),sideMat]);b.position.set(cx,cy,-bd/2+0.003);g.add(b);
     SLIDES.push({r,g,b,tx,z0:-bd/2+0.003,k:still?1:0,inward});frameKick()}
@@ -3555,6 +3773,7 @@ function init3D(){
     const soloScale=ex.solo?fit/(ex.sel.tech||ex.sel.m.userData.component ? .38 : .98):s;
     ex.X.scale.setScalar((1+(soloScale-1)*e1)*(1+(ex.zm-1)*e1));
     if(!pd&&!still&&ex.tk&&k>=1&&!exP&&!ex.sel&&!ex.manual&&Math.abs(ex.zt-1)<0.02){ex.idle+=dt;if(ex.idle>1.5)ex.ry+=dt*0.22}
+    ex.X.scale.z*=serverDepth/.5;
     ex.X.rotation.set((ex.tx+ex.rx)*e2,(ex.tr+ex.ry)*e2,0,'YXZ');
     const fa=still?1:1-Math.exp(-dt*6);
     for(const q of ex.parts){
@@ -4218,7 +4437,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(g.type==='PlaneGeometry'&&Math.max(P.width*_s.x,P.height*_s.y)>0.6)return new T.PlaneGeometry(P.width,P.height,seg(P.width,_s.x),seg(P.height,_s.y));
       if(g.type==='BoxGeometry'&&Math.max(P.width*_s.x,P.height*_s.y,P.depth*_s.z)>0.6)return new T.BoxGeometry(P.width,P.height,P.depth,seg(P.width,_s.x),seg(P.height,_s.y),seg(P.depth,_s.z));
       return g.clone()};
-    const list=[];scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.stat)return;const m=o.material;
+    const list=[];scene.traverse(o=>{if(o.parent===frontLoom||o.parent?.parent===feeds||o.parent?.material===hardware||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.stat)return;const m=o.material;
       if(!m||Array.isArray(m)||!m.isMeshStandardMaterial||m.transparent||m.opacity<1||!m.visible||m.alphaMap||m.vertexColors)return;
       const em=m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>0&&m.emissiveIntensity>0,face=FACEM.includes(m)&&m.emissiveMap===m.map;
       if(em&&!face)return;const g=o.geometry;if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal)return;list.push(o)});
@@ -4237,7 +4456,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       BAKE.push(e)}
     window.__bake=()=>({n:BAKE.length,mats:BM.size});}catch(e){console.warn('bake',e)}
   try{const skip=new Set(PICK.concat(OCC,realG||[],WALL||[])),mov=new Set();for(const g of[doorL,doorR,farL,farR,...rearLeaves,...CCTV])g.traverse(o=>mov.add(o));const bk=new Map();scene.updateMatrixWorld(true);const nob=T.Object3D.prototype.onBeforeRender;
-    scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||mov.has(o)||(skip.has(o)&&!o.userData.info)||o.userData.r||o.userData.wall!=null||o.renderOrder||o.onBeforeRender!==nob||o.layers.mask!==1)return;
+    scene.traverse(o=>{if(o.parent===frontLoom||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||mov.has(o)||(skip.has(o)&&!o.userData.info)||o.userData.r||o.userData.wall!=null||o.renderOrder||o.onBeforeRender!==nob||o.layers.mask!==1)return;
       const m=o.material,g=o.geometry;if(!m||Array.isArray(m)||m.transparent||!m.visible||m.isShaderMaterial||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))return;
       if(!g||!g.isBufferGeometry||!g.index||!g.attributes.position||!g.attributes.normal)return;
       for(let p=o;p;p=p.parent)if(!p.visible)return;

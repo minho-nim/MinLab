@@ -1147,7 +1147,7 @@ const kick=()=>{if(G)G.kick()};
 
 /* Rack layout, U1 at the bottom. */
 const rackU=52;
-const zc=i=>-(0.7+0.6*i);
+const tilePitch=.6,zc=i=>-(.4+tilePitch*(i+.5));
 const RACKS=[
 {c:'A',side:-1,i:0,svc:'spare',t:'예비',sh:'예비'},
 {c:'B',side:-1,i:1,svc:'hub',t:'미니허브',sh:'미니허브',grp:5,ids:['minially','minilog','minihub','mimoticon']},
@@ -1781,7 +1781,7 @@ function slotTap(h){if(!h.r||!h.o){toast('랙의 빈 칸을 눌러 주세요.',2
   const n={k:'nx',u:o.u,h:2,n:++nxSeq};nxN++;r.items[i]=n;railSnd(false);if(G){G.redraw();G.slot(r,n,true)}
   toast(`${r.c}랙 U${pad(n.u)}에 다음 앱 서버를 꽂았어요.`,2600)}
 /* ---------- 3D ---------- */
-const UP=40,CW=512,CH=UP*rackU,X0=39,X1=473,PXM=900,FW=CW/PXM,FH=CH/PXM,UM=FH/rackU,RD=1.20,sideFront=4.50-RD,PLH=0.058,AW=0.75,RH=PLH+FH+.075,ROOF=2.55,OUTER=AW+RD+.13,WALK=AW-.17;
+const UP=40,CW=512,CH=UP*rackU,X0=39,X1=473,PXM=900,FW=CW/PXM,FH=CH/PXM,UM=FH/rackU,RD=2*tilePitch,sideFront=4.50-RD,PLH=0.058,AW=tilePitch,RH=PLH+FH+.075,ROOF=2.55,OUTER=AW+RD+.13,WALK=AW-.17;
 const EX=X0-8,EW=X1-X0+16;
 const SANS='"IBM Plex Sans KR",system-ui,sans-serif',MONO='"IBM Plex Mono",ui-monospace,monospace';
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -1995,7 +1995,7 @@ function init3D(){
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t})();
   // One 600 mm grid. The five rack bays start at z=-0.4 and run toward -Z.
   const [ventPanel,ventCtx]=mkc(512,512);
-  {const pitch=.6,front=-.4;
+  {const pitch=tilePitch,front=-.4;
     const [c,x]=mkc(512,512),v=ventCtx;
     x.fillStyle='#d6d9d6';x.fillRect(0,0,512,512);seed=11;
     for(let i=0;i<3200;i++){const g=118+rnd()*110|0,px=rnd()*512,py=rnd()*512,s=1+rnd()*2.4;x.fillStyle=`rgba(${g},${g},${g-6},.55)`;x.fillRect(px,py,s,s)}
@@ -2037,7 +2037,7 @@ function init3D(){
   {const[c,x]=mkc(128,128);const g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.55,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
     const st=new T.CanvasTexture(c),sm=op=>new T.MeshBasicMaterial({map:st,color:'#000',transparent:true,opacity:op,depthWrite:false});
     const sh=(w,d,px,pz,op)=>{const m=plane(w,d,sm(op),px,0.006,pz);m.rotation.x=-Math.PI/2;m.renderOrder=1};
-    for(const s of[-1,1])sh(1.5,3.2,s*1.13,-1.6,0.5);
+    for(const s of[-1,1])sh(1.5,3.2,s*(AW+RD/2),-1.9,0.5);
     const[wc,wx]=mkc(8,128);const wg=wx.createLinearGradient(0,0,0,128);wg.addColorStop(0,'rgba(0,0,0,0)');wg.addColorStop(1,'rgba(0,0,0,.35)');wx.fillStyle=wg;wx.fillRect(0,0,8,128);
     const wt=new T.CanvasTexture(wc),wm2=new T.MeshBasicMaterial({map:wt,transparent:true,depthWrite:false});
     plane(18.8,0.5,wm2,0,0.25,-5.58);const f2=plane(18.8,0.5,wm2,0,0.25,4.58);f2.rotation.y=Math.PI;
@@ -2379,6 +2379,66 @@ function init3D(){
     return mergeG(lamps)
   })();
   const psuLight=new T.MeshBasicMaterial({color:'#b3ff49'});
+  // Shared relief map in millimetres. Reuse the vent and slot rows across rack heights.
+  const rearPanelMat=(()=>{
+    const map=xtex(2048,1024,c=>{
+      const rect=(color,...args)=>{c.fillStyle=color;c.fillRect(...args)};
+      const disc=(color,x,y,r)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+      const screw=(x,y)=>{
+        disc('#11181c',x,y,2.4);disc('#bdc4c7',x,y+.25,1.8);
+        rect('#343a40',x-1.25,y-.3,2.5,.6);rect('#343a40',x-.3,y-1.25,.6,2.5)
+      };
+      const mesh=(x,y,w,h)=>{
+        rect('#59636b',x,y,w,h);
+        for(let j=0;j*3<h-2;j++)for(let i=2+(j%2)*1.8;i<w-1;i+=3.6){
+          disc('#a4afb6',x+i,y+2.35+j*3,1.45);disc('#10161a',x+i,y+2+j*3,1.43)
+        }
+      };
+      for(let band=0;band<4;band++){
+        const h=band?22:39;
+        c.save();c.translate(1024,band*256+128);c.scale(2048*.96/422,256*.96/h);
+        rect('#161c22',-222,-h/2-2,444,h+4);
+        rect('#acb6bb',-210,1-h/2,420,h-2);
+        rect('#59646d',-210,2-h/2,420,h-3);
+        for(const x of [-204,204])screw(x,0);
+        if(!band){
+          rect('#0d1217',-198,-19,396,38);
+          for(const x of [-49,49]){
+            disc('#9da8b0',x,0,18);disc('#141a1e',x,0,16.8);
+            for(let i=0;i<7;i++){
+              c.save();c.translate(x,0);c.rotate(i*Math.PI*2/7);
+              c.fillStyle='#414c54';c.beginPath();c.ellipse(4,9,3.7,7,.6,0,7);c.fill();c.restore()
+            }
+            for(let r=6;r<=16;r+=3){c.strokeStyle='#939da2';c.lineWidth=.8;c.beginPath();c.arc(x,0,r,0,7);c.stroke()}
+            for(const a of [-1,1])for(const b of [-1,1])screw(x+a*14,b*14)
+          }
+          rect('#82909a',-30,-17,60,34);
+          for(const x of [-28,15]){
+            rect('#11161a',x,-15,13,5);rect('#427caa',x+1,-14,11,1.8)
+          }
+          mesh(-29,9,58,7);
+        }else if(band===2){
+          for(let x=-196;x<196;x+=49)mesh(x,-9,47,18)
+        }else{
+          for(let k=0;k<3;k++){
+            const x=-198+k*132;
+            rect('#11171c',x,-10,131,20);rect('#929ea6',x+1,-9,129,17);
+            screw(x+6,0);mesh(x+12,-7,115,14);
+            if(band===1&&k===1){
+              rect('#141a1e',x+35,-8,66,16);
+              for(let j=0;j<4;j++){
+                const px=x+36+j*16;
+                rect('#b8c0c6',px,-6,15,12);rect('#10171b',px+1,-5,13,9);
+                rect('#48545c',px+2,2,11,1)
+              }
+            }
+          }
+        }
+        c.restore()
+      }
+    });
+    return M({map,bumpMap:map,bumpScale:.00065,roughness:.59,metalness:.32})
+  })();
   function syncPower(r){
     const units=r.items.filter(o=>o.id);
     r.powerBatches=[];
@@ -2407,7 +2467,7 @@ function init3D(){
       r.looms=null
     }
     if(!units.length){r.psu=null;return}
-    const loom=parts(),flags=[];
+    const loom=parts(),flags=[],panels=[];
     for(let col=0;col<4;col++){
       const sign=col<2?-1:1;
       flags.push(tileUV(new T.PlaneGeometry(.029,.016),col,0,4,16)
@@ -2422,11 +2482,18 @@ function init3D(){
       const y=heights[i];
       matrix.makeTranslation(0,y,0);
       rowsMesh.setMatrixAt(i,matrix);
-      loom.block(0,y,.009,.396,o.h*UM-.005,.018,'#242a31');
+      const height=o.h*UM-.005;
+      loom.block(0,y,.009,.422,height,.018,'#181e22');
+      // Keep the PSU row at its cable anchors. Fill the remaining half-U bays symmetrically.
+      const panel=(band,cy,h)=>panels.push(tileUV(new T.PlaneGeometry(.422,h),0,band,1,4)
+        .translate(0,cy,.0184));
+      panel(0,y,UM-.005);
+      for(let n=0;n<o.h-1;n++){
+        const dy=(UM-.005)/2+(n+.5)*UM/2;
+        panel(n%3===0?1:2,y+dy,UM/2);
+        panel(n%2===0?3:2,y-dy,UM/2)
+      }
       for(const side of [-1,1]){
-        const fx=side*.049;
-        loom.put(new T.CylinderGeometry(.017,.017,.004,16).rotateX(Math.PI/2).translate(fx,y,.020),rubber);
-        for(let j=-2;j<=2;j++)loom.block(fx,y+j*.005,.023,.030-Math.abs(j)*.003,.0016,.002,steel);
         for(const offset of [.008,.023]){
           const port=side*offset;
           loom.block(port,y,.020,.014,.014,.005,'#97a3aa');
@@ -2483,6 +2550,9 @@ function init3D(){
     });
     r.looms=add(new T.Mesh(loom.finish(),hardware),r.power);
     r.looms.add(new T.Mesh(mergeG(flags),flagMat),rowsMesh,lamps);
+    const faces=new T.Mesh(mergeG(panels),rearPanelMat);
+    r.looms.add(faces);
+    detailBatch(faces,r.powerBatches,6);
     lamps.count=0;
     r.psu={units,lamps,mask:-1};
     detailBatch(r.looms,r.powerBatches,3*96);
@@ -2639,7 +2709,7 @@ function init3D(){
   const leaves=[];
   function leaf(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
     plane(AW-.02,2.03,glass,0,1.045,0,g);
-    {const B=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0);g.add(new T.Mesh(mergeG([B(AW+.02,0.035,0.035,0,0.0175),B(AW+.02,0.035,0.035,0,2.08),B(0.035,2.1,0.035,-0.3675,1.05),B(0.035,2.1,0.035,0.3675,1.05)]),blk))}
+    {const B=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0);g.add(new T.Mesh(mergeG([B(AW+.02,0.035,0.035,0,0.0175),B(AW+.02,0.035,0.035,0,2.08),B(0.035,2.1,0.035,-AW/2+.0075,1.05),B(0.035,2.1,0.035,AW/2-.0075,1.05)]),blk))}
     box(0.02,0.34,0.03,M({color:'#9aa2a8',metalness:0.8,roughness:0.3}),-Math.sign(x)*(AW/2-.06),1.05,0.03,g);return g}
   function endWall(z,face,inside){
     for(const s of[-1,1]){const p=box(RD,ROOF,0.04,blk,s*(AW+RD/2),ROOF/2,z,null);OCC.push(p)}
@@ -2650,7 +2720,7 @@ function init3D(){
   }
   endWall(-0.38,1,'MinLab · Containment No. 01');endWall(-3.42,1,'POD-01 · CoolZone');
   {const[c,x]=mkc(256,256);x.fillStyle='#15171a';x.fillRect(0,0,256,256);x.fillStyle='#f4f6f7';x.font=`700 150px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('01',128,118);
-    x.font=`600 22px ${MONO}`;x.fillStyle='#9aa2a8';x.fillText('POD-01',128,222);plane(0.42,0.42,M({map:ctex(c),roughness:0.6}),-1.59,1.35,-0.357)}
+    x.font=`600 22px ${MONO}`;x.fillStyle='#9aa2a8';x.fillText('POD-01',128,222);plane(0.42,0.42,M({map:ctex(c),roughness:0.6}),-(AW+.84),1.35,-0.357)}
   const[bmc,bmx]=mkc(320,160),bmt=ctex(bmc);
   function drawBms(){const x=bmx;x.fillStyle='#0a0b0c';x.fillRect(0,0,320,160);x.textBaseline='middle';
     x.fillStyle='#8a949c';x.font=`600 15px ${MONO}`;x.fillText('BMS · POD-01',14,18);
@@ -2699,14 +2769,20 @@ function init3D(){
       for(let z=4.6;z>=-5.61;z-=1.275)box(0.06,3.2,0.06,mul,x0,1.6,z)}
     /* Keep the ceiling lights on both sides of the glass. */
     for(const cx of[-6.8,6.8])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,cx,3.19,lz);p.rotation.x=Math.PI/2}
-    /* Keep the existing sprinkler positions and connect the outer heads to the ceiling mains. */
+    /* All drops meet the overhead mains, including the two through the centre roof beam. */
     const red=M({color:'#c3271f',roughness:0.45,metalness:0.3}),brass=M({color:'#c9a24a',roughness:0.35,metalness:0.8});
     const LX=[-6.8,-3.4,0,3.4,6.8],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
     for(const lx of LX){const p=new T.Mesh(new T.CylinderGeometry(0.03,0.03,10.2,10),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
     const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,1.975,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
-    const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=y<2&&Math.abs(x)>6?3.02-y:0.08;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.02,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
+    const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=3.02-y-.005;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.016,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
     scene.add(dropI,headI,defI);
+    const collars=[];
+    for(const [x,y,z] of hs)if(x===0&&y<ROOF){
+      collars.push(new T.CylinderGeometry(.021,.021,.013,16).translate(x,ROOF-.03,z),
+        new T.CylinderGeometry(.016,.016,.026,16).translate(x,ROOF-.044,z))
+    }
+    scene.add(new T.Mesh(mergeG(collars),frameMat));
     /* smoke detectors */
     {const sm=M({color:'#f4f5f5',roughness:0.6}),pts=[];for(const x of[-5.2,-1.8,1.8,5.2,-8.2,8.2])for(const z of[3.0,0.6,-1.8,-4.2])pts.push([x,z]);
       const si=new T.InstancedMesh(new T.CylinderGeometry(0.06,0.065,0.035,16),sm,pts.length);pts.forEach(([x,z],i)=>{d.position.set(x,3.18,z);d.updateMatrix();si.setMatrixAt(i,d.matrix)});scene.add(si)}
@@ -4183,7 +4259,7 @@ function init3D(){
       if(pd.moved&&pd.cab){dragCable(pd.cab,e.clientX,e.clientY)}
       else if(pd.moved&&ex&&ex.tk&&pd.part)movePart(dx,dy);
       else if(pd.moved&&ex&&ex.tk){ex.ry=pd.ery+dx*0.01;ex.rx=Math.max(-0.7,Math.min(0.9,pd.erx+dy*0.007));ex.idle=0}
-      else if(pd.moved&&FV&&!F&&!WV){if(pd.m&&(pd.btn===2||pd.sh)){fvSide(-(e.clientX-pd.lx)*0.006);fvMove(0,(e.clientY-pd.ly)*0.005,0)}else{FV.yaw=pd.fy+dx*0.0045;FV.pitch=Math.max(-1.05,Math.min(1.05,pd.fp+dy*0.0035))}pd.lx=e.clientX;pd.ly=e.clientY}
+      else if(pd.moved&&FV&&!F&&!WV){if(pd.m&&(pd.btn===2||pd.sh)){fvSide(-(e.clientX-pd.lx)*.008);fvMove(0,(e.clientY-pd.ly)*.0065,0)}else{FV.yaw=pd.fy+dx*.006;FV.pitch=Math.max(-1.05,Math.min(1.05,pd.fp+dy*.0047))}pd.lx=e.clientX;pd.ly=e.clientY}
       else if(pd.moved){if(F){yawU=Math.max(-1.6,Math.min(1.6,pd.yaw+dx*0.0045));pitchU=Math.max(-1.1,Math.min(1.1,pd.pitch+dy*0.004))}else{const nt=performance.now(),dtm=Math.max(1,nt-(pd.vt||nt-16));pd.vx=(pd.vx||0)*0.6+0.4*((e.clientX-(pd.vlx==null?e.clientX:pd.vlx))/dtm);pd.vt=nt;pd.vlx=e.clientX;yawU=pd.yaw+dx*0.0055;pitchU=Math.max(-0.75,Math.min(1.05,pd.pitch+dy*0.004));vrOn=false;yv=0}}}
     else if(e.pointerType==='mouse'){hoverAt={x:e.clientX,y:e.clientY}}
     kick()});
@@ -4217,9 +4293,9 @@ function init3D(){
   cvs.addEventListener('wheel',e=>{
     if(!FV||F||WV)return;
     e.preventDefault();
-    const d=-e.deltaY*(e.deltaMode?0.06:0.0022);
+    const d=-e.deltaY*(e.deltaMode===1?.027:e.deltaMode===2?.16:.0008);
     if(d*wheelTravel<0)wheelTravel=0;
-    wheelTravel=Math.max(-0.48,Math.min(0.48,wheelTravel+d));frameKick()
+    wheelTravel=Math.max(-.18,Math.min(.18,wheelTravel+d));frameKick()
   },{passive:false});
   function walkFree(dt){
     if(!FV||F||WV||!live()){stopWalk();return}
@@ -4229,12 +4305,12 @@ function init3D(){
       const k=walkCodes[code];
       x+=(k==='d')-(k==='a');z+=(k==='w')-(k==='s');y+=(k==='q')-(k==='e')
     }
-    const step=1.55*dt/Math.max(1,Math.hypot(x,z));
-    const scroll=Math.sign(wheelTravel)*Math.min(2*dt,Math.abs(wheelTravel)*(still?1:1-Math.exp(-dt*12)));
+    const step=2.4*dt/Math.max(1,Math.hypot(x,z));
+    const scroll=Math.sign(wheelTravel)*Math.min(.8*dt,Math.abs(wheelTravel)*(still?1:1-Math.exp(-dt*12)));
     wheelTravel-=scroll;if(Math.abs(wheelTravel)<.001)wheelTravel=0;
-    const forward=Math.max(-2*dt,Math.min(2*dt,z*step+scroll));
+    const forward=Math.max(-2.4*dt,Math.min(2.4*dt,z*step+scroll));
     const sin=Math.sin(FV.yaw),cos=Math.cos(FV.yaw);
-    fvMove(cos*x*step-sin*forward,Math.sign(y)*dt*.85,-sin*x*step-cos*forward);
+    fvMove(cos*x*step-sin*forward,Math.sign(y)*dt*1.25,-sin*x*step-cos*forward);
   }
   cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',endDrag);
   cvs.addEventListener('pointerleave',e=>{tip.hidden=true;hoverAt=null;if(e.pointerType==='mouse')ptr.has=false;kick()});
@@ -4280,9 +4356,10 @@ vec3 pal(float t){t=clamp(t,0.0,1.0);vec3 a=vec3(0.03,0.0,0.14),b=vec3(0.3,0.0,0
 void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax=abs(p.x);
  float inZ=step(p.z,-0.3)*step(-3.5,p.z);
  float t=0.4+0.07*clamp(p.y/2.6,0.0,1.0);
- float cold=inZ*step(ax,0.75)*step(p.y,${ROOF});t=mix(t,0.1+0.12*clamp(p.y/2.1,0.0,1.0),cold);
+ float frontX=${AW.toFixed(3)};
+ float cold=inZ*step(ax,frontX)*step(p.y,${ROOF});t=mix(t,0.1+0.12*clamp(p.y/2.1,0.0,1.0),cold);
  float depth=${RD.toFixed(3)},backX=${AW.toFixed(3)}+depth;
- float rk=inZ*smoothstep(0.72,0.78,ax)*(1.0-smoothstep(backX-.03,backX+.05,ax));t=mix(t,mix(0.28,0.78,clamp((ax-0.75)/depth,0.0,1.0)),rk);
+ float rk=inZ*smoothstep(frontX-.03,frontX+.03,ax)*(1.0-smoothstep(backX-.03,backX+.05,ax));t=mix(t,mix(0.28,0.78,clamp((ax-frontX)/depth,0.0,1.0)),rk);
  float hz=clamp(inZ*(smoothstep(backX-.05,backX+.08,ax)*(1.0-smoothstep(backX+.13,3.35,ax))+step(${ROOF},p.y)*0.7),0.0,1.0);t=mix(t,max(t,0.72+0.14*clamp(p.y/3.0,0.0,1.0)),hz);
  // Cool intake at the feet, warm exhaust rising behind the racks.
  float rear=inZ*smoothstep(backX-.04,backX+.02,ax)*(1.0-smoothstep(backX+.08,3.2,ax));
@@ -4369,12 +4446,12 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(walking){wkz=cs.z;wv=0}
     }
     // Integrate both stages together so a long frame doesn't jump ahead twice.
-    const travel=dt*((pd||(FV&&!F&&!WV))?18:10);
+    const freeInput=FV&&!F&&!WV,travel=dt*(freeInput?32:pd?18:10);
     for(const k of ['x','y','z','pitch'])followView(k,travel);
     if(walking&&wkOn){if(detour)wkz=cs.z;else cm.z=cs.z=wkz}
     if(snapNext){snapNext=false;for(const k of['x','y','z','pitch','yaw'])cm[k]=cs[k]=ct[k]}
     // Follow the shortest arc, with less input lag while dragging.
-    followView('yaw',dt*(pd?28:11));
+    followView('yaw',dt*(freeInput?36:pd?28:11));
     const br=(!still&&!F&&!WV&&!FV)?1:0;bre+=(br-bre)*Math.min(1,dt*1.5);
     // Widen the walking view through the doors without changing rack or inspection scale.
     const inside=doorsOpen&&!F&&!WV&&ax<AW ? T.MathUtils.smoothstep(-cs.z,-.25,.85)*(1-T.MathUtils.smoothstep(-cs.z,3,4.1)) : 0;

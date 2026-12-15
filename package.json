@@ -2,7 +2,7 @@
   
   "name": "minlab-project-archive",
   "private": true,
-  "version": "2.2.3",
+  "version": "2.2.4",
   "type": "module",
   "scripts": {
     "records:sync": "node scripts/sync-records.mjs",

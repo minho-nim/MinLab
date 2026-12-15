@@ -521,7 +521,7 @@ html.gated #rec{z-index:260}
   <div>
     <p class="kick">MINLAB · POD-01 · COOLZONE</p>
     <h1>MinLab 장비실</h1>
-    <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 컨테인먼트 문을 지나 CoolZone으로 들어가 장비를 꺼내 보세요.</p>
+    <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 안으로 들어가 보세요.</p>
     <button type="button" class="toarc" id="toarc">프로젝트 기록 보기</button>
   </div>
   <div class="bar">
@@ -1784,7 +1784,6 @@ function init3D(){
   const add=(m,p)=>{(p||scene).add(m);return m};
   const box=(w,h,d,mat,x,y,z,p)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return add(m,p)};
   const plane=(w,h,mat,x,y,z,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);return add(m,p)};
-  const crac=(w,h,d,cm,fm)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),cm),f=new T.Mesh(new T.PlaneGeometry(w,h),fm);f.position.z=d/2+0.002;f.raycast=()=>{};m.add(f);return m};
   const cyl=(r,len,mat,a,b,p)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,len,8),mat);m.position.copy(a);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b);return add(m,p)};
   const V=(x,y,z)=>new T.Vector3(x,y,z);
   const PICK=[],OCC=[],LOAD=$('#load');let envTex=null;
@@ -1832,7 +1831,7 @@ function init3D(){
   {const[c,x]=mkc(128,128);const g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.55,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
     const st=new T.CanvasTexture(c),sm=op=>new T.MeshBasicMaterial({map:st,color:'#000',transparent:true,opacity:op,depthWrite:false});
     const sh=(w,d,px,pz,op)=>{const m=plane(w,d,sm(op),px,0.006,pz);m.rotation.x=-Math.PI/2;m.renderOrder=1};
-    for(const s of[-1,1]){sh(1.5,3.2,s*1.13,-1.6,0.5);sh(1.5,6.4,s*3.1,-1.0,0.42);sh(2.2,1.2,s*1.4,-5.15,0.4)}
+    for(const s of[-1,1])sh(1.5,3.2,s*1.13,-1.6,0.5);
     const[wc,wx]=mkc(8,128);const wg=wx.createLinearGradient(0,0,0,128);wg.addColorStop(0,'rgba(0,0,0,0)');wg.addColorStop(1,'rgba(0,0,0,.35)');wx.fillStyle=wg;wx.fillRect(0,0,8,128);
     const wt=new T.CanvasTexture(wc),wm2=new T.MeshBasicMaterial({map:wt,transparent:true,depthWrite:false});
     plane(18.8,0.5,wm2,0,0.25,-5.58);const f2=plane(18.8,0.5,wm2,0,0.25,4.58);f2.rotation.y=Math.PI;
@@ -1845,20 +1844,6 @@ function init3D(){
   {const wm=M({map:grain('#d9dee0',23,0.16,[6,2]),bumpMap:bumpOf(29,[6,2]),bumpScale:0.011,roughness:0.9});
     const b=plane(18.8,3.2,wm,0,1.6,-5.6);const fr=plane(18.8,3.2,wm,0,1.6,4.6);fr.rotation.y=Math.PI;
     const l=plane(10.2,3.2,wm,-9.4,1.6,-0.5);l.rotation.y=Math.PI/2;const rgt=plane(10.2,3.2,wm,9.4,1.6,-0.5);rgt.rotation.y=-Math.PI/2}
-  /* white CRAC unit */
-  {const[c,x]=mkc(256,256);x.fillStyle='#eef0f0';x.fillRect(0,0,256,256);x.fillStyle='#c4c9cc';for(let y=60;y<240;y+=9)x.fillRect(16,y,224,4);
-    x.fillStyle='#1b1f22';x.fillRect(90,16,76,30);x.fillStyle='#57f08f';x.font=`600 16px ${MONO}`;x.textAlign='center';x.textBaseline='middle';x.fillText('18.0°C',128,31);
-    const cm=M({color:'#f2f3f3',roughness:0.6}),fm=M({map:ctex(c),roughness:0.6});
-    for(const cx of[-1.4,1.4]){const m=crac(1.8,2.1,0.8,cm,fm);m.position.set(cx,1.05,-5.15);scene.add(m)}}
-  /* outer rack rows (scenery). v42: kept simple, as the user asked: one cabinet row per side (one body, one front),
-     plain blanking panels with a few green LEDs, no yellow labels */
-  const fixedRows=[],STEX=[];{const tex=STEX,CV=[];for(let v=0;v<3;v++){const[c,x]=mkc(256,512);seed=31+v*7;x.fillStyle='#0a0b0c';x.fillRect(0,0,256,512);
-      for(let y=10;y<500;){const h=rnd()<0.3?24:12;x.fillStyle=rnd()<0.5?'#1b1f23':'#262b30';x.fillRect(16,y,224,h-1);if(rnd()<0.45){x.fillStyle='#3dff86';x.fillRect(24,y+h/2-1.5,3,3)}y+=h}
-      x.fillStyle='#050607';x.fillRect(0,0,6,512);x.fillRect(250,0,6,512);tex.push(ctex(c));CV.push(c)}
-    const bm=M({color:'#141618',roughness:0.66,metalness:0.2});const k0=LITE?2:0,k1=LITE?8:9,n=k1-k0,len=n*0.6,zc=1.5-(k0+k1-1)/2*0.6;
-    for(const s of[-1,1]){const g=new T.Group();fixedRows.push(g);g.position.set(s*2.6,0,zc);g.rotation.y=-s*Math.PI/2;scene.add(g);
-      box(len,2.0,RD,bm,0,1.0,-RD/2,g);plane(len-0.04,1.86,M({map:ctex(CV[s>0?1:0],[n,1]),roughness:0.7,metalness:0.15}),0,1.0,0.002,g)}}
-
   /* pod racks */
   const rackMat=M({color:'#16191c',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.66,metalness:0.45}),frameMat=M({color:'#1d2024',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.6,metalness:0.5});
   const NORAY=()=>{};const edgeMat=new T.LineBasicMaterial({color:'#8a96a2',transparent:true,opacity:0.5});
@@ -1923,7 +1908,7 @@ function init3D(){
   /* v34: the CoolZone ceiling strips come on in pieces, front first, as you walk in after the card opens the door */
   const SEGN=4,SEG=[];let segBusy=false;for(let k=0;k<SEGN;k++){const z=-0.45-(k+0.5)*(2.9/SEGN),m=M({color:'#ffffff',emissive:'#7fc8ff',emissiveIntensity:0});for(const sx of[-0.42,0.42])box(0.025,0.012,2.9/SEGN-0.012,m,sx,1.985,z);SEG.push({z,m,k:0,on:false,t0:0})}
 
-  /* wider room: glass partitions on both sides, a second and third pod beyond them, cooling units on the far walls;
+  /* wider room: glass partitions on both sides;
      ceiling services: sprinkler mains and heads, clean-agent gas pipe and nozzles, gas cylinders, smoke detectors,
      exit door and sign, emergency lights (they come on when the lights go off), access control, CCTV that follows you */
   const EMG=[],CCTV=[],_co=new T.Object3D();
@@ -1935,35 +1920,15 @@ function init3D(){
       const g=plane(10.2,2.62,pgl,x0,1.61,-0.5);g.rotation.y=s>0?-Math.PI/2:Math.PI/2;
       box(0.06,0.3,10.2,kick,x0,0.15,-0.5);box(0.06,0.06,10.2,mul,x0,2.92,-0.5);box(0.04,0.04,10.2,mul,x0,1.1,-0.5);
       for(let z=4.6;z>=-5.61;z-=1.275)box(0.06,3.2,0.06,mul,x0,1.6,z)}
-    /* pods beyond the glass */
-    const bodyG=new T.BoxGeometry(0.6,2.0,RD),faceG=new T.PlaneGeometry(0.56,1.86),bmH=M({color:'#141618',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.66,metalness:0.2});
-    const N=2*2*8,bodies=new T.InstancedMesh(bodyG,bmH,N),faces=STEX.map(t=>new T.InstancedMesh(faceG,FACEM[FACEM.length]=M({map:t,roughness:0.7,metalness:0.15,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:0.08}),N));
-    const mr=new T.Matrix4(),mo=new T.Matrix4(),cnt=[0,0,0];let bi=0;
-    for(const s of[-1,1]){const cx=s*6.8;
-      for(const rr of[-1,1])for(let k=0;k<8;k++){const z=1.2-k*0.6;mr.makeRotationY(-rr*Math.PI/2).setPosition(cx+rr*0.6,0,z);
-        bodies.setMatrixAt(bi++,mo.copy(mr).multiply(new T.Matrix4().makeTranslation(0,1.0,-RD/2)));
-        const ti=(k+(rr>0?1:0)+(s>0?2:0))%3;faces[ti].setMatrixAt(cnt[ti]++,mo.copy(mr).multiply(new T.Matrix4().makeTranslation(0,1.0,0.002)))}
-      const roof=plane(1.2,4.8,glass,cx,2.01,-0.9);roof.rotation.x=-Math.PI/2;
-      for(let z=1.5;z>=-3.31;z-=0.6)box(1.24,0.03,0.04,blk,cx,2.01,z);for(const q of[-1,1])box(0.04,0.04,4.8,blk,cx+q*0.6,2.01,-0.9);
-      box(0.025,0.012,4.6,stripMat,cx-0.42,1.985,-0.9);box(0.025,0.012,4.6,stripMat,cx+0.42,1.985,-0.9);
-      for(const ez of[1.5,-3.3]){box(1.2,0.08,0.04,blk,cx,1.97,ez);plane(1.16,1.9,glass,cx,0.97,ez);
-        const[c,x]=mkc(512,96);x.fillStyle='#15171a';x.fillRect(0,0,512,96);x.fillStyle='#f4f6f7';x.font=`700 44px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText(s<0?'POD-02 · CoolZone':'POD-03 · CoolZone',256,50);
-        const hp=plane(1.2,0.22,M({map:ctex(c),roughness:0.6}),cx,2.13,ez+0.025);box(1.2,0.24,0.04,blk,cx,2.13,ez)}
-      for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,cx,3.19,lz);p.rotation.x=Math.PI/2}}
-    for(const f of faces){f.count=cnt[faces.indexOf(f)];f.instanceMatrix.needsUpdate=true;scene.add(f)}bodies.instanceMatrix.needsUpdate=true;scene.add(bodies);
-    /* cooling units on the far walls */
-    {const[c,x]=mkc(256,256);x.fillStyle='#eef0f0';x.fillRect(0,0,256,256);x.fillStyle='#c4c9cc';for(let y=60;y<240;y+=9)x.fillRect(16,y,224,4);
-      x.fillStyle='#1b1f22';x.fillRect(70,14,116,34);x.fillStyle='#57f08f';x.font=`600 15px ${MONO}`;x.textAlign='center';x.textBaseline='middle';x.fillText('18.0°C  45%',128,31);
-      const cm=M({color:'#f2f3f3',roughness:0.6}),fm=M({map:ctex(c),roughness:0.6});
-      for(const s of[-1,1])for(const z of[2.6,-1.0,-4.6]){const m=crac(1.6,2.1,0.8,cm,fm);m.position.set(s*9.0,1.05,z);m.rotation.y=-s*Math.PI/2;scene.add(m);info(m,'항온항습기 · 장비실을 18°C, 습도 45%로 지켜요')}
-      for(const m of scene.children)if(m.isMesh&&m.geometry.type==='BoxGeometry'&&Math.abs(m.position.z+5.15)<0.01&&Math.abs(Math.abs(m.position.x)-1.4)<0.01)info(m,'항온항습기 · 장비실을 18°C, 습도 45%로 지켜요')}
-    /* sprinklers: red mains, drops and brass heads; a few heads under the glass roofs */
+    /* Keep the ceiling lights on both sides of the glass. */
+    for(const cx of[-6.8,6.8])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,cx,3.19,lz);p.rotation.x=Math.PI/2}
+    /* Keep the existing sprinkler positions and connect the outer heads to the ceiling mains. */
     const red=M({color:'#c3271f',roughness:0.45,metalness:0.3}),brass=M({color:'#c9a24a',roughness:0.35,metalness:0.8});
     const LX=[-6.8,-3.4,0,3.4,6.8],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
     for(const lx of LX){const p=new T.Mesh(new T.CylinderGeometry(0.03,0.03,10.2,10),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
     const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,1.975,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
-    const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{d.position.set(x,y+0.045,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.02,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
+    const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=y<2&&Math.abs(x)>6?3.02-y:0.08;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.02,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
     scene.add(dropI,headI,defI);
     /* smoke detectors */
     {const sm=M({color:'#f4f5f5',roughness:0.6}),pts=[];for(const x of[-5.2,-1.8,1.8,5.2,-8.2,8.2])for(const z of[3.0,0.6,-1.8,-4.2])pts.push([x,z]);
@@ -2045,7 +2010,7 @@ function init3D(){
       g.strokeStyle='rgba(159,227,255,.35)';g.lineWidth=1;g.beginPath();const sx=6+(wSelD>=0?wSelD:si)*bw+bw/2;g.moveTo(sx,28);g.lineTo(sx,136);g.stroke()}
     else if(i===3){wHead(g,'JOB LOG','LIVE');const off=0,base=Math.floor(t/1.2);
       g.save();g.beginPath();g.rect(0,24,512,120);g.clip();for(let k=0;k<6;k++){const s=WLOG[(base+k)%WLOG.length];const y=40+k*22-off;g.fillStyle=k===0?'#57f08f':'#a9bdca';g.font=`600 14px ${MONO}`;g.fillText(s,12,y,490)}g.restore()}
-    else if(i===4){wHead(g,'ENVIRONMENT','CRAC 6');const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4);
+    else if(i===4){wHead(g,'ENVIRONMENT','ROOM');const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4);
       const gauge=(cx,lab,val,txt,f,col)=>{g.strokeStyle='#1b2a33';g.lineWidth=9;g.beginPath();g.arc(cx,96,40,Math.PI,2*Math.PI);g.stroke();g.strokeStyle=col;g.beginPath();g.arc(cx,96,40,Math.PI,Math.PI*(1+f));g.stroke();
         g.fillStyle='#eaf6ff';g.font=`700 17px ${MONO}`;g.textAlign='center';g.fillText(txt,cx,90);g.fillStyle='#7d93a3';g.font=`600 13px ${SANS}`;g.fillText(lab,cx,120);g.textAlign='left'};
       gauge(84,'온도',tv,tv.toFixed(1)+'°C',(tv-14)/10,'#53c8ff');gauge(256,'습도',hv,hv.toFixed(0)+'%',hv/100,'#7dffa8');const pw=0.62+0.05*Math.sin(t*0.9);gauge(428,'전력',pw,Math.round(pw*100)+'%',pw,'#ffb547')}
@@ -3079,12 +3044,11 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const env=pm.fromScene(es,0.035).texture;scene.environment=env;pm.dispose();
     scene.traverse(o=>{if(!o.material)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial)m.envMapIntensity=m.metalness>0.3?0.85:m.metalness>0.1?0.5:0.28});if(airMat)airMat.envMapIntensity=0;
     BASE[0][1]*=0.88;if(!dark)hemi.intensity=BASE[0][1];frameKick()}}catch(e){}
-  // Only cabinet frames and outer rows are fixed. Doors, drawers and overlays stay dynamic.
+  // Only cabinet frames are fixed. Doors, drawers and overlays stay dynamic.
   const fixedMeshes=new WeakSet(),rackOwner=new Map();
   function freezeFrame(root){
     root.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;fixedMeshes.add(o)})
   }
-  for(const row of fixedRows)freezeFrame(row);
   for(const r of RACKS){
     rackOwner.set(r.g,r);
     r.face.renderOrder=-1;

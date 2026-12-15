@@ -178,7 +178,7 @@ html.recon{overflow:hidden}
 #ptech{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:14px 0;list-style:none}
 #ptech li{font-size:12px;font-weight:700;padding:4px 8px;border-radius:2px;background:#555;color:#fff;letter-spacing:.01em}
 .pact{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-.pact a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.pact a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--panel);font-size:15px;font-weight:600;text-decoration:none}
 .tomain{min-height:36px;margin-right:8px;padding:0 14px;border:1px solid var(--line,#3a4249);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.tomain:hover{background:rgba(127,127,127,.15)}
 .toarc{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;border:0;border-radius:999px;background:var(--y);color:#111;font:inherit;font-weight:700;cursor:pointer}
 .pact button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
@@ -793,7 +793,7 @@ const P=[
 {id:'excuse',m:1,n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서로 발급하고 도장을 모으는 웹앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"엔터테인먼트",live:1,rn:7,rh:0,rl:"2026-11-10",rv:"1.2.0",rt:"발급 문서를 바로 붙여넣는 이미지 복사",fx:["2026-11-11", "1.1.3", "PNG·PDF 저장 실패와 수동 다운로드 경로 보완"]},
 {id:'minonotes',kit:true,n:'미노피아 노트',s:'core',d:'각 프로젝트의 작업 기록과 문제 해결 방법을 모아 다시 찾아보는 옵시디언 보관함입니다.',t:['Obsidian','Markdown'],c:'문서 보관함',rn:0,rh:0},
 {id:'minoskills',kit:true,n:'미노피아 스킬',s:'core',d:'AI가 작업에 맞는 방법을 찾아 쓸 수 있도록 개발 절차와 점검 기준을 모아 둡니다.',t:['Markdown','SKILL.md'],c:'스킬 모음',rn:0,rh:0},
-{id:'minopack',dev:true,n:'미노팩',s:'app',d:'서울 한강 풍경을 배경으로 생활 도구와 게임을 모아 새 탭에서 여는 개인용 앱 런처입니다.',t:['React','TypeScript','Vite','PWA'],c:'앱 런처',live:1,rn:0,rh:0,rv:'0.5.17'},
+{id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실에서 자주 쓰는 앱과 게임을 새 탭으로 여는 개인용 런처입니다.',t:['React','TypeScript','Vite','PWA'],c:'앱 런처',live:1,rn:0,rh:0,rv:'0.5.17'},
 {id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 가지만 읽고, 승인을 거쳐 파일을 정리하는 Windows·웹 앱입니다.',t:["JavaScript", "Tauri", "Rust", "Windows", "File System Access API"],c:"파일 관리",live:1,rn:2,rh:2,rl:"2026-11-29",rv:"0.4.2",rt:"10GB 폴더 목록 검증과 초기 연결 지연 개선"}
 ];
 const REC={n:661,h:433,since:'2026-11-12',to:'2026-12-12'};
@@ -1053,10 +1053,13 @@ const INTRO={
   "x": []
  },
  "minopack": {
-  "a":"서울의 시간과 날씨가 보이는 홈에서 자주 쓰는 앱을 골라 여는 개인용 런처입니다.",
-  "f":["홈에서 날짜나 날씨를 눌러 달력과 서울의 6시간 예보를 봅니다.","대시보드를 내려 앱 9개를 검색하고 그룹 순서와 카드 크기, 표시 정보를 조절합니다.","작업실 모니터에서 앱을 찾고 머그잔을 눌러 집중 타이머를 시작합니다.","앱 배치와 풍경 설정을 백업하고 복원합니다. 메모는 직접 선택한 경우에만 포함합니다."],
-  "i":"한강의 물결과 구름, 양방향 열차와 차들이 서울 시각과 날씨에 따라 달라집니다. 설정은 기기에 저장하며 개별 앱의 기록은 각 앱에서 관리합니다.",
-  "v":"운영 화면에서 미노팩 0.5.17을 확인했습니다. 한강 야경과 대시보드, 작업실 기능을 개선한 버전입니다."
+  "a":"아침에 서울 날씨를 확인하고 자주 쓰는 도구와 게임을 한 화면에서 열고 싶은 사람을 위해 만들었어요.",
+  "p":"앱마다 주소를 찾아다니는 수고를 줄이고 싶었어요. 평소에는 한강과 시계를 보고, 앱을 찾을 때만 대시보드를 펼칠 수 있게 했어요.",
+  "f":["홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
+  "i":"서울의 일출·일몰과 날씨에 맞춰 한강과 작업실 창밖의 빛이 함께 바뀌어요. 미노팩 설정은 이 기기에 저장하고, 식단이나 운동 같은 기록은 각 앱에서 관리해요.",
+  "v":"미노팩 0.5.17에서 휴대폰과 PC 화면 너비로 홈을 열고 남산서울타워를 눌러 설명이 뜨는지 확인했어요.",
+  "r":"날짜별 달 모양과 별똥별, 새해 첫 5분의 불꽃은 아직 시안에서만 볼 수 있어요.",
+  "x":[{"t":"다시 열어도 이어지는 한강 풍경","pb":"앱을 켤 때마다 구름과 차량이 같은 자리에서 출발해 풍경이 반복돼 보였어요.","cr":"처음 보이는 장면부터 서울 시각과 선택한 계절에 맞아야 했어요.","ch":"현재 시각으로 구름과 교통의 시작 위치를 계산하고, 차량마다 속도와 출발 간격을 달리했어요.","rs":"다른 시각에 열면 첫 화면부터 차와 구름의 위치가 달라져요."}]
  },
  "minfolder": {
   "a": "공사별 계약·정산·안전 자료와 업무 메일을 함께 관리하는 실무자를 위한 폴더 관리 앱입니다.",
@@ -1184,12 +1187,12 @@ for(const r of RACKS){
 }
 
 /* elevation table + topology */
-const tb=$('#tb');
+const tb=$('#tb'),logCells=new Map();
 for(const p of P){
   const tr=document.createElement('tr');
   tr.innerHTML='<td data-l="위치" class="mono"></td><td data-l="프로젝트"><span class="dot'+(p.p?' p':'')+'"></span><button type="button"></button></td><td data-l="서비스"></td><td data-l="개발일지" class="mono"></td><td data-l="소개"></td>';
   tr.cells[0].textContent=pos[p.id];const b=tr.querySelector('button');b.replaceChildren(icoEl(p.id),p.n);b.onclick=()=>openPanel(p.id);
-  tr.cells[2].textContent=where[p.id].r.t;tr.cells[3].textContent=p.rn?p.rn+'건':'-';tr.cells[4].textContent=p.d;tb.append(tr);
+  tr.cells[2].textContent=where[p.id].r.t;tr.cells[3].textContent=p.rn?p.rn+'건':'-';tr.cells[4].textContent=p.d;tb.append(tr);logCells.set(p.id,tr.cells[3]);
 }
 for(const p of P){if(p.id==='minoffia')continue;const b=document.createElement('button');b.type='button';const i=document.createElement('i');if(p.p)i.className='p';b.append(i,icoEl(p.id),p.n);b.onclick=()=>openPanel(p.id);$('#c-'+where[p.id].r.c).append(b)}
 $('.tcore').onclick=()=>openPanel('minoffia');
@@ -1206,16 +1209,25 @@ function syncActivity(logs){
   const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
   const since=n=>new Date(Date.parse(today)-(n-1)*86400000).toISOString().slice(0,10);
   const week=since(7),month=since(30);
+  const fortnight=Array.from({length:14},(_,i)=>since(14-i));
   for(const p of P){
     const dates=logs[p.id].map(a=>a.date?.slice(0,10)).filter(d=>d&&d<=today);
-    activity[p.id]={first:dates[dates.length-1],dates,week:dates.filter(d=>d>=week).length,month:dates.filter(d=>d>=month).length,last:dates[0]}
+    const counts=new Map();
+    for(const day of dates)counts.set(day,(counts.get(day)||0)+1);
+    activity[p.id]={fortnight:fortnight.map(day=>counts.get(day)||0),first:dates[dates.length-1],dates,week:dates.filter(d=>d>=week).length,month:dates.filter(d=>d>=month).length,last:dates[0]}
+    if(ARC[p.id]){
+      p.rn=logs[p.id].length;p.rh=activity[p.id].month;
+      logCells.get(p.id).textContent=p.rn+'건';
+    }
     if(logs[p.id].length){
       const latest=logs[p.id][0];
-      p.rh=activity[p.id].month;p.rn=logs[p.id].length;
       p.rl=latest.date;p.rt=latest.title;p.rv=(latest.version||'').replace(/^v/,'')
     }
   }
-  activityReady=true;activityFailed=false;mapActivity();updStat();kick()
+  activityReady=true;activityFailed=false;mapActivity();
+  if(panelId)renderMeta(panelId);
+  G?.refreshHolo();
+  updStat();kick()
 }
 function mapActivity(){
   for(const r of RACKS){
@@ -1232,14 +1244,16 @@ function ledDetails(id){
   const el=$('#ledInfo'),rack=where[id].r,core=id==='minoffia';
   el.hidden=!!byId[id].kit;if(el.hidden)return;
   const pack=id==='minopack';
-  const scope=pack?'연결 앱 '+packApps.length+'개':core?'전체':rack.svc==='hub'?rack.sh:'미노팩 '+rack.sh;
+  const scope=pack?'미노팩 '+(activity[id]?.week||0)+'건 · 연결 앱 '+packApps.length+'개':core?'전체':rack.svc==='hub'?rack.sh:'미노팩 '+rack.sh;
   const groups=pack?[]:core?coreRows.map(c=>RK[c]):[rack];
   const count=pack?packApps.reduce((n,k)=>n+(activity[k]?.week||0),0):groups.reduce((n,r)=>n+r.signal.week,0);
-  el.querySelector('summary').textContent=activityReady?'활동등 · '+scope+' · 7일간 개발일지 '+count+'건':activityFailed?'개발일지 연결 실패':'개발일지 확인 중';
+  el.querySelector('summary').textContent=activityReady?(pack?'최근 7일 · '+scope+' 합계 '+count+'건':'활동등 · '+scope+' · 7일간 개발일지 '+count+'건'):activityFailed?'개발일지 연결 실패':'개발일지 확인 중';
   const lines=['하늘색 점멸 · 최근 7일 기록 있음','초록색 고정 · 8~30일 전 기록만 있음','꺼짐 · 최근 30일 기록 없음'];
   if(activityReady){
     if(pack){
-      lines.push('','미노팩 자체 개발일지는 아직 없어요.','연결 앱 · 7일 / 30일 개발일지');
+      const own=activity[id];
+      lines.push('',`미노팩 자체 개발일지 · 전체 ${own.dates.length}건`,
+        `최근 7일 ${own.week}건 · 30일 ${own.month}건`,'','연결 앱 · 7일 / 30일 개발일지');
       for(const k of packApps)lines.push(byId[k].n+'  '+activity[k].week+'건 / '+activity[k].month+'건')
     }
     else lines.push('',core?'오른쪽 활동등 · 랙별 7일 기록':'스위치 왼쪽부터 · 7일 기록과 최근 날짜')
@@ -1262,6 +1276,18 @@ function statText(id){const p=byId[id];
   return['',(p.live?'MinLab에 등록되어 동작 중이에요 · 바로 열 수 있는 앱':'MinLab에 등록되어 있어요')+(activityReady?' · 최근 30일 기록 '+activity[id].month+'건':'')];}
 function updStat(){if(!panelId)return;ledDetails(panelId);const[c,t]=statText(panelId);$('#pstat i').className=c;$('#pstat span').textContent=t}
 function syncPlug(){const b=$('#plug');b.textContent=down?'다시 꽂기':'업링크 뽑기';b.setAttribute('aria-pressed',String(down))}
+function renderMeta(id){
+  const p=byId[id];
+  const dl=$('#pmeta');dl.replaceChildren();
+  const row=(k,v)=>{if(!v)return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)};
+  row('분류',p.c);row('위치',pos[id]);
+  if(p.kit)row('연결','전체 프로젝트 '+projectIds.length+'개');else if(id==='minopack'){row('버전','v'+p.rv);row('개발','미노피아 → 미노팩')}
+  else if(p.m)row('저장소 규칙','미노피아 작업 규칙 적용');
+  if(!p.kit)row('개발 도구','미노피아 노트 · 스킬');
+  if(ARC[id]&&!activityReady)row('개발일지',activityFailed?'불러오지 못했어요':'확인 중');
+  else if(p.rn){row('개발일지',`${p.rn}건`);row('최근 기록',`${p.rl}${p.rv?' · v'+p.rv:''} · ${p.rt}`)}
+  else if(!p.kit)row('개발일지','아직 MinLab 개발일지는 없어요');
+}
 function openPanel(id,from3d){
   if(G&&!doorsOpen){cardNudge();return}
   const p=byId[id];panelId=id;$('#ledInfo').open=false;
@@ -1270,15 +1296,7 @@ function openPanel(id,from3d){
   $('#pname').textContent=p.n;{const pi=$('#pico');pi.src=ICO[id]||'';pi.hidden=!ICO[id]}
   const ul=$('#ptech');ul.replaceChildren(...p.t.map(x=>{const li=document.createElement('li');li.textContent=x;const[bg,fg]=techC(x);li.style.background=bg;li.style.color=fg;return li}));ul.hidden=!p.t.length;
   $('#pdesc').textContent=p.d;
-  const dl=$('#pmeta');dl.replaceChildren();
-  const row=(k,v)=>{if(!v)return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)};
-  row('분류',p.c);row('위치',pos[id]);
-  if(p.kit)row('연결','전체 프로젝트 '+projectIds.length+'개');else if(id==='minopack'){row('버전','v'+p.rv);row('개발','미노피아 → 미노팩')}
-  else if(p.m)row('저장소 규칙','미노피아 작업 규칙 적용');
-  if(!p.kit)row('개발 도구','미노피아 노트 · 스킬');
-  if(p.rn){row('개발일지',`${p.rn}건`);row('최근 기록',`${p.rl}${p.rv?' · v'+p.rv:''} · ${p.rt}`)}
-  else if(!p.kit)row('개발일지','아직 MinLab 개발일지는 없어요');
-  
+  renderMeta(id);
   $('#plug').hidden=true;/* v43: 업링크 뽑기 taken out (user) */syncPlug();
   $('#see').hidden=!G||!!from3d;
   const fl=$('#flip');fl.hidden=!G;fl.setAttribute('aria-pressed','false');fl.textContent='분해해서 보기';
@@ -1501,7 +1519,7 @@ function closeTerm(){term.hidden=true;$('#term-btn').setAttribute('aria-expanded
 $('#term-btn').onclick=()=>term.hidden?openTerm():closeTerm();
 $('#tclose').onclick=()=>{closeTerm();$('#term-btn').focus()};
 const norm=x=>x.toLowerCase().replace(/[\s·()\-_.]/g,'');
-const ALIAS={노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
+const ALIAS={노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
@@ -1592,7 +1610,7 @@ function recLoad(){if(RD)return Promise.resolve(RD);if(recLoading)return recLoad
     RD={L,P:Q};recCounts();syncActivity(L);return RD}).catch(e=>{recLoading=null;throw e});
   return recLoading}
 const cnt=(k,id)=>RD?(id&&id!=='@me'?(RD[k][id]||[]).length:RP.reduce((n,p)=>n+RD[k][p.id].length,0)):null;
-loadActivity=()=>recLoad().catch(()=>{activityFailed=true;updStat()});
+loadActivity=()=>recLoad().catch(()=>{activityFailed=true;if(panelId)renderMeta(panelId);updStat()});
 function recCounts(){const a=cnt('L',recProj),b=cnt('P',recProj);$('#rt-l span').textContent=a==null?'':a;$('#rt-p span').textContent=b==null?'':b}
 function openRec(id,tab){if(!recEl.hidden){recProj=id||'';recTab=tab||'i';rproj.value=recProj;recRender();return}
   recRet=document.activeElement;recProj=id&&(byId[id]||id==='@me')?id:'';recTab=tab||'i';recQ='';rq.value='';
@@ -1668,7 +1686,7 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
     box.append(list)
   }
   if(id==='minopack'){
-    box.append(mk('h3','','미노팩에서 열 수 있는 앱'));
+    box.append(mk('h3','','미노팩에서 열 수 있는 앱 '+packApps.length+'개'));
     const list=mk('div','racts');
     for(const key of packApps){
       const link=mk('button','',byId[key].n);
@@ -3622,7 +3640,12 @@ function init3D(){
       const labels=id==='minonotes'?['홈','목차','관련 문서']:['스킬 선택','프로젝트에 넣기','작업에 적용'];
       x.font='600 20px system-ui';x.fillStyle='#a2f1ee';x.fillText(labels.join('   →   '),30,278,452);return c
     }
-    const days=[],e=new Date(TL_END+'T00:00:00Z');for(let i=13;i>=0;i--){const d=new Date(e-i*864e5).toISOString().slice(0,10);days.push((TLD[d]||{})[id]||0)}
+    const days=activity[id]?.fortnight;
+    if(!days){
+      x.fillStyle='#c4e6f4';x.font='500 14px system-ui';
+      x.fillText(activityFailed?'개발일지를 불러오지 못했어요':'개발일지 확인 중',30,252);
+      return c
+    }
     const mx=Math.max(1,...days);x.fillStyle='rgba(170,235,255,.8)';x.font='500 14px system-ui,sans-serif';x.fillText('최근 14일 개발 기록 '+days.reduce((a,b)=>a+b,0)+'건',30,252);
     days.forEach((v,i)=>{const h=4+34*v/mx;x.fillStyle=v?'rgba(150,240,255,.95)':'rgba(150,240,255,.25)';x.fillRect(30+i*32,296-h,22,h)});
     return c}
@@ -3665,7 +3688,7 @@ function init3D(){
     const dots=Array.from({length:LITE?8:14},()=>({u:Math.random(),a:Math.random()*6.28,r:0.04+Math.random()*0.2}));
     const lights=lightDots(root,dots.length,0.022),color=new T.Color('#9ff0ff');
     dots.forEach((d,i)=>lights.rgba.setXYZW(i,color.r,color.g,color.b,0));
-    holo={g,root,card,f,b,mats,sm,cm,em,dots,lights,ch,cz:-z+0.12,k:still?1:0,tk:1,flip:0,fl:0,t0:0};sfx(880,0.05);setTimeout(()=>sfx(1320,0.04),90)}
+    holo={id:o.id,g,root,card,f,b,mats,sm,cm,em,dots,lights,ch,cz:-z+0.12,k:still?1:0,tk:1,flip:0,fl:0,t0:0};sfx(880,0.05);setTimeout(()=>sfx(1320,0.04),90)}
   function holoKill(){if(!holo)return;for(const m of[holo.f,holo.b]){const i=PICK.indexOf(m);if(i>=0)PICK.splice(i,1)}holo.g.remove(holo.root);disposeServer(holo.root);holo=null}
   function holoTap(){if(!holo)return;holo.flip^=1;sfx(holo.flip?1200:980,0.04);toast(holo.flip?'뒷면은 최근 업데이트와 고친 것이에요.':'앞면은 앱 소개와 최근 14일 기록이에요.',2200)}
   function holoUpdate(t,dt){if(!holo)return;const on=drawer&&drawer.tk&&drawer.k>0.6&&!drawer.ph&&!drawer.cy&&!(ex&&ex.k>0.02);holo.tk=on?1:0;
@@ -4635,6 +4658,14 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
   return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){if(on)stopWalk();held=!!on;if(!held)frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
+    refreshHolo(){
+      if(!holo)return;
+      for(const [face,paint] of [[holo.f,hFront],[holo.b,hBack]]){
+        const texture=face.material.map;
+        texture.image=paint(holo.id);texture.needsUpdate=true
+      }
+      frameKick()
+    },
     reader(ok){readerLed.color.set(ok?'#0b3a1c':'#3a0d0a');readerLed.emissive.set(ok?'#2bff6e':'#ff2a1a');frameKick()},
     link(on,a){if(!on){clearLinks();linkA=null}else if(a)blinkId(a);frameKick()},
     trace(id,cb){startTrace(id,cb)},slot,explode,focusItem(id){const w=where[id];if(!w)return;if(!doorsOpen){cardNudge();return}try{window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*0.85)}catch(e){}focusOn(w.r,w.o,true);openPanel(id,true)},unpull(){unpull();frameKick()}};

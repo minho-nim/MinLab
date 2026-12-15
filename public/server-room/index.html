@@ -2088,6 +2088,97 @@ function init3D(){
   // Coordinates are in the rear service space, measured out from the PSU faces.
   // Each post carries two vertical 0U strips. Their sockets face the opposite post.
   const recess=.030,frontDepth=.034+recess,bodyDepth=frontDepth+.016,serverDepth=.5-recess;
+  // Only opaque, contiguous cabinet bodies occlude the opposite face.
+  // Test both depth limits of the box. Each projected extreme lies at a corner.
+  function behindCabinets(bounds){
+    const eye=cam.position,side=Math.sign(eye.x),wall=AW+feedDepth;
+    const distance=Math.abs(eye.x)-wall;
+    if(distance<cam.near*4)return false;
+    const lo=bounds.min,hi=bounds.max;
+    const nearX=side>0?hi.x:-lo.x,farX=side>0?lo.x:-hi.x;
+    if(nearX>=wall-.002)return false;
+    for(let i=0;i<2;i++){
+      const t=distance/(Math.abs(eye.x)-(i?farX:nearX));
+      if(eye.y+(lo.y-eye.y)*t<.003||eye.y+(hi.y-eye.y)*t>RH-.003||
+         eye.z+(lo.z-eye.z)*t<zc(4)-.297||eye.z+(hi.z-eye.z)*t>zc(0)+.297)return false
+    }
+    return true
+  }
+
+  // Keep one draw per material. Compact only the index or instance buffer when
+  // visibility changes, preserving the original ordering and all vertex data.
+  const guideBatches=[],frontBatches=[];
+  // Each rack selects its own indices, while keeping the same shared vertices.
+  function indexedCopy(source){
+    const geometry=new T.BufferGeometry();
+    for(const name in source.attributes)geometry.setAttribute(name,source.attributes[name]);
+    geometry.setIndex(source.index.clone());
+    return geometry
+  }
+  function detailBatch(mesh,list,step){
+    mesh.updateWorldMatrix(true,false);
+    const geo=mesh.geometry,instanced=mesh.isInstancedMesh;
+    const buffer=instanced?mesh.instanceMatrix:geo.index;
+    const original=buffer.array.slice(),ranges=[],v=new T.Vector3(),m=new T.Matrix4();
+    const stride=buffer.itemSize,total=instanced?mesh.count:buffer.count;
+    if(instanced)geo.computeBoundingBox();
+    for(let start=0;start<total;start+=step){
+      const end=Math.min(start+step,total),bounds=new T.Box3();
+      for(let i=start;i<end;i++){
+        if(instanced){
+          mesh.getMatrixAt(i,m);
+          bounds.union(geo.boundingBox.clone().applyMatrix4(m))
+        }else bounds.expandByPoint(v.fromBufferAttribute(geo.attributes.position,original[i]))
+      }
+      bounds.applyMatrix4(mesh.matrixWorld).expandByScalar(.001);
+      ranges.push({bounds,data:original.subarray(start*stride,end*stride),visible:true})
+    }
+    buffer.setUsage(T.DynamicDrawUsage);
+    list.push({mesh,buffer,ranges,instanced})
+  }
+  // A neighbouring bay's solid side panel can hide equipment even when
+  // the camera frustum intersects the bay. Never use a door as an occluder.
+  function behindSide(bounds,r){
+    const eye=cam.position,delta=eye.z-zc(r.i),side=Math.sign(delta);
+    const distance=Math.abs(delta)-.294;
+    if(distance<cam.near*4)return false;
+    const lo=bounds.min,hi=bounds.max;
+    if((side>0?hi.z:-lo.z)>=side*zc(r.i)+.291)return false;
+    for(let i=0;i<2;i++){
+      const t=distance/Math.abs(eye.z-(i?lo.z:hi.z));
+      if(eye.x+(lo.x-eye.x)*t<r.side*AW+(r.side>0?feedDepth:-RD)+.002||
+         eye.x+(hi.x-eye.x)*t>r.side*AW+(r.side>0?RD:-feedDepth)-.002||
+         eye.y+(lo.y-eye.y)*t<.003||eye.y+(hi.y-eye.y)*t>RH-.003)return false
+    }
+    return true
+  }
+  function selectDetails(list,all,rack){
+    for(const {mesh,buffer,ranges,instanced} of list){
+      let changed=false;
+      for(const part of ranges){
+        const visible=all||(rackView.intersectsBox(part.bounds)&&!behindCabinets(part.bounds)&&
+          !(rack&&behindSide(part.bounds,rack)));
+        if(part.visible!==visible){changed=true;part.visible=visible}
+      }
+      if(!changed)continue;
+      let length=0;
+      for(const part of ranges)if(part.visible){
+        buffer.array.set(part.data,length);length+=part.data.length
+      }
+      if(instanced)mesh.count=length/buffer.itemSize;
+      else mesh.geometry.setDrawRange(0,length);
+      buffer.needsUpdate=true
+    }
+  }
+  function selectEquipment(all){
+    selectDetails(guideBatches,all);
+    selectDetails(frontBatches,all);
+    for(const r of RACKS)if(all||r.power.visible){
+      selectDetails(r.bankBatches,all,r);
+      selectDetails(r.powerBatches,all,r)
+    }
+    for(const b of STAT)if(b.details)selectDetails(b.details,all)
+  }
   const feeds=add(new T.Group()),serviceDepth=.36,feedDepth=RD-serviceDepth;
   const feedTop=RH-.118,feedBase=.12,feedH=feedTop-feedBase,feedY=(feedTop+feedBase)/2;
   const postX=.313,bankZ=serviceDepth-.09,spacing=.042,stripScale=.76;
@@ -2290,16 +2381,18 @@ function init3D(){
   const psuLight=new T.MeshBasicMaterial({color:'#b3ff49'});
   function syncPower(r){
     const units=r.items.filter(o=>o.id);
+    r.powerBatches=[];
     if(!r.power){
       const g=add(new T.Group(),feeds);
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;
-      add(new T.Mesh(rearGuide,guideMat),g);
+      r.bankBatches=[];
+      detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*96);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
         bank.position.set(sign*postX,0,bankZ);
         bank.rotation.y=-sign*Math.PI/2;bank.scale.x=stripScale;
-        add(new T.Mesh(pairGeo,hardware),bank);
+        detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*96);
         add(new T.Mesh(coverGeo,lid),bank);
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
@@ -2391,7 +2484,9 @@ function init3D(){
     r.looms=add(new T.Mesh(loom.finish(),hardware),r.power);
     r.looms.add(new T.Mesh(mergeG(flags),flagMat),rowsMesh,lamps);
     lamps.count=0;
-    r.psu={units,lamps,mask:-1}
+    r.psu={units,lamps,mask:-1};
+    detailBatch(r.looms,r.powerBatches,3*96);
+    detailBatch(rowsMesh,r.powerBatches,1)
   }
   // The doors and handles project 60 mm beyond the 1200 mm cabinet.
   const innerRack=(()=>{
@@ -2410,38 +2505,86 @@ function init3D(){
   })();
   const doorDepth=.06,rearEdge=AW+RD+doorDepth;
   const rearMesh=(()=>{
-    const [c,x]=mkc(128,128);
-    x.fillStyle='#191e25';x.fillRect(0,0,128,128);
-    x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.8)';
-    for(let y=4;y<128;y+=8)for(let j=0;j<=128;j+=8){
-      x.beginPath();x.arc(j+(y%16===4?4:0),y,2.95,0,Math.PI*2);x.fill()
+    // Staggered hex punch, including the cut edge. Mipmaps filter the grille at a distance.
+    const [c,x]=mkc(256,224);
+    x.fillStyle='#15191e';x.fillRect(0,0,c.width,c.height);
+    for(let row=0;row<=8;row++)for(let col=0;col<=8;col++){
+      x.save();x.translate(col*32+(row%2)*16,row*28);
+      x.beginPath();
+      for(let k=0;k<6;k++){
+        const a=(k+.5)*Math.PI/3;
+        x.lineTo(15*Math.cos(a),15*Math.sin(a))
+      }
+      x.closePath();
+      const rim=x.createLinearGradient(0,-15,0,15);
+      rim.addColorStop(0,'#07080a');rim.addColorStop(1,'#454a4f');
+      x.strokeStyle=rim;x.lineWidth=2;x.stroke();
+      x.globalCompositeOperation='destination-out';x.globalAlpha=.86;x.fill();
+      x.restore()
     }
-    return new T.MeshBasicMaterial({map:ctex(c,[2,20]),transparent:true,depthWrite:false,side:T.DoubleSide})
+    return new T.MeshBasicMaterial({map:ctex(c,[5,52]),transparent:true,depthWrite:false,side:T.DoubleSide})
   })();
-  const rearHits=[],rearLeaves=[],pullMetal=M({color:'#858b90',metalness:.45,roughness:.45});
+  const rearHits=[],rearLeaves=[];
+  const doorMetal=M({vertexColors:true,metalness:.42,roughness:.54});
+  // Coordinates are relative to the hinge axis. The 16 mm handle projection
+  // plus the 44 mm hinge offset stays within the original door envelope.
+  function doorTrim(side,height){
+    const p=parts(),mid=-side*.146,paint='#15191e',lip='#30363b',seam='#050709';
+    const face=(x,y,z,r,d,color,n=12)=>p.put(new T.CylinderGeometry(r,r,d,n)
+      .rotateX(Math.PI/2).translate(x,y,z),color);
+    for(const end of [-1,1]){
+      p.block(mid+end*.1315,0,.022,.029,height,.043,paint);
+      p.block(mid+end*.117,0,.005,.003,height-.080,.007,lip);
+      p.block(mid,end*(height-.041)/2,.022,.234,.041,.043,paint);
+      p.block(mid,end*(height/2-.041),.005,.234,.003,.007,lip)
+    }
+    for(const level of [-1,0,1]){
+      p.block(mid,level*height/4,.023,.234,.029,.022,paint);
+      const y=level*(height/2-.124);
+      p.block(-side*.012,y,-.001,.021,.064,.004,lip);
+      for(const k of [-1,0,1])p.put(new T.CylinderGeometry(.0056,.0056,.021,12)
+        .translate(0,y+k*.022,0),k?paint:lip);
+      for(const end of [-1,1]){
+        p.put(new T.CylinderGeometry(.004,.004,.002,10).translate(0,y+end*.033,0),steel);
+        face(-side*.015,y+end*.021,-.004,.0027,.002,steel);
+        face(-side*.015,y+end*.021,-.0051,.0013,.0004,seam,6)
+      }
+    }
+    if(side===-1){
+      const x=.279;
+      function plate(y,z,w,h,d,color){
+        p.block(x,y,z,w,h-w,d,color);
+        for(const end of [-1,1])face(x,y+end*(h-w)/2,z,w/2,d,color,20)
+      }
+      plate(0,-.001,.028,.205,.004,lip);
+      plate(0,-.003,.025,.200,.003,seam);
+      plate(.018,-.005,.019,.149,.003,paint);
+      plate(.018,-.011,.015,.132,.009,lip);
+      for(const end of [-1,1])p.block(x,.018+end*.054,-.008,.014,.014,.007,lip);
+      for(let i=-2;i<=2;i++)p.block(x,.065+i*.003,-.0155,.011,.001,.001,seam);
+      face(x,-.074,-.006,.010,.005,paint,20);
+      face(x,-.074,-.009,.007,.002,'#a4a59e',20);
+      face(x,-.074,-.010,.005,.001,steel,20);
+      p.block(x,-.074,-.0106,.0016,.007,.0005,seam)
+    }
+    return p.finish()
+  }
+  const doorHeight=RH-.15,doorTrims=[doorTrim(-1,doorHeight),doorTrim(1,doorHeight)];
   let rearOpen=null,rearMoving=false,rearLast=0;
   function fitDoors(r){
     const root=r.doorRoot=add(new T.Group());
     root.position.copy(r.g.position);root.rotation.copy(r.g.rotation);
     r.doorK=0;r.hinges=[];
-    const height=RH-.15;
+    const height=doorHeight;
     for(const end of [-1,1])box(.598,.069,.046,frameMat,0,RH/2+end*(RH-.069)/2,-RD-.024,root);
     for(const side of [-1,1]){
       const hinge=add(new T.Group(),root);
       hinge.position.set(side*.294,RH/2,-RD-.044);
       const mid=-side*.146;
       const slab=plane(.242,height-.063,rearMesh,mid,0,.009,hinge);
-      const frame=[
-        ...[-1,1].map(d=>new T.BoxGeometry(.029,height,.043).translate(mid+d*.1315,0,.022)),
-        ...[-1,1].map(d=>new T.BoxGeometry(.234,.041,.043).translate(mid,d*(height-.041)/2,.022)),
-        ...[-1,0,1].map(d=>new T.BoxGeometry(.234,.029,.022).translate(mid,d*height/4,.023))
-      ];
-      if(side===-1){
-        frame.push(new T.BoxGeometry(.033,.189,.008).translate(.274,0,.001),
-          new T.BoxGeometry(.019,.117,.015).translate(.274,.014,-.008));
-        box(.013,.016,.005,pullMetal,.274,-.063,-.011,hinge)
-      }
-      const trim=add(new T.Mesh(mergeG(frame),frameMat),hinge);
+      const trim=add(new T.Mesh(doorTrims[side<0?0:1],doorMetal),hinge);
+      // Draw the solid frame before the equipment it occludes.
+      trim.renderOrder=-1;
       trim.userData.rear=slab.userData.rear=r;
       rearHits.push(slab,trim);r.hinges.push({hinge,side});rearLeaves.push(hinge)
     }
@@ -2669,7 +2812,7 @@ function init3D(){
   function wSeen(){if(WV)return true;_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);return _fr.intersectsObject(WALL[5])}
   function wallUpdate(t){if(still){if(!wN){for(let i=0;i<5;i++)wDraw(i,t);wOver(t);wN=1}return}
     if(t>wNext){wNext=t+0.07;if(wAny()){wK=(wK+1)%6;if(wK<5)wDraw(wK,t);else wOver(t)}}
-    if(wRT&&!wShot&&(WV||cs.z<-0.6)&&wSeen()){wShot=true;selectShells(true);updateLights(t,true);const vis=WALL[5].visible;WALL[5].visible=false;const hid=[];for(const o of FHID)if(o.visible){o.visible=false;hid.push(o)}R.setRenderTarget(wRT);R.render(scene,wCam);R.setRenderTarget(null);for(const o of hid)o.visible=true;WALL[5].visible=vis}}
+    if(wRT&&!wShot&&(WV||cs.z<-0.6)&&wSeen()){wShot=true;selectShells(true);selectEquipment(true);updateLights(t,true);const vis=WALL[5].visible;WALL[5].visible=false;const hid=[];for(const o of FHID)if(o.visible){o.visible=false;hid.push(o)}R.setRenderTarget(wRT);R.render(scene,wCam);R.setRenderTarget(null);for(const o of hid)o.visible=true;WALL[5].visible=vis}}
   function wallTap(i,uv){
     if(!WV){if(!doorsOpen)bootQuick();closePanel();if(F){F=null;unpull()}WV=true;WVx=W/H<1?WALL[i].position.x:0;yawU=0;pitchU=0;focusScroll=window.scrollY;$('#back2').hidden=false;sfx(900,0.05);toast('상황판이에요. 화면을 눌러 보세요. 옆으로 끌면 다른 화면이 보여요.',3600);kick();return}
     if(i===1&&uv){const c=Math.max(0,Math.min(3,Math.floor((uv.x*512-6)/126.5))),r=Math.max(0,Math.min(wallRows-1,Math.floor(((1-uv.y)*144-28)/wallStep)));const k=r*4+c;const p=P[k];if(p){wSelT=k;wDraw(1,performance.now()/1000);openPanel(p.id,true)}return}
@@ -2933,7 +3076,7 @@ function init3D(){
       box(.006,height,.062,fm,s*(AW+managerDepth),bottom+height/2,zm);
       for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
     }
-    fi.count=k;scene.add(fi)}
+    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,4)}
   const BUCK={'#22c4e8':[],'#eef1f3':[],'#2f6fd6':[]},TIES=[],TAGS=[];
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group());
@@ -3033,6 +3176,7 @@ function init3D(){
     rt.len=rt.c.getLength()
   }
   function syncFront(){
+    frontBatches.length=0;
     for(const mesh of [...frontLoom.children]){
       frontLoom.remove(mesh);mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()
     }
@@ -3074,6 +3218,7 @@ function init3D(){
     {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),tieMat,TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
       TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
+    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*96);
     tagMat.map.needsUpdate=true
   }
   syncFront();
@@ -4169,7 +4314,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     }
   }
   function rndr(){
-    selectShells(false);
+    selectShells(false);selectEquipment(false);
     // Restrict only the main camera. A pulled-out server can extend beyond its rack.
     for(const r of RACKS)if(!r.inView){
       if(!r.face.children.length&&r.g.visible){hiddenRacks.push(r.g);r.g.visible=false}
@@ -4392,7 +4537,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   const STAT=[],_n3=new T.Matrix3(),_v3=new T.Vector3();let statN=0;
   const tu=t=>t?t.uuid:'';
   const mSig=m=>[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.roughness,m.metalness,tu(m.map),tu(m.normalMap),tu(m.roughnessMap),tu(m.metalnessMap),tu(m.emissiveMap),tu(m.bumpMap),m.bumpScale,tu(m.alphaMap),tu(m.envMap),m.envMapIntensity,m.side,m.opacity,m.transparent,m.visible,m.flatShading,m.fog,m.toneMapped,m.wireframe,m.vertexColors,m.depthWrite,m.depthTest,m.polygonOffset,m.alphaTest,m.colorWrite].join('|');
-  function statBuild(b){if(b.mesh){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh=null}
+  function statBuild(b){b.details=null;if(b.mesh){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh=null}
     const L=b.list.filter(o=>!o.userData.__dyn);if(!L.length)return;const ixd=!!L[0].geometry.index;if(L.length<2){L.forEach(o=>{o.userData.__dyn=1;o.layers.enable(0)});return}
     let nv=0,ni=0;for(const o of L){nv+=o.geometry.attributes.position.count;if(ixd)ni+=o.geometry.index.count}
     const names=Object.keys(L[0].geometry.attributes),out={};for(const nm of names)out[nm]=new Float32Array(nv*L[0].geometry.attributes[nm].itemSize);
@@ -4405,7 +4550,13 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(ixd){const ix=g.index.array,flip=mw.determinant()<0;for(let i=0;i<ix.length;i+=3){idx[io+i]=ix[i]+vo;idx[io+i+1]=ix[flip?i+2:i+1]+vo;idx[io+i+2]=ix[flip?i+1:i+2]+vo}io+=ix.length}
       vo+=c;o.layers.enable(1);o.layers.disable(0)}
     const G=new T.BufferGeometry();for(const nm of names)G.setAttribute(nm,new T.BufferAttribute(out[nm],L[0].geometry.attributes[nm].itemSize));if(ixd)G.setIndex(new T.BufferAttribute(idx,1));G.computeBoundingSphere();G.computeBoundingBox();
-    const m=L[0].isLineSegments?new T.LineSegments(G,b.mat):new T.Mesh(G,b.mat);m.renderOrder=L[0].renderOrder;m.matrixAutoUpdate=false;m.raycast=()=>{};m.userData.stat=1;scene.add(m);b.mesh=m}
+    const m=L[0].isLineSegments?new T.LineSegments(G,b.mat):new T.Mesh(G,b.mat);m.renderOrder=L[0].renderOrder;m.matrixAutoUpdate=false;m.raycast=()=>{};m.userData.stat=1;scene.add(m);b.mesh=m;
+    // Large merged meshes span the entire room. Rebuild bounds only when
+    // the batch itself changes. Cabinet shells already have their own ranges.
+    if(!b.fixed&&m.isMesh&&ni>3000){
+      b.details=[];detailBatch(m,b.details,3*128)
+    }
+  }
   function statChk(){const sc=++statN%15===0;for(const b of STAT){if(b.fixed||!b.mesh)continue;let ch=false;const ms=new Map();
     for(const o of b.list){if(o.userData.__dyn)continue;let v=o.material===o.userData.__m&&!!o.parent;if(v&&sc&&o.material!==b.mat){const m=o.material;if(!ms.has('_'))ms.set('_',mSig(b.mat));if(!ms.has(m))ms.set(m,mSig(m)===ms.get('_'));v=ms.get(m)}if(v)for(let p=o;p;p=p.parent)if(!p.visible){v=false;break}
       const a=o.matrixWorld.elements,c=o.userData.__mw;if(v)for(let i=0;i<16;i++)if(a[i]!==c[i]){v=false;break}
@@ -4438,18 +4589,21 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       if(g.type==='BoxGeometry'&&Math.max(P.width*_s.x,P.height*_s.y,P.depth*_s.z)>0.6)return new T.BoxGeometry(P.width,P.height,P.depth,seg(P.width,_s.x),seg(P.height,_s.y),seg(P.depth,_s.z));
       return g.clone()};
     const list=[];scene.traverse(o=>{if(o.parent===frontLoom||o.parent?.parent===feeds||o.parent?.material===hardware||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.stat)return;const m=o.material;
-      if(!m||Array.isArray(m)||!m.isMeshStandardMaterial||m.transparent||m.opacity<1||!m.visible||m.alphaMap||m.vertexColors)return;
+      if(!m||Array.isArray(m)||!m.isMeshStandardMaterial||m.transparent||m.opacity<1||!m.visible||m.alphaMap||(m.vertexColors&&m!==doorMetal))return;
       const em=m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>0&&m.emissiveIntensity>0,face=FACEM.includes(m)&&m.emissiveMap===m.map;
       if(em&&!face)return;const g=o.geometry;if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal)return;list.push(o)});
     for(const o of list){const m=o.material,g=subdiv(o),pa=g.attributes.position,na=g.attributes.normal,n=pa.count,col=new Float32Array(n*3);
       _nm.getNormalMatrix(o.matrixWorld);const mt=m.metalness,dfc=m.color,f0=[0,1,2].map(k=>0.04*(1-mt)+[dfc.r,dfc.g,dfc.b][k]*mt),eI=m.envMapIntensity==null?1:m.envMapIntensity;
+      // Retain the individual hardware finishes when baking the door lighting.
+      const tint=m===doorMetal?g.attributes.color.array:null;
       const hasMap=!!m.map,face=FACEM.includes(m),add=face?m.emissiveIntensity:0,side=m.side===T.DoubleSide;
       for(let i=0;i<n;i++){_p.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);_n.fromBufferAttribute(na,i).applyMatrix3(_nm).normalize();
         const out=[0,0,0],hw=0.5*_n.y+0.5,nl=Math.max(0,_n.dot(dl)),ei=envIrr(_n)*eI*0.96;
         for(let k=0;k<3;k++){const ck=['r','g','b'][k];out[k]=(hg[ck]+(hs[ck]-hg[ck])*hw)*hI+ac[ck]*aI+dc[ck]*dI*nl+ei*ET[k]}
         for(const L of PL){_d.subVectors(L.p,_p);const dd=_d.length();if(dd>=L.d)continue;_d.multiplyScalar(1/dd);const nd=side?Math.abs(_n.dot(_d)):Math.max(0,_n.dot(_d));if(nd<=0)continue;const fo=Math.pow(Math.max(0,1-dd/L.d),L.k)*L.i*nd;
           out[0]+=L.c.r*fo;out[1]+=L.c.g*fo;out[2]+=L.c.b*fo}
-        for(let k=0;k<3;k++){const ck=['r','g','b'][k],alb=dfc[ck];const sp=f0[k]*eI*0.8*ET[k]*0.7;
+        for(let k=0;k<3;k++){const ck=['r','g','b'][k],alb=tint?tint[i*3+k]:dfc[ck];
+          const sp=(tint ? .04*(1-mt)+alb*mt:f0[k])*eI*.8*ET[k]*.7;
           col[i*3+k]=hasMap?(alb*(1-mt)*out[k]+sp+add*m.emissive[ck]*alb):(alb*(1-mt)*out[k]+sp)}}
       g.setAttribute('color',new T.BufferAttribute(col,3));const bk=bmat(m.map,m.side,m.alphaTest);if(!DKM.has(bk)){const o2={map:m.map||null,vertexColors:true,side:m.side,roughness:0.62,metalness:0.15,envMapIntensity:0.3,alphaTest:m.alphaTest||0};if(face){o2.emissiveMap=m.emissiveMap;o2.emissive=m.emissive.clone();o2.emissiveIntensity=0.04}DKM.set(bk,new T.MeshStandardMaterial(o2))}const e={o,std:m,bk,dk:DKM.get(bk)};
       o.geometry=g;o.material=bk;

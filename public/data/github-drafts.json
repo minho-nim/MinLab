@@ -869,27 +869,6 @@
       }
     },
     {
-      "kind": "prompt",
-      "projectId": "proj-minopack",
-      "record": {
-        "id": "codex:proj-minopack:minopack-0-5-1:prompt:request",
-        "date": "2026-12-15",
-        "title": "당겨 여는 대시보드",
-        "prompt": "미노팩은 서울 한강 풍경과 개인 작업실에서 자주 쓰는 앱을 여는 웹 런처입니다. 홈 상단을 아래로 당기거나 눌러 즐겨찾기와 전체 앱을 검색하도록 하세요. 기존 작업실 이동을 유지하고 배경 어둡기는 직접 조절하게 하세요.",
-        "outcome": "",
-        "source": {
-          "repository": "minho-nim/minopack",
-          "fingerprint": "888180519b59090a4bbf7169dd3c59b5ae8386f6ad0f49513b606a08bb8a650b",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/minopack/commit/5e49edb1591c69e009be5533cc9c5df56dd6c08e"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-15T23:01:31.923+09:00"
-        }
-      }
-    },
-    {
       "kind": "log",
       "projectId": "proj-minopack",
       "record": {
@@ -1254,6 +1233,27 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-15T23:01:31.963+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-5-1:prompt:request",
+        "date": "2026-12-15",
+        "title": "당겨 여는 대시보드",
+        "prompt": "미노팩은 서울 한강 풍경과 개인 작업실에서 자주 쓰는 앱을 여는 웹 런처입니다. 홈 상단을 아래로 당기거나 눌러 즐겨찾기와 전체 앱을 검색하도록 하세요. 기존 작업실 이동을 유지하고 배경 어둡기는 직접 조절하게 하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "888180519b59090a4bbf7169dd3c59b5ae8386f6ad0f49513b606a08bb8a650b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/5e49edb1591c69e009be5533cc9c5df56dd6c08e"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T23:01:31.923+09:00"
         }
       }
     },
@@ -1900,50 +1900,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-15T23:01:31.910+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-13-minfolder-075",
-        "date": "2026-12-13",
-        "title": "미배포 작업본의 파일 보호와 오류 복구 개선",
-        "version": "0.7.5",
-        "content": "작업 목적\n0.7.4 이후 작업본에서 파일 이동과 되돌리기 검증을 강화하고 창 전환, 메일 읽기, 업데이트 재시도 오류를 수정함. 개발일지에서 0.7.5로 구분한 미배포 작업임.\n\n주요 변경\n- Windows에서 이동 후 파일 식별 정보를 대조하고 같은 드라이브에서는 전체 파일을 다시 읽는 단계를 줄임. 되돌릴 때 내용을 재검증함. 웹은 원본을 남기고 복사하며 동명 폴더의 이력과 제외 규칙을 분리함.\n- 창을 다시 늘리면 모아 둔 탭부터 펼치도록 수정함. 그래프 데이터를 재사용하고 Outlook 편지함별 읽기 위치를 저장함. 업데이트 설치 후 재시작이 실패하면 재시작만 다시 요청함.",
-        "reason": "파일이 교체된 뒤 잘못 복원될 위험을 줄이고 일부 작업이 실패했을 때 이미 마친 단계가 반복되는 문제를 해결할 필요가 있었음.",
-        "testResult": "JavaScript 66개, Rust 31개, 브라우저 28개로 총 125개 검사를 통과함. 데스크톱 화면 빌드와 Windows 대상 파일 처리 코드 컴파일 검사를 통과함.",
-        "nextSteps": "미배포 작업본을 실제 Windows에서 Outlook 연결과 업데이트 설치, 대용량 폴더 탐색까지 확인할 필요가 있음.",
-        "createdAt": "2026-12-13T22:59:38+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "1c5120bd57bc93ddab2019e888c50c835a93d5cc615efa4d569dab4468763ada",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-13T22:59:38+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-13-minfolder-075:prompt:request-075",
-        "date": "2026-12-13",
-        "title": "미배포 작업본의 파일 보호와 오류 복구 개선",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 파일을 되돌리기 전에 이동한 파일과 일치하는지 검증하세요. 창 수를 줄였다 늘려도 탭을 보존하고 편지함별 진행 상황을 저장하세요. 업데이트 재시작만 실패한 경우 재설치를 피하세요.",
-        "outcome": "0.7.4 이후 작업본에서 파일 이동과 되돌리기 검증을 강화하고 창 전환, 메일 읽기, 업데이트 재시도 오류를 수정함. 개발일지에서 0.7.5로 구분한 미배포 작업임.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "9b71bb920047d9dfff9634dca4a1ac717201ae944b91cdb395bc1ae335d46536",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-13T22:59:38+09:00"
         }
       }
     },
@@ -3427,98 +3383,6 @@
     },
     {
       "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-11-minfolder-073",
-        "date": "2026-12-11",
-        "title": "탭을 여러 창으로 펼치고 메일을 폴더에 연결",
-        "version": "0.7.3",
-        "content": "작업 목적\n일반 모드의 탭을 다중 창으로 펼치고 다시 한 창에 모을 수 있게 함.\n\n주요 변경\n- 탐색 열과 트리의 너비를 조절하도록 하고 지도에서 긴 이름을 두 줄로 제한함.\n- Outlook 메일을 업무 폴더로 끌어 연결하고 업데이트를 내려받은 뒤 재시작해 적용하도록 구성함.",
-        "reason": "모드를 전환할 때 열어 둔 폴더를 다시 찾고 메일을 개별 메뉴로 연결해야 하는 불편이 있었음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-11T12:50:39+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "329a2b57b3bc3b76a0b5eee894d3afeb11170823b8f65246145a748a8e333ff3",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/56e93946eea4bd41c98caefc6b95aa18af52aa0a"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-11T12:50:39+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-11-minfolder-073:prompt:request-073",
-        "date": "2026-12-11",
-        "title": "탭을 여러 창으로 펼치고 메일을 폴더에 연결",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 열어 둔 탭을 최대 네 창에 펼치고 일반 모드로 돌아오면 다시 모으세요. 열 경계에서 폭을 조절하고 관련 메일을 업무 폴더에 끌어 연결하게 하세요.",
-        "outcome": "일반 모드의 탭을 다중 창으로 펼치고 다시 한 창에 모을 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "4a5440faacd7f61d0aa79294f0b6400677cc69582f0bd95c79ea1ed9b3e36909",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/56e93946eea4bd41c98caefc6b95aa18af52aa0a"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-11T12:50:39+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-11-minfolder-074",
-        "date": "2026-12-11",
-        "title": "관계 그래프의 업무별 색상과 탭 목록 단순화",
-        "version": "0.7.4",
-        "content": "작업 목적\n밝은 배경에 업무별 색상과 가는 선을 적용하고 그래프 갱신 횟수를 줄임.\n\n주요 변경\n- 점을 선택하면 자료 이름과 연결 이유를 확인할 수 있게 함.\n- 탐색기 상단에는 열린 탭 개수를 표시하고 누르면 목록과 추가 버튼을 펼치도록 변경함.",
-        "reason": "항목이 많은 그래프의 연결선이 복잡하고 상단 탭과 경로가 겹쳐 보인다는 의견을 반영함.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-11T13:22:51+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "ea6b77861a49ce192890fd06124b7ac7892cb3b07a87399ec73acb5653cf2e84",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/eed2b4473d3fad80bf8a977e2ec5a3c2c43cf6f8"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-11T13:22:51+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-11-minfolder-074:prompt:request-074",
-        "date": "2026-12-11",
-        "title": "관계 그래프의 업무별 색상과 탭 목록 단순화",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 그래프에서 업무별 묶음이 보이도록 색과 선 굵기를 조절하세요. 폴더를 읽는 동안 화면 갱신을 줄이고 탭 목록은 필요할 때 펼치게 하세요.",
-        "outcome": "밝은 배경에 업무별 색상과 가는 선을 적용하고 그래프 갱신 횟수를 줄임.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "1f7fe26d4de4016967196ff6d58ddc2ffa6656dbd861f0ef81e5ef7cf0389822",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/eed2b4473d3fad80bf8a977e2ec5a3c2c43cf6f8"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-11T13:22:51+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
       "projectId": "proj-minially",
       "record": {
         "id": "codex:proj-minially:2026-12-11-diary-pr-175",
@@ -4541,238 +4405,6 @@
     },
     {
       "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-063",
-        "date": "2026-12-10",
-        "title": "이동 검토에서 폴더를 열어 목적지 지정",
-        "version": "0.6.3",
-        "content": "작업 목적\n탐색기에서 폴더를 찾는 방식으로 이동할 위치를 고를 수 있게 함.\n\n주요 변경\n- 검토 목록 한 줄에 파일과 목적지를 표시하고 폴더를 직접 열어 위치를 지정하도록 구성함.\n- 다중 창 사이의 경계에서 크기를 조절하고 검토 창의 선택 표시를 앱 테마에 맞춤.",
-        "reason": "검토 창의 여백이 커서 긴 경로를 비교하기 어렵고 목적지 지정에 여러 단계가 필요했음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-10T10:25:10+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "72f715561264f64ee6a43fb04bb62673b1f49c1201a8f6692d84fae40f7cdb23",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/9dae68047e3ff91392f964f273b497213d4910fc"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T10:25:10+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-063:prompt:request-063",
-        "date": "2026-12-10",
-        "title": "이동 검토에서 폴더를 열어 목적지 지정",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 파일과 이동 위치를 한 줄에서 확인하게 하세요. 폴더를 열어 목적지를 고르고 창 경계를 끌어 긴 경로가 보이도록 폭을 조절하게 하세요.",
-        "outcome": "탐색기에서 폴더를 찾는 방식으로 이동할 위치를 고를 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "6f6ed031fbfa598279b27720a778bfe9d26a4e35222ad130a23686d49d94c5b2",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/9dae68047e3ff91392f964f273b497213d4910fc"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T10:25:10+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-070",
-        "date": "2026-12-10",
-        "title": "파일명 문구로 여러 업무의 문서 모아보기",
-        "version": "0.7.0",
-        "content": "작업 목적\n폴더 타일에서 여러 공사의 같은 종류 문서를 원래 위치와 함께 확인할 수 있게 함.\n\n주요 변경\n- 모아보기 문구를 추가·수정·삭제하고 다시 실행해도 저장한 목록을 불러오도록 구현함.\n- 낮은 창에서 분할 탐색기의 파일 표시 영역을 넓히고 그래프 확대와 작업 화면 복원을 지원함.",
-        "reason": "공사별 폴더에 흩어진 같은 종류의 서류를 찾기 위해 동일한 검색을 반복했음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-10T14:47:56+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "68b15f9f8d7fbd78323aea830532d60aa7808cc3f8f4ecdab9cd29890292ab69",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/8efab0d3572dc6dacd9053dbcceddf584fdcbe15"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T14:47:56+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-070:prompt:request-070",
-        "date": "2026-12-10",
-        "title": "파일명 문구로 여러 업무의 문서 모아보기",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 폴더 타일에서 파일명에 특정 문구가 들어간 문서를 모아 보여 주세요. 문구를 직접 편집하고 다음 실행에도 유지하세요. 각 결과에서 원래 위치를 확인하게 하세요.",
-        "outcome": "폴더 타일에서 여러 공사의 같은 종류 문서를 원래 위치와 함께 확인할 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "8cd1e56f132518d158cc225dfec0485c7a7a0fa5b55077f7d29b7915a95a61eb",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/8efab0d3572dc6dacd9053dbcceddf584fdcbe15"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T14:47:56+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-071",
-        "date": "2026-12-10",
-        "title": "기존 Outlook 메일 일괄 확인과 되돌리기",
-        "version": "0.7.1",
-        "content": "작업 목적\n이미 처리한 받은 메일을 업무에 연결하지 않고 한 번에 확인 완료할 수 있게 함.\n\n주요 변경\n- 현재 불러온 미연결 받은 메일을 자동 분류 대상에서 일괄 제외하도록 구성함.\n- 처리한 메일을 다시 확인하고 직전 작업을 되돌릴 수 있게 함. 이후 도착한 메일은 별도로 표시함.",
-        "reason": "과거 메일과 의도적으로 연결하지 않은 메일이 확인 목록에 쌓여 새 업무를 찾기 어려웠음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-10T15:31:23+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "1a8a98799f9133bb9cb4764dbfd1e0ff295774a96cba8049286efef60dcc0007",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/5de82ab7edf77a50c86b52df677c7cee6c8a2f19"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T15:31:23+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-071:prompt:request-071",
-        "date": "2026-12-10",
-        "title": "기존 Outlook 메일 일괄 확인과 되돌리기",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 이미 받은 메일을 한 번에 확인 완료할 수 있게 하세요. 지금 불러온 미연결 받은 메일만 처리하고 새 메일은 남겨 두세요. 직전 처리를 취소할 수 있게 하세요.",
-        "outcome": "이미 처리한 받은 메일을 업무에 연결하지 않고 한 번에 확인 완료할 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "496b085372111c1f3caf5e28079b558028586ffb1dd597c1e76c55d7081cca82",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/5de82ab7edf77a50c86b52df677c7cee6c8a2f19"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T15:31:23+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-072",
-        "date": "2026-12-10",
-        "title": "폴더 탭으로 위치 전환과 설치 진행 안내 개선",
-        "version": "0.7.2",
-        "content": "작업 목적\n자주 오가는 폴더를 새 탭으로 열고 클릭해 돌아갈 수 있게 함.\n\n주요 변경\n- 창마다 독립된 탭을 제공하고 선택한 탭과 현재 탐색 경로의 표시를 구분함.\n- Windows 설치와 업데이트 창에 로고와 작업 단계에 맞는 진행 안내를 적용함.",
-        "reason": "긴 경로를 다시 찾아가는 번거로움을 줄이고 업데이트 중인 상태를 알아보기 쉽게 개선함.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-10T16:34:45+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "dd81855acedfbfabe42a6d55b3871402fe935ceeeea34cb6fc38adf0f78b3169",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0f9bc6e8180a9dfc1dec8aaed5deb86db24e24f0",
-            "https://github.com/minho-nim/MinLab/commit/a6753d482fc92a5e80dbaf291f580f25dc0084b5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T16:34:45+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-072:prompt:request-072",
-        "date": "2026-12-10",
-        "title": "폴더 탭으로 위치 전환과 설치 진행 안내 개선",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 현재 폴더를 새 탭으로 열고 다른 폴더를 보다가 바로 돌아오게 하세요. 창별 탭을 유지하고 설치와 업데이트 화면에 현재 단계를 표시하세요.",
-        "outcome": "자주 오가는 폴더를 새 탭으로 열고 클릭해 돌아갈 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "8738c41a648d976be70b4bdf1a70ed56267aba4a952d9b42e7f9cd9b96dc5719",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0f9bc6e8180a9dfc1dec8aaed5deb86db24e24f0",
-            "https://github.com/minho-nim/MinLab/commit/a6753d482fc92a5e80dbaf291f580f25dc0084b5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T16:34:45+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-portfolio",
-        "date": "2026-12-10",
-        "title": "포트폴리오에 MinFolder 실행 화면 추가",
-        "version": "",
-        "content": "작업 목적\nMinFolder 포트폴리오에서 실제 앱의 탐색과 파일 분류 화면을 살펴볼 수 있도록 정리함.\n\n주요 변경\n- 배포 버전의 실행 화면을 포트폴리오에 반영함.\n- 개발 중인 화면의 상태를 구분해 소개함.",
-        "reason": "설치 전에 실제 화면 구성과 사용 흐름을 확인할 수 있도록 자료가 필요했음.",
-        "testResult": "포트폴리오 변경 커밋을 확인함. 게시 화면의 별도 시각 검사는 미실행함.",
-        "nextSteps": "",
-        "createdAt": "2026-12-10T12:05:06+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "b2663fa2a46ad531e391db55378c52740d123d0acaff78ced2820824d20e60b8",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/335213ad52c28298968e18d2510cacb0e15a8ddb"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T12:05:06+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-10-minfolder-portfolio:prompt:request-portfolio",
-        "date": "2026-12-10",
-        "title": "포트폴리오에 MinFolder 실행 화면 추가",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 실제 실행 화면을 사용해 폴더 탐색과 파일 분류 과정을 소개하세요. 공개 버전과 개발 중인 화면을 구분해 주세요.",
-        "outcome": "MinFolder 포트폴리오에서 실제 앱의 탐색과 파일 분류 화면을 살펴볼 수 있도록 정리함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "d7f7f313f67512a977c3019db8383d76d9c757f5212a8aad1a679444ce5c4b83",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/335213ad52c28298968e18d2510cacb0e15a8ddb"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-10T12:05:06+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
       "projectId": "proj-minially",
       "record": {
         "id": "codex:proj-minially:2026-12-10-diary-pr-167",
@@ -5217,100 +4849,6 @@
     },
     {
       "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-09-minfolder-061",
-        "date": "2026-12-09",
-        "title": "업무 폴더에서 Outlook 메일과 공통 목적지 확인",
-        "version": "0.6.1",
-        "content": "작업 목적\n클래식 Outlook의 받은 메일과 보낸 메일을 업무 폴더에서 함께 확인하도록 구현함.\n\n주요 변경\n- 관련 메일을 시간순으로 표시하고 이전 메일을 더 읽거나 연결 없이 확인을 마칠 수 있게 함.\n- 선택한 파일의 추천 위치가 모두 같을 때 공통 목적지를 제시하고 이동 전 이름 충돌을 표시함.",
-        "reason": "업무 자료와 메일을 오가며 맥락을 확인하고 여러 파일의 목적지를 반복 지정하는 과정이 길었음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-09T15:11:11+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "419ecfae1876e4cffe6c8b8d7fa14088da246802b3612916a0ebcc072ea7b06a",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0a36e9069325b440e84e165a96635374f314d2b4",
-            "https://github.com/minho-nim/MinLab/commit/568639db0c6456f8c0e0dd7716bebb48c3ffc8e5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-09T15:11:11+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-09-minfolder-061:prompt:request-061",
-        "date": "2026-12-09",
-        "title": "업무 폴더에서 Outlook 메일과 공통 목적지 확인",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 받은편지함과 보낸편지함에서 업무에 관련된 메일을 모아 보여 주세요. 파일 여러 개를 선택하면 공통 추천 위치와 충돌 여부를 승인 전에 확인하게 하세요.",
-        "outcome": "클래식 Outlook의 받은 메일과 보낸 메일을 업무 폴더에서 함께 확인하도록 구현함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "502448be8a323ce823b10fc2c40fe8979fe507c04f93b5f341d9afe09431aae2",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0a36e9069325b440e84e165a96635374f314d2b4",
-            "https://github.com/minho-nim/MinLab/commit/568639db0c6456f8c0e0dd7716bebb48c3ffc8e5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-09T15:11:11+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-09-minfolder-062",
-        "date": "2026-12-09",
-        "title": "창 제목을 끌어 배치하고 그래프 전체 보기",
-        "version": "0.6.2",
-        "content": "작업 목적\n일반 탐색과 다중 모드를 나누고 창을 직접 배치할 수 있게 함.\n\n주요 변경\n- 창 상단을 끌어 위치를 바꾸고 좌우·상하·격자 배치를 선택하도록 구현함.\n- 관계 그래프에 읽은 항목을 모두 표시하고 220개씩 나눠 보는 옵션을 제공함. 타일은 이름순 카드와 파일 수 트리맵을 지원함.",
-        "reason": "창 배치를 메뉴에서 반복 지정하는 불편을 줄이고 연결이 적은 자료도 찾을 수 있게 개선함.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-09T18:09:49+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "c1d16957dd7111e2219869860f687c8b07db9a3af68c811787b2c158c7b13b04",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/f0ba20e9654b234dfa1aa23987401ff2d805bbe5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-09T18:09:49+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-09-minfolder-062:prompt:request-062",
-        "date": "2026-12-09",
-        "title": "창 제목을 끌어 배치하고 그래프 전체 보기",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 창 수를 정한 뒤 상단을 끌어 배치하게 하세요. 그래프에는 연결선이 없는 항목까지 표시하고 필요할 때 나눠 볼 수 있게 하세요.",
-        "outcome": "일반 탐색과 다중 모드를 나누고 창을 직접 배치할 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "4ec524cad9a80b434e79afa77a620bb3ff92f803b96ea06e42806afc98c315e2",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/f0ba20e9654b234dfa1aa23987401ff2d805bbe5"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-09T18:09:49+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
       "projectId": "proj-minlab-ai-office",
       "record": {
         "id": "codex:proj-minlab-ai-office:2026-12-09-minoffia-pr-577",
@@ -5502,54 +5040,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-10T10:40:51+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-07-minfolder-060",
-        "date": "2026-12-07",
-        "title": "네 창 탐색기와 관계 그래프·폴더 타일 추가",
-        "version": "0.6.0",
-        "content": "작업 목적\n한 화면에서 여러 폴더를 비교하고 자료 간 관계와 폴더 규모를 살펴볼 수 있게 함.\n\n주요 변경\n- 탐색기를 최대 네 창으로 나누고 클릭으로 파일을 선택하거나 더블클릭으로 열도록 구성함.\n- 파일명과 경로의 유사성을 그래프로 표시하고 읽은 파일 수를 타일 면적에 반영함.",
-        "reason": "자료를 옮기기 전에 여러 폴더의 구성과 연관 파일을 함께 비교할 필요가 있었음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-07T15:16:49+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "350453d11b5b4b4b99a1f93e39fe45c0535f14571b5530e83cdaff8bd601bb8a",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/1912024134a0331184b939c77f2c10252ff127c8",
-            "https://github.com/minho-nim/MinLab/commit/d8c8c3332766447ef6c6b1ec3701add665028d80"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-07T15:16:49+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-07-minfolder-060:prompt:request-060",
-        "date": "2026-12-07",
-        "title": "네 창 탐색기와 관계 그래프·폴더 타일 추가",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 폴더를 최대 네 창에서 따로 열 수 있게 하세요. 이름과 경로가 관련된 자료를 그래프로 보여 주고 파일 수가 많은 폴더는 큰 타일로 표시하세요.",
-        "outcome": "한 화면에서 여러 폴더를 비교하고 자료 간 관계와 폴더 규모를 살펴볼 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "95afa81e9f20c1866a37b57f4a3121ae330b82015dd4cfa29f45253d9ce24876",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/1912024134a0331184b939c77f2c10252ff127c8",
-            "https://github.com/minho-nim/MinLab/commit/d8c8c3332766447ef6c6b1ec3701add665028d80"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-07T15:16:49+09:00"
         }
       }
     },
@@ -6224,102 +5714,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-08T12:57:21+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-06-minfolder-052",
-        "date": "2026-12-06",
-        "title": "탐색 위치 복원과 Windows 시작 안정화",
-        "version": "0.5.2",
-        "content": "작업 목적\n저장한 위치를 먼저 열고 검색 결과에서 원래 경로를 찾을 수 있게 개선함.\n\n주요 변경\n- 기본 가지를 펼치기 전에 지난 탐색 경로를 복원하고 선택한 가지를 접을 수 있게 함.\n- 검색 결과에 상위 폴더와 위치 보기, 파일 열기를 추가하고 Windows 시작 처리를 보완함.",
-        "reason": "깊은 하위 폴더에서 작업을 재개하거나 같은 이름의 검색 결과를 구분하기 어려웠음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-12-06T15:43:57+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "a8f39150681ddae6e6d21c669c54330e42b0c694c81e7241a0ae48f82234229d",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0cd39d13ea1522c887521763005baa6a78f1bf37",
-            "https://github.com/minho-nim/MinLab/commit/3cd8b1f58cdcbf7210b4aadaab30b70e70483270"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-06T15:43:57+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-06-minfolder-052:prompt:request-052",
-        "date": "2026-12-06",
-        "title": "탐색 위치 복원과 Windows 시작 안정화",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 이전에 보던 폴더를 먼저 복원하세요. 검색 결과에서 상위 경로를 확인하고 원본 선택을 유지한 채 해당 위치로 이동하게 하세요.",
-        "outcome": "저장한 위치를 먼저 열고 검색 결과에서 원래 경로를 찾을 수 있게 개선함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "aaf43febaa339c3d53175052ea5fde35e11842873d797184d3f8f4ff8c4c0e97",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/0cd39d13ea1522c887521763005baa6a78f1bf37",
-            "https://github.com/minho-nim/MinLab/commit/3cd8b1f58cdcbf7210b4aadaab30b70e70483270"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-06T15:43:57+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-06-minfolder-053",
-        "date": "2026-12-06",
-        "title": "파일 탐색 단축키와 추천 이유 표시",
-        "version": "0.5.3",
-        "content": "작업 목적\n키보드 탐색을 지원하고 목적지를 추천한 근거를 확인할 수 있게 함.\n\n주요 변경\n- 방향키로 폴더를 펼치거나 접고 Space로 파일을 선택하고 Enter로 열도록 구현함.\n- 여러 계약이 일치하면 후보를 제시하고 뒤늦은 추천 결과가 직접 고른 위치를 바꾸지 않도록 조정함.",
-        "reason": "비슷한 이름의 계약이 많을 때 추천이 맞는지 판단하고 잘못된 이동을 예방할 필요가 있었음.",
-        "testResult": "배포 당시 릴리스 노트에서 단위 48개, 브라우저 103개, 화면 배치 18개와 Windows 시작·종료 및 파일 연결 검사를 통과한 기록을 확인함.",
-        "nextSteps": "",
-        "createdAt": "2026-12-06T23:47:30+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "c77f8d664860791fa88828f8b98493b59c32c4d5370dcfc937ab63717a2e07df",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/d4569494b28f9cf9ac6cb770e33b74388bf12e7f",
-            "https://github.com/minho-nim/MinLab/commit/aefbf837c10290ba995f8391111e107b192927e9"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-06T23:47:30+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-12-06-minfolder-053:prompt:request-053",
-        "date": "2026-12-06",
-        "title": "파일 탐색 단축키와 추천 이유 표시",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 키보드로 폴더와 파일을 탐색할 수 있게 하세요. 추천 근거를 표시하고 후보가 여러 개면 직접 선택하게 하세요. 사용자가 지정한 위치를 우선하세요.",
-        "outcome": "키보드 탐색을 지원하고 목적지를 추천한 근거를 확인할 수 있게 함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "c95ecffbaff491fafe7d570345b7d541e5a75dc5bbb7494accbcafd4e345cd9d",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/d4569494b28f9cf9ac6cb770e33b74388bf12e7f",
-            "https://github.com/minho-nim/MinLab/commit/aefbf837c10290ba995f8391111e107b192927e9"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-06T23:47:30+09:00"
         }
       }
     },
@@ -8076,102 +7470,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-06T21:30:50+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-11-30-minfolder-050",
-        "date": "2026-11-30",
-        "title": "원본 폴더를 바꿔도 분류 위치 유지",
-        "version": "0.5.0",
-        "content": "작업 목적\n원본 폴더와 목적지 지도를 독립적으로 탐색하도록 구성함.\n\n주요 변경\n- 별도 원본의 하위 폴더를 열어도 선택한 목적지와 지도 경로를 유지함.\n- 읽은 이름을 검색해 지도에서 위치를 찾을 때 선택한 파일을 유지함.",
-        "reason": "여러 위치에 흩어진 자료를 같은 업무 폴더로 옮길 때마다 목적지를 다시 찾는 수고를 줄이기 위해 개선함.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-11-30T09:12:58+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "13ed5f980c87962b299a9810d497507f77b154718f1c672afccc13eaf0201661",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/3c66f5f0691a19bc400086d2fd01ab9db4ba0467",
-            "https://github.com/minho-nim/MinLab/commit/c93620d43c707b0546eeda4ea25794ec3d1c0a35"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-11-30T09:12:58+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-11-30-minfolder-050:prompt:request-050",
-        "date": "2026-11-30",
-        "title": "원본 폴더를 바꿔도 분류 위치 유지",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 원본을 별도로 연결하고 하위 폴더를 오가게 하세요. 검색 결과를 지도에 표시해도 선택한 파일과 목적지를 유지하고 이동 전 승인을 받으세요.",
-        "outcome": "원본 폴더와 목적지 지도를 독립적으로 탐색하도록 구성함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "8490bcf7ee9e183499bfc38b2fb5353ad9d542fc154bcbe979ad1b569b35b128",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/3c66f5f0691a19bc400086d2fd01ab9db4ba0467",
-            "https://github.com/minho-nim/MinLab/commit/c93620d43c707b0546eeda4ea25794ec3d1c0a35"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-11-30T09:12:58+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-11-30-minfolder-051",
-        "date": "2026-11-30",
-        "title": "좁은 화면에서 목록과 폴더 지도 조작 개선",
-        "version": "0.5.1",
-        "content": "작업 목적\n작업 화면의 간격을 줄이고 폴더 표시와 휠 스크롤을 개선함.\n\n주요 변경\n- 원본과 목적지 주변의 여백을 줄여 파일 목록이 차지하는 공간을 넓힘.\n- 폴더 목록을 그리는 과정을 다듬고 휠로 내용을 스크롤할 수 있게 복구함.",
-        "reason": "좁은 창에서 내용을 확인하기 어렵고 폴더가 표시되는 도중 스크롤이 끊겨 탐색이 불편했음.",
-        "testResult": "해당 작업의 GitHub 반영 내역과 Windows 릴리스 노트를 대조함. 과거 버전의 실행 테스트는 이번 기록 정리에서 재실행하지 않았음.",
-        "nextSteps": "",
-        "createdAt": "2026-11-30T12:01:42+09:00",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "0892c5211804ce12cf49852915902b6f29c47d326fdbe72c2d7b67f3476f0759",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/5b7f5b669f8ce97329cb34a7d39df458f80a13e0",
-            "https://github.com/minho-nim/MinLab/commit/ece11c05b93ccbd2d318381e813360d4e6dca9d7"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-11-30T12:01:42+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minfolder",
-      "record": {
-        "id": "codex:proj-minfolder:2026-11-30-minfolder-051:prompt:request-051",
-        "date": "2026-11-30",
-        "title": "좁은 화면에서 목록과 폴더 지도 조작 개선",
-        "prompt": "MinFolder는 업무 폴더에서 파일을 찾고 분류하는 앱입니다. 지도와 파일 목록 사이의 간격을 줄이고 각 영역에서 휠로 내용을 이동할 수 있게 하세요. 폴더를 읽는 동안에도 현재 선택을 유지하세요.",
-        "outcome": "작업 화면의 간격을 줄이고 폴더 표시와 휠 스크롤을 개선함.",
-        "source": {
-          "repository": "minho-nim/MinLab/tree/main/apps/minfolder",
-          "fingerprint": "4db3e51c9e40f92c90ca2565a3c176df70bc0aa61522c43e3439a9fe8555b97f",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/MinLab/commit/5b7f5b669f8ce97329cb34a7d39df458f80a13e0",
-            "https://github.com/minho-nim/MinLab/commit/ece11c05b93ccbd2d318381e813360d4e6dca9d7"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-11-30T12:01:42+09:00"
         }
       }
     },

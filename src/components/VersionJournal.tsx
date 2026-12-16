@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from "react";
+import { embedded } from "./RoomLink";
 import type { Project, WorkLog } from "../types";
 import { routeHash } from "../utils/navigation";
 
@@ -88,7 +89,8 @@ export function VersionJournal({
   const versions = [
     ...new Set(source.map((item) => item.log.version).filter(Boolean)),
   ];
-  const logs = useMemo(
+  const [day, setDay] = useState("");
+  const matches = useMemo(
     () =>
       source.filter(
         ({ project: p, log: l }) =>
@@ -112,17 +114,51 @@ export function VersionJournal({
       ),
     [source, version, month, deferredSearch],
   );
+  const days = useMemo(() => {
+    const end = Date.parse(matches[0]?.log.date?.slice(0,10) || "");
+    if (!embedded || !Number.isFinite(end)) return [];
+    const totals = new Map<string, number>();
+    for (const {log} of matches) {
+      const date = log.date.slice(0,10);
+      totals.set(date, (totals.get(date) || 0) + 1);
+    }
+    return Array.from({length:14}, (_,i) => {
+      const date = new Date(end - (13-i)*86400000).toISOString().slice(0,10);
+      return {date, count:totals.get(date) || 0};
+    });
+  }, [matches]);
+  const peak = Math.max(1,...days.map(d => d.count));
+  const activeDay = days.some(d => d.count && d.date === day) ? day : "";
+  const logs = activeDay ? matches.filter(({log}) => log.date.startsWith(activeDay)) : matches;
   const current = logs.find((l) => l.key === selected) || logs[0];
   return (
     <section className="version-journal">
-      <header className="page-heading">
+      {embedded ? <header className="archive-title">
+        <div>
+          <p>DWG-04 · ARCHIVE</p>
+          <h1>개발일지</h1>
+          <span>프로젝트 {new Set(matches.map(x => x.project.id)).size}개 · 기록 {matches.length.toLocaleString("ko-KR")}건</span>
+        </div>
+        {days.length > 0 && <div className="archive-trend">
+          <div><b>{activeDay || "일별 기록"}</b><span>{days[0].date.slice(5).replace("-",".")} — {days[13].date.slice(5).replace("-",".")}</span></div>
+          <div role="group" aria-label="날짜별 기록 선택">
+            {days.map(({date,count}) => (
+              <button type="button" key={date} disabled={!count} aria-pressed={activeDay===date}
+                title={date+" · "+count+"건"} aria-label={date+" 기록 "+count+"건"}
+                onClick={()=>{setDay(activeDay === date ? "" : date);setSelected("");setLimit(20)}}>
+                <i style={{height: Math.max(2, count/peak*38)+"px"}} />
+              </button>
+            ))}
+          </div>
+        </div>}
+      </header> : <header className="page-heading">
         <p className="eyebrow">개발일지</p>
         <h1>개발일지 모아보기</h1>
         <p>
           프로젝트별로 추가한 기능과 수정한 내용, 테스트 결과를 볼 수 있습니다.
         </p>
-      </header>
-      <div className="journal-filters">
+      </header>}
+      <div className="journal-filters" onChangeCapture={()=>setDay("")}>
         <label>
           프로젝트
           <select
@@ -187,11 +223,12 @@ export function VersionJournal({
         </label>
       </div>
       <div className="journal-result">
-        <span role="status">{logs.length}개의 기록</span>
-        {(search || version || month) && (
+        <span role="status">{activeDay && activeDay+" · "}{logs.length}개의 기록</span>
+        {(search || version || month || activeDay) && (
           <button
             className="text-link"
             onClick={() => {
+              setDay("");
               setSearch("");
               setVersion("");
               setMonth("");
@@ -236,6 +273,16 @@ export function VersionJournal({
               >
                 {current.project.name} ↗
               </a>
+              {embedded && <div className="archive-step">
+                {[-1,1].map(delta => {
+                  const next = logs[logs.indexOf(current)+delta];
+                  return <button type="button" key={delta} disabled={!next}
+                    onClick={() => {
+                      setSelected(next.key);
+                      requestAnimationFrame(() => document.querySelector(".version-index [aria-current]")?.scrollIntoView({block:"nearest"}));
+                    }}>{delta<0?"← 이전":"다음 →"}</button>
+                })}
+              </div>}
               <LogContent log={current.log} />
             </article>
           </div>

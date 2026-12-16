@@ -45,6 +45,7 @@ export function SmartHeader({ view }: { view: string }) {
       >
         <div>
           <a href="#/start" className="brand" aria-label="MinLab 메인">
+            {embedded && <img width="30" height="30" alt="" src={import.meta.env.BASE_URL + "brand/minlab-icon.svg"} />}
             MinLab<span>.</span>
           </a>
           <RoomLink />

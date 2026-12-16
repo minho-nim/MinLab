@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html class="gated" lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -311,6 +311,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 /* v34: main page. Name drawn as fiber, core network map, dev traffic monitor. 2D only; on 장비실 가기 it splits like the containment door */
 html.gated{overflow:hidden}
+html.recon #gate{overflow:hidden}
+#gate .gh *{animation-play-state:paused!important}
 #gate{position:fixed;inset:0;z-index:200;overflow:auto;background:#eef0f2;color:#16191c;font-family:"IBM Plex Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 #gate[hidden]{display:none}
 #gate .gpage{min-height:100%;display:flex;flex-direction:column;max-width:1120px;margin:0 auto;padding:0 32px}
@@ -392,20 +394,20 @@ html.gated{overflow:hidden}
 /* the split: two copies of the page, each clipped to one half, slide apart (and back on 메인으로) */
 #gate.split{overflow:hidden;background:transparent}
 #gate.split>.gpage{visibility:hidden}
-#gate .gh{position:fixed;inset:0;overflow:hidden;background:#eef0f2;pointer-events:none;will-change:transform;transition:transform .95s cubic-bezier(.35,0,.15,1)}
+#gate .gh{position:fixed;inset:0;overflow:hidden;background:#eef0f2;pointer-events:none;will-change:transform;transition:transform 1.12s cubic-bezier(.42,0,.24,1)}
 #gate .gh>.gpage{position:absolute;left:0;right:0;top:0}
 #gate .ghl{clip-path:inset(0 50% 0 0)}#gate .ghr{clip-path:inset(0 0 0 50%)}
 #gate .gedge{position:absolute;top:0;bottom:0;width:16px;opacity:0;transition:opacity .2s}
 #gate .ghl .gedge{left:calc(50% - 16px);background:linear-gradient(90deg,#b9c0c6,#e7ebee 35%,#8d959c 78%,#2a2d30 82%,#15171a)}
 #gate .ghr .gedge{left:50%;background:linear-gradient(270deg,#b9c0c6,#e7ebee 35%,#8d959c 78%,#2a2d30 82%,#15171a)}
 #gate.open .gedge{opacity:1}
-#gate.open .ghl{transform:translateX(-52%)}#gate.open .ghr{transform:translateX(52%)}
+#gate.open .ghl{transform:translateX(-50%)}#gate.open .ghr{transform:translateX(50%)}
 #gate.closing .gh{transition-duration:.8s;transition-timing-function:cubic-bezier(.5,0,.2,1)}
 #gate .gray{position:fixed;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px 3px rgba(190,230,255,.9),0 0 40px 10px rgba(150,210,255,.35);opacity:0;pointer-events:none;z-index:2}
 #gate.open .gray{animation:gray .55s ease-out}
 @keyframes gray{0%{opacity:1}100%{opacity:0}}
 #gate .gair{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 14% 70% at 50% 55%,rgba(225,242,255,.9),rgba(225,242,255,0) 70%)}
-#gate.open .gair{animation:gair 1.3s ease-out}
+#gate.open .gair{animation:gair 1.1s ease-out}
 @keyframes gair{0%{opacity:0}30%{opacity:.16}100%{opacity:0}}
 
 /* v35: equipment panel + blueprint */
@@ -415,7 +417,7 @@ html.gated{overflow:hidden}
 #gate .dw{font-family:Archivo,"IBM Plex Sans KR",sans-serif;font-stretch:112%;font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--co);white-space:nowrap}
 #gate .gbar{border-bottom:1px solid var(--ln)}
 #gate .gbar .gbl{display:flex;align-items:center;gap:12px}
-#gate #release{font:600 12px monospace;color:#465461}
+#gate :is(#release,[data-snapshot="release"]){font:600 12px monospace;color:#465461}
 @media(max-width:440px){#gate .gbar .gbl{gap:5px;flex-wrap:wrap}}
 #gate .gbar .gbl b{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:600;font-size:14px;letter-spacing:.16em}
 #gate .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 2px rgba(23,180,90,.18)}
@@ -488,56 +490,56 @@ html.gated #rec{z-index:260}
 .rchip img,.rchip .lt{width:22px;height:22px;border-radius:6px}
 .rchip:hover{border-color:var(--mut)}
 .rmail{margin-top:8px!important;font-size:13px;color:var(--mut);user-select:all}
-#gate #gmap{background:#15191e;color:#f4f6f8;padding:14px;border-radius:10px;box-shadow:none;border-color:#34383e;min-width:0}
+#gate :is(#gmap,[data-snapshot="gmap"]){background:#15191e;color:#f4f6f8;padding:14px;border-radius:10px;box-shadow:none;border-color:#34383e;min-width:0}
 #gate .netbar,#gate .netkey{display:flex;align-items:center;gap:6px}
 #gate .netbar button{border-radius:6px;background:#252b32;border:1px solid #414851;color:#f8f8fa;padding:7px 10px;min-height:34px;cursor:pointer;font:bold 13px system-ui}
 #gate .netbar button:hover,#gate .netbar button:focus-visible{color:#ffdb4e;border-color:#ffdb4e}
-#gate #nminus{margin-left:auto}
-#gate #netview{overflow:hidden;touch-action:pan-y;background:radial-gradient(#313841 .9px,transparent 1px) 0 0/17px 17px;cursor:grab;margin:12px 0;border-top:1px solid #303841;border-bottom:1px solid #303841}
-#gate #netview svg{display:block;overflow:hidden;user-select:none}
-#gate #netview .bx{fill:#222932;stroke:#46505c;stroke-width:1.2}
-#gate #netview .dev .bx{fill:#313945;stroke:#697688}
-#gate #netview .cur .bx,#gate #netview .gsel:focus-visible .bx{stroke:#ffd333;stroke-width:2;fill:#393627}
-#gate #netview .nm{font:650 14px system-ui;fill:#fff}
-#gate #netview .rl{font:11px system-ui;fill:#c0cad4}
-#gate #netview .gsel{transition:opacity .15s}
-#gate #netview .pulse{stroke-dasharray:7 37;stroke-linecap:round;animation:nflow 1.4s linear infinite}
+#gate :is(#nminus,[data-snapshot="nminus"]){margin-left:auto}
+#gate :is(#netview,[data-snapshot="netview"]){overflow:hidden;touch-action:pan-y;background:radial-gradient(#313841 .9px,transparent 1px) 0 0/17px 17px;cursor:grab;margin:12px 0;border-top:1px solid #303841;border-bottom:1px solid #303841}
+#gate :is(#netview,[data-snapshot="netview"]) svg{display:block;overflow:hidden;user-select:none}
+#gate :is(#netview,[data-snapshot="netview"]) .bx{fill:#222932;stroke:#46505c;stroke-width:1.2}
+#gate :is(#netview,[data-snapshot="netview"]) .dev .bx{fill:#313945;stroke:#697688}
+#gate :is(#netview,[data-snapshot="netview"]) .cur .bx,#gate :is(#netview,[data-snapshot="netview"]) .gsel:focus-visible .bx{stroke:#ffd333;stroke-width:2;fill:#393627}
+#gate :is(#netview,[data-snapshot="netview"]) .nm{font:650 14px system-ui;fill:#fff}
+#gate :is(#netview,[data-snapshot="netview"]) .rl{font:11px system-ui;fill:#c0cad4}
+#gate :is(#netview,[data-snapshot="netview"]) .gsel{transition:opacity .15s}
+#gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:7 37;stroke-linecap:round;animation:nflow 1.4s linear infinite}
 @keyframes nflow{to{stroke-dashoffset:-44}}
 @keyframes nblink{50%{opacity:.34}}
-#gate #netview .recent{animation:nblink 1.7s ease-in-out infinite}
+#gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 .netkey span:nth-child(4):before{border-color:#caadff}
 #gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
 .netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid #ff9b57;vertical-align:middle;margin-right:5px}
 .netkey span:nth-child(2):before{border-color:#65bcff}
 .netkey span:nth-child(3):before{border-color:#54d5ad}
 #gate .timebar{margin:12px 0 6px;gap:10px}
-#gate #nplay{color:#16191b;background:#ffd333;min-width:78px}
+#gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
 #nwhen{font:12px monospace;color:#ffe47a}
 #ncaption{color:#a7b4c0;font-size:11px}
-#gate #ginfo{min-height:0;overflow-wrap:anywhere;border-radius:10px}
+#gate :is(#ginfo,[data-snapshot="ginfo"]){min-height:0;overflow-wrap:anywhere;border-radius:10px}
 #gate .kitlinks{display:flex;gap:6px;flex-wrap:wrap}
 #gate .kitlinks button{cursor:pointer;color:#513687;background:#efeafd;border:1px solid #c5b8ea;padding:5px 8px;border-radius:6px;font:600 12px system-ui;margin-bottom:8px}
-#gate #ginfo .gih{flex-wrap:wrap}
-#gate #ginfo .repo{font:12px monospace;color:#285d92;display:block;margin:14px 0}
-#gate #ginfo .gst{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#gate #ginfo .gst b{font-size:15px}
-#gate #ginfo .gibtn:last-child{background:#16191c;color:#ffda46}
-#gate #ginfo .gibtn:first-child:hover{color:#16191c;background:#ffd333}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gih{flex-wrap:wrap}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .repo{font:12px monospace;color:#285d92;display:block;margin:14px 0}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gst{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gst b{font-size:15px}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gibtn:last-child{background:#16191c;color:#ffda46}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gibtn:first-child:hover{color:#16191c;background:#ffd333}
 @media(max-width:860px){
 #gate .gnet{display:flex;flex-direction:column;align-items:stretch;gap:8px}
-#gate #gmap{padding:10px}
+#gate :is(#gmap,[data-snapshot="gmap"]){padding:10px}
 #gate .netbar{gap:4px}
 #gate .netbar button{padding:6px;font-size:12px}
-#gate #ginfo{position:sticky;bottom:5px;z-index:3;padding:12px;max-height:39vh;overflow:auto}
-#gate #ginfo>p:not(.gir){display:none}
-#gate #ginfo .gir,#gate #ginfo .repo,#gate #ginfo .gtags,#gate #ginfo .gst{margin:6px 0}
-#gate #ginfo .gst{grid-template-columns:repeat(4,1fr)}
-#gate #ginfo .gst b{font-size:12px}
-#gate #ginfo .gibtn{flex:1;font-size:12px;min-height:36px;padding:5px}
+#gate :is(#ginfo,[data-snapshot="ginfo"]){padding:12px}
+#gate :is(#ginfo,[data-snapshot="ginfo"])>p:not(.gir){display:none}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gir,#gate :is(#ginfo,[data-snapshot="ginfo"]) .repo,#gate :is(#ginfo,[data-snapshot="ginfo"]) .gtags,#gate :is(#ginfo,[data-snapshot="ginfo"]) .gst{margin:6px 0}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gst{grid-template-columns:repeat(4,1fr)}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gst b{font-size:12px}
+#gate :is(#ginfo,[data-snapshot="ginfo"]) .gibtn{flex:1;font-size:12px;min-height:36px;padding:5px}
 }
-@media(prefers-reduced-motion:reduce){#gate #netview *{animation:none!important;transition:none!important}}
-#gate #netview.asleep *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#gate :is(#netview,[data-snapshot="netview"]) *{animation:none!important;transition:none!important}}
+#gate :is(#netview,[data-snapshot="netview"]).asleep *{animation-play-state:paused!important}
 #xbench,body.exm #panel>:not(#xbench){display:none!important}
 body.exm #panel{top:16px;bottom:auto;left:auto;right:16px;width:314px;max-height:calc(100% - 32px);padding:15px}
 body.exm #xbench{display:grid!important;gap:12px;font-size:13px;line-height:1.55}
@@ -1393,7 +1395,7 @@ function boot(from,keep){
 let pendId=null,nudgeT=-1e9;
 function cardNudge(id){if(id)pendId=id;if(badged)return;const n=performance.now();if(n-nudgeT>2400){nudgeT=n;toast(id&&byId[id]?`카드를 찍으면 문이 열리고 ${byId[id].n} 앞으로 가요.`:'카드를 먼저 찍어 주세요. 문이 열리면 장비를 볼 수 있어요.',3000)}
   const b=$('#badge');if(b.hidden){b.hidden=false;log.hidden=true;bootEl.hidden=false}if(id)return;b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}
-function pendGo(){if(!pendId)return;const id=pendId;pendId=null;setTimeout(()=>{if(!doorsOpen)return;if(G){toRack();G.focusItem(id)}else openPanel(id,true)},1300)}
+function pendGo(){if(!pendId)return;const id=pendId;pendId=null;setTimeout(()=>{if(!doorsOpen)return;if(G){toRack();G.focusItem(id,true)}else openPanel(id,true)},1300)}
 function bootQuick(){if(stage>=DONE)return;log.replaceChildren();LINES.forEach((_,i)=>addLine(i));setStage(DONE);bootDone(true)}
 function skipBoot(){if(stage>=DONE&&doorsOpen)return;badgeOk();log.replaceChildren();LINES.forEach((_,i)=>addLine(i));setStage(DONE);bootDone(true)}
 $('#skip').onclick=bootQuick;
@@ -2065,8 +2067,24 @@ function init3D(){
   {const[c,x]=mkc(256,256);x.fillStyle='#f1f2f1';x.fillRect(0,0,256,256);seed=17;for(let i=0;i<5000;i++){x.fillStyle=`rgba(120,124,126,${0.18*rnd()})`;x.fillRect(rnd()*256,rnd()*256,1.5,1.5)}x.strokeStyle='#c3c8cb';x.lineWidth=4;x.strokeRect(0,0,256,256);
     const cl=plane(20,14,M({map:ctex(c,[33.3,23.3]),roughness:0.95}),0,3.2,-1);cl.rotation.x=Math.PI/2;
     for(const lx of[-2.4,0,2.4])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,lx,3.19,lz);p.rotation.x=Math.PI/2}}
+  // The backdrop is already in final coordinates. The room wall shifts back one tile at assembly.
+  const backShift=-tilePitch,wallZ=-5.6,boardWidth=4.52,projection=.065;
+  const cooler={w:.98,h:1.98,depth:.90,projection:.30};
+  cooler.x=(boardWidth-cooler.w)/2;
+  cooler.z=wallZ+backShift+cooler.projection-cooler.depth/2;
   {const wm=M({map:grain('#d9dee0',23,0.16,[6,2]),bumpMap:bumpOf(29,[6,2]),bumpScale:0.011,roughness:0.9});
-    const b=plane(18.8,3.2,wm,0,1.6,-5.6);const fr=plane(18.8,3.2,wm,0,1.6,4.6);fr.rotation.y=Math.PI;
+    // Leave openings for the two recessed cabinets, preserving the wall texture across seams.
+    function section(l,r,b,t){
+      const g=new T.PlaneGeometry(r-l,t-b).translate((l+r)/2,(t+b)/2,0);
+      const {uv,position}=g.attributes;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)/18.8+.5,position.getY(i)/3.2);
+      return g
+    }
+    const outer=boardWidth/2,inner=outer-cooler.w;
+    const back=add(new T.Mesh(mergeG([section(-9.4,9.4,cooler.h,3.2),section(-9.4,-outer,0,cooler.h),
+      section(-inner,inner,0,cooler.h),section(outer,9.4,0,cooler.h)]),wm));
+    back.position.z=wallZ;
+    const fr=plane(18.8,3.2,wm,0,1.6,4.6);fr.rotation.y=Math.PI;
     const l=plane(10.2,3.2,wm,-9.4,1.6,-0.5);l.rotation.y=Math.PI/2;const rgt=plane(10.2,3.2,wm,9.4,1.6,-0.5);rgt.rotation.y=-Math.PI/2}
   /* pod racks */
   const rackMat=M({color:'#16191c',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.66,metalness:0.45}),frameMat=M({color:'#1d2024',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.6,metalness:0.5});
@@ -2887,9 +2905,9 @@ function init3D(){
 
   /* NOC video wall on the back wall: six screens that keep moving; tap to walk up to it, tap a screen for details */
   let WV=false,WVx=0;const WALL=[],WCV=[];
-  {const PW=1.46,PH=0.41,GX=0.02,cx0=0,cy0=2.56,wz=-5.535;
-    box(3*PW+4*GX+0.06,2*PH+3*GX+0.06,0.05,M({color:'#0b0d0f',roughness:0.5,metalness:0.4}),cx0,cy0,-5.575);
-    box(3*PW+0.4,0.05,0.12,M({color:'#2a2e32',roughness:0.5,metalness:0.6}),cx0,cy0-PH-0.08,-5.53);
+  {const PW=1.46,PH=0.41,GX=0.02,cx0=0,cy0=2.56,wz=wallZ+projection;
+    box(boardWidth,2*PH+3*GX+0.06,0.05,M({color:'#0b0d0f',roughness:0.5,metalness:0.4}),cx0,cy0,-5.575);
+    box(boardWidth,0.05,projection,M({color:'#2a2e32',roughness:0.5,metalness:0.6}),cx0,cy0-PH-0.08,wallZ+projection/2);
     for(let i=0;i<6;i++){const col=i%3,row=i/3|0,x=cx0+(col-1)*(PW+GX),y=cy0+(row?-1:1)*(PH+GX)/2;
       const[c,g]=mkc(512,144),tx=ctex(c);tx.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshBasicMaterial({map:tx,toneMapped:false}));m.position.set(x,y,wz);scene.add(m);
       m.userData={wall:i};PICK.push(m);WALL.push(m);WCV.push({c,g,tx,x})}
@@ -3140,7 +3158,8 @@ function init3D(){
     sc.filter='blur(5px)';sc.fillStyle='rgba(0,0,0,.42)';
     sc.fillRect((sideFront-.5)*320/8.55,135,RD*320/8.55,162);
     sc.fillRect((6.8-.6-RD-.5)*320/8.55,136,(1.2+2*RD)*320/8.55,160);
-    sc.fillRect(9,3,42,18);
+    sc.fillRect((cooler.x-cooler.w/2-.5)*320/8.55,0,
+      cooler.w*320/8.55,cooler.projection*512/10.2);
     const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false});
     const panes=[];
     for(const s of [-1,1]){
@@ -3187,7 +3206,7 @@ function init3D(){
       }
       bank(0,840,sideFront+RD/2,-1.9,3,RH,RD,2544,-s*Math.PI/2);
       bank(s<0?1008:1776,768,6.8,-1.9,1.2+2*RD,ROOF,3.04,2672,0);
-      bank(2800,368,1.34,-5.97,0.98,1.80,0.30,3168,0);
+      bank(2800,368,cooler.x,cooler.z,cooler.w,cooler.h,cooler.depth,3168,0);
       const row=add(new T.Mesh(mergeG(pieces),mat));
       row.renderOrder=-1;row.raycast=NORAY;
       const floor=plane(8.55,10.2,shadow,s*4.825,0.009,-1.1);
@@ -3405,7 +3424,8 @@ function init3D(){
             const pt=fp(r,o,EX+EW*(white ? .865 : .9));pt.y+=dy;
             const unit=o.u+Math.floor(o.h/2+dy/UM);
             const source=r.c+'U'+pad(o.k==='core'?unit:o.u);
-            strand(pt,[V(xf,gapY(pt.y),pt.z+s*.026),V(xf,gapY(pt.y),zl),V(xc,gapY(ys-.03),zl),V(xf,gapY(ys-.03),e.z+s*.023)],col,li,.9,e,source,white?'WHT':'BLU');li++}}}
+            const exitY=gapY(pt.y+.012);
+            strand(pt,[V(xf,exitY,pt.z+s*.026),V(xf,exitY,zl),V(xc,gapY(ys-.03),zl),V(xf,gapY(ys-.03),e.z+s*.023)],col,li,.9,e,source,white?'WHT':'BLU');li++}}}
       ties(V(xc,ylo,zl),V(xc,ys-0.05,zl),0.16,0.016);
       // Copper stays separate from the fibre bend and enters the green basket from its inner side.
       const gx=s*(1.22+ln*.8),uz=slotZ(r)+s*.065;
@@ -3476,14 +3496,23 @@ function init3D(){
   let realG=null;const realSp=[];
   /* real connections: out of the server, up the rack front, over the top into the yellow tray,
      along the row, across the black tray above the core rack, then down to the other end */
+  // Turn through the open gap between fingers, then rise inside the channel.
+  function managerLead(e,lane){
+    const s=e.r.side,p=e.p,y=gapY(p.y-.012);
+    const x=s*(managerX-.013),z=mgr(zc(e.r.i)+.3*s)+s*Math.max(-.012,Math.min(.012,lane*.16));
+    return [p,V(x,p.y,p.z),V(x,y-.003,p.z+(z-p.z)*.55),V(x,y,z-s*.053),V(x,y,z)]
+  }
   function trayPath(a,b,lane){const zx=zc(2)+lane*0.6;
-    const up=(e,l)=>{const s=e.r.side,z=e.p.z,zm=mgr(zc(e.r.i)+0.3*s)+l*0.22,tx=s*(0.95+l);return[e.p,V(s*(AW-.015),e.p.y,z),V(s*(AW-.015),e.p.y,zm),V(s*.86,RH-.08,zm),...entry(e.r,.038+l*.07),V(tx,2.695,zm)]};
-    const A=up(a,lane),B=up(b,lane).reverse(),mid=[];
-    if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.695,zx),V(xa,2.755,zx),V(xb,2.755,zx),V(xb,2.695,zx))}
+    const up=e=>{
+      const s=e.r.side,lead=managerLead(e,lane),{x,z}=lead[lead.length-1];
+      return [...lead,V(x,RH-.08,z),...entry(e.r,.038+lane*.07),V(s*(.95+lane),2.695,z)]
+    };
     if(a.r===b.r&&(a.r.c==='C'||a.o.id==='minopack')){
-      const x=a.r.side*(AW-.06),z=zc(a.r.i)+a.r.side*(.24+lane*.2);
-      return [a.p,V(x,a.p.y,a.p.z),V(x,a.p.y,z),V(x,b.p.y,z),V(x,b.p.y,b.p.z),b.p]
+      const pts=[...managerLead(a,lane),...managerLead(b,lane).reverse()];
+      return pts.filter((p,i)=>!i||p.distanceTo(pts[i-1])>.002)
     }
+    const A=up(a),B=up(b).reverse(),mid=[];
+    if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.695,zx),V(xa,2.755,zx),V(xb,2.755,zx),V(xb,2.695,zx))}
     const p=[...A,...mid,...B];return p.filter((q,i)=>!i||q.distanceTo(p[i-1])>2e-3)}
   let REAL=[],realOn=false,cabHot=-1,cabT=0,cabP=null;
   function cabTag(name,rel,col){const[c,x]=mkc(256,92);x.fillStyle='#f4f6f7';x.fillRect(0,0,256,92);x.fillStyle=col;x.fillRect(0,0,16,92);
@@ -3535,18 +3564,18 @@ function init3D(){
       for(const key of byId[id].kit?[tool,...projectIds]:[tool,id]){
         const {r,o}=where[key],p=fp(r,o,EX+EW*port);
         // Face coordinates run toward the right cable manager on both rows.
-        const side=r.side,x=side*(AW-.056-lane*.012),z=mgr(zc(r.i)+.3*side)-side*(.014+lane*.012);
+        const side=r.side,x=side*(managerX+.015),z=mgr(zc(r.i)+.3*side)-side*(.006+lane*.011),y=gapY(p.y);
         const start=V(side*(AW+frontDepth-.001),p.y,p.z),plug=V(side*(AW+frontDepth-.028),p.y,p.z);
         pieces.push(new T.BoxGeometry(.03,.014,.016).translate(side*(AW+frontDepth-.015),p.y,p.z));
-        run([start,plug,V(x,p.y-.004,p.z),V(x,p.y-.016,z),V(x,p.y+.04,z)],.0045);
+        run([start,plug,V(plug.x,y,z-side*.06),V(x,y,z),V(x,y+.04,z)],.0045);
         if(!groups.has(r))groups.set(r,{x,z,lo:Infinity,hi:0});
-        const g=groups.get(r);g.lo=Math.min(g.lo,p.y+.036);g.hi=Math.max(g.hi,p.y+.04)
+        const g=groups.get(r);g.lo=Math.min(g.lo,y+.036);g.hi=Math.max(g.hi,y+.04)
       }
       const trayY=2.69+lane*.014,cross=zc(2)+.09+lane*.018;
       for(const [r,{x,z,lo,hi}] of groups){
         if(groups.size===1){run([V(x,lo,z),V(x,hi,z)],.005);continue}
         const rail=r.side*(.96+lane*.018);
-        run([V(x,lo,z),V(x,RH-.1,z),V(r.side*.86,RH-.08,z),...entry(r,.017+lane*.011,.009),V(rail,trayY,z),V(rail,trayY,cross)],.005)
+        run([V(x,lo,z),V(x,RH-.08,z),...entry(r,.017+lane*.011,.009),V(rail,trayY,z),V(rail,trayY,cross)],.005)
       }
       if([...groups.keys()].some(r=>r.side!==RK.C.side)){
         const rail=.96+lane*.018;
@@ -4282,7 +4311,7 @@ function init3D(){
   const cs={x:0,y:1.6,z:3.2,yaw:0,pitch:-0.05},ct={...cs},cm={...cs};let yawU=0,pitchU=0,F=null,focusScroll=0,eyeU=0,yv=0,vrOn=false,lastSY=window.scrollY||0;const TAU=Math.PI*2,yawHome=()=>Math.round(yawU/TAU)*TAU;
   let FV=null,fg=null,tNow=0;const FP=new Map();
   const inBlk=(x,z)=>Math.abs(x)<OUTER&&z<-0.22&&z>-3.57,inSideRack=(x,z)=>Math.abs(x)>sideFront-.14&&Math.abs(z+1.9)<1.64;
-  const inCooling=(x,z)=>z<-5.67&&Math.abs(Math.abs(x)-1.34)<0.64;
+  const inCooling=(x,z)=>Math.abs(z-cooler.z)<cooler.depth/2+.15&&Math.abs(Math.abs(x)-cooler.x)<cooler.w/2+.15;
   const nearRear=(x,z)=>RACKS.some(r=>(r===rearOpen||r.doorK>0)&&x*r.side>AW&&x*r.side<rearEdge+.39&&Math.abs(z-zc(r.i))<.38);
   const fvOk=(x,z)=>!nearRear(x,z)&&!inSideRack(x,z)&&!inCooling(x,z)&&(!inBlk(x,z)||(Math.abs(x)<=WALK&&doorsOpen));
   function fvMove(dx,dy,dz){if(!FV)return;const nx=Math.max(-4.25,Math.min(4.25,FV.x+dx)),nz=Math.max(-5.75,Math.min(4.3,FV.z+dz));if(!doorsOpen&&inBlk(nx,nz)&&Math.abs(nx)<=WALK)cardNudge();
@@ -4602,6 +4631,20 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
         ct.x+=(cx-ct.x)*e;ct.z+=(cz-ct.z)*e;ct.y+=(cy-ct.y)*e;ct.yaw+=(Math.atan2(-(px-cx),-(pz-cz))+yawU*0.6-ct.yaw)*e;ct.pitch+=(Math.atan2(py-cy,hd)+pitchU*0.6-ct.pitch)*e}}
     else if(WV){const d=W/H<1?2.0:2.5;ct.x=Math.max(-1.6,Math.min(1.6,WVx-yawU*1.1));ct.y=1.72;ct.z=-6.18+d;ct.yaw=0;ct.pitch=Math.atan2(2.56-1.72,d)+pitchU*0.3}
     else if(FV){ct.x=FV.x;ct.y=FV.y;ct.z=FV.z;ct.yaw=FV.yaw;ct.pitch=FV.pitch}
+    // Follow the aisle first. Ease into the turn near the rack, then extend the server.
+    if(F?.trip){
+      const {trip,r,o}=F,{from,duration,id}=trip;
+      const waiting=from.z>-.335&&cs.z<.18&&doorL.userData.k<.98;
+      if(!waiting)trip.elapsed+=dt;
+      const u=still?1:Math.min(1,trip.elapsed/duration);
+      const turn=T.MathUtils.smoothstep(u,Math.max(.4,1-1.8/duration),1);
+      ct.z=from.z+(ct.z-from.z)*u*u*(3-2*u);
+      for(const key of ['x','y','pitch'])ct[key]=from[key]+(ct[key]-from[key])*turn;
+      ct.yaw=from.yaw+arc(ct.yaw-from.yaw)*turn;
+      if(u===1&&(still||Math.abs(arc(ct.yaw-cs.yaw))<.04)){
+        focusOn(r,o,true);openPanel(id,true)
+      }
+    }
     if(yv&&!pd&&!F&&!WV&&!FV){yawU+=yv*dt;yv*=Math.exp(-dt*4.5);if(Math.abs(yv)<0.03)yv=0}
     if(vrOn&&!pd&&!WV&&!FV){const k=still?1:1-Math.exp(-dt*7),h=F?0:yawHome();yawU+=(h-yawU)*k;pitchU+=(0-pitchU)*k;if(Math.abs(yawU-h)<0.004&&Math.abs(pitchU)<0.004){yawU=h;pitchU=0;vrOn=false}}
     if(vrEl){const off=!WV&&!FV&&!vrOn&&(Math.abs(yawU-(F?0:yawHome()))>0.3||Math.abs(pitchU)>0.25);if(vrEl.hidden===off)vrEl.hidden=!off}
@@ -4649,7 +4692,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
         sg.m.emissiveIntensity=(dark?0.04:STRIP_I)*sg.k}
       const k1=(SEG[0].k+SEG[1].k)/2,k2=(SEG[2].k+SEG[3].k)/2,lf=dark?0.06:1;pod1.intensity=0.62*lf*(0.3+0.7*k1);pod2.intensity=0.62*lf*(0.3+0.7*k2);if(POOLS[0])POOLS[0].material.opacity=0.16*k1}
     /* doors */
-    const fo=doorsOpen&&cs.z<(frontOpen?1.85:1.7),ro=doorsOpen&&cs.z<(farOpen?-1.76:-1.95);
+    const fo=doorsOpen&&cs.z<(F?.trip?2.15:frontOpen?1.85:1.7),ro=doorsOpen&&cs.z<(farOpen?-1.76:-1.95);
     if(fo!==frontOpen){frontOpen=fo;doorSnd(fo)}if(ro!==farOpen){farOpen=ro;doorSnd(ro)}
     slideDoors(doorL,doorR,fo,dt);
     slideDoors(farL,farR,ro,dt);
@@ -4744,7 +4787,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* perf: when nothing moves, draw at about 30 fps */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
-  function busy(){return !!(rearMoving||moveKeys.size||wheelTravel||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP||Math.abs((doorL.userData.k||0)-(frontOpen?1:0))>0.002||Math.abs((farL.userData.k||0)-(farOpen?1:0))>0.002)}
+  function busy(){return !!(F?.trip||rearMoving||moveKeys.size||wheelTravel||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP||Math.abs((doorL.userData.k||0)-(frontOpen?1:0))>0.002||Math.abs((farL.userData.k||0)-(farOpen?1:0))>0.002)}
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
@@ -4823,7 +4866,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(ch)statBuild(b)}}
   /* v44: the back wall and everything on it sit one floor tile (0.6m) further back (user). Things wholly at the back move;
      long things that reach the wall (side walls, glass, rails, pipes) stretch to meet it. Floor and ceiling already reach past it. */
-  {const SH=-0.6,bb=new T.Box3(),v=new T.Vector3(),inv=new T.Matrix4(),im=new T.Matrix4(),ip=new T.Vector3();
+  {const SH=backShift,bb=new T.Box3(),v=new T.Vector3(),inv=new T.Matrix4(),im=new T.Matrix4(),ip=new T.Vector3();
     for(const o of scene.children.slice()){if(o.isLight||o.isCamera||o.material===backdropMat||o.userData.contactShadow)continue;
       if(o.isInstancedMesh){let ch=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,im);ip.setFromMatrixPosition(im);if(ip.z<-4.95){im.elements[14]+=SH;o.setMatrixAt(i,im);ch=true}}if(ch)o.instanceMatrix.needsUpdate=true;continue}
       bb.setFromObject(o);if(bb.isEmpty())continue;const cz=(bb.min.z+bb.max.z)/2,ext=bb.max.z-bb.min.z;
@@ -4897,7 +4940,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   scene.traverse(o=>{if(o.isLight)includeRear(o)});
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
-  return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){if(on)stopWalk();held=!!on;if(!held)frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
+  return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){held=!!on;if(held){stopWalk();cancelAnimationFrame(raf);raf=last=0}else frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
     refreshHolo(){
       if(!holo)return;
       for(const [face,paint] of [[holo.f,hFront],[holo.b,hBack]]){
@@ -4908,7 +4951,17 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     },
     reader(ok){readerLed.color.set(ok?'#0b3a1c':'#3a0d0a');readerLed.emissive.set(ok?'#2bff6e':'#ff2a1a');frameKick()},
     link(on,a){if(!on){clearLinks();linkA=null}else if(a)blinkId(a);frameKick()},
-    trace(id,cb){startTrace(id,cb)},slot,explode,focusItem(id){const w=where[id];if(!w)return;if(!doorsOpen){cardNudge();return}try{window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*0.85)}catch(e){}focusOn(w.r,w.o,true);openPanel(id,true)},unpull(){unpull();frameKick()}};
+    trace(id,cb){startTrace(id,cb)},slot,explode,focusItem(id,guide=false){
+      const w=where[id];if(!w)return;if(!doorsOpen){cardNudge(id);return}
+      const z=zc(w.r.i),walk=guide&&!still&&!FV&&!WV&&!F&&Math.abs(cs.x)<AW&&cs.z>z+.6;
+      const fraction=walk?(3.2-z)/6.1:.85;
+      window.scrollTo(0,track.offsetTop+(track.offsetHeight-innerHeight)*fraction);
+      focusOn(w.r,w.o,!walk);
+      if(walk){
+        snapNext=false;
+        F.trip={id,from:{...cs},elapsed:0,duration:Math.max(2.2,(cs.z-z)/1.25+.65)}
+      }else openPanel(id,true)
+    },unpull(){unpull();frameKick()}};
 }
 /* v34: main page first, room loads behind it and waits.
    The page is 2D only (canvas name, SVG map and chart); the 3D room is held (no frames) while it shows.
@@ -5266,36 +5319,76 @@ function whoosh(rev){if(still)return;try{const ac=new(window.AudioContext||windo
   const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+0.18);g.gain.exponentialRampToValueAtTime(0.0001,t+0.95);
   const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=70;const ot=rev?t+0.72:t;og.gain.setValueAtTime(0.0001,ot);og.gain.exponentialRampToValueAtTime(0.035,ot+0.04);og.gain.exponentialRampToValueAtTime(0.0001,ot+0.35);
   s.connect(f);f.connect(g);g.connect(ac.destination);o.connect(og);og.connect(ac.destination);s.start(t);o.start(t);s.stop(t+1.1);o.stop(t+1.1);setTimeout(()=>{try{ac.close()}catch(e){}},1400)}catch(e){}}
-let ready=false,want=null,opening=false,doneT=0;
+let ready=false,want=null,opening=false;
 const btn=$('#genter');
-function halves(){const pg=gateEl.querySelector('.gpage'),top=gateEl.scrollTop;gateEl.querySelectorAll('.gh').forEach(h=>h.remove());
-  ['ghl','ghr'].forEach(k=>{const h=document.createElement('div');h.className='gh '+k;const c=pg.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-    c.querySelectorAll('canvas').forEach(e=>e.replaceWith(document.createElement('div')));c.style.top=(-top)+'px';const e=document.createElement('i');e.className='gedge';h.append(c,e);gateEl.append(h)});
-  /* the cloned name canvas is blank: paint a still copy */
-  const src=$('#gname');if(src){gateEl.querySelectorAll('.gh').forEach(h=>{const ph=h.querySelector('.ghero>div');if(!ph)return;const im=document.createElement('img');try{im.src=src.toDataURL()}catch(e){}im.className='gname';im.alt='';im.style.height=src.style.height;ph.replaceWith(im)})}}
-function hideGate(){clearTimeout(doneT);gateShown=false;if(FIB)FIB.stop();if(NET)NET.stop();gateEl.hidden=true;gateEl.classList.remove('split','open','closing');gateEl.querySelectorAll('.gh').forEach(h=>h.remove());document.documentElement.classList.remove('gated');opening=false}
+// Freeze only the visible sections, preserving the layout before the scrollbar disappears.
+function halves(){
+  gateEl.querySelectorAll('.gh').forEach(h=>h.remove());
+  const pg=gateEl.querySelector('.gpage'),rect=pg.getBoundingClientRect();
+  const visible=Array.from(pg.children,el=>[el,el.getBoundingClientRect()])
+    .filter(([,r])=>r.bottom>0&&r.top<innerHeight);
+  const frag=document.createDocumentFragment();
+  for(const k of ['ghl','ghr']){
+    const h=document.createElement('div'),c=pg.cloneNode(false);
+    h.className='gh '+k;h.inert=true;
+    c.style.cssText='left:'+rect.left+'px;width:'+rect.width+'px;right:auto;margin:0';
+    for(const [el,r] of visible){
+      const copy=el.cloneNode(true);
+      Object.assign(copy.style,{position:'absolute',top:r.top+'px',left:(r.left-rect.left)+'px',width:r.width+'px',height:r.height+'px',margin:'0'});
+      const originals=el.querySelectorAll('canvas');
+      copy.querySelectorAll('canvas').forEach((cv,i)=>cv.getContext('2d').drawImage(originals[i],0,0));
+      c.append(copy)
+    }
+    c.querySelectorAll('[id]').forEach(el=>{el.dataset.snapshot=el.id;el.removeAttribute('id')});
+    const edge=document.createElement('i');edge.className='gedge';h.append(c,edge);frag.append(h)
+  }
+  gateEl.append(frag)
+}
+function hideGate(){if(opening&&G)G.hold(false);gateShown=false;if(FIB)FIB.stop();if(NET)NET.stop();gateEl.hidden=true;gateEl.classList.remove('split','open','closing');gateEl.querySelectorAll('.gh').forEach(h=>h.remove());document.documentElement.classList.remove('gated');opening=false}
 function showGate(){gateShown=true;gateEl.hidden=false;document.documentElement.classList.add('gated');if(FIB){FIB.size();FIB.kick()}if(NET){NET.build();NET.idle()}}
 function enterRoom(focusId){if(G)G.hold(false);window.scrollTo(0,0);if(G&&G.snap)G.snap();
   if(!roomStarted){roomStarted=true;bootFast=true;afterBoot=()=>{bootFast=false;if(focusId)roomFocus(focusId)};start()}
   else if(focusId)setTimeout(()=>roomFocus(focusId),120)}
-function roomFocus(id){if(G&&!doorsOpen)cardNudge(id);else if(G)G.focusItem(id);else openPanel(id,false)}
+function roomFocus(id){if(G&&!doorsOpen)cardNudge(id);else if(G)G.focusItem(id,true);else openPanel(id,false)}
+function slideGate(open,finish){
+  const door=gateEl.querySelector('.ghl');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!door.isConnected)return;
+    const done=()=>{if(door.isConnected)finish()};
+    const ended=e=>{if(e.target===door&&e.propertyName==='transform')done()};
+    door.addEventListener('transitionend',ended);
+    door.addEventListener('transitioncancel',ended);
+    gateEl.classList.toggle('open',open);
+    if(open)whoosh(false);
+    // A browser that disables transitions won't dispatch transitionend.
+    if(door.getAnimations&&!door.getAnimations().some(a=>a.transitionProperty==='transform'))done()
+  }))
+}
 function go(focusId){
   if(opening||!gateShown)return;
   if(!ready){want=focusId||'';btn.textContent='장비실 준비 중…';btn.disabled=true;return}
   opening=true;if(NET)NET.stop();
   if(lowMo()||!G){enterRoom(focusId);hideGate();return}
   halves();gateEl.classList.add('split');gateEl.scrollTop=0;if(FIB)FIB.stop();
-  /* room first, so it is already drawing behind the halves; the halves slide on the compositor */
+  // Reuse the pre-rendered entrance. Refresh once if returning from a different viewpoint.
+  const refresh=roomStarted||$('#load').hidden===false;
   enterRoom(focusId);
-  requestAnimationFrame(()=>{gateEl.classList.add('open');whoosh(false);doneT=setTimeout(hideGate,1000)})}
+  if(refresh)requestAnimationFrame(()=>{if(opening)G.hold(true)});
+  else G.hold(true);
+  slideGate(true,hideGate)
+}
 function toMain(){
   if(gateShown||!gateEl)return;
   try{closeMore();closePanel();if(typeof closeFind==='function')closeFind()}catch(e){}if(G)G.release();
   showGate();gateEl.scrollTop=0;
   if(lowMo()){if(G)G.hold(true);btn.focus({preventScroll:true});return}
+  if(G)G.hold(true);
   halves();gateEl.classList.add('split','open','closing');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{gateEl.classList.remove('open');/* v43: no sound going back to the main page (user) */
-    doneT=setTimeout(()=>{gateEl.classList.remove('split','closing');gateEl.querySelectorAll('.gh').forEach(h=>h.remove());if(G)G.hold(true);if(FIB)FIB.kick();btn.focus({preventScroll:true})},820)}))}
+  slideGate(false,()=>{
+    gateEl.classList.remove('split','closing');gateEl.querySelectorAll('.gh').forEach(h=>h.remove());
+    if(FIB)FIB.kick();btn.focus({preventScroll:true})
+  })
+}
 window.toMain=toMain;
 ['#tomain','#tomain2'].forEach(s=>{const b=$(s);if(b)b.onclick=toMain});
 {const b=$('#bob');if(b){const on=store.get('minlab-bob')!=='0';b.setAttribute('aria-pressed',String(on));b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));store.set('minlab-bob',v?'1':'0');if(G&&G.bob)G.bob(v);toast(v?'걸을 때 살짝 흔들려요.':'걸음 흔들림을 껐어요.',2000)}}}

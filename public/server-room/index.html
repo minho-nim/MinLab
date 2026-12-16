@@ -2292,7 +2292,12 @@ function init3D(){
       ranges.push({bounds,data:original.subarray(start*stride,end*stride),visible:true})
     }
     buffer.setUsage(T.DynamicDrawUsage);
-    list.push({mesh,buffer,ranges,instanced})
+    // Software WebGL pays vertex shading costs even for back faces. Only
+    // prefilter fixed, single-sided cable and rack meshes with private indices.
+    const prefilter=SOFT&&!instanced&&mesh.material.side===T.FrontSide&&
+      (list===frontBatches||mesh.material===hardware||mesh.material===guideMat);
+    const facing=prefilter?{inverse:mesh.matrixWorld.clone().invert(),eye:new T.Vector3(),active:false}:null;
+    list.push({mesh,buffer,ranges,instanced,facing})
   }
   // A neighbouring bay's solid side panel can hide equipment even when
   // the camera frustum intersects the bay. Never use a door as an occluder.
@@ -2310,25 +2315,58 @@ function init3D(){
     }
     return true
   }
+  // Keep every face that could be front-facing anywhere in a local 10 cm
+  // box around the sampled eye. Turning in place never changes this test.
+  const localEye=new T.Vector3(),eyeMargin=.05;
+  function copyFacing(data,out,offset,pos,eye){
+    for(let i=0;i<data.length;i+=3){
+      const a=data[i]*3,b=data[i+1]*3,c=data[i+2]*3;
+      const x=pos[a],y=pos[a+1],z=pos[a+2];
+      const ux=pos[b]-x,uy=pos[b+1]-y,uz=pos[b+2]-z;
+      const vx=pos[c]-x,vy=pos[c+1]-y,vz=pos[c+2]-z;
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+      const dot=nx*(eye.x-x)+ny*(eye.y-y)+nz*(eye.z-z);
+      if(dot<-(eyeMargin+.001)*(Math.abs(nx)+Math.abs(ny)+Math.abs(nz)))continue;
+      out[offset++]=data[i];out[offset++]=data[i+1];out[offset++]=data[i+2]
+    }
+    return offset
+  }
   let cullRevision=0;
   const lastCullVP=new T.Matrix4();
   function selectDetails(list,all,rack){
     if(!all&&list.revision===cullRevision)return;
     list.revision=all?-1:cullRevision;
-    for(const {mesh,buffer,ranges,instanced} of list){
+    for(const {mesh,buffer,ranges,instanced,facing} of list){
       let first=-1,offset=0;
+      if(facing){
+        // CCTV uses a different viewpoint and must receive the full indices.
+        if(all){if(facing.active)first=0;facing.active=false}
+        else{
+          localEye.copy(cam.position).applyMatrix4(facing.inverse);
+          if(!facing.active||localEye.distanceToSquared(facing.eye)>eyeMargin*eyeMargin){
+            facing.eye.copy(localEye);facing.active=true;first=0
+          }
+        }
+      }
       for(let i=0;i<ranges.length;i++){
         const part=ranges[i];
         const visible=all||(rackView.intersectsBox(part.bounds)&&!behindCabinets(part.bounds)&&
           !(rack&&behindSide(part.bounds,rack)));
         if(part.visible!==visible){if(first<0)first=i;part.visible=visible}
-        if(first<0&&visible)offset+=part.data.length
+        if(first<0&&visible)offset+=part.kept??part.data.length
       }
       if(first<0)continue;
       let length=offset;
       for(let i=first;i<ranges.length;i++){
         const part=ranges[i];if(!part.visible)continue;
-        buffer.array.set(part.data,length);length+=part.data.length
+        if(facing?.active){
+          const start=length;
+          length=copyFacing(part.data,buffer.array,start,mesh.geometry.attributes.position.array,facing.eye);
+          part.kept=length-start
+        }else{
+          buffer.array.set(part.data,length);length+=part.data.length;
+          if(facing)part.kept=part.data.length
+        }
       }
       if(instanced)mesh.count=length/buffer.itemSize;
       else mesh.geometry.setDrawRange(0,length);
@@ -2624,12 +2662,12 @@ function init3D(){
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;
       r.bankBatches=[];const meters=[];
-      detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*96);
+      detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*48);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
         bank.position.set(sign*postX,0,bankZ);
         bank.rotation.y=-sign*Math.PI/2;bank.scale.x=stripScale;
-        detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*96);
+        detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*48);
         add(new T.Mesh(coverGeo,lid),bank);
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
@@ -2735,7 +2773,7 @@ function init3D(){
     detailBatch(faces,r.powerBatches,6);
     lamps.count=0;
     r.psu={units,lamps,mask:-1};
-    detailBatch(r.looms,r.powerBatches,3*96);
+    detailBatch(r.looms,r.powerBatches,3*48);
     detailBatch(rowsMesh,r.powerBatches,1);
     r.power.traverse(includeRear)
   }
@@ -3378,7 +3416,7 @@ function init3D(){
       box(.006,height,.062,fm,s*(AW+managerDepth),bottom+height/2,zm);
       for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
     }
-    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,4)}
+    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,2)}
   const BUCK={'#22c4e8':[],'#eef1f3':[],'#2f6fd6':[]},TIES=[],TAGS=[];
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group());
@@ -3580,7 +3618,7 @@ function init3D(){
       TIES.forEach(([p,d,rad,depth=rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,depth));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
     frontBatches.revision=-1;
-    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*96);
+    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*48);
     tagMat.map.needsUpdate=true
   }
   syncFront();
@@ -4760,14 +4798,14 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   // Keep a single draw per material and change only the small cabinet index buffer.
   const shellBatches=[];
   let shellMask=-1;
-  function selectShells(all){
+  function selectShells(all,side=0){
     let mask=0;
-    for(let i=0;i<RACKS.length;i++)if(all||RACKS[i].inView)mask|=1<<i;
+    for(let i=0;i<RACKS.length;i++)if(all||(RACKS[i].inView&&(!side||RACKS[i].side===side)))mask|=1<<i;
     if(mask===shellMask)return;
     shellMask=mask;
     for(const {geometry,pieces} of shellBatches){
       let count=0;
-      for(const piece of pieces)if(all||!piece.rack||piece.rack.inView){
+      for(const piece of pieces)if(all||!piece.rack||(piece.rack.inView&&(!side||piece.rack.side===side))){
         geometry.index.array.set(piece.indices,count);
         count+=piece.indices.length
       }
@@ -4793,9 +4831,11 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   }
   function rndr(){
     const rearOnly=enclosedRearView();
-    selectShells(false);selectEquipment(false,rearOnly);
+    // The solid rack body also hides the entire opposite row.
+    const side=rearOnly?Math.sign(cam.position.x):0;
+    selectShells(false,side);selectEquipment(false,rearOnly);
     // Restrict only the main camera. A pulled-out server can extend beyond its rack.
-    for(const r of RACKS)if(!r.inView){
+    for(const r of RACKS)if(!r.inView||(side&&r.side!==side)){
       if(!r.face.children.length&&r.g.visible){hiddenRacks.push(r.g);r.g.visible=false}
     }
     const mask=cam.layers.mask;
@@ -5067,7 +5107,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       b.details=[];detailBatch(m,b.details,3*128)
     }
   }
-  function statChk(){const sc=++statN%15===0;for(const b of STAT){if(b.fixed||!b.mesh)continue;let ch=false;const ms=new Map();
+  function statChk(){const sc=++statN%15===0;for(const b of STAT){if(b.fixed||!b.mesh)continue;let ch=false;const ms=sc?new Map():null;
     for(const o of b.list){if(o.userData.__dyn)continue;let v=o.material===o.userData.__m&&!!o.parent;if(v&&sc&&o.material!==b.mat){const m=o.material;if(!ms.has('_'))ms.set('_',mSig(b.mat));if(!ms.has(m))ms.set(m,mSig(m)===ms.get('_'));v=ms.get(m)}if(v)for(let p=o;p;p=p.parent)if(!p.visible){v=false;break}
       const a=o.matrixWorld.elements,c=o.userData.__mw;if(v)for(let i=0;i<16;i++)if(a[i]!==c[i]){v=false;break}
       if(!v){o.userData.__dyn=1;o.layers.enable(0);ch=true}}

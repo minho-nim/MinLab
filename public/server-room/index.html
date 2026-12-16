@@ -654,10 +654,10 @@ body.exm #dock,body.exm #eye{display:none}
         <p class="hint" id="hint">스크롤하면 CoolZone으로 걸어 들어가요. 옆으로 끈 채 위아래로 움직이면 천장과 바닥도 봐요. 오른쪽 막대는 눈높이예요.</p>
         <button id="back2" hidden>통로 보기</button>
         <button id="freex" hidden>자유 시점 끄기</button>
-        <div id="thl" hidden aria-hidden="true"><b>열화상 모의 표시</b><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
         <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
         <button id="vr" type="button" hidden aria-label="정면 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="240" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
       </nav>
+      <div id="thl" hidden role="status"><b>열화상 · 모의 표시</b><small style="color:#73e9ff">↑ 냉기 공급</small><small style="color:#ffc683">↑ 열기 회수</small><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
       <div class="dock" id="dock">
         <div class="more" id="more" hidden>
           <button id="tomain2">메인으로</button>
@@ -1358,7 +1358,7 @@ addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 
 /* controls */
 function syncCtl(){$('#lights').setAttribute('aria-pressed',String(dark));$('#still').setAttribute('aria-pressed',String(still));$('#heat').setAttribute('aria-pressed',String(heat))}
-$('#heat').onclick=()=>{heat=!heat;syncCtl();toRack();if(G)G.thermal(heat);toast(heat?'열화상: CoolZone은 차갑고 랙 뒤는 뜨거워요. 개발일지가 많은 서버일수록 더 뜨거워요.':'열화상을 껐어요.',3800)};
+$('#heat').onclick=()=>{heat=!heat;syncCtl();toRack();if(G)G.thermal(heat);toast(heat?'파란 화살표는 바닥 급기, 주황 화살표는 랙 후면 열기 회수입니다. 서버 발열은 개발 기록 기반 모의 표시입니다.':'열화상을 껐어요.',3800)};
 $('#lights').onclick=()=>{dark=!dark;store.set('minlab-rack-dark',dark?'1':'0');syncCtl();if(G)G.setDark();toast(dark?'불을 껐어요. 손가락이나 마우스로 비추면 손전등처럼 보여요.':'불을 켰어요.',3200)};
 function freeUI(on){$('#free').setAttribute('aria-pressed',String(on));$('#freex').hidden=!on}
 {const h=$('#hint');if(h&&!matchMedia('(pointer:coarse)').matches)h.textContent='스크롤하면 CoolZone으로 걸어 들어가요. 끌어서 사방과 위아래를 둘러보고, 오른쪽 막대나 Q·E로 눈높이를 바꿔요.'}
@@ -2208,20 +2208,28 @@ function init3D(){
     if(!all&&list.revision===cullRevision)return;
     list.revision=all?-1:cullRevision;
     for(const {mesh,buffer,ranges,instanced} of list){
-      let changed=false;
-      for(const part of ranges){
+      let first=-1,offset=0;
+      for(let i=0;i<ranges.length;i++){
+        const part=ranges[i];
         const visible=all||(rackView.intersectsBox(part.bounds)&&!behindCabinets(part.bounds)&&
           !(rack&&behindSide(part.bounds,rack)));
-        if(part.visible!==visible){changed=true;part.visible=visible}
+        if(part.visible!==visible){if(first<0)first=i;part.visible=visible}
+        if(first<0&&visible)offset+=part.data.length
       }
-      if(!changed)continue;
-      let length=0;
-      for(const part of ranges)if(part.visible){
+      if(first<0)continue;
+      let length=offset;
+      for(let i=first;i<ranges.length;i++){
+        const part=ranges[i];if(!part.visible)continue;
         buffer.array.set(part.data,length);length+=part.data.length
       }
       if(instanced)mesh.count=length/buffer.itemSize;
       else mesh.geometry.setDrawRange(0,length);
-      buffer.needsUpdate=true
+      // A culled mesh may still have a pending upload from an earlier frame.
+      if(length>offset){
+        const range=buffer.updateRange;
+        range.offset=range.count<0?offset:Math.min(range.offset,offset);
+        range.count=length-range.offset;buffer.needsUpdate=true
+      }
     }
   }
   function selectEquipment(all,rearOnly=false){
@@ -2670,6 +2678,8 @@ function init3D(){
       p.block(mid,end*(height-.041)/2,.022,.234,.041,.043,paint);
       p.block(mid,end*(height/2-.041),.005,.234,.003,.007,lip)
     }
+    // Relief on the hinge face: retain the barrel and pin, omit buried screw walls.
+    const disc=(x,y,z,r,n,color)=>p.put(new T.CircleGeometry(r,n).rotateY(Math.PI).translate(x,y,z),color);
     for(const level of [-1,0,1]){
       p.block(mid,level*height/4,.023,.234,.029,.022,paint);
       const y=level*(height/2-.124);
@@ -2678,8 +2688,8 @@ function init3D(){
         .translate(0,y+k*.022,0),k?paint:lip);
       for(const end of [-1,1]){
         p.put(new T.CylinderGeometry(.004,.004,.002,10).translate(0,y+end*.033,0),steel);
-        face(-side*.015,y+end*.021,-.004,.0027,.002,steel);
-        face(-side*.015,y+end*.021,-.0051,.0013,.0004,seam,6)
+        disc(-side*.015,y+end*.021,-.005,.0027,12,steel);
+        disc(-side*.015,y+end*.021,-.0053,.0013,6,seam)
       }
     }
     if(side===-1){
@@ -3054,7 +3064,7 @@ function init3D(){
   // Decorative racks inside the partition, containment beyond it. Both sides share one drawing and a contact-shadow map.
   const backdropLED=[];
   const backdropMat=(()=>{
-    const [sheet,ctx]=mkc(3296,512);
+    const [sheet,ctx]=mkc(3664,512);
     const fill=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
     const band=(x,w,a,b)=>{
       const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,a);g.addColorStop(1,b);return g
@@ -3119,40 +3129,47 @@ function init3D(){
     fill(band(2548,120,'#303740','#252d35'),2548,5,120,488);
     fill('#4a535e',2549,6,2,484);
     fill(band(2672,128,'#44484f','#383e46'),2672,0,128,512);
-    // The cooling units face the entrance, against the rear wall inside the partitions.
-    // Paint the recessed vents and the service door once in the shared scenery texture.
-    ctx.save();ctx.translate(2800,0);
-    fill('#515a62',0,0,368,512);
-    fill(band(0,368,'#bdc6cc','#eef1f2'),0,3,368,490);
-    fill('#77828b',0,0,368,4);
-    fill('#353d44',0,491,368,21);
-    fill('#141c22',12,495,344,5);
-    const grille=(y,h,step)=>{
-      fill('#f2f5f6',17,y+2,334,h+3);
-      fill('#6a747d',17,y,334,h+2);
-      fill('#242e36',21,y+3,326,h-4);
-      for(let v=y+8;v<y+h-3;v+=step){
-        fill('#82919b',25,v,318,2);fill('#4e5b64',25,v+2,318,step*0.35)
+    // Two fascia tiles in the same atlas. A downflow unit returns air at the top only.
+    for(const active of [true,false]){
+      ctx.save();ctx.translate(active?2800:3296,0);
+      const status=active?'#72f3c1':'#ffcf72';
+      fill('#54616b',0,0,368,512);
+      fill(band(0,368,'#b8c3cb','#f1f4f5'),0,3,368,490);
+      fill('#323b42',0,490,368,22);fill('#141c22',12,496,344,6);
+      fill('#f9fcff',15,14,338,128);fill('#586775',15,12,338,128);
+      fill('#101b24',20,16,328,119);
+      for(let y=21;y<134;y+=10){
+        fill('#354450',22,y,324,6);fill('#788a95',22,y,324,2);
+        fill('#202d36',22,y+5,324,1)
       }
-      for(const x of [128,235])fill('#364149',x,y+4,4,h-6)
-    };
-    grille(19,96,12);
-    fill('#7a858e',0,130,368,3);
-    fill('#eef1f3',0,133,368,2);
-    fill(band(10,348,'#d7dee1','#cbd3d9'),10,139,348,211);
-    fill('#89939a',8,136,2,217);fill('#909ba3',357,136,2,217);
-    fill('#34404a',34,160,146,56);fill('#101c24',41,166,132,35);
-    ctx.save();ctx.scale(1.37,1);ctx.font='bold 17px '+MONO;ctx.fillStyle='#85eaca';
-    ctx.fillText('18°C 45%',34,190);ctx.restore();
-    fill('#68efab',44,206,9,4);
-    for(let k=0;k<3;k++)fill('#a8b3be',111+21*k,206,13,4);
-    fill('#727e87',316,225,16,61);fill('#28343b',319,228,10,55);
-    fill('#adb7be',321,232,6,44);
-    fill('#7a858e',0,354,368,3);grille(370,105,8);
-    fill(band(368,128,'#aab5bd','#89959e'),368,0,128,512);
-    for(const y of [1,130,354,491])fill('#75818b',368,y,128,3);
-    fill('#343e46',368,494,128,18);
-    ctx.restore();
+      for(const x of [22,128,236,342]){
+        fill('#17232b',x-2,17,7,117);fill('#82929b',x,17,3,117)
+      }
+      for(const y of [150,375]){
+        fill('#74808a',0,y,368,2);fill('#f7f9fa',0,y+2,368,1)
+      }
+      fill('#64727a',16,162,246,100);fill('#23303a',18,163,242,97);
+      fill('#0a151d',25,170,228,83);fill(status,32,177,7,7);
+      ctx.save();ctx.scale(1.58,1);
+      ctx.font='bold 11px '+MONO;ctx.fillStyle=status;
+      ctx.fillText(active?'AC-01   RUN':'AC-02   STANDBY',29,185);
+      fill('#394c54',20,192,136,1);
+      ctx.font='bold 20px '+MONO;ctx.fillStyle='#eaf9ff';
+      ctx.fillText('18°C',21,219);ctx.fillText('45%',102,219);
+      ctx.font='10px '+MONO;ctx.fillStyle='#90afbd';
+      ctx.fillText('TEMP SET',21,240);ctx.fillText('RH SET',102,240);
+      ctx.restore();
+      for(let j=0;j<4;j++)fill(j?'#8c99a2':status,280,181+j*18,18,5);
+      fill('#77828b',314,257,19,67);fill('#25303a',317,260,13,61);
+      fill('#acb8c1',319,264,7,50);
+      for(const x of [10,351])for(const y of [156,364,385,477]){
+        fill('#f7fbfe',x,y,6,4);fill('#5b6770',x,y,6,3);fill('#24333c',x+1,y+1,4,1)
+      }
+      ctx.restore()
+    }
+    fill(band(3168,128,'#aab5bd','#89959e'),3168,0,128,512);
+    for(const y of [1,150,375,491])fill('#75818b',3168,y,128,3);
+    fill('#343e46',3168,494,128,18);
     const mat=new T.MeshBasicMaterial({map:ctex(sheet)});
     const [shade,sc]=mkc(320,512);
     sc.filter='blur(5px)';sc.fillStyle='rgba(0,0,0,.42)';
@@ -3206,7 +3223,7 @@ function init3D(){
       }
       bank(0,840,sideFront+RD/2,-1.9,3,RH,RD,2544,-s*Math.PI/2);
       bank(s<0?1008:1776,768,6.8,-1.9,1.2+2*RD,ROOF,3.04,2672,0);
-      bank(2800,368,cooler.x,cooler.z,cooler.w,cooler.h,cooler.depth,3168,0);
+      bank(s>0?2800:3296,368,cooler.x,cooler.z,cooler.w,cooler.h,cooler.depth,3168,0);
       const row=add(new T.Mesh(mergeG(pieces),mat));
       row.renderOrder=-1;row.raycast=NORAY;
       const floor=plane(8.55,10.2,shadow,s*4.825,0.009,-1.1);
@@ -3585,6 +3602,14 @@ function init3D(){
     kitCables.geometry.dispose();kitCables.geometry=mergeG(pieces);
     for(const g of pieces)g.dispose()
   }
+  // r128 CurvePath ignores the optional target. Locate the segment and reuse the sprite vector.
+  function packetAt(path,u,out){
+    const ends=path.getCurveLengths(),distance=path.getUtoTmapping(u)*ends[ends.length-1];
+    let lo=0,hi=ends.length-1;
+    while(lo<hi){const mid=(lo+hi)>>1;if(ends[mid]<distance)lo=mid+1;else hi=mid}
+    const segment=path.curves[lo],length=segment.getLength();
+    segment.getPointAt(length?1-(ends[lo]-distance)/length:0,out)
+  }
   function cabUpdate(t,dt){if(!realOn||!REAL.length)return;if(cabHot>=0&&t>cabT){cabHot=-1;cabP=null}
     const hid=(F&&F.o&&F.o.id)||null,any=!!hid||cabHot>=0,ka=still?1:Math.min(1,dt*6);
     REAL.forEach((q,i)=>{const hot=cabHot===i||(!!hid&&(q.a===hid||q.b===hid)),tg=down?0.3:hot?1:any?0.13:0.88;q.k+=(tg-q.k)*ka;
@@ -3592,7 +3617,7 @@ function init3D(){
       q.tA.visible=cabHot===i||(!!hid&&q.b===hid);q.tB.visible=cabHot===i||(!!hid&&q.a===hid);
       const show=!down&&(hot||!any),sp=hot?0.95:0.32;
       let u,dir=1;if(still)u=0.6;else if(q.kind!=='h')u=((t*sp)/q.len+q.ph)%1;else{const w=((t*sp)/q.len+q.ph)%2;u=w<1?1-w:w-1;dir=w<1?-1:1}
-      q.sp.forEach((s,j)=>{s.visible=show&&!(still&&j);if(!s.visible)return;const uu=Math.min(1,Math.max(0,u-dir*j*0.028/q.len*3));s.position.copy(q.c.getPointAt(uu));s.material.opacity=(hot?1:0.75)*(1-j*0.28)*Math.min(1,Math.min(uu,1-uu)*14+0.15)})});
+      q.sp.forEach((s,j)=>{s.visible=show&&!(still&&j);if(!s.visible)return;const uu=Math.min(1,Math.max(0,u-dir*j*0.028/q.len*3));packetAt(q.c,uu,s.position);s.material.opacity=(hot?1:0.75)*(1-j*0.28)*Math.min(1,Math.min(uu,1-uu)*14+0.15)})});
     if(cabP){const q=REAL[cabP.i],u=(t-cabP.t0)/1.3;if(u>=1){blinkId(q.b);cabP=null}else{const s=q.sp[0];s.visible=true;s.position.copy(q.c.getPointAt(Math.max(0,u)));s.scale.set(0.09,0.09,1);s.material.opacity=1}}
     if(!cabP)REAL.forEach(q=>q.sp[0].scale.set(0.05,0.05,1))}
 
@@ -4513,17 +4538,73 @@ function init3D(){
     ceilMat.emissiveIntensity=dark?0.02:CEIL_I;stripMat.emissiveIntensity=dark?0.04:STRIP_I;FACEM.forEach(m=>m.emissiveIntensity=dark?0.04:FACE_I);POOLS.forEach(p=>p.visible=!dark);EMG.forEach(m=>m.emissiveIntensity=dark?2.6:0.12);BG.set(dark?'#05070a':NBG);scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick();bakeDark()}
 
   /* thermal camera: one override shader paints every surface from a heat field: cold CoolZone, hot zone behind the racks, servers by their activity */
-  const TH={k:0,tk:0,mat:null,u:null,hide:[],n:0,bg:new T.Color('#140026')};
-  function thSrv(){if(!TH.u)return;const S=TH.u.uS.value,F0=[],B0=[];for(const p of P){const w=where[p.id];if(!w||p.p)continue;const e=fp(w.r,w.o),k=0.35+0.65*heatK(p)*(w.o.k==='core'?1.2:1);F0.push([e.x,e.y,e.z,k*0.75]);B0.push([e.x+w.r.side*0.95,e.y+0.05,e.z,k])}
-    const L=F0.concat(B0).slice(0,S.length);S.forEach((v,i)=>{const q=L[i];if(q)v.set(q[0],q[1],q[2],q[3]);else v.set(0,-9,0,0)})}
-  function thMat(){const u={uT:{value:0},uCut:{value:1},uH:{value:1},uE:{value:0},uS:{value:Array.from({length:24},()=>new T.Vector4(0,-9,0,0))}};TH.u=u;thSrv();
+  const TH={k:0,tk:0,mat:null,u:null,hide:[],previous:[],n:0,bg:new T.Color('#140026')};
+  // One uniform per server, with the rear sample derived from rack depth in the shader.
+  function thSrv(){
+    if(!TH.u)return;
+    const S=TH.u.uS.value;let i=0;
+    for(const p of P){
+      const w=where[p.id];if(!w||p.p)continue;
+      const e=fp(w.r,w.o);
+      S[i++].set(e.x,e.y,e.z,.35+.65*heatK(p)*(w.o.k==='core'?1.2:1))
+    }
+    while(i<S.length)S[i++].set(0,-9,0,0)
+  }
+  // A single depth-tested mesh. The air paths are illustrative, not sensor readings.
+  function thermalFlow(){
+    const pos=[],dir=[],corner=[],phase=[];
+    function stream(points,hot,spacing){
+      const curve=new T.CatmullRomCurve3(points),count=Math.ceil(curve.getLength()/spacing);
+      for(let i=0;i<count;i++){
+        const u=(i+.5)/count,p=curve.getPointAt(u),d=curve.getTangentAt(u);
+        for(const side of [-1,1])for(const [x,y] of [[0,.62],[1,-.24],[1,-.68],[1,-.68],[0,.14],[0,.62]]){
+          pos.push(p.x,p.y,p.z);dir.push(d.x,d.y,d.z);corner.push(x*side,y);phase.push(i,hot)
+        }
+      }
+    }
+    for(const r of RACKS){
+      if(r.svc==='spare')continue;
+      const s=r.side,z=zc(r.i);
+      stream([V(s*.13,.025,z),V(s*.18,.42,z),V(s*.32,.76,z),V(s*.54,.93,z)],0,.22);
+      stream([V(s*1.98,1.17,z),V(s*2.22,1.31,z),V(s*2.38,1.85,z),V(s*2.41,2.48,z)],1,.28)
+    }
+    const outlet=cooler.z+cooler.depth/2;
+    for(const s of [-1,1]){
+      const path=[V(s*2.41,2.53,-.7),V(s*2.41,2.64,-2.9),V(s*2.34,2.57,-4.25)];
+      if(s<0)path.push(V(-1.54,2.56,-4.76),V(.65,2.5,-4.98));
+      path.push(V(1.84,2.15,-5.42),V(cooler.x,1.71,outlet+.03));
+      stream(path,1,.39)
+    }
+    const geo=new T.BufferGeometry();
+    for(const [key,values,size] of [['position',pos,3],['direction',dir,3],['corner',corner,2],['phase',phase,2]])
+      geo.setAttribute(key,new T.Float32BufferAttribute(values,size));
+    const mat=new T.ShaderMaterial({uniforms:TH.u,transparent:true,side:T.DoubleSide,depthWrite:false,
+      vertexShader:`attribute vec3 direction;attribute vec2 corner,phase;varying vec2 vPhase;
+        void main(){
+          vec4 p=modelViewMatrix*vec4(position,1.);
+          vec3 d=mat3(modelViewMatrix)*direction;
+          vec2 axis=d.xy*p.z-p.xy*d.z;
+          axis=-axis/max(length(axis),.0001);
+          p.xy+=(axis*corner.y+vec2(axis.y,-axis.x)*corner.x)*mix(.044,.06,phase.y);
+          gl_Position=projectionMatrix*p;vPhase=phase;
+        }`,
+      fragmentShader:`uniform float uT,uCut,uH;varying vec2 vPhase;
+        void main(){
+          if(gl_FragCoord.y>uCut*uH)discard;
+          float crest=.5+.5*cos(vPhase.x*1.5-uT*4.);
+          vec3 tint=mix(vec3(.12,.82,1.),vec3(1.,.36,.025),vPhase.y);
+          gl_FragColor=vec4(mix(tint,vec3(1.),.34*crest),.46+.5*crest);
+        }`});
+    const layer=new T.Scene();layer.add(new T.Mesh(geo,mat));return layer
+  }
+  function thMat(){const u={uT:{value:0},uCut:{value:1},uH:{value:1},uE:{value:0},uS:{value:Array.from({length:P.length},()=>new T.Vector4(0,-9,0,0))}};TH.u=u;thSrv();
     return new T.ShaderMaterial({uniforms:u,vertexShader:`varying vec3 vW;varying vec3 vN;
 void main(){vec4 p=vec4(position,1.0);vec3 n=normal;
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
 #endif
 vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`uniform float uT;uniform float uCut;uniform float uH;uniform float uE;uniform vec4 uS[24];varying vec3 vW;varying vec3 vN;
+    fragmentShader:`uniform float uT;uniform float uCut;uniform float uH;uniform float uE;uniform vec4 uS[${P.length}];varying vec3 vW;varying vec3 vN;
 float h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1.0,0.0,0.0)),f.x),mix(h3(i+vec3(0.0,1.0,0.0)),h3(i+vec3(1.0,1.0,0.0)),f.x),f.y),mix(mix(h3(i+vec3(0.0,0.0,1.0)),h3(i+vec3(1.0,0.0,1.0)),f.x),mix(h3(i+vec3(0.0,1.0,1.0)),h3(i+vec3(1.0,1.0,1.0)),f.x),f.y),f.z);}
@@ -4542,12 +4623,17 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
  float drift=0.5+0.5*cos(13.0*(p.y-0.44*uT)+2.0*sin(6.0*p.z));
  t+=0.105*drift*rear+0.075*cold*(1.0-smoothstep(0.0,0.4,p.y))*(0.5+0.5*cos(14.0*ax-uT*6.0));
  float fl=vn(vec3(p.x*2.2,p.y*1.6-uT*0.55,p.z*2.2+uT*0.12))+0.5*vn(vec3(p.x*5.0,p.y*4.0-uT*1.1,p.z*5.0));t+=(fl-0.75)*mix(0.05,0.11,clamp(t,0.0,1.0));
- for(int i=0;i<24;i++){vec4 s=uS[i];vec3 d=p-s.xyz;d.x*=1.6;t+=s.w*0.3/(1.0+dot(d,d)*55.0);}
+ for(int i=0;i<${P.length};i++){
+   vec4 s=uS[i];vec3 d=p-s.xyz;d.x*=1.6;
+   float front=.75/(1.0+dot(d,d)*55.0);
+   d.xy-=vec2(sign(s.x)*1.52,.05);
+   t+=s.w*.3*(front+1.0/(1.0+dot(d,d)*55.0));
+ }
  float sh=0.72+0.28*abs(dot(normalize(vN+vec3(0.0001)),normalize(cameraPosition-p)));
  vec3 col=pal(t)*sh+vec3(1.0,0.92,0.75)*uE*(1.0-smoothstep(0.0,5.0,ed));
  gl_FragColor=vec4(col,1.0);}`})}
-  function thHide(){TH.hide=[];scene.traverse(o=>{if(o.userData.contactShadow||o.isSprite||o.isPoints||(o.material&&!Array.isArray(o.material)&&o.material.blending===T.AdditiveBlending))TH.hide.push(o)})}
-  function setThermal(on){TH.tk=on?1:0;if(on&&!TH.mat)TH.mat=thMat();if(on){thSrv();thHide()}const el=$('#thl');if(el)el.hidden=!on;if(still)TH.k=TH.tk;frameKick()}
+  function thHide(){TH.hide.length=0;scene.traverse(o=>{if(o.userData.contactShadow||o.isSprite||o.isPoints||(o.material&&!Array.isArray(o.material)&&o.material.blending===T.AdditiveBlending))TH.hide.push(o)})}
+  function setThermal(on){TH.tk=on?1:0;if(on&&!TH.mat){TH.mat=thMat();TH.flow=thermalFlow()}if(on){thSrv();thHide()}const el=$('#thl');if(el)el.hidden=!on;if(still)TH.k=TH.tk;frameKick()}
   const rackView=new T.Frustum(),rackVP=new T.Matrix4(),hiddenRacks=[];
   // Keep a single draw per material and change only the small cabinet index buffer.
   const shellBatches=[];
@@ -4599,10 +4685,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     }
   }
   function renderRoom(){const k=TH.k;if(k<=0.001||!TH.mat){R.render(scene,cam);return}
-    const u=TH.u,part=k<0.999;u.uT.value=tNow;u.uH.value=R.domElement.height;const ek=1-Math.pow(1-k,2);u.uCut.value=part?ek*1.02:2;u.uE.value=part?1:0;
+    const u=TH.u,part=k<0.999;u.uT.value=still?0:tNow;u.uH.value=R.domElement.height;const ek=1-Math.pow(1-k,2);u.uCut.value=part?ek*1.02:2;u.uE.value=part?1:0;
     if(part){R.render(scene,cam);R.autoClear=false;if(R.clearDepth)R.clearDepth()}
-    if(++TH.n%60===0)thHide();const bg=scene.background,fg2=scene.fog,hv=TH.hide.map(o=>o.visible);scene.background=TH.bg;scene.fog=null;scene.overrideMaterial=TH.mat;TH.hide.forEach(o=>o.visible=false);
-    try{R.render(scene,cam)}finally{TH.hide.forEach((o,i)=>o.visible=hv[i]);scene.overrideMaterial=null;scene.background=bg;scene.fog=fg2;R.autoClear=true}}
+    if(++TH.n%60===0)thHide();const bg=scene.background,fg2=scene.fog,hv=TH.previous;scene.background=TH.bg;scene.fog=null;scene.overrideMaterial=TH.mat;for(let i=0;i<TH.hide.length;i++){const o=TH.hide[i];hv[i]=o.visible;o.visible=false}
+    try{R.render(scene,cam);R.autoClear=false;R.render(TH.flow,cam)}finally{for(let i=0;i<TH.hide.length;i++)TH.hide[i].visible=hv[i];scene.overrideMaterial=null;scene.background=bg;scene.fog=fg2;R.autoClear=true}}
   /* loop */
   let raf=0,last=0,inView=true,held=false;const live=()=>view==='rack'&&inView&&!held;
   function frameKick(){if(!raf&&live())raf=requestAnimationFrame(frame)}
@@ -4722,10 +4808,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
 
     for(const f of FLOW){if(!f.s){f.s=mkSprite(f.col,f.sz)}const on=!still&&!down&&stage>=2;f.s.visible=on;if(!on)continue;const u=(t*f.sp/4.4+f.ph)%1;f.s.position.set(f.x,f.y,0.8-u*4.4);f.s.material.opacity=Math.min(1,Math.min(u,1-u)*8)*(dark?1:0.85)}
     /* packets */
-    for(const rt of ROUTES){const show=!still&&!down&&rt.grp<=stage;rt.sp.forEach((s,j)=>{s.visible=show;if(show){const u=((t*0.45)/rt.len+j/3)%1;s.position.copy(rt.c.getPointAt(u))}})}
+    for(const rt of ROUTES){const show=!still&&!down&&rt.grp<=stage;rt.sp.forEach((s,j)=>{s.visible=show;if(show){const u=((t*0.45)/rt.len+j/3)%1;packetAt(rt.c,u,s.position)}})}
     beaconMat.emissiveIntensity=down||inc?(still||Math.sin(t*(down?8:5))>0?3:0.1):0.6;
     syncKitCables();cabUpdate(t,dt);
-    for(const L of links){const u=still?0.5:((t*0.4)/L.len)%1;L.s.position.copy(L.c.getPointAt(u))}
+    for(const L of links){const u=still?0.5:((t*0.4)/L.len)%1;packetAt(L.c,u,L.s.position)}
     if(tr&&!tr.done){tr.u=Math.min(1,tr.u+dt*1.1/tr.len);tr.s.position.copy(tr.c.getPointAt(tr.u));while(tr.i<tr.hops.length&&tr.u>=tr.at[tr.i]-1e-3)emitHop();if(tr.u>=1){while(tr.i<tr.hops.length)emitHop();finishTrace()}}
     else if(tr)tr.s.visible=false;
     if(t-urT>0.2){urT=t;ruler()}

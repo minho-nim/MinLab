@@ -151,7 +151,7 @@ html.room-archive {
 .room-archive .smart-header {background:var(--color-header);border-bottom:1px solid var(--color-line)}
 .room-archive .smart-header>div {height:64px;min-height:0}
 .room-archive .smart-header .brand {display:flex;align-items:center;font:750 15px system-ui;letter-spacing:.14em;text-transform:uppercase}
-.room-archive .brand img {margin-right:10px}
+.brand img, .entry-brand img {margin-right:8px;height:auto;vertical-align:middle}
 .room-archive .brand span {display:none}
 .room-archive .smart-header nav a[aria-current] {box-shadow:inset 0 -2px var(--color-accent)}
 .room-archive .room-link {min-height:34px;border-radius:5px;border-color:#aeb7c0;background:#f4f5f7}

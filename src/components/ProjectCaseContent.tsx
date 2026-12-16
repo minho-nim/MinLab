@@ -51,7 +51,7 @@ export function ProjectMaking({ project }: { project: Project }) {
         >
           <i className="making-marker" data-reading-anchor aria-hidden="true" />
           <span className="reading-step-label" aria-hidden="true">
-            현재 읽는 과정
+            지금 읽는 부분
           </span>
           <h3>{item.title}</h3>
           <dl>
@@ -79,7 +79,7 @@ export function ProjectMaking({ project }: { project: Project }) {
                     logId: item.logId,
                   })}
                 >
-                  이 판단의 개발 기록 ↗
+                  관련 개발일지 보기 ↗
                 </a>
               )}
             {item.sourceUrl && (
@@ -89,7 +89,7 @@ export function ProjectMaking({ project }: { project: Project }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                당시 변경 근거 · 새 탭 ↗
+                참고 자료 · 새 탭 ↗
               </a>
             )}
           </div>
@@ -103,7 +103,7 @@ export function ProjectScope({ project }: { project: Project }) {
   if (!study)
     return (
       <p>
-        구현·검증 범위는 아직 별도로 정리하지 않았습니다. 과거 개발 기록은
+        어디까지 만들고 확인했는지 아직 정리하지 않았습니다. 개발 기록은
         위에서 펼쳐 볼 수 있습니다.
       </p>
     );
@@ -111,9 +111,9 @@ export function ProjectScope({ project }: { project: Project }) {
     <>
       <dl className="project-scope">
         {[
-          ["구현 범위", study.implementation],
-          ["확인한 범위", study.verification],
-          ["남은 확인", study.remaining],
+          ["만든 기능", study.implementation],
+          ["확인한 내용", study.verification],
+          ["더 확인할 내용", study.remaining],
         ].map(([label, text]) => (
           <div key={label}>
             <dt>{label}</dt>

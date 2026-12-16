@@ -332,7 +332,7 @@ export function HomePage({ projects }: { projects: Project[] }) {
           <div className="hero-copy">
             <p className="eyebrow">MinLab · 개인 프로젝트</p>
             <h1>
-              <span>필요한 걸 만들고,</span>
+              <span>필요한 걸 만들고</span>
               <span>하나씩 고칩니다.</span>
             </h1>
           </div>
@@ -340,7 +340,7 @@ export function HomePage({ projects }: { projects: Project[] }) {
             <p>
               AI와 대화하며 웹앱과 게임을 만들고 있습니다.
               <br />
-              직접 써 보며 고친 내용도 함께 적었습니다.
+              직접 써 보면서 무엇을 왜 고쳤는지 적었습니다.
             </p>
             <a className="text-link" href="#/">
               전체 {projects.length}개 프로젝트 둘러보기 ↗
@@ -353,7 +353,7 @@ export function HomePage({ projects }: { projects: Project[] }) {
           <span>
             {images.length
               ? `대표 프로젝트 ${images.length}개`
-              : "전체 프로젝트 목록을 열어보세요."}
+              : "전체 프로젝트 목록을 열어 보세요."}
           </span>
           <a
             href="#selected-work"
@@ -382,7 +382,7 @@ export function HomePage({ projects }: { projects: Project[] }) {
             <br />
             바꾼 것들.
           </h2>
-          <p>추가한 기능, 고친 문제, 테스트한 내용을 남겼습니다.</p>
+          <p>어떤 기능을 추가하고 어떤 문제를 고쳤는지 테스트 결과와 함께 기록했습니다.</p>
           <a className="primary-link" href="#/development-log">
             개발일지 보기 ↗
           </a>

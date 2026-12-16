@@ -125,7 +125,7 @@ const recordNode = (page, width, id) =>
       await search.fill("존재하지않는_기록검색_검사");
       await page
         .locator(".journey-empty")
-        .getByText("맞는 개발일지가 없습니다.", { exact: true })
+        .getByText("검색 조건에 맞는 개발일지가 없습니다.", { exact: true })
         .waitFor();
       await page
         .locator(".journey-empty")

@@ -115,7 +115,7 @@ export function RecordComparison({
             </button>
           </div>
           <p className="comparison-note">
-            기록된 텍스트를 비교합니다. 앞뒤 공백과 줄바꿈 형식만 다른 경우는
+            두 기록을 비교할 때 앞뒤 공백과 줄바꿈 형식만 다르면
             같은 내용으로 봅니다.
           </p>
           <div className="comparison-record-headings">

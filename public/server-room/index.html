@@ -2562,7 +2562,7 @@ function init3D(){
     }
     buffer.setUsage(T.DynamicDrawUsage);
     // Software WebGL pays vertex shading costs even for back faces. Only
-    // prefilter fixed, single-sided cable and rack meshes with private indices.
+    // prefilter single-sided parts with private indices at their fixed pose.
     const prefilter=SOFT&&!instanced&&mesh.material.side===T.FrontSide&&
       (list===frontBatches||mesh.material===hardware||mesh.material===guideMat);
     const facing=prefilter?{inverse:mesh.matrixWorld.clone().invert(),eye:new T.Vector3(),active:false}:null;
@@ -2603,7 +2603,7 @@ function init3D(){
   let cullRevision=0;
   const lastCullVP=new T.Matrix4();
   function selectDetails(list,all,rack){
-    if(!all&&list.revision===cullRevision)return;
+    if(list.revision===(all?-1:cullRevision))return;
     list.revision=all?-1:cullRevision;
     for(const {mesh,buffer,ranges,instanced,facing} of list){
       let first=-1,offset=0;
@@ -2658,7 +2658,11 @@ function init3D(){
       selectDetails(frontBatches,all);
       for(const b of STAT)if(b.details)selectDetails(b.details,all)
     }
-    for(const r of RACKS)if(all||r.power.visible){
+    // Trim ranges use the shut position only. Restore every triangle before
+    // the hinge moves, and for the wall camera's independent viewpoint.
+    for(const r of RACKS){
+      if(all||r.doorRoot.visible)selectDetails(r.closedTrim,all||r.doorK!==0);
+      if(!all&&!r.power.visible)continue;
       selectDetails(r.bankBatches,all,r);
       selectDetails(r.powerBatches,all,r)
     }
@@ -2927,13 +2931,22 @@ function init3D(){
   // A separate camera layer for views completely enclosed by one rear rack row.
   const rearLayer=2;
   function includeRear(o){if(o.layers.mask&1)o.layers.enable(rearLayer)}
+  // Tall narrow parts have bounding spheres almost as wide as the aisle.
+  // Their fixed boxes and one-sided planes give tighter main-camera tests.
+  function rearPart(r,mesh){
+    mesh.updateWorldMatrix(true,false);
+    const bounds=new T.Box3().setFromObject(mesh).expandByScalar(.002);
+    const face=mesh.geometry.type==='PlaneGeometry'&&mesh.material.side===T.FrontSide
+      ?new T.Plane(new T.Vector3(0,0,1),0).applyMatrix4(mesh.matrixWorld):null;
+    r.rearParts.push({mesh,bounds,face})
+  }
   function syncPower(r){
     const units=r.items.filter(o=>o.id);
     r.powerBatches=[];
     if(!r.power){
       const g=add(new T.Group(),feeds);
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
-      g.visible=false;r.power=g;
+      g.visible=false;r.power=g;r.rearParts=[];
       r.bankBatches=[];const meters=[];
       detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*16);
       for(const sign of [-1,1]){
@@ -2941,15 +2954,15 @@ function init3D(){
         bank.position.set(sign*postX,0,bankZ);
         bank.rotation.y=-sign*Math.PI/2;bank.scale.x=stripScale;
         detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*16);
-        add(new T.Mesh(coverGeo,lid),bank);
+        rearPart(r,add(new T.Mesh(coverGeo,lid),bank));
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
           meters.push(tileUV(new T.PlaneGeometry(stripWidth*stripScale*88/128,feedH*56/2048),0,RACKS.indexOf(r),1,RACKS.length)
             .rotateY(-sign*Math.PI/2).translate(sign*(postX-.092),feedAt(1723),stripZ(i)));
-          plane(stripWidth,feedH,face,sign*(i===0?-spacing:spacing),feedY,.091,bank)
+          rearPart(r,plane(stripWidth,feedH,face,sign*(i===0?-spacing:spacing),feedY,.091,bank))
         }
       }
-      add(new T.Mesh(mergeG(meters),meterMat),g);
+      rearPart(r,add(new T.Mesh(mergeG(meters),meterMat),g));
     }
     if(r.looms){
       r.power.remove(r.looms);
@@ -3154,7 +3167,7 @@ function init3D(){
   function fitDoors(r){
     const root=r.doorRoot=add(new T.Group());
     root.position.copy(r.g.position);root.rotation.copy(r.g.rotation);
-    r.doorK=0;r.hinges=[];
+    r.doorK=0;r.hinges=[];r.closedTrim=[];
     const height=doorHeight;
     for(const end of [-1,1])box(.598,.069,.046,frameMat,0,RH/2+end*(RH-.069)/2,-RD-.024,root);
     for(const side of [-1,1]){
@@ -3162,11 +3175,11 @@ function init3D(){
       hinge.position.set(side*.294,RH/2,-RD-.044);
       const mid=-side*.146;
       const slab=plane(.242,height-.063,rearMesh,mid,0,.009,hinge);
-      const trim=add(new T.Mesh(doorTrims[side<0?0:1],doorMetal),hinge);
+      const trim=add(new T.Mesh(indexedCopy(doorTrims[side<0?0:1]),doorMetal),hinge);
       // Draw the solid frame before the equipment it occludes.
       trim.renderOrder=-1;
       trim.userData.rear=slab.userData.rear=r;
-      rearHits.push(slab,trim);r.hinges.push({hinge,side});rearLeaves.push(hinge)
+      rearHits.push(slab,trim);r.hinges.push({hinge,side,trim,bounds:new T.Box3(),angle:null});rearLeaves.push(hinge)
     }
     // The opening remains tappable from the rear even with both leaves edge-on.
     const hit=plane(.584,RH-.02,new T.MeshBasicMaterial({visible:false}),0,RH/2,-RD-.001,root);
@@ -4438,7 +4451,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     for(const L of LEDS)if(L.o===o){L.y+=(u0-o.u)*UP;if(L.r!==R){const k=L.r.leds.indexOf(L);if(k>=0)L.r.leds.splice(k,1);R.leds.push(L);L.r=R}}
     pos[o.id]=`${R.c} ${R.sh} U${pad(o.u)}-${pad(o.u+o.h-1)}`;where[o.id]={r:R,o};
     try{const btn=[...document.querySelectorAll('#c-'+r.c+' button')].find(x=>x.textContent.includes(byId[o.id].n));if(btn&&R!==r){const c=document.getElementById('c-'+R.c);if(c)c.append(btn)}}catch(e){}
-    syncPower(r);if(R!==r)syncPower(R);syncFront();
+    invalidateRear();syncPower(r);if(R!==r)syncPower(R);syncFront();
     mapActivity();drawRack(r);if(R!==r)drawRack(R);unpullNow();ledPlace();clearLinks();realRebuild();thSrv();
     focusOn(R,o,false);slot(R,o,true);setTimeout(()=>{seatHit({hits:0},2.4)},420);
     toast(`${byId[o.id].n} 서버를 ${R.c}랙 U${pad(o.u)} 자리로 옮겼어요. 새로고침하면 처음 자리로 돌아가요.`,3600);if(typeof openPanel==='function')setTimeout(()=>{openPanel(o.id,true)},60);frameKick()}
@@ -5409,14 +5422,48 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     }
     return true
   }
+  function hideForCamera(mesh){
+    if(mesh.visible){hiddenRacks.push(mesh);mesh.visible=false}
+  }
+  function cullRearParts(){
+    for(const r of RACKS){
+      if(!r.doorRoot.visible)continue;
+      for(const leaf of r.hinges){
+        // The panel can swing outside the cabinet's own box.
+        if(leaf.angle!==leaf.hinge.rotation.y){
+          leaf.hinge.updateWorldMatrix(true,true);
+          leaf.bounds.setFromObject(leaf.hinge).expandByScalar(.002);
+          leaf.angle=leaf.hinge.rotation.y
+        }
+        if(!rackView.intersectsBox(leaf.bounds))hideForCamera(leaf.hinge)
+      }
+      if(!r.power.visible)continue;
+      for(const {mesh,bounds,face} of r.rearParts){
+        if(!rackView.intersectsBox(bounds)||(face&&face.distanceToPoint(cam.position)<-.002))
+          hideForCamera(mesh)
+      }
+    }
+  }
+  // Reuse the composited canvas only when the isolated rear layer is unchanged.
+  // Continue polling controls and power samples, without scheduling a slower input loop.
+  const lastRearVP=new T.Matrix4();
+  let rearOnly=false,rearStamp=null;
+  function invalidateRear(){rearStamp=null}
+  cvs.addEventListener('webglcontextrestored',()=>{invalidateRear();frameKick()});
+  document.addEventListener('visibilitychange',invalidateRear);
   function rndr(){
-    const rearOnly=enclosedRearView();
+    const stable=rearOnly&&!busy()&&!dark&&!down&&!inc&&!testFault&&!hv&&!shk;
+    const stamp=stable?[powerRevision,stage,rearOpen?.c,pod1.intensity,pod2.intensity].join(':'):null;
+    if(stable&&stamp===rearStamp&&lastRearVP.equals(rackVP))return;
+    rearStamp=null;
+    if(!rearOnly)glowSync();
+    cullRearParts();
     // The solid rack body also hides the entire opposite row.
     const side=rearOnly?Math.sign(cam.position.x):0;
     selectShells(false,side);selectEquipment(false,rearOnly);
     // Restrict only the main camera. A pulled-out server can extend beyond its rack.
     for(const r of RACKS)if(!r.inView||(side&&r.side!==side)){
-      if(!r.face.children.length&&r.g.visible){hiddenRacks.push(r.g);r.g.visible=false}
+      if(!r.face.children.length)hideForCamera(r.g)
     }
     const mask=cam.layers.mask;
     if(rearOnly)cam.layers.set(rearLayer);
@@ -5425,6 +5472,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       for(const m of hiddenRacks)m.visible=true;
       hiddenRacks.length=0
     }
+    if(stable){lastRearVP.copy(rackVP);rearStamp=stamp}
   }
   function renderRoom(){const k=TH.k;if(k<=0.001||!TH.mat){R.render(scene,cam);return}
     const u=TH.u,part=k<0.999;u.uT.value=still?0:tNow;u.uH.value=R.domElement.height;const ek=1-Math.pow(1-k,2);u.uCut.value=part?ek*1.02:2;u.uE.value=part?1:0;
@@ -5550,7 +5598,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       door.k=doorProgress(door.k,door.open,dt,1.15);
       for(const hinge of door.leaves)hinge.rotation.y=Math.sign(hinge.position.x)*doorEase(door.k)*1.42
     }
-    updateLights(t,false);
+    rearOnly=enclosedRearView();
+    if(rearOnly){
+      for(const r of RACKS)updatePowerLights(r)
+    }else updateLights(t,false);
     /* tray pulses */
 
     /* packets */
@@ -5630,12 +5681,12 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
-    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();glowSync();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel))frameKick();else last=0}
-  function size(){W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
+    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel))frameKick();else last=0}
+  function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
   size();
   if(window.IntersectionObserver)new IntersectionObserver(es=>{inView=es[es.length-1].isIntersecting;frameKick()}).observe(scn);
-  function redraw(){for(const r of RACKS)drawRack(r);frameKick()}
+  function redraw(){invalidateRear();for(const r of RACKS)drawRack(r);frameKick()}
   /* v34: a boot step only lights one group, so only the racks holding that group are drawn again (a full redraw sends 10 large pictures to the GPU) */
   function stageTo(a,b){const lo=Math.min(a,b),hi=Math.max(a,b);if(lo===hi)return;for(const r of RACKS)if(r.items.some(o=>{const g=o.grp||1;return g>lo&&g<=hi}))drawRack(r);frameKick()}
   const FTXT='기록도구새관리실제연결출입카드리더기확인됨전력부하온도건뒷면기술정보없음미노피아미니어리로그허브모티콘분배스위치방화벽인터넷입구추가예정증설다음프로젝트자리무정전전원장치정상업링크끊김대사람은승인세번나머지는팀코어네트워크예비미노팩게임앱공식핑계발급소위험성평가서작업계획서도구콜드아일';
@@ -5770,6 +5821,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     for(const b of STAT){if(!DR.has(b.mat))continue;const bk=DKM.has(b.mat)?b.mat:DR.get(b.mat),nm=want(bk);if(b.mat!==nm){b.mat=nm;b.sig=mSig(nm);if(b.mesh)b.mesh.material=nm}}frameKick()}
   if(dark)bakeDark();
   for(const r of RACKS){
+    // Lighting bake can replace the geometry, so use its final index buffer.
+    for(const {trim} of r.hinges)detailBatch(trim,r.closedTrim,3*16);
     r.g.traverse(includeRear);r.doorRoot.traverse(includeRear)
   }
   scene.traverse(o=>{if(o.isLight)includeRear(o)});

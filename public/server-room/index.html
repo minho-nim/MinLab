@@ -2564,7 +2564,7 @@ function init3D(){
     // Software WebGL pays vertex shading costs even for back faces. Only
     // prefilter single-sided parts with private indices at their fixed pose.
     const prefilter=SOFT&&!instanced&&mesh.material.side===T.FrontSide&&
-      (list===frontBatches||mesh.material===hardware||mesh.material===guideMat);
+      (list===frontBatches||mesh.material===hardware||mesh.material===guideMat||mesh.userData.stat===1);
     const facing=prefilter?{inverse:mesh.matrixWorld.clone().invert(),eye:new T.Vector3(),active:false}:null;
     list.push({mesh,buffer,ranges,instanced,facing})
   }
@@ -3579,6 +3579,28 @@ function init3D(){
   for(const s of[-1,1]){tray('#2f9e52',4.4,0.2,0.07,V(s*1.22,2.87,-1.4),0,-s);
     for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.33,frameMat,V(s*1.13,3.035,z),V(0,1,0));cyl(0.006,0.33,frameMat,V(s*1.31,3.035,z),V(0,1,0))}}
 
+  // Each pair of suspension rods carries the tray on a shared crossbar.
+  const supports=[];
+  for(const side of [-1,1]){
+    for(const [x,y] of [[.95,2.67],[1.22,2.87]]){
+      for(let z=.6;z>-3.5;z-=1.2){
+        supports.push(new T.BoxGeometry(.224,.014,.022).translate(side*x,y-.01,z));
+        for(const dx of [-.09,.09]){
+          const at=side*(x+dx);
+          supports.push(new T.CylinderGeometry(.006,.006,.02,8).translate(at,y-.01,z),
+            new T.CylinderGeometry(.01,.01,.008,6).translate(at,y-.021,z))
+        }
+      }
+    }
+    // Saddle over the longitudinal top rail, under the transverse basket.
+    for(const dz of [-.075,.075]){
+      const z=zc(2)+dz;
+      supports.push(new T.BoxGeometry(.11,.009,.022).translate(side*.89,2.743,z));
+      for(const x of [.84,.86])supports.push(new T.CylinderGeometry(.005,.005,.019,6).translate(side*x,2.748,z));
+      supports.push(new T.BoxGeometry(.029,.004,.012).translate(side*.85,2.756,z))
+    }
+  }
+  add(new T.Mesh(mergeG(supports),frameMat));
   /* patch routes with moving packets */
   // Keep the original cross sections at every bend. Only skip intermediate
   // rings on a straight run with an unchanged frame and no texture mapping.
@@ -3945,19 +3967,19 @@ function init3D(){
     const pin=fp(r,pp,ppx(port));pin.x=s*(AW+frontDepth+.045);
     const z=mgr(zc(r.i)+.3*s)+(port-23)*.007,x=s*(managerX-.004);
     return [pin,V(x,pin.y,pin.z),V(x,gapY(pin.y),z),V(s*managerX,RH-.08,z),
-      ...entry(r,-.022+(port-23)*.007)]
+      ...entry(r,-.022+(port-23)*.007,-.011)]
   }
   function syncBackbone(){
     for(const [i,rt] of ROUTES.entries()){
       const target=where[rt.id].r,port=rt.port,num=pad(port+1);
       const end=panelLead(target,port).reverse(),lane=.9+i*.027;
       const path=i?panelLead(RK.C,port):[V(-lane,3.2,zC+.06)];
-      path.push(V(-lane,2.69,path[path.length-1].z));
+      path.push(V(-lane,2.677,path[path.length-1].z));
       if(target.side>0){
         const z=zC+(i-1.5)*.055;
-        path.push(V(-lane,2.69,z),V(-lane,2.77,z),V(lane,2.77,z),V(lane,2.69,z))
+        path.push(V(-lane,2.677,z),V(-lane,2.757,z),V(lane,2.757,z),V(lane,2.677,z))
       }
-      path.push(V(target.side*lane,2.69,end[0].z),...end);
+      path.push(V(target.side*lane,2.677,end[0].z),...end);
       rt.c=route(path,.048);rt.len=rt.c.getLength();
       const geometry=cableTube(rt.c,Math.max(144,Math.ceil(rt.len*55)),fibreRadius,6);
       if(!trunks[i])trunks[i]=add(new T.Mesh(geometry,frontMaterials[wire.fiber]));
@@ -3984,11 +4006,23 @@ function init3D(){
       pt.y+=(o.h*UP/2-(core?128+Math.floor(j/12)*12:jackY(j)))/PXM;
       return pt
     }
-    function sideRun(r,pt,high){
-      const s=r.side,x=s*managerX,z=mgr(zc(r.i)+.3*s),u=slotZ(r)+s*.065;
+    const spans=[],saddles=new Set();
+    function sideRun(r,pt,bundle){
+      const s=r.side,x=s*managerX,z=mgr(zc(r.i)+.3*s);
       const y=gapY(pt.y+.012),via=[V(x,y,pt.z+s*.026),V(x,y,z)];
-      if(high)via.push(V(x,RH-.08,z),V(s*slotX,RH-.055,u),V(s*slotX,2.64,u),
-        V(s*1.087,2.79,u),V(s*1.087,2.895,u),V(s*1.22,2.895,u));
+      if(!bundle)return via;
+      const {lane,col,row}=bundle,u=slotZ(r)+s*(.038+col*.007);
+      // Independent lanes above the brush. Strand applies the rack offset later.
+      const radius=.076+row*.0068;
+      via.push(V(x,RH-.08,z));
+      const point=(dx,dy)=>via.push(V(s*dx,dy,u).sub(lane));
+      point(slotX+row*.007,RH-.055);point(slotX+row*.007,2.62);
+      for(let i=0;i<=5;i++){
+        const angle=i*Math.PI/10;
+        point(1.15-radius*Math.cos(angle),2.8+radius*Math.sin(angle))
+      }
+      point(1.22+col*.007,2.8+radius);
+      saddles.add(r);
       return via
     }
     for(const [index,id] of backbone.entries()){
@@ -4005,18 +4039,29 @@ function init3D(){
       const local=clients(id).filter(p=>!isSwitch(p.id));
       // A single tie per bundle, never one per conductor.
       const guides=new Map();
+      // Longer runs rest on the tray, shorter branches lie above them.
+      const peers=[...new Set(local.map(p=>where[p.id].r))].filter(src=>src!==r)
+        .sort((a,b)=>Math.abs(b.i-r.i)-Math.abs(a.i-r.i));
+      const counts=new Map();
       for(const [i,p] of local.entries()){
         const {r:src,o}=where[p.id],remote=src!==r;
         for(let lan=0;lan<2;lan++){
           const j=2*i+lan,a=fp(src,o,EX+lanX(lan)),b=socket(id,j);
-          const path=sideRun(src,a,remote),dest=sideRun(r,b,remote);
+          const lane=V((j%5-2)*.007,(Math.floor(j/5)-2)*.007,(Math.floor(j/5)-2)*.007);
+          const n=counts.get(src)||0;
+          counts.set(src,n+1);
+          const bundle=remote&&{lane,col:n-2.5,row:peers.indexOf(src)};
+          const path=sideRun(src,a,bundle),dest=sideRun(r,b,bundle);
+          if(remote&&src.side===r.side){
+            const start=path[path.length-1].clone().add(lane),end=dest[dest.length-1].clone().add(lane);
+            spans.push({start,end,side:r.side})
+          }
           for(const [rack,run] of [[src,path],[r,dest]]){
             const g=guides.get(rack)||{lo:Infinity,hi:0};
             g.lo=Math.min(g.lo,run[1].y);g.hi=Math.max(g.hi,remote?RH-.08:run[1].y);
             guides.set(rack,g)
           }
           if(remote&&src.side!==r.side)path.push(V(src.side*1.22,2.895,zc(2)),V(r.side*1.22,2.895,zc(2)));
-          const lane=V((j%5-2)*.007,(Math.floor(j/5)-2)*.007,(Math.floor(j/5)-2)*.007);
           // Stagger each pair at the sockets and keep the bends inside the guide gaps.
           for(const run of [path,dest]){
             run[0].y-=lane.y+lan*.003;run[1].y-=lane.y;
@@ -4034,6 +4079,25 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
         ties(V(x,g.lo,z),V(x,g.hi,z),.17,index===2?.021:.018)
       }
     }
+    const shoes=[],bands=[];
+    for(const r of saddles){
+      const saddle=(ri,ro,width,dz)=>roll(ri,ro,width).translate(-lipX,-lipY,0)
+        .rotateY(r.side>0?Math.PI:0).translate(r.side*1.15,2.8,slotZ(r)+r.side*.038+dz);
+      shoes.push(saddle(.067,.072,.052,0));
+      for(const dz of [-.026,.026])shoes.push(saddle(.067,.096,.004,dz))
+    }
+    if(shoes.length)frontLoom.add(new T.Mesh(mergeG(shoes),guideMat));
+    for(const side of [-1,1])for(let z=.5;z>-3.5;z-=.25){
+      const runs=spans.filter(p=>p.side===side&&z>Math.min(p.start.z,p.end.z)+.08&&z<Math.max(p.start.z,p.end.z)-.08);
+      if(runs.length<2)continue;
+      const bounds=new T.Box3().setFromPoints(runs.map(p=>p.start)).expandByScalar(.004);
+      const centre=bounds.getCenter(V()),size=bounds.getSize(V());
+      for(const sign of [-1,1]){
+        bands.push(new T.BoxGeometry(size.x+.002,.0018,.013).translate(centre.x,centre.y+sign*size.y/2,z),
+          new T.BoxGeometry(.0018,size.y,.013).translate(centre.x+sign*size.x/2,centre.y,z))
+      }
+    }
+    if(bands.length)frontLoom.add(new T.Mesh(mergeG(bands),tieMat));
     // Culling rewrites triangle indices, but the original vertex ranges stay stable.
     for(const col in BUCK)if(BUCK[col].length){
       let end=0;

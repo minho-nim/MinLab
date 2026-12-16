@@ -1,7 +1,7 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-16T11:12:17.250+09:00",
+  "generatedAt": "2026-12-16T13:46:39+09:00",
   "drafts": [
     {
       "kind": "log",
@@ -258,6 +258,73 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-16T11:12:17.250+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-16-minoclaw-scan-display",
+        "date": "2026-12-16",
+        "title": "인형 스캔의 장식 확대와 여섯 자리 전시실",
+        "version": "0.20.0",
+        "content": "작업 목적\n사진에서 고른 인형과 장식을 생성 전에 확인하고, 뽑은 인형을 직접 진열할 수 있도록 개선함.\n\n주요 변경\n- 인형 스캔에서 표시한 장식의 확대 사진을 선택한 인형 및 원단 참고 이미지와 함께 확인하도록 함.\n- 스캔한 인형의 봉제선과 털결을 다듬고 몸통 바깥쪽이 겹치면 원단이 눌리며 벌어지도록 조정함.\n- 도감에서 여섯 자리에 인형을 옮기거나 빼고, 계정별 배치를 현재 브라우저에 저장하도록 함. 체험판 배치는 일시적으로만 유지함.",
+        "reason": "사진 속 작은 장식이 사라지거나 기계 안에서 인형이 겹치는 현상을 줄이고 직접 모은 인형을 원하는 순서로 전시하고자 함.",
+        "testResult": "자동 시험 41건, 타입 검사와 두 빌드를 통과함. 400px와 1400px 화면에서 전시실을 확인함. 기존 기계의 고정 조준 160회 중 117회 들어 올리고 16회 획득함. 배포 버전과 체험판 파일이 일치함을 확인함. Gemini는 모의 응답으로 검사함.",
+        "nextSteps": "실제 생성 결과에서 장식과 표정이 얼마나 유지되는지 확인이 필요함.",
+        "createdAt": "2026-12-16T13:46:39+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "e35db24f0f8325bd4df5b37a54376893a13f7208ec0b884a74bca0fbacea33db",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/224"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T13:46:39+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-16-minoclaw-scan-display:prompt:display",
+        "date": "2026-12-16",
+        "title": "기계 안에서 밀리는 인형과 수집 전시실",
+        "prompt": "실제 인형뽑기처럼 스캔한 인형의 외곽이 서로 닿을 때 살짝 눌리고 밀리도록 개선하세요. 기존 집게의 난이도를 유지하면서 도감에서 획득한 수량만큼 원하는 자리에 인형을 진열하고 옮길 수 있게 하세요. 오락실 공간 확장은 보류하세요.",
+        "outcome": "스캔한 인형의 외곽 충돌과 도감 속 전시실을 추가함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "2a6ebc9d1714743b05016e8a7bf3421d8444bc89065137147dfd02cefd49b0f0",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/224"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T13:46:39+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-16-minoclaw-scan-display:prompt:scan",
+        "date": "2026-12-16",
+        "title": "인형의 작은 장식과 입체감 살리기",
+        "prompt": "미노클로는 사진에서 고른 봉제인형을 기계에 넣어 뽑는 게임입니다. 선택한 인형과 원단 참고 이미지를 생성 전에 보여 주세요. 사용자가 장식을 표시하면 선택한 범위 안에서만 해당 부분을 확대하세요. 표정과 소품을 쥔 자세가 유지되도록 생성 요청을 다듬고, 입체 모델의 털결과 봉제선을 자연스럽게 표현하세요.",
+        "outcome": "선택 영역과 장식 확대 사진을 확인하고 전송할 수 있도록 함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "c2ae15b744a718940d328b4a77c4917e7f3ecaa4c416e010c7c7c6e20fecd3d6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/224"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T13:46:39+09:00"
         }
       }
     },

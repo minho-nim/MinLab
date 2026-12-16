@@ -2,6 +2,25 @@
   "version": 1,
   "records": [
     {
+      "id": "2026-12-17-minoclaw-history-0-29-1",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-17T08:13:31+09:00",
+      "date": "2026-12-17",
+      "version": "0.29.1",
+      "title": "아크릴 옆 집게 떨림 완화",
+      "summary": "미노클로 배출구에서 집게가 튀는 현상을 줄임.",
+      "changes": [
+        "옆면에 걸린 발만 멈추고, 턱에 기댄 발은 닿은 깊이에 따라 힘을 나누게 함."
+      ],
+      "reason": "옆면에 닿아도 집게 전체를 턱 위로 밀어 올렸기 때문임.",
+      "testResult": "기계 4종에서 집게가 걸렸다 빠지는 동작을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/246"
+      ],
+      "nextSteps": "",
+      "prompts": []
+    },
+    {
       "id": "2026-12-17-minoclaw-history-0-29-0",
       "projectId": "proj-minoclaw",
       "recordedAt": "2026-12-17T07:39:46+09:00",

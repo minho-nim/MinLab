@@ -1,3 +1,4 @@
+import { hasRoomServer, RoomLink } from "./components/RoomLink";
 import React, { useState, useMemo, useEffect, lazy } from "react";
 import { flushSync } from "react-dom";
 import { publicProject } from "./utils/publicProjects";
@@ -569,6 +570,12 @@ export default function App() {
         />
       )}
 
+      {route.view === "project" && selectedProject && hasRoomServer(selectedProject.id) && (
+        <div className="room-project">
+          <span>{selectedProject.name}</span>
+          <RoomLink project={selectedProject.id} />
+        </div>
+      )}
       {/* Storage & Data Preservation Notice Banner */}
       {showStorageNotice &&
         (route.view === "admin" ||

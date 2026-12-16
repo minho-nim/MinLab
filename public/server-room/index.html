@@ -271,6 +271,22 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media not all and (hover:hover) and (pointer:fine){.pconly{display:none!important}}
 .more{position:absolute;right:0;bottom:calc(100% + 8px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:14px;background:rgba(12,14,16,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.4);min-width:240px}
 .more button{border-radius:10px;text-align:left}
+#power-panel{width:min(440px,94vw);max-height:90dvh;overscroll-behavior:contain;margin:auto;padding:18px;background:#10181f;color:#edf6ff;border:1px solid #394953;border-radius:18px;font:14px/1.5 system-ui;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#power-panel::backdrop{background:#03080d99}
+#power-panel :is(header,section,.unit){display:flex;align-items:center;gap:8px;justify-content:space-between}
+#power-panel :is(button,select){cursor:pointer;background:#23343f;color:inherit;border:0;border-radius:8px;min-height:40px;padding:0 10px;font:inherit}
+#power-panel header{font-size:17px}
+#power-panel section{margin:16px 0 10px}
+#power-panel strong{font-size:21px;color:#80f1c0}
+#power-panel small{display:block;color:#b1c4d1;font-size:12px}
+#power-panel .unit{padding:9px 0;border-top:1px solid #30414b}
+#power-panel .unit b{margin-left:auto;white-space:nowrap}
+#power-panel button:disabled{opacity:.5;cursor:default}
+#power-panel [aria-pressed=true]{color:#ffca76}
+#power-feeds{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:14px}
+#power-feeds b{background:#192831;text-align:center;border-radius:8px;padding:9px 0;color:#80f1c0}
+#power-feeds[data-alarm=true] b{color:#ffca76}
+#power-units{margin-bottom:12px}
 #toast{bottom:80px!important}
 .find{position:absolute;left:0;bottom:calc(100% + 8px);width:min(320px,calc(100vw - 24px));padding:12px;border-radius:14px;background:rgba(12,14,16,.95);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .find .fl{display:block;font-size:12px;font-weight:700;color:#aab4bb;margin-bottom:6px}
@@ -564,6 +580,13 @@ body.exm #dock,body.exm #eye{display:none}
 </style>
 </head>
 <body>
+<dialog id="power-panel" aria-labelledby="power-title" lang="ko">
+  <header><b id="power-title">서버 전력 · 모의</b><button id="power-close">닫기</button></header>
+  <section><div><small>전체 서버</small><strong id="power-total"></strong></div>
+    <select id="power-rack" aria-label="랙 선택"></select><div><small>선택한 랙</small><strong id="power-selected"></strong></div></section>
+  <div id="power-feeds"></div><div id="power-units"></div>
+  <small>서버 크기와 최근 30일 개발 기록으로 계산한 모의값입니다. 전원 4개가 균등 분담하며 인출 시 0 W, 장애 시 정상 전력의 약 20%로 표시합니다. 한 번에 한 대만 테스트하며 닫으면 복구됩니다.</small>
+</dialog>
 <div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
     <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
@@ -664,6 +687,7 @@ body.exm #dock,body.exm #eye{display:none}
           <button id="free" aria-pressed="false">자유 시점</button>
           <button id="link" aria-pressed="false" hidden style="display:none">서버 잇기</button>
           <button id="term-btn" aria-expanded="false" aria-controls="term" hidden style="display:none">터미널</button>
+          <button id="power-btn" aria-haspopup="dialog">서버 전력</button>
           <button id="lights" aria-pressed="false">불 끄기</button>
           <button id="snd" aria-pressed="false">소리</button>
           <button id="still" aria-pressed="false">절전 모드</button>
@@ -1597,11 +1621,11 @@ $('#reboot').addEventListener('click',closeMore);$('#link').addEventListener('cl
 
 /* records drawer: project intro, dev logs and prompts inside the room */
 const recEl=$('#rec');let closeRec=()=>{},openRecAny=()=>{};
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 {const rbody=$('#rbody'),rq=$('#rq'),rproj=$('#rproj');
 const RID=Object.fromEntries(Object.entries(ARC).map(([k,v])=>[v,k]));
 const RP=P.slice();/* v45: every server has an intro; logs only where ARC */
 let RD=null,recLoading=null,recTab='i',recProj='',recRet=null,recQ='',recList=[],recShown=0,recMon='',recIO=null,recQT=0;
-const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function recLoad(){if(RD)return Promise.resolve(RD);if(recLoading)return recLoading;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   recLoading=(SITE?get('../data/github-drafts.json'):get('feed.json').catch(()=>get('https://minho-nim.github.io/MinLab/data/github-drafts.json'))).then(j=>{
@@ -2092,9 +2116,93 @@ function init3D(){
   const blk=M({color:'#17191c',bumpMap:powder,bumpScale:0.0065,roughnessMap:spec,roughness:0.6,metalness:0.45});
   const feedTop=RH-.118,feedBase=.12,feedH=feedTop-feedBase,feedY=(feedTop+feedBase)/2;
   const stripScale=.76,stripWidth=.072;
-  // Draw the recessed contacts in millimetres on the existing strip texture.
   const outletCount=14,outletRow=i=>81+i*114;
   const feedColors=['#d72020','#009847','#ebecee'];
+  // Four balanced supplies. One atlas row per rack, shared across its four meters.
+  const powerPanel=$('#power-panel'),rackChoice=$('#power-rack'),unitsBox=$('#power-units');
+  const orderedRacks=RACKS.slice().sort((a,b)=>a.c.localeCompare(b.c));
+  for(const r of orderedRacks)rackChoice.add(new Option(r.c+'랙',r.c));
+  const feedValues=feedNames.map(name=>{
+    const cell=mk('b'),value=mk('span');cell.append(mk('small','',name),value);
+    $('#power-feeds').append(cell);return value
+  });
+  const powerRatings={1:140,2:210,4:320,10:650};
+  const [meterCanvas,meterCtx]=mkc(128,64*RACKS.length);
+  const meterMat=new T.MeshBasicMaterial({map:ctex(meterCanvas)});
+  let totalWatts=0,ratedWatts=0,powerRevision=0,testFault=null,lastPowerTick=-1;
+  function showPowerValues(){
+    if(!powerPanel.open)return;
+    const r=RK[rackChoice.value];
+    $('#power-total').textContent=totalWatts+' W';
+    $('#power-selected').textContent=r.watts+' W';
+    $('#power-feeds').dataset.alarm=r.alarm;
+    for(const value of feedValues)value.textContent=r.watts/4+' W';
+    for(const row of unitsBox.children){
+      const o=row.unit;if(!o)continue;
+      row.state.textContent=o.state;
+      row.value.textContent=o.watts+' W';
+      const active=testFault===o.id;
+      row.action.disabled=!active&&!o.watts;
+      row.action.textContent=active?'복구':'장애 테스트';
+      row.action.setAttribute('aria-pressed',String(active))
+    }
+  }
+  function powerRowsUI(){
+    unitsBox.replaceChildren();
+    for(const o of RK[rackChoice.value].items){
+      if(!o.id)continue;
+      const row=mk('div','unit'),name=mk('div','',byId[o.id].n);
+      row.unit=o;row.state=mk('small');row.value=mk('b');row.action=mk('button');
+      row.action.onclick=()=>{testFault=testFault===o.id?null:o.id;samplePower();frameKick()};
+      name.append(row.state);row.append(name,row.value,row.action);unitsBox.append(row)
+    }
+    if(!unitsBox.childElementCount)unitsBox.append(mk('small','','설치된 서버가 없습니다.'));
+    showPowerValues()
+  }
+  function openPower(c){
+    closeMore();stopWalk();rackChoice.value=c||drawer?.r?.c||'B';
+    samplePower();powerPanel.showModal();powerRowsUI()
+  }
+  $('#power-btn').onclick=()=>openPower();
+  rackChoice.onchange=powerRowsUI;
+  $('#power-close').onclick=()=>powerPanel.close();
+  powerPanel.onkeydown=e=>e.stopPropagation();
+  powerPanel.onclose=()=>{testFault=null;samplePower();frameKick()};
+  function samplePower(t=performance.now()/1000){
+    const tick=still?0:Math.floor(t/3);
+    const refresh=tick!==lastPowerTick;lastPowerTick=tick;
+    let changed=false;
+    totalWatts=ratedWatts=0;
+    for(const r of RACKS){
+      let watts=0,alarm=false;
+      for(const o of r.items){
+        if(!o.id)continue;
+        const state=o.grp>stage||tlGone(o.id)?'꺼짐':drawer?.o===o&&drawer.k>.05?'인출':
+          testFault===o.id||inc?.id===o.id?'장애':down&&o.grp>=4?'대기':'정상';
+        if(refresh||o.state!==state){
+          o.rating=powerRatings[o.h]||140;
+          const load=.55+.4*heatK(byId[o.id])+.025*Math.sin(tick*.6+r.i+o.u);
+          const factor=state==='정상' ? 1 : (state==='장애'||state==='대기') ? .2 : 0;
+          const w=4*Math.round(o.rating*load*factor/4);
+          if(o.watts!==w||o.state!==state)changed=true;
+          o.watts=w;o.state=state
+        }
+        alarm||=state==='장애'||state==='대기';
+        watts+=o.watts;ratedWatts+=o.rating
+      }
+      totalWatts+=watts;
+      if(r.watts===watts&&r.alarm===alarm)continue;
+      r.watts=watts;r.alarm=alarm;
+      const y=64*RACKS.indexOf(r),x=meterCtx;
+      x.fillStyle='#091414';x.fillRect(0,y,128,64);
+      x.fillStyle=alarm?'#ffb44f':watts?'#81ffc3':'#677474';
+      x.beginPath();x.arc(14,y+32,5,0,Math.PI*2);x.fill();
+      x.font='bold 36px monospace';x.textAlign='center';x.fillText(watts/4+'W',72,y+45,97);
+      meterMat.map.needsUpdate=true
+    }
+    if(changed){powerRevision++;wN=0;drawBms();showPowerValues()}
+  }
+  // Draw the recessed contacts in millimetres on the existing strip texture.
   const pduFaces=feedNames.map(feed=>{
     const [c,x]=mkc(128,2048);
     const rect=(color,a,b,w,h,r=0)=>{x.fillStyle=color;rr(x,a,b,w,h,r);x.fill()};
@@ -2118,7 +2226,7 @@ function init3D(){
     rect('#d8b077',5,1624,118,300);
     x.textAlign='center';x.font='bold 24px monospace';x.fillStyle='#32281d';x.fillText('PDU '+feed,64,1666,110);
     rect('#292927',13,1686,102,78,5);rect('#0c1516',20,1695,88,56,3);
-    x.fillStyle='#99dcb6';x.font='bold 30px monospace';x.fillText(feed,64,1735);
+
     rect('#9d6334',16,1777,96,133,4);
     const terminal=1944;
     rect('#642e21',14,terminal,100,60,4);
@@ -2444,7 +2552,7 @@ function init3D(){
       lamps.push(new T.CircleGeometry(.00185,12).translate(sign*(inletX(strip)-.009),.014,.027));
     return mergeG(lamps)
   })();
-  const psuLight=new T.MeshBasicMaterial({color:'#b3ff49'});
+  const psuLight=new T.MeshBasicMaterial(),psuGreen=new T.Color('#b3ff49'),psuAmber=new T.Color('#ffae35');
   // Shared relief map in millimetres. Reuse the vent and slot rows across rack heights.
   const rearPanelMat=(()=>{
     const map=xtex(2048,1024,c=>{
@@ -2515,7 +2623,7 @@ function init3D(){
       const g=add(new T.Group(),feeds);
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;
-      r.bankBatches=[];
+      r.bankBatches=[];const meters=[];
       detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*96);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
@@ -2525,9 +2633,12 @@ function init3D(){
         add(new T.Mesh(coverGeo,lid),bank);
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
+          meters.push(tileUV(new T.PlaneGeometry(stripWidth*stripScale*88/128,feedH*56/2048),0,RACKS.indexOf(r),1,RACKS.length)
+            .rotateY(-sign*Math.PI/2).translate(sign*(postX-.092),feedAt(1723),stripZ(i)));
           plane(stripWidth,feedH,face,sign*(i===0?-spacing:spacing),feedY,.091,bank)
         }
       }
+      add(new T.Mesh(mergeG(meters),meterMat),g);
     }
     if(r.looms){
       r.power.remove(r.looms);
@@ -2809,7 +2920,7 @@ function init3D(){
   function drawBms(){const x=bmx;x.fillStyle='#0a0b0c';x.fillRect(0,0,320,160);x.textBaseline='middle';
     x.fillStyle='#8a949c';x.font=`600 15px ${MONO}`;x.fillText('BMS · POD-01',14,18);
     const st=down?['업링크 끊김','#ff5a4e']:inc?['장애 1건','#ffb020']:['정상','#57f08f'];x.fillStyle=st[1];x.font=`700 17px ${SANS}`;x.textAlign='right';x.fillText(st[0],306,18);x.textAlign='left';
-    const rows=[['전력',`${down?0:REG}/${P.length}대`,down?0:REG/P.length],['부하',`30일 ${REC.h}건`,Math.min(1,REC.h/REC.n)],['온도','18.0°C',0.45]];
+    const rows=[['모의 전력',totalWatts+' W',totalWatts/(ratedWatts||1)],['기록',`30일 ${REC.h}건`,Math.min(1,REC.h/REC.n)],['온도','18.0°C',0.45]];
     rows.forEach(([k,v,f],i)=>{const y=52+i*38;x.fillStyle='#c6ced4';x.font=`600 17px ${SANS}`;x.fillText(k,14,y);x.fillStyle='#fff';x.font=`600 17px ${MONO}`;x.textAlign='right';x.fillText(v,306,y);x.textAlign='left';
       x.fillStyle='#1b2a20';x.fillRect(64,y+11,242,6);x.fillStyle=down&&i<2?'#ff5a4e':'#35e07a';x.fillRect(64,y+11,242*f,6)});
     bmt.needsUpdate=true}
@@ -2926,7 +3037,7 @@ function init3D(){
   const WMAX=Math.max(1,...WDAYS.map(d=>d[1]));
   const WLOG=(()=>{const L=[];for(const[d,n,o]of WDAYS.slice().reverse())for(const id in o)L.push(`${d.slice(5)}  ${byId[id]?byId[id].n:id}  개발 기록 ${o[id]}건`);
     for(const id in TL0)L.push(`${TL0[id].slice(5)}  ${byId[id]?byId[id].n:id}  서버 설치`);return L.slice(0,60)})();
-  const WROLE=['상황판 · 장비실 이름과 지금 시각이에요','서버 상태 · 눌러서 그 서버 열기','30일 개발 기록 · 날짜를 눌러 보세요','작업 로그 · 실제 개발 기록이 흘러가요','환경 · 온도와 습도, 전력 사용량이에요','CCTV · 장비실 앞쪽을 실시간으로 비춰요'];
+  const WROLE=['상황판 · 장비실 이름과 지금 시각이에요','서버 상태 · 눌러서 그 서버 열기','30일 개발 기록 · 날짜를 눌러 보세요','작업 로그 · 실제 개발 기록이 흘러가요','서버 모의 전력 · 랙을 눌러 회선별 전력 보기','CCTV · 장비실 앞쪽을 실시간으로 비춰요'];
   const wHead=(g,t,sub)=>{g.fillStyle='#070a0d';g.fillRect(0,0,512,144);g.fillStyle='#0f1820';g.fillRect(0,0,512,24);g.fillStyle='#57f08f';g.fillRect(8,8,8,8);
     g.fillStyle='#cfe6f2';g.font=`700 14px ${MONO}`;g.textBaseline='middle';g.textAlign='left';g.fillText(t,24,13);if(sub){g.textAlign='right';g.fillStyle='#7d93a3';g.fillText(sub,504,13);g.textAlign='left'}};
   let wSelT=-1,wSelD=-1;
@@ -2940,7 +3051,7 @@ function init3D(){
   }
   function wKey(i,t){if(i===0)return Math.floor(Date.now()/1000);if(i===1)return wSelT+':'+activityReady+':'+(still||Math.sin(t*3.6)>0);
     if(i===2)return Math.floor((t*0.18)%1*30)+':'+wSelD;if(i===3)return Math.floor(t/1.2);
-    if(i===4){const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4),pw=0.62+0.05*Math.sin(t*0.9);return tv.toFixed(1)+hv.toFixed(0)+Math.round(pw*100)}return t}
+    if(i===4){const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4);return tv.toFixed(1)+hv.toFixed(0)+':'+powerRevision}return t}
   function wDraw(i,t){const{g,tx}=WCV[i];{const k=wKey(i,t);if(WCV[i].k===k)return;WCV[i].k=k}
     if(i===0){wHead(g,'MINLAB NOC','POD 01-03');let tm='';try{tm=new Date().toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'})}catch(e){tm=new Date().toTimeString().slice(0,8)}
       g.fillStyle='#eaf6ff';g.font=`700 46px ${MONO}`;g.fillText(tm,18,70);g.fillStyle='#7d93a3';g.font=`600 14px ${SANS}`;g.fillText('한국 시간',20,104);
@@ -2955,10 +3066,16 @@ function init3D(){
       g.strokeStyle='rgba(159,227,255,.35)';g.lineWidth=1;g.beginPath();const sx=6+(wSelD>=0?wSelD:si)*bw+bw/2;g.moveTo(sx,28);g.lineTo(sx,136);g.stroke()}
     else if(i===3){wHead(g,'JOB LOG','LIVE');const off=0,base=Math.floor(t/1.2);
       g.save();g.beginPath();g.rect(0,24,512,120);g.clip();for(let k=0;k<6;k++){const s=WLOG[(base+k)%WLOG.length];const y=40+k*22-off;g.fillStyle=k===0?'#57f08f':'#a9bdca';g.font=`600 14px ${MONO}`;g.fillText(s,12,y,490)}g.restore()}
-    else if(i===4){wHead(g,'ENVIRONMENT','ROOM');const tv=18+0.15*Math.sin(t*0.7)+0.05*Math.sin(t*2.3),hv=45+0.6*Math.sin(t*0.4);
-      const gauge=(cx,lab,val,txt,f,col)=>{g.strokeStyle='#1b2a33';g.lineWidth=9;g.beginPath();g.arc(cx,96,40,Math.PI,2*Math.PI);g.stroke();g.strokeStyle=col;g.beginPath();g.arc(cx,96,40,Math.PI,Math.PI*(1+f));g.stroke();
-        g.fillStyle='#eaf6ff';g.font=`700 17px ${MONO}`;g.textAlign='center';g.fillText(txt,cx,90);g.fillStyle='#7d93a3';g.font=`600 13px ${SANS}`;g.fillText(lab,cx,120);g.textAlign='left'};
-      gauge(84,'온도',tv,tv.toFixed(1)+'°C',(tv-14)/10,'#53c8ff');gauge(256,'습도',hv,hv.toFixed(0)+'%',hv/100,'#7dffa8');const pw=0.62+0.05*Math.sin(t*0.9);gauge(428,'전력',pw,Math.round(pw*100)+'%',pw,'#ffb547')}
+    else if(i===4){
+      const tv=18+.15*Math.sin(t*.7)+.05*Math.sin(t*2.3),hv=45+.6*Math.sin(t*.4);
+      wHead(g,'서버 모의 전력  '+totalWatts+' W',tv.toFixed(1)+'°C   '+hv.toFixed(0)+'% RH');
+      orderedRacks.forEach((r,j)=>{
+        const x=10+j%5*101,y=j<5?43:100;
+        g.fillStyle=r.alarm?'#ffc054':r.watts?'#80f1c0':'#81909a';
+        g.font='bold 16px '+MONO;g.fillText(r.c+'랙',x,y);
+        g.font='bold 20px '+MONO;g.fillText((r.watts||0)+' W',x,y+23)
+      })
+    }
     tx.needsUpdate=true}
   /* CCTV feed: the room seen from the front corner camera */
   const wCam=new T.PerspectiveCamera(58,512/144*0.62,0.1,30);wCam.position.set(4.25,2.85,4.1);wCam.lookAt(0,1.0,-1.2);
@@ -2977,6 +3094,7 @@ function init3D(){
     if(wRT&&!wShot&&(WV||cs.z<-0.6)&&wSeen()){wShot=true;selectShells(true);selectEquipment(true);updateLights(t,true);const vis=WALL[5].visible;WALL[5].visible=false;const hid=[];for(const o of FHID)if(o.visible){o.visible=false;hid.push(o)}R.setRenderTarget(wRT);R.render(scene,wCam);R.setRenderTarget(null);for(const o of hid)o.visible=true;WALL[5].visible=vis}}
   function wallTap(i,uv){
     if(!WV){if(!doorsOpen)bootQuick();closePanel();if(F){F=null;unpull()}WV=true;WVx=W/H<1?WALL[i].position.x:0;yawU=0;pitchU=0;focusScroll=window.scrollY;$('#back2').hidden=false;sfx(900,0.05);toast('상황판이에요. 화면을 눌러 보세요. 옆으로 끌면 다른 화면이 보여요.',3600);kick();return}
+    if(i===4){openPower(uv?orderedRacks[Math.min(4,Math.floor(uv.x*5))+(uv.y<.42?5:0)].c:null);return}
     if(i===1&&uv){const c=Math.max(0,Math.min(3,Math.floor((uv.x*512-6)/126.5))),r=Math.max(0,Math.min(wallRows-1,Math.floor(((1-uv.y)*144-28)/wallStep)));const k=r*4+c;const p=P[k];if(p){wSelT=k;wDraw(1,performance.now()/1000);openPanel(p.id,true)}return}
     if(i===2&&uv){const k=Math.max(0,Math.min(29,Math.floor((uv.x*512-6)/(500/30))));wSelD=wSelD===k?-1:k;const[d,n,o]=WDAYS[k];const top=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,v])=>`${byId[id]?byId[id].n:id} ${v}`).join(', ');
       toast(`${+d.slice(5,7)}월 ${+d.slice(8)}일 · 개발 기록 ${n}건`+(top?` · ${top}`:''),3800);wDraw(2,performance.now()/1000);kick();return}
@@ -3681,7 +3799,6 @@ function init3D(){
   function pull(r,o){
     unpullNow();if(!o||(o.k!=='sv'&&o.k!=='core'))return;
     const top=(rackU+1-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);
-    for(const L of r.leds)if(L.o===o&&L.grp<=stage&&!(down&&L.grp>=4)&&!isSignal(L)){x.fillStyle=L.plan?'#ffb020':(down?'#ff3326':'#3dff86');x.beginPath();x.arc(L.x-EX,L.y-top,4,0,7);x.fill()}
     const bw=EW/PXM,bh=hp/PXM,bd=serverDepth,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH;
     const g=new T.Group();r.face.add(g);
     const hole=plane(bw,bh,new T.MeshBasicMaterial({color:'#030405'}),cx,cy,0.001,g);
@@ -3781,7 +3898,8 @@ function init3D(){
     let mask=0;
     for(let i=0;i<p.units.length;i++){
       const o=p.units[i];
-      if(o.grp<=stage&&!(down&&o.grp>=4)&&!tlGone(o.id))mask|=1<<i
+      if(o.watts)mask|=1<<i;
+      if(o.watts&&o.state!=='정상')mask|=1<<(i+16)
     }
     if(mask===p.mask)return;
     p.mask=mask;
@@ -3789,8 +3907,10 @@ function init3D(){
     p.lamps.count=0;
     for(let i=0;i<p.units.length;i++)if(mask&(1<<i)){
       const o=p.units[i];
+      p.lamps.setColorAt(p.lamps.count,mask&(1<<(i+16))?psuAmber:psuGreen);
       p.lamps.setMatrixAt(p.lamps.count++,m.makeTranslation(0,PLH+(o.u-1+o.h/2)*UM,0))
     }
+    if(p.lamps.instanceColor)p.lamps.instanceColor.needsUpdate=true;
     p.lamps.instanceMatrix.needsUpdate=true
   }
   function updateLights(t,all){
@@ -3827,7 +3947,9 @@ function init3D(){
       }
       if(L.grp<=stage&&!(L.o.id&&tlGone(L.o.id))&&!(drawer&&drawer.o===L.o&&drawer.k>0.05&&!attached)&&!(spr&&spr.r===L.r&&spr.s>0.02)&&!(focusSet&&L.o.id&&!focusSet.has(L.o.id))){
         const bl=(r,lo)=>still?1:(Math.sin(t*r+L.ph)>-0.2?1:lo);
-        if(L.o.id&&blinks[L.o.id]>t){col=CW2;v=still?1.4:(Math.sin(t*22)>0?1.6:0.2)}
+        if(L.o.state==='인출'&&!isSignal(L))v=0;
+        else if(L.o.id&&L.o.id===testFault){col=CA;v=1}
+        else if(L.o.id&&blinks[L.o.id]>t){col=CW2;v=still?1.4:(Math.sin(t*22)>0?1.6:0.2)}
         else if(inc&&!down&&L.o.id===inc.id&&L.kind!=='pwr'){col=CR;v=still?1:(Math.sin(t*9+L.ph)>0?1:0.1)}
         else if(down&&L.kind==='core'){col=CR;v=still?1:(Math.sin(t*7)>0?1:0.1)}
         else if(down&&L.kind==='ups'){col=CA;v=still?1:(Math.sin(t*5+L.ph)>0?1:0.15)}
@@ -4787,7 +4909,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(spr)sprStep(t,dt);
     if(TH.k!==TH.tk){TH.k=still?TH.tk:Math.max(0,Math.min(1,TH.k+(TH.tk>TH.k?1:-1)*dt/0.9))}
     shk*=still?0:Math.exp(-dt*12);if(shk<1e-4)shk=0;
-    wallUpdate(t);{const a=!!(ex&&ex.tk),b=!!(F||WV);if(a!==bcA){bcA=a;document.body.classList.toggle('exm',a)}if(b!==bcB){bcB=b;document.body.classList.toggle('foc',b)}}
+    samplePower(t);wallUpdate(t);{const a=!!(ex&&ex.tk),b=!!(F||WV);if(a!==bcA){bcA=a;document.body.classList.toggle('exm',a)}if(b!==bcB){bcB=b;document.body.classList.toggle('foc',b)}}
     for(const p of CCTV){_co.position.copy(p.position);_co.lookAt(cs.x,cs.y,cs.z);p.quaternion.slerp(_co.quaternion,still?1:1-Math.exp(-dt*1.4));p.userData.led.emissiveIntensity=still?1:(t%1.6<0.14?2.6:0.3)}
     for(let i=SLIDES.length-1;i>=0;i--){const s=SLIDES[i];s.k=Math.min(1,s.k+dt*1.8);const e=1-Math.pow(1-s.k,3);
       s.b.position.z=s.z0+0.42*(s.inward?1-e:e);if(s.k>=1){s.r.face.remove(s.g);disposeServer(s.g);SLIDES.splice(i,1)}}

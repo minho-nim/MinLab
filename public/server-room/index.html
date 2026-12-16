@@ -2355,10 +2355,11 @@ function init3D(){
     const wt=new T.CanvasTexture(wc),wm2=new T.MeshBasicMaterial({map:wt,transparent:true,depthWrite:false});
     plane(18.8,0.5,wm2,0,0.25,-5.58);for(const sign of [-1,1])plane(8.4,.5,wm2,sign*5.2,.25,4.58).rotation.y=Math.PI;
     const l2=plane(10.2,0.5,wm2,-9.38,0.25,-0.5);l2.rotation.y=Math.PI/2;const r2=plane(10.2,0.5,wm2,9.38,0.25,-0.5);r2.rotation.y=-Math.PI/2}
+  const overhead=[];
   /* ceiling */
   const ceilMat=M({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:CEIL_I});
   {const[c,x]=mkc(256,256);x.fillStyle='#f1f2f1';x.fillRect(0,0,256,256);seed=17;for(let i=0;i<5000;i++){x.fillStyle=`rgba(120,124,126,${0.18*rnd()})`;x.fillRect(rnd()*256,rnd()*256,1.5,1.5)}x.strokeStyle='#c3c8cb';x.lineWidth=4;x.strokeRect(0,0,256,256);
-    const cl=plane(20,14,M({map:ctex(c,[33.3,23.3]),roughness:0.95}),0,3.2,-1);cl.rotation.x=Math.PI/2;
+    const cl=plane(20,14,M({map:ctex(c,[33.3,23.3]),roughness:0.95}),0,3.2,-1);cl.rotation.x=Math.PI/2;overhead.push(cl);
     for(const lx of[-2.4,0,2.4])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,lx,3.19,lz);p.rotation.x=Math.PI/2}}
   // The backdrop is already in final coordinates. The room wall shifts back one tile at assembly.
   const backShift=-tilePitch,wallZ=-5.6,boardWidth=4.52,projection=.065;
@@ -2515,6 +2516,21 @@ function init3D(){
   // Test both depth limits of the box. Each projected extreme lies at a corner.
   function behindCabinets(bounds){
     const eye=cam.position,lo=bounds.min,hi=bounds.max;
+    // The solid roof spans the front cap and body. Keep the service bay
+    // and outer seams out of this test. All eight projected corners must fit.
+    if(eye.y>RH+cam.near*4&&hi.y<RH-.003){
+      const sign=eye.x<0?-1:1;
+      let covered=true;
+      for(let i=0;i<2;i++){
+        const t=(eye.y-RH)/(eye.y-(i?lo.y:hi.y));
+        const x0=sign*eye.x*(1-t),left=sign>0?lo.x:-hi.x,right=sign>0?hi.x:-lo.x;
+        if(x0+left*t<AW+.002||x0+right*t>AW+feedDepth-.002||
+           eye.z+(lo.z-eye.z)*t<zc(4)-.297||eye.z+(hi.z-eye.z)*t>zc(0)+.297){
+          covered=false;break
+        }
+      }
+      if(covered)return true
+    }
     // From the aisle, use the inner face of the opaque body on either side.
     // Flip the depth axis so the same projection also works from the rear.
     const inside=Math.abs(eye.x)<AW+bodyDepth;
@@ -3301,7 +3317,7 @@ function init3D(){
     const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,cx?1.975:ROOF-.104,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
     const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=3.02-y-.005;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.016,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
-    scene.add(dropI,headI,defI);
+    scene.add(dropI,headI,defI);overhead.push(dropI,headI,defI);
     const collars=[];
     for(const [x,y,z] of hs)if(x===0&&y<ROOF){
       collars.push(new T.CylinderGeometry(.021,.021,.013,16).translate(x,ROOF-.03,z),
@@ -3310,7 +3326,7 @@ function init3D(){
     scene.add(new T.Mesh(mergeG(collars),frameMat));
     /* smoke detectors */
     {const sm=M({color:'#f4f5f5',roughness:0.6}),pts=[];for(const x of[-5.2,-1.8,1.8,5.2,-8.2,8.2])for(const z of[3.0,0.6,-1.8,-4.2])pts.push([x,z]);
-      const si=new T.InstancedMesh(new T.CylinderGeometry(0.06,0.065,0.035,16),sm,pts.length);pts.forEach(([x,z],i)=>{d.position.set(x,3.18,z);d.updateMatrix();si.setMatrixAt(i,d.matrix)});scene.add(si)}
+      const si=new T.InstancedMesh(new T.CylinderGeometry(0.06,0.065,0.035,16),sm,pts.length);pts.forEach(([x,z],i)=>{d.position.set(x,3.18,z);d.updateMatrix();si.setMatrixAt(i,d.matrix)});scene.add(si);overhead.push(si)}
     /* clean-agent gas: grey pipe, 360° nozzles above the pods, cylinders in the back corner */
     const gp=M({color:'#8f979d',roughness:0.4,metalness:0.7}),chrome=M({color:'#dfe4e8',roughness:0.18,metalness:0.95});
     const pipe=(a,b,r)=>{const v=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(r||0.022,r||0.022,v.length(),10),gp);m.position.copy(a).addScaledVector(v,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());scene.add(m);return m};
@@ -3847,7 +3863,7 @@ function init3D(){
       box(.006,height,.062,fm,s*(AW+managerDepth),bottom+height/2,zm);
       for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
     }
-    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,2)}
+    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,1)}
   const BUCK=Object.fromEntries([wire.fiber,wire.service,wire.management].map(c=>[c,[]])),TIES=[],TAGS=[];
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group()),trunks=[];
@@ -3923,34 +3939,54 @@ function init3D(){
     g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
     return g
   }
-  // Brush and screw detail is printed once for every inlet, including oblique views.
+  // Reuse one bristle texture across the two sloping halves of each seal.
   const brushMap=xtex(256,512,c=>{
     c.fillStyle='#0a0c0e';c.fillRect(0,0,256,512);
-    for(let j=0;j<228;j++){
-      const y=28+2*j;
-      for(const side of [-1,1]){
-        const len=96+5*Math.sin(j*13+side)+2*Math.sin(j*.61);
-        c.fillStyle=['#212529','#393e43','#16191c','#272b30'][(j+side+1)%4];
-        c.fillRect(128-side*108,y,side*len,1.6)
-      }
+    for(let j=0;j<256;j++){
+      const length=242+10*Math.sin(j*13)+4*Math.sin(j*.61);
+      c.fillStyle=['#212529','#444a50','#16191c','#30363b'][j%4];
+      c.fillRect(0,j*2,length,1.6)
     }
-    c.fillStyle='#414850';
-    for(const y of [0,484])c.fillRect(0,y,256,28);
-    for(const x of [0,236])c.fillRect(x,0,20,512);
-    for(const x of [15,241])for(const y of [14,498]){
-      c.fillStyle='#b3bcc3';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();
-      c.fillStyle='#171b1e';c.fillRect(x-5,y-1,10,2);c.fillRect(x-1,y-5,2,10)
-    }
+    const fade=c.createLinearGradient(0,0,256,0);
+    fade.addColorStop(0,'#05080bc0');fade.addColorStop(.35,'#05080b00');fade.addColorStop(1,'#030509a0');
+    c.fillStyle=fade;c.fillRect(0,0,256,512)
   });
-  const guides=[],liners=[],brushes=[];
+  const earthMap=xtex(16,64,c=>{
+    c.fillStyle='#16723c';c.fillRect(0,0,16,64);
+    c.fillStyle='#f8d431';
+    for(const y of [8,40])c.fillRect(0,y,16,16)
+  });
+  const guides=[],liners=[],brushes=[],lugs=[],bonds=[];
+  function roofEntry(r,x,z){
+    // Raised retaining strips surround a recessed centre seam.
+    liners.push(new T.BoxGeometry(.112,.006,.196).translate(x,RH+.003,z));
+    for(const side of [-1,1]){
+      liners.push(new T.BoxGeometry(.01,.009,.164).translate(x+side*.05,RH+.0105,z),
+        new T.BoxGeometry(.11,.009,.015).translate(x,RH+.0105,z+side*.0895));
+      brushes.push(new T.PlaneGeometry(.045,.164).rotateX(-Math.PI/2)
+        .rotateZ(-.12).rotateY(side<0?0:Math.PI).translate(x+side*.0225,RH+.0095,z));
+      for(const sign of [-1,1])lugs.push(new T.CylinderGeometry(.004,.004,.002,6)
+        .translate(x+sign*.046,RH+.016,z+side*.0895))
+    }
+    // A short bonding jumper from the roof stud to a clamp on the bottom rail.
+    const s=r.side,u=zc(r.i)-s*.105,y=RH+.006;
+    lugs.push(new T.CylinderGeometry(.012,.012,.004,12).translate(s*1.093,RH+.002,u),
+      new T.CylinderGeometry(.007,.007,.008,6).translate(s*1.093,RH+.008,u),
+      new T.BoxGeometry(.033,.007,.014).translate(s*1.076,y,u),
+      new T.BoxGeometry(.026,.012,.018).translate(s*.95,2.666,u),
+      new T.CylinderGeometry(.006,.006,.012,6).translate(s*.95,2.656,u));
+    const curve=new T.CubicBezierCurve3(V(s*1.063,y,u),V(s*.99,y,u),
+      V(s*.95,2.52,u+s*.045),V(s*.95,2.654,u));
+    bonds.push(new T.TubeGeometry(curve,14,.0038,8,false))
+  }
   const bed=roll(.09,.096,.156),liner=roll(.096,.101,.152);
   const cheek=roll(.09,.132,.004),trim=roll(.132,.136,.007);
   for(const r of RACKS.filter(r=>r.svc!=='spare')){
     const s=r.side,x=s*slotX,z=slotZ(r);
     const bend=(g,dz=0)=>g.clone().rotateY(s<0?Math.PI:0).translate(0,0,z+dz);
     guides.push(bend(bed));
-    liners.push(bend(liner),new T.BoxGeometry(.098,.009,.18).translate(x,RH+.0045,z));
-    brushes.push(new T.PlaneGeometry(.094,.176).rotateX(-Math.PI/2).translate(x,RH+.0095,z));
+    liners.push(bend(liner));
+    roofEntry(r,x,z);
     for(const sign of [-1,1]){
       const dz=sign*.078;
       guides.push(bend(cheek,dz),new T.BoxGeometry(.032,.014,.009).translate(s*1.043,2.672,z+dz));
@@ -3961,6 +3997,8 @@ function init3D(){
   add(new T.Mesh(mergeG(guides),frameMat));
   add(new T.Mesh(mergeG(liners),guideMat));
   add(new T.Mesh(mergeG(brushes),M({map:brushMap,roughness:.91})));
+  add(new T.Mesh(mergeG(lugs),M({color:'#afb6bd',metalness:.65,roughness:.42})));
+  add(new T.Mesh(mergeG(bonds),M({map:earthMap,roughness:.7})));
   // Rear fibre runs connect the ceiling feed and the two launcher switches.
   function panelLead(r,port){
     const pp=r.items.find(o=>o.k==='pp'),s=r.side;
@@ -5884,6 +5922,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     for(const b of BAKE){const nm=want(b.bk);if(b.o.material===b.dk||b.o.material===b.bk){if(b.o.userData.__m===b.o.material)b.o.userData.__m=nm;b.o.material=nm}}
     for(const b of STAT){if(!DR.has(b.mat))continue;const bk=DKM.has(b.mat)?b.mat:DR.get(b.mat),nm=want(bk);if(b.mat!==nm){b.mat=nm;b.sig=mSig(nm);if(b.mesh)b.mesh.material=nm}}frameKick()}
   if(dark)bakeDark();
+  // The back-wall shift and light bake must finish before sampling bounds.
+  // Only single-material, fixed objects with private buffers belong here.
+  for(const mesh of overhead)if(!mesh.userData.__m&&mesh.geometry.index)
+    detailBatch(mesh,guideBatches,mesh.isInstancedMesh?1:3*16);
   for(const r of RACKS){
     // Lighting bake can replace the geometry, so use its final index buffer.
     for(const {trim} of r.hinges)detailBatch(trim,r.closedTrim,3*16);

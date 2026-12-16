@@ -96,7 +96,7 @@ export function ArchiveView({ projects }: { projects: Project[] }) {
   const selected = [
     { key: "q", label: "검색", value: query.q },
     { key: "group", label: "분류", value: groupLabel(query.group) },
-    { key: "category", label: "세부분야", value: query.category },
+    { key: "category", label: "세부 분야", value: query.category },
     { key: "status", label: "상태", value: query.status },
     { key: "tag", label: "태그", value: query.tag },
     {
@@ -106,7 +106,7 @@ export function ArchiveView({ projects }: { projects: Project[] }) {
         query.sort === "name"
           ? "이름순"
           : query.sort === "latest"
-            ? "최신 수정순"
+            ? "최근 수정순"
             : "",
     },
   ].filter((item) => item.value);
@@ -151,8 +151,7 @@ export function ArchiveView({ projects }: { projects: Project[] }) {
         <p className="eyebrow">프로젝트 아카이브</p>
         <h1>전체 프로젝트</h1>
         <p>
-          웹앱, 게임, 업무용 도구를 모았습니다. 이름이나 기술로 검색할 수
-          있습니다.
+          웹앱, 게임, 업무용 도구를 모았습니다. 프로젝트 이름이나 사용한 기술로 검색해 보세요.
         </p>
       </header>
       <div className="archive-toolbar">
@@ -224,13 +223,13 @@ export function ArchiveView({ projects }: { projects: Project[] }) {
         </summary>
         <div className="archive-filters">
           <label>
-            세부분야
+            세부 분야
             <select
               aria-label="카테고리 필터"
               value={query.category}
               onChange={(e) => change({ category: e.target.value, group: "" })}
             >
-              <option value="">전체 세부분야</option>
+              <option value="">전체 세부 분야</option>
               {options(projects.map((p) => p.category)).map((v) => (
                 <option key={v}>{v}</option>
               ))}
@@ -269,8 +268,8 @@ export function ArchiveView({ projects }: { projects: Project[] }) {
               value={query.sort}
               onChange={(e) => change({ sort: e.target.value })}
             >
-              <option value="manual">등록된 표시순</option>
-              <option value="latest">최신 수정순</option>
+              <option value="manual">기본 순서</option>
+              <option value="latest">최근 수정순</option>
               <option value="name">이름순</option>
             </select>
           </label>

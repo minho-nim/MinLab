@@ -1,3 +1,4 @@
+import { MinLabIcon } from "./components/MinLabIcon";
 import { hasRoomServer, RoomLink } from "./components/RoomLink";
 import React, { useState, useMemo, useEffect, lazy } from "react";
 import { flushSync } from "react-dom";
@@ -1144,6 +1145,7 @@ export default function App() {
         <footer className="mt-auto border-t border-line py-6 text-xs text-muted bg-canvas">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
+              <MinLabIcon size={20} />
               <span className="font-semibold text-ink">MinLab</span>
               <span>·</span>
               <span>AI 활용 · 프로젝트 · 개발일지</span>

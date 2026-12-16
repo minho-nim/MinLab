@@ -1,3 +1,4 @@
+import { MinLabIcon } from "./MinLabIcon";
 import { embedded, RoomLink } from "./RoomLink";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -45,7 +46,7 @@ export function SmartHeader({ view }: { view: string }) {
       >
         <div>
           <a href="#/start" className="brand" aria-label="MinLab 메인">
-            {embedded && <img width="30" height="30" alt="" src={import.meta.env.BASE_URL + "brand/minlab-icon.svg"} />}
+            <MinLabIcon />
             MinLab<span>.</span>
           </a>
           <RoomLink />
@@ -91,7 +92,7 @@ export function SmartHeader({ view }: { view: string }) {
       >
         <div className="menu-top">
           <a className="brand" href="#/start" onClick={() => setOpen(false)}>
-            MinLab.
+            <MinLabIcon />MinLab.
           </a>
           <button aria-label="전체 메뉴 닫기" onClick={() => setOpen(false)}>
             <X />

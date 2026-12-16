@@ -110,7 +110,7 @@ export function MediaViewer({
         tabIndex={zoomed ? 0 : -1}
         aria-label={
           zoomed
-            ? "확대한 화면. 스크롤하거나 드래그하여 둘러보세요."
+            ? "화면을 확대했습니다. 스크롤하거나 드래그해 둘러보세요."
             : undefined
         }
         className={"media-viewer-stage" + (zoomed ? " zoomed" : "")}
@@ -174,7 +174,7 @@ export function MediaViewer({
           <p role="status">
             {screens.length > 1
               ? "이미지를 불러오지 못했습니다. 다른 화면을 선택해 보세요."
-              : "이미지를 불러오지 못했습니다. 잠시 후 다시 열어주세요."}
+              : "이미지를 불러오지 못했습니다. 잠시 후 다시 열어 주세요."}
           </p>
         ) : (
           <>

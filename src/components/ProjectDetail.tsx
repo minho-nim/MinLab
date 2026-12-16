@@ -452,7 +452,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           </p>
         ) : (
           <p className="text-xs text-muted italic">
-            등록된 프로젝트 소개가 없습니다. (상단 '프로젝트 수정'을 통해 소개를 작성할 수 있습니다)
+            아직 소개가 없습니다. 위에서 ‘프로젝트 수정’을 눌러 소개를 작성하세요.
           </p>
         )}
 
@@ -489,7 +489,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
               </h2>
               <p className="text-xs text-muted">
                 {hasLiveUrl
-                  ? '웹 브라우저에서 즉시 실행 가능한 프로젝트입니다.'
+                  ? '웹 브라우저에서 바로 실행할 수 있습니다.'
                   : isPythonOrDesktop
                   ? 'Python 데스크톱 및 자동화 도구 환경 안내'
                   : '프로젝트 실행 상태 및 배포 안내'}
@@ -549,7 +549,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
               </div>
             </div>
             <p className="text-[11px] text-muted">
-              * 브라우저 새 탭에서 서비스가 실행됩니다. 배포 주소 및 연결 정보 수정은 상단 '프로젝트 수정'을 이용하세요.
+              새 탭에서 앱이 열립니다. 배포 주소나 연결 정보를 바꾸려면 위에서 ‘프로젝트 수정’을 누르세요.
             </p>
           </div>
         ) : isPythonOrDesktop ? (
@@ -565,7 +565,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-ink-secondary leading-relaxed">
-                    이 프로그램은 웹 브라우저 대신 로컬 환경 실행 또는 독립 실행 파일(.exe) 배포 형태로 만든 <strong>업무 자동화 도구</strong>입니다.
+                    이 프로그램은 PC에서 직접 실행하거나 실행 파일(.exe)로 배포하도록 만든 <strong>업무 자동화 도구</strong>입니다.
                   </p>
                 </div>
 
@@ -596,13 +596,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                   <div>python main.py</div>
                 </div>
                 <p className="text-[11px] text-muted">
-                  * 현재 핵심 데이터 파싱 및 표준 서식 연동 모듈 개발 단계에 있으며, 독립 실행 파일(.exe) 패키징은 테스트 검증 완료 후 배포될 예정입니다.
+                  핵심 데이터를 읽어 표준 서식에 넣는 기능을 개발하고 있습니다. 테스트를 마치면 실행 파일(.exe)을 배포할 예정입니다.
                 </p>
               </div>
             </div>
 
             <div className="text-xs text-muted pt-1">
-              구현 과정과 최근 수정 내역은 하단의 개발 기록을 통해 확인하실 수 있습니다.
+              아래 개발 기록에서 만든 과정과 최근 수정 내용을 볼 수 있습니다.
             </div>
           </div>
         ) : (
@@ -616,13 +616,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 </span>
               </div>
               <p className="text-xs text-muted leading-relaxed">
-                현재 요구사항 분석 및 초기 기능 구현 단계로, 아직 공개된 실행 URL 또는 실행 파일이 등록되지 않았습니다. 임의의 가상 링크를 제공하지 않으며, 테스트 검증 완료 후 배포 링크가 제공될 예정입니다.
+                필요한 기능을 정리하고 첫 버전을 만드는 중입니다. 아직 공개한 실행 주소나 파일은 없습니다. 테스트를 마치면 배포 링크를 올릴 예정입니다.
               </p>
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-line flex-wrap gap-2 text-xs">
               <span className="text-[11px] text-muted">
-                진행 상황과 구현 상세는 하단의 개발 기록을 확인해 주세요.
+                아래 개발 기록에서 어디까지 만들었는지 확인해 보세요.
               </span>
               {hasGithubUrl && (
                 <div className="flex items-center gap-2">
@@ -1212,7 +1212,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           <div>
             <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted">WORKING NOTES</p>
             <h2 className="text-lg font-semibold tracking-tight text-ink">프롬프트 기록</h2>
-            <p className="mt-1 text-xs text-muted">이 프로젝트의 맥락과 세부 요구를 담아 정리한 프롬프트입니다.</p>
+            <p className="mt-1 text-xs text-muted">프로젝트의 배경과 구체적인 요청을 담은 프롬프트입니다.</p>
           </div>
           {!isAddingPrompt && (
             <button

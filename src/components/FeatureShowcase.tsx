@@ -221,8 +221,8 @@ export function FeatureShowcase({ project }: { project: Project }) {
             </ol>
             <p>
               {projectCaseStudies[project.id].planned
-                ? "아직 실행할 수 있는 앱과 실제 화면은 없습니다. 이 흐름은 구현 전 구상입니다."
-                : "아직 소개에 연결한 실제 화면은 없습니다. 사용 흐름은 확인한 자료를 바탕으로 정리했습니다."}
+                ? "아직 구상 단계라 실행할 수 있는 앱이나 실제 화면은 없습니다."
+                : "아직 등록한 화면이 없어 확인한 자료를 토대로 사용법을 정리했습니다."}
             </p>
           </>
         ) : (
@@ -328,7 +328,7 @@ export function FeatureShowcase({ project }: { project: Project }) {
             ) : (
               <div className="scene-no-image">
                 <strong>{scene.name}</strong>
-                <p>이 기능에 연결된 화면은 아직 등록되지 않았습니다.</p>
+                <p>이 기능의 화면은 아직 등록하지 않았습니다.</p>
               </div>
             )}
           </div>

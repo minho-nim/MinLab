@@ -42,7 +42,7 @@ export function ProjectPage({
       >
         <header className="page-heading">
           <h1>MinLab 변경사항</h1>
-          <p>이 웹사이트를 고친 내용과 작업 프롬프트를 모았습니다.</p>
+          <p>MinLab을 고친 과정과 그때 쓴 프롬프트를 모았습니다.</p>
           <div className="project-actions">
             <a
               className="text-link"
@@ -95,7 +95,7 @@ export function ProjectPage({
               <dt>이용 경로</dt>
               <dd>
                 {project.liveUrl?.trim()
-                  ? "앱 실행 링크 제공 · 검증 범위는 아래에서 확인"
+                  ? "앱 실행 링크 있음 · 아래에서 테스트 결과 확인"
                   : "등록된 앱 실행 링크 없음"}
               </dd>
             </div>
@@ -107,7 +107,7 @@ export function ProjectPage({
           </div>
           {story && (
             <p className="project-portfolio-note">
-              제작 배경과 자세한 사용 흐름은 별도 포트폴리오에 정리했습니다.
+              포트폴리오에서 앱을 만든 이유와 사용법을 자세히 볼 수 있습니다.
             </p>
           )}
           <div className="project-actions">
@@ -196,7 +196,7 @@ export function ProjectPage({
         id="project-result"
         className="detail-reading-section project-chapter-target"
       >
-        <h2>구현한 것과 남은 확인</h2>
+        <h2>만든 기능과 확인 결과</h2>
         <ProjectScope project={project} />
         {project.changelog.length > 0 && (
           <details>

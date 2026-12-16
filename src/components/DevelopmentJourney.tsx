@@ -164,12 +164,12 @@ export function DevelopmentJourney({
           <button onClick={resetSearch}>검색 초기화</button>
         )}
         <p role="status">
-          총 {logs.length}개 중 {visible.length}개의 기록
+          전체 기록 {logs.length}건 중 {visible.length}건
         </p>
       </div>
       {!visible.length ? (
         <div className="journey-empty">
-          <p>맞는 개발일지가 없습니다.</p>
+          <p>검색 조건에 맞는 개발일지가 없습니다.</p>
           <button onClick={resetSearch}>검색 초기화</button>
         </div>
       ) : (

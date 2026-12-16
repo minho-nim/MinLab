@@ -1,6 +1,7 @@
+import { MinLabIcon } from "./MinLabIcon";
 import React from 'react';
 import { NavigationTab } from '../types';
-import { ArrowUpRight, Download, Plus, Search, X } from 'lucide-react';
+import { Download, Plus, Search, X } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: NavigationTab;
@@ -52,9 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => { onNavigateHome(); onSelectTab('projects'); }}
           className="group flex shrink-0 items-center gap-2.5"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-white transition group-hover:bg-accent-hover">
-            <ArrowUpRight className="h-5 w-5" strokeWidth={2.5} />
-          </span>
+          <MinLabIcon size={32} />
           <span className="text-xl font-bold tracking-[-0.055em] text-ink">MinLab<span className="text-accent">.</span></span>
         </button>
 

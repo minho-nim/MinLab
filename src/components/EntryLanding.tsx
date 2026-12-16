@@ -1,3 +1,4 @@
+import { MinLabIcon } from "./MinLabIcon";
 import { RoomLink } from "./RoomLink";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect } from "react";
@@ -34,7 +35,7 @@ export function EntryLanding() {
       </a>
       <header className="entry-header">
         <a className="entry-brand" href="#/start" aria-label="MinLab 메인">
-          MinLab.
+          <MinLabIcon size={34} />MinLab.
         </a>
         <RoomLink />
       </header>

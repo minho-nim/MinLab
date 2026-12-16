@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinLab 장비실</title>
-<link rel="icon" type="image/svg+xml" href="../brand/minlab-icon.svg">
-<link rel="apple-touch-icon" href="../brand/minlab-icon-180.png">
+<link rel="icon" href="../favicon.ico?v=290" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="../brand/minlab-icon-32.png?v=290">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/minlab-icon.svg?v=290">
+<link rel="apple-touch-icon" sizes="180x180" href="../brand/minlab-icon-180.png?v=290">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:image" content="https://minho-nim.github.io/MinLab/brand/minlab-icon-512.png">
 <meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 CoolZone 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,7 +108,7 @@ td button{border:0;background:none;padding:0;font-size:15px;font-weight:700;text
 #ai-filter b{width:100%}
 #ai-filter button{padding:9px 10px;font-size:13px}
 }
-.tnet{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
+
 .tcore{background:var(--o);color:#1a0d04;border-radius:12px;padding:14px 22px;text-align:center;font-weight:700;font-size:20px;border:0;cursor:pointer;min-height:44px}
 .tcore small{display:block;font-weight:400;font-size:14px}
 .stem{width:4px;height:28px;background:var(--o)}
@@ -183,7 +187,7 @@ html.recon{overflow:hidden}
 .rcase dt{color:var(--mut);font-size:13px;padding-top:2px}.rcase dd{margin:0}
 .racts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .racts a,.racts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
-.racts a{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.racts a:first-child{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .rgrp{margin:22px 0 0}
 .rgrp h3{margin:0 0 8px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -284,6 +288,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media (max-width:600px){body.foc #mini{display:none}body.exm #panel{max-height:30vh}}
 .hint{transition:opacity .6s}.hint.gone{opacity:0;pointer-events:none}
 @media (max-width:600px){.top .in{padding:12px 16px 10px;gap:10px}.top .sub{display:none}.kick{margin-bottom:4px}.toarc{min-height:34px;margin-top:6px;padding:0 12px;font-size:13px}}
+#cart-tools:not([hidden]){position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:16px;background:#10181eef;box-shadow:0 4px 18px #0003;white-space:nowrap}
+#cart-tools button{color:white;background:#29343c;border:0;border-radius:11px;font-weight:600;font-family:inherit;font-size:14px;min-height:42px;padding:0 13px;cursor:pointer}
+#cart-tools button:hover{background:#48565e}
+#cart-tools #cart-done{background:#ffd321;color:#14191c;font-weight:700}
+#cart-msg{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#10181ee8;padding:7px 12px;color:white;border-radius:9px;font-size:13px;pointer-events:none}
+#cart-tools:not([hidden])~#dock{display:none}
+.scene:has(#cart-tools:not([hidden])) :is(#toast,#hint){display:none}
 .dock{position:absolute;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(12,14,16,.82);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .dock>button,.more button{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:none;color:#f1f4f6;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .dock>button[aria-pressed=true],.dock>button[aria-expanded=true],.more button[aria-pressed=true]{background:#f4f6f7;color:#111}
@@ -554,7 +565,11 @@ html.gated #rec{z-index:260}
 #gate :is(#netview,[data-snapshot="netview"]) .cur .bx,#gate :is(#netview,[data-snapshot="netview"]) .gsel:focus-visible .bx{stroke:#ffd333;stroke-width:2;fill:#393627}
 #gate :is(#netview,[data-snapshot="netview"]) .nm{font:650 14px system-ui;fill:#fff}
 #gate :is(#netview,[data-snapshot="netview"]) .rl{font:11px system-ui;fill:#c0cad4}
-#gate :is(#netview,[data-snapshot="netview"]) .gsel{transition:opacity .15s}
+#gate #netview:not(.instant) :is(.gsel,[data-rel],.map-caption){transition:opacity .32s ease-in-out}
+#gate #netview:not(.instant) circle{transition:fill .26s}
+#gate #netview .gsel[aria-hidden=true],#gate #netview [data-rel],#gate #netview .map-caption{pointer-events:none}
+#gate #netview.instant *{transition:none!important;animation:none!important}
+#gate #netview svg.zooming{transition:transform .22s ease-out}
 #gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:7 37;stroke-linecap:round;animation:nflow 1.4s linear infinite}
 @keyframes nflow{to{stroke-dashoffset:-44}}
 @keyframes nblink{50%{opacity:.34}}
@@ -566,7 +581,7 @@ html.gated #rec{z-index:260}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
-#nwhen{font:12px monospace;color:#ffe47a}
+#nwhen{font:12px monospace;color:#ffe47a;min-width:10ch;text-align:right}
 #ncaption{color:#a7b4c0;font-size:11px}
 #gate :is(#ginfo,[data-snapshot="ginfo"]){min-height:0;overflow-wrap:anywhere;border-radius:10px}
 #gate .kitlinks{display:flex;gap:6px;flex-wrap:wrap}
@@ -665,7 +680,7 @@ html:has(#archive[open]){overflow:hidden}
 </dialog>
 <div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
-    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">아카이브</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
+    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=290" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">아카이브</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
     <section class="ghero">
       <h2 class="vh">Minho Lee</h2>
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
@@ -675,7 +690,7 @@ html:has(#archive[open]){overflow:hidden}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">프로젝트를 짚어 기술과 기록을 확인하세요. 노트와 스킬은 모든 프로젝트에서 함께 쓰는 개발 도구예요.</p>
+      <p class="gsub">프로젝트를 누르면 사용한 기술과 개발 기록을 볼 수 있어요. 노트와 스킬은 모든 프로젝트에서 함께 써요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -686,7 +701,7 @@ html:has(#archive[open]){overflow:hidden}
           <div id="netview"></div>
           <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="첫 개발일지 순서"><output id="nwhen">현재</output></div>
-          <small id="ncaption">첫 개발일지 기준 · 날짜가 없는 앱은 현재 화면에서만 표시</small>
+          <small id="ncaption">첫 개발일지 순서로 재생해요. 날짜가 없는 앱은 ‘현재’에만 보여요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
@@ -695,7 +710,7 @@ html:has(#archive[open]){overflow:hidden}
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
       <div class="gtraf"><span class="dw ptag" aria-hidden="true">DWG-03 · TRAFFIC</span>
-        <div class="gtt"><b id="gtrr"></b><span>그래프를 끌어서 기간을 골라요</span></div>
+        <div class="gtt"><b id="gtrr"></b><span>그래프를 드래그해 기간을 선택하세요</span></div>
         <div id="gchart"></div>
         <div class="gface" id="gface" role="group" aria-label="앱별 포트"></div>
       </div>
@@ -708,7 +723,7 @@ html:has(#archive[open]){overflow:hidden}
 <header class="top"><div class="in">
   <div>
     <p class="kick">MINLAB · POD-01 · COOLZONE</p>
-    <h1>MinLab 장비실</h1>
+    <h1><img alt="" width="32" height="32" style="vertical-align:middle;margin-right:8px" src="../brand/minlab-icon.svg?v=290">MinLab 장비실</h1>
     <p class="sub">미노피아가 코어 스위치가 되어 미니허브와 미노팩의 프로젝트를 관리합니다. 안으로 들어가 보세요.</p>
     <button type="button" class="toarc" id="toarc">프로젝트 기록 보기</button>
   </div>
@@ -750,13 +765,20 @@ html:has(#archive[open]){overflow:hidden}
       <div id="ur" aria-hidden="true"><div class="urs"></div><div id="urm"><span id="urt" class="mono">U52</span></div></div>
       <p id="toast" role="status" hidden></p>
       <nav class="hud" aria-label="통로 이동">
-        <p class="hint" id="hint">스크롤하면 CoolZone으로 걸어 들어가요. 옆으로 끈 채 위아래로 움직이면 천장과 바닥도 봐요. 오른쪽 막대는 눈높이예요.</p>
+        <p class="hint" id="hint">스크롤해 통로로 들어가세요. 화면을 끌어 둘러보고 오른쪽 막대로 눈높이를 조절하세요.</p>
         <button id="back2" hidden>통로 보기</button>
         <button id="freex" hidden>자유 시점 끄기</button>
         <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
         <button id="vr" type="button" hidden aria-label="정면 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="310" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
       </nav>
       <div id="thl" hidden role="status"><b>열화상 · 모의 표시</b><small style="color:#73e9ff">↑ 냉기 공급</small><small style="color:#ffc683">↑ 열기 회수</small><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
+      <div id="cart-tools" role="group" aria-label="콘솔 카트 이동" hidden>
+        <span id="cart-msg" role="status" hidden></span>
+        <button id="cart-left" aria-label="왼쪽으로 90도 회전">↶ 90°</button>
+        <button id="cart-right" aria-label="오른쪽으로 90도 회전">↷ 90°</button>
+        <button id="cart-reset">원위치</button>
+        <button id="cart-done">완료</button>
+      </div>
       <div class="dock" id="dock">
         <div class="more" id="more" hidden>
           <button id="tomain2">메인으로</button>
@@ -807,8 +829,6 @@ html:has(#archive[open]){overflow:hidden}
   <p>장비를 누르면 소개가 열려요. AI를 선택하면 개발에 참여한 프로젝트가 표시돼요.</p>
   <div id="ai-filter" aria-label="개발 참여 AI" role="group"><b>개발 참여 AI</b></div>
   <div class="topo">
-    <div class="tnet">인터넷 · 광 인입</div>
-    <div class="stem"></div>
     <div class="core-group"><button class="tcore" data-id="minoffia">미노피아<small>코어 스위치</small></button>
     <div class="chips" id="c-C"></div></div>
     <div class="stem"></div>
@@ -890,343 +910,343 @@ html:has(#archive[open]){overflow:hidden}
 <script>
 {
 const P=[
-{id:'minoffia',n:'미노피아',s:'core',d:'역할을 나눈 AI 팀에 일을 맡기고, 사람은 기획·올리기·배포 세 번만 승인하는 AI 업무 관리 앱입니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:353,rh:228,rl:"2026-12-12",rv:"0.8.55",rt:"업무 대화를 메신저처럼",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
+{id:'minoffia',n:'미노피아',s:'core',d:'AI 팀이 역할을 나눠 일하는 업무 관리 앱입니다. 사람은 기획·올리기·배포 세 번만 승인합니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:353,rh:228,rl:"2026-12-12",rv:"0.8.55",rt:"업무 대화를 메신저처럼",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
 {id:'minially',m:1,n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:["React", "TypeScript", "IndexedDB", "PWA"],c:"일정 관리",live:1,rn:100,rh:63,rl:"2026-12-12",rv:"1.34.8",rt:"공유 보기 해제 때 취소선 빼기",fx:["2026-12-08", "1.34.1", "글·사진 일정 등록 알림의 시간 표시 수정"]},
 {id:'minilog',m:1,n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1", "Gemini API"],c:"블로그 관리",live:1,rn:102,rh:102,rl:"2026-12-12",rv:"0.68.4",rt:"위 막대와 아래 메뉴(오늘·글·협찬) 구조",fx:["2026-12-08", "0.66.0", "첫 실행 안내·협찬 수정 요청·내 기록 삭제"]},
-{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그와 미니어리를 같은 로그인으로 잇고, 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
-{id:'mimoticon',m:1,n:'미모티콘',s:'hub',d:'부품을 골라 캐릭터를 만들고 장면을 꾸며, 카카오·네이버 OGQ 규격에 맞춘 PNG 묶음으로 내려받는 이모티콘 앱입니다. 미니허브 로그인을 같이 씁니다.',t:["React", "TypeScript", "Vite", "Cloudflare Pages", "Passkey"],c:"이모티콘 제작",live:1},
+{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그와 미니어리를 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
+{id:'mimoticon',m:1,n:'미모티콘',s:'hub',d:'부품을 골라 캐릭터를 만들고 장면을 꾸미는 이모티콘 앱입니다. 카카오·네이버 OGQ 규격에 맞춘 PNG 묶음으로 내려받을 수 있습니다. 미니허브 로그인을 같이 씁니다.',t:["React", "TypeScript", "Vite", "Cloudflare Pages", "Passkey"],c:"이모티콘 제작",live:1},
 {id:'minova',m:1,n:'MINOVA',s:'game',d:'AI 행정 시스템의 정책을 검토하고 권리, 공정성, 안전 사이에서 고르는 스토리 카드 게임입니다.',t:["React", "TypeScript", "Vite", "LocalStorage"],c:"스토리 게임",live:1,rn:20,rh:0,rl:"2026-11-11",rv:"1.2.3",rt:"네온 분위기를 유지한 인물·선택 화면 정돈",fx:["2026-11-11", "1.2.3", "막 전환·엔딩과 이어하기 진행 오류 수정"]},
-{id:'minsnakey',m:1,n:'MinSnakey',s:'game',d:'직접 그린 뱀으로 경주하고 친구 기록에 도전하는 손그림 레이싱 게임입니다. 미노피아로 시험 업무를 끝까지 돌린 프로젝트입니다.',t:["React", "TypeScript", "Canvas", "Vite", "GitHub Pages", "Cloudflare Workers"],c:"레이싱 게임",live:1,rn:6,rh:0,rl:"2026-11-05",rv:"1.3.2",rt:"한눈에 보이는 그리기 도구와 다음 경기 행동"},
+{id:'minsnakey',m:1,n:'MinSnakey',s:'game',d:'직접 그린 뱀으로 경주하고 친구 기록에 도전하는 손그림 레이싱 게임입니다. 미노피아에서 시험 업무를 처음부터 끝까지 실행한 프로젝트입니다.',t:["React", "TypeScript", "Canvas", "Vite", "GitHub Pages", "Cloudflare Workers"],c:"레이싱 게임",live:1,rn:6,rh:0,rl:"2026-11-05",rv:"1.3.2",rt:"한눈에 보이는 그리기 도구와 다음 경기 행동"},
 {id:'minoom',m:1,n:'minoom',s:'game',d:'두 개의 방에 가구를 배치하며 함께 사는 공간을 꾸미는 3D 온라인 하우스입니다.',t:["React", "TypeScript", "Three.js", "React Three Fiber", "Supabase"],c:"3D 생활 공간",live:1,rn:13,rh:0,rl:"2026-11-11",rv:"",rt:"4등신 캐릭터 시안·모델 재검토와 대체 에셋 조사"},
 {id:'miniglass',n:'MINIGLASS',s:'game',d:'조용한 시험실을 걸어 다니며 관찰하고 추리하는 3D 게임입니다. PC는 키보드·마우스, 휴대폰은 조이스틱으로 움직입니다.',t:["Three.js", "WebGL", "GitHub Pages"],c:"추리 게임",live:1},
 {id:'b2048',m:1,n:'2048 Puzzle Billiards',s:'game',d:'당구처럼 공을 쏘아 같은 숫자끼리 합치는 물리 퍼즐 게임입니다.',t:["React", "TypeScript", "Vite", "Canvas", "Tailwind CSS", "GitHub Pages"],c:"퍼즐 게임",live:1},
-{id:'valumin',m:1,n:'Valumin',s:'app',d:'산 물건과 구독을 얼마나 썼는지 기록하고, 한 번 쓸 때 드는 비용을 보여 주는 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"소비 관리",live:1,rn:12,rh:0,rl:"2026-11-10",rv:"",rt:"README에 마지막 점검 날짜 기록",fx:["2026-10-26", "1.0.1", "누적 구독금액·백업 복원·사용 기록 입력 오류 수정"]},
+{id:'valumin',m:1,n:'Valumin',s:'app',d:'구입한 물건과 구독 서비스를 얼마나 썼는지 기록하면 한 번 쓸 때 드는 비용을 알려 주는 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"소비 관리",live:1,rn:12,rh:0,rl:"2026-11-10",rv:"",rt:"README에 마지막 점검 날짜 기록",fx:["2026-10-26", "1.0.1", "누적 구독금액·백업 복원·사용 기록 입력 오류 수정"]},
 {id:'musclemap',m:1,n:'MuscleMap',s:'app',d:'근육 지도와 루틴을 보며 운동 종목, 세트, 휴식을 기록하는 앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"운동 관리",live:1,rn:2,rh:0,rl:"2026-10-30",rv:"1.0.1",rt:"인체 근육 지도 형태 개선과 공개 배포"},
 {id:'nutrifit',m:1,n:'NutriFit',s:'app',d:'식사와 영양 목표를 기록하고 밥친구를 키우는 식단 관리 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"건강 관리",live:1,rn:5,rh:0,rl:"2026-10-26",rv:"1.2.0",rt:"식사 기억·가벼운 놀이와 간편한 모바일 화면",fx:["2026-10-26", "1.1.1", "식사·추천·도감·펫 성장 사이의 연결 오류 수정"]},
-{id:'choicepilot',m:1,n:'ChoicePilot',s:'app',d:'고민과 선택지를 정리해 판단 기준과 다음 행동을 잡아 주는 의사결정 도우미입니다.',t:["React", "TypeScript"],c:"라이프스타일",live:1,rn:1,rh:0,rl:"2026-10-23",rv:"1.0.0",rt:"고민 입력부터 감정 정리·실행 계획까지 흐름 개선"},
-{id:'excuse',m:1,n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서로 발급하고 도장을 모으는 웹앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"엔터테인먼트",live:1,rn:7,rh:0,rl:"2026-11-10",rv:"1.2.0",rt:"발급 문서를 바로 붙여넣는 이미지 복사",fx:["2026-11-11", "1.1.3", "PNG·PDF 저장 실패와 수동 다운로드 경로 보완"]},
+{id:'choicepilot',m:1,n:'ChoicePilot',s:'app',d:'고민과 선택지를 정리해 무엇을 기준으로 판단할지, 다음에 무엇을 할지 정하도록 돕는 앱입니다.',t:["React", "TypeScript"],c:"라이프스타일",live:1,rn:1,rh:0,rl:"2026-10-23",rv:"1.0.0",rt:"고민 입력부터 감정 정리·실행 계획까지 흐름 개선"},
+{id:'excuse',m:1,n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서 형식으로 발급하고 도장을 모으는 웹앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"엔터테인먼트",live:1,rn:7,rh:0,rl:"2026-11-10",rv:"1.2.0",rt:"발급 문서를 바로 붙여넣는 이미지 복사",fx:["2026-11-11", "1.1.3", "PNG·PDF 저장 실패와 수동 다운로드 경로 보완"]},
 {id:'minonotes',kit:true,n:'미노피아 노트',s:'core',d:'각 프로젝트의 작업 기록과 문제 해결 방법을 모아 다시 찾아보는 옵시디언 보관함입니다.',t:['Obsidian','Markdown'],c:'문서 보관함',rn:0,rh:0},
 {id:'minoskills',kit:true,n:'미노피아 스킬',s:'core',d:'AI가 작업에 맞는 방법을 찾아 쓸 수 있도록 개발 절차와 점검 기준을 모아 둡니다.',t:['Markdown','SKILL.md'],c:'스킬 모음',rn:0,rh:0},
 {id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실에서 자주 쓰는 앱과 게임을 새 탭으로 여는 개인용 런처입니다.',t:['React','TypeScript','Vite','PWA'],c:'앱 런처',live:1,rn:0,rh:0,rv:'0.5.17'},
 {id:'minlab',n:'MinLab',s:'core',c:'프로젝트 아카이브',d:'지금 보고 있는 3D 장비실입니다. 서버를 선택해 프로젝트 소개, 개발일지와 작업 프롬프트를 살펴볼 수 있습니다.',t:['Three.js','React','TypeScript','Vite','GitHub Pages'],live:1},
-{id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 가지만 읽고, 승인을 거쳐 파일을 정리하는 Windows·웹 앱입니다.',t:["JavaScript", "Tauri", "Rust", "Windows", "File System Access API"],c:"파일 관리",live:1,rn:2,rh:2,rl:"2026-11-29",rv:"0.4.2",rt:"10GB 폴더 목록 검증과 초기 연결 지연 개선"}
+{id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 부분만 읽고 사용자가 승인하면 파일을 정리하는 Windows·웹 앱입니다.',t:["JavaScript", "Tauri", "Rust", "Windows", "File System Access API"],c:"파일 관리",live:1,rn:2,rh:2,rl:"2026-11-29",rv:"0.4.2",rt:"10GB 폴더 목록 검증과 초기 연결 지연 개선"}
 ];
 const REC={n:661,h:433,since:'2026-11-12',to:'2026-12-12'};
 const TL_START="2026-10-23",TL_END="2026-12-12",TL0={"minially":"2026-10-28","minihub":"2026-11-23","minilog":"2026-11-23","minoffia":"2026-11-03","minfolder":"2026-11-28","minova":"2026-10-27","minoom":"2026-11-10","valumin":"2026-10-26","excuse":"2026-10-26","minsnakey":"2026-11-04","musclemap":"2026-10-30","nutrifit":"2026-10-23","choicepilot":"2026-10-23","mimoticon":"2026-12-07","miniglass":"2026-11-17","b2048":"2026-10-26"},TLD={"2026-12-12":{"minially":1,"minihub":5,"minilog":6,"minoffia":6},"2026-12-11":{"minially":2,"minihub":1,"minilog":4,"minoffia":14},"2026-12-10":{"minially":2,"minoffia":7},"2026-12-09":{"minoffia":4},"2026-12-07":{"minially":6,"minihub":1,"minoffia":7},"2026-12-06":{"minially":2,"minilog":7,"minoffia":1},"2026-12-05":{"minially":5,"minilog":2},"2026-12-04":{"minially":2,"minihub":1,"minilog":4},"2026-12-01":{"minially":3,"minihub":3,"minilog":4,"minoffia":4},"2026-11-30":{"minially":4,"minihub":3,"minilog":8,"minoffia":14},"2026-11-29":{"minfolder":1,"minilog":10,"minoffia":7},"2026-11-28":{"minfolder":1,"minially":1,"minilog":5},"2026-11-27":{"minially":7,"minihub":7,"minilog":14},"2026-11-26":{"minially":6,"minihub":6,"minilog":11},"2026-11-25":{"minially":2,"minihub":1,"minilog":4},"2026-11-24":{"minially":5,"minihub":7,"minilog":20,"minoffia":1},"2026-11-23":{"minially":8,"minihub":3,"minilog":3,"minoffia":15},"2026-11-22":{"minially":2,"minoffia":2},"2026-11-21":{"minoffia":1},"2026-11-18":{"minoffia":29},"2026-11-17":{"minially":2,"minoffia":30},"2026-11-16":{"minoffia":23},"2026-11-15":{"minially":1,"minoffia":5},"2026-11-14":{"minoffia":3},"2026-11-13":{"minially":1,"minoffia":20},"2026-11-12":{"minially":1,"minoffia":35},"2026-11-11":{"minova":4,"minially":5,"minoffia":7,"minoom":8},"2026-11-10":{"valumin":1,"minova":1,"excuse":3,"minially":4,"minoffia":35,"minoom":5},"2026-11-09":{"minoffia":56},"2026-11-08":{"minoffia":22},"2026-11-07":{"minially":1,"minoffia":1},"2026-11-06":{"minially":6},"2026-11-05":{"minoffia":1,"minsnakey":4},"2026-11-04":{"minially":7,"minsnakey":2},"2026-11-03":{"minially":1,"minoffia":3},"2026-10-30":{"minova":6,"minially":6,"musclemap":2},"2026-10-29":{"minova":4,"minially":2},"2026-10-28":{"minova":2,"minially":5},"2026-10-27":{"minova":3,"excuse":1},"2026-10-26":{"nutrifit":1,"valumin":11,"excuse":3},"2026-10-23":{"nutrifit":4,"choicepilot":1}};
 const INTRO={
- minlab:{a:'프로젝트의 동작과 개발 과정을 함께 보고 싶은 분을 위한 공간입니다.',f:['찾기에서 민랩을 검색하거나 C랙 U23의 MinLab 서버를 선택하세요.','개발일지에서 장비실 변경 내역과 확인 결과를 읽고 프롬프트에서 작업 요청을 확인하세요.','전체 프로젝트를 선택하면 다른 서버의 기록도 함께 볼 수 있습니다.'],i:'Three.js로 장비실을 구현하고 프로젝트별 기록을 서버와 연결했습니다.'},
+ minlab:{a:'프로젝트가 어떻게 작동하고 어떤 과정을 거쳐 만들어졌는지 함께 볼 수 있는 공간입니다.',f:['찾기에서 민랩을 검색하거나 C랙 U23의 MinLab 서버를 선택하세요.','개발일지에서 장비실 변경 내역과 확인 결과를 살펴보세요. 프롬프트에서는 작업 요청을 읽을 수 있습니다.','전체 프로젝트를 선택하면 다른 서버의 기록도 함께 볼 수 있습니다.'],i:'Three.js로 장비실을 구현하고 프로젝트별 기록을 서버와 연결했습니다.'},
  minonotes:{a:'작업을 이어갈 때 이전 결정과 자료를 다시 찾아보는 사람을 위한 공간입니다.',f:['목차에서 지난 작업 기록이나 다시 쓸 수 있는 코드 레시피를 찾습니다.','관련 문서는 노트 안의 링크를 따라가며 읽습니다.'],v:'미노피아 노트 README에서 보관함과 목차 구성을 확인했습니다. 노트 원문은 공개하지 않습니다.'},
- minoskills:{a:'프로젝트마다 같은 개발 절차와 점검 기준을 쓰려는 사람을 위한 도구입니다.',f:['미노피아 스킬 탭에서 작업에 맞는 스킬을 고릅니다.','프로젝트에 넣기로 선택한 저장소에 복사합니다.','AI가 작업에 맞는 스킬 설명을 읽고 사용합니다.'],v:'미노피아 스킬 README에서 파일 형식과 프로젝트에 복사하는 방식을 확인했습니다.'},
+ minoskills:{a:'프로젝트마다 같은 개발 절차와 점검 기준을 쓰려는 사람을 위한 도구입니다.',f:['미노피아 스킬 탭에서 작업에 맞는 스킬을 고릅니다.','프로젝트 저장소를 골라 스킬을 복사합니다.','AI가 작업에 맞는 스킬 설명을 읽고 사용합니다.'],v:'미노피아 스킬 README에서 파일 형식과 프로젝트에 복사하는 방식을 확인했습니다.'},
  "minoffia": {
-  "a": "여러 AI에게 개발 업무를 나눠 맡기면서도 기획과 결과는 직접 확인하려는 개인 사용자를 위한 앱입니다.",
-  "p": "AI마다 같은 내용을 다시 설명하고 결과를 옮기면, 무엇을 맡겼고 어디까지 실행됐는지 놓치기 쉽습니다. 요청·기획·역할 분담·결과 검토를 한곳에 모으고, 사람이 승인할 지점을 남기려는 작업입니다.",
+  "a": "여러 AI에게 개발 업무를 나눠 맡기고 기획과 결과는 직접 확인하려는 분을 위한 개인용 앱입니다.",
+  "p": "AI마다 같은 내용을 다시 설명하고 결과를 옮기다 보면 누구에게 무엇을 맡겼고 어디까지 끝났는지 놓치기 쉽습니다. 요청부터 기획, 역할 분담, 결과 검토까지 한곳에서 보고 필요한 단계마다 직접 승인할 수 있도록 만들었습니다.",
   "f": [
    "할 일을 적어 접수하고 기획 초안을 확인합니다.",
    "기획을 승인한 뒤 담당 AI와 업무 상태를 살펴봅니다.",
    "돌아온 결과와 평가를 확인하고 수정 요청이나 올리기 승인을 선택합니다.",
    "배포 승인과 실행 기록을 구분해 확인합니다."
   ],
-  "i": "원본의 현재 흐름 문서에는 기획·올리기·배포 승인과 역할별 작업 전달이 연결돼 있습니다. 공개 데모는 예시 데이터로 흐름을 체험하며 실제 클라우드 작업이나 AI 실행을 하지 않습니다. 소유자 앱에는 로그인이 필요합니다.",
-  "v": "2026-11-16 원본 빌드의 PC 체험 모드에서 요청 접수·스킬 선택·기획 승인·결과 승인을 조작하고 촬영했습니다. 결과 승인 뒤 데모의 PR·CI 확인 단계까지 확인했습니다. 예시 결과와 점수는 앱이 미리 정한 값이며 실제 계정·AI 실행·PR 생성·배포는 검증하지 않았습니다.",
-  "r": "실제 업무에서의 재시도·인수인계, AI가 저장소 규칙과 스킬을 따르는지 등의 확인 과제가 원본 상태 문서에 남아 있습니다. 배정된 상태를 실행 완료로 표현하지 않습니다.",
+  "i": "원본 문서에는 기획·올리기·배포를 승인하고 역할별로 작업을 넘기는 순서가 나옵니다. 공개 데모에서는 예시 데이터만 사용하며 클라우드 작업이나 AI를 실제로 실행하지 않습니다. 소유자 앱에는 로그인이 필요합니다.",
+  "v": "2026-11-16 원본 빌드의 PC 체험 모드에서 요청을 접수하고 스킬을 고른 뒤 기획과 결과를 승인하는 과정을 촬영했습니다. 결과 승인 후 데모의 PR·CI 확인 단계까지 진행했습니다. 결과와 점수는 미리 정해 둔 예시입니다. 실제 계정·AI 실행·PR 생성·배포는 검증하지 않았습니다.",
+  "r": "원본 상태 문서에 따르면 실제 업무를 다시 시도하거나 넘겨줄 때의 동작과 AI가 저장소 규칙과 스킬을 따르는지는 더 확인해야 합니다. 담당자를 정한 것만으로는 실행 완료로 표시하지 않습니다.",
   "x": [
    {
-    "t": "배정과 실행 완료를 나눠 보기",
-    "pb": "기획·배정만 저장된 일과 실제 결과가 돌아온 일을 혼동하면 다음 승인도 잘못할 수 있습니다.",
-    "cr": "화면의 상태와 승인 기록이 같은 업무·같은 기획 버전을 가리키도록 정리했습니다.",
-    "ch": "기획 버전 확인, 중복 실행 방지와 결과 재시도 흐름을 보완했습니다.",
-    "rs": "기존 개발 기록에서 해당 변경을 확인했습니다. 현재 문서에도 승인 기록과 실행 상태의 구분이 유지됩니다. 이번에는 실제 AI 업무 실행을 재검증하지 않았습니다."
+    "t": "담당자에게 맡긴 일과 결과가 나온 일 구분하기",
+    "pb": "기획을 저장하고 담당자만 정했는데도 일이 끝났다고 생각하면 결과를 보기 전에 다음 단계를 승인할 수 있습니다.",
+    "cr": "화면에 보이는 업무와 기획 버전이 승인 기록과 일치해야 합니다.",
+    "ch": "기획 버전을 확인하고 같은 일을 두 번 실행하지 않도록 했습니다. 결과를 받지 못했을 때 다시 시도하는 절차도 손봤습니다.",
+    "rs": "개발 기록과 현재 문서를 보면 승인 기록과 실행 상태가 따로 표시됩니다. 이번에는 실제로 AI에 일을 맡겨 다시 확인하지는 않았습니다."
    },
    {
-    "t": "접수한 일과 담당 업무가 함께 남도록",
-    "pb": "계획만 저장되거나 위임한 업무의 연결 정보가 빠지면, 무엇을 누구에게 맡겼는지 추적하기 어려웠습니다.",
-    "cr": "계획과 배정은 함께 성공하거나 실패해야 하고, 지정한 대상이 없다고 다른 곳에 보내면 안 된다고 정했습니다.",
-    "ch": "계획·배정 저장을 묶고 외부 업무 연결 정보 저장에 실패했을 때도 성공으로 표시하지 않도록 보완했습니다.",
-    "rs": "기존 기록에서 수정과 당시 반영 보고를 확인했습니다. 앱 반영과 별도 서버 인수인계는 나눠 기록돼 있으며 이번에 실제 서버 업무를 재실행하지 않았습니다."
+    "t": "계획과 담당자 함께 저장하기",
+    "pb": "계획만 남거나 맡긴 업무와 연결이 끊기면 누구에게 어떤 일을 맡겼는지 알기 어려웠습니다.",
+    "cr": "계획과 담당자 배정은 둘 다 저장하거나 둘 다 취소해야 합니다. 지정한 담당자가 없어도 임의로 다른 곳에 일을 넘기면 안 됩니다.",
+    "ch": "계획과 배정을 한 번에 저장하도록 바꿨습니다. 외부에 맡긴 업무와의 연결 정보를 저장하지 못하면 성공으로 표시하지 않습니다.",
+    "rs": "당시 기록에서 수정 내용과 반영 보고를 확인했습니다. 앱에 적용한 내용과 별도 서버에 넘긴 일은 따로 기록했습니다. 이번에는 서버에서 실제 업무를 다시 실행하지 않았습니다."
    }
   ]
  },
  "minially": {
-  "a": "일정·할 일·반복해서 쓰는 문구를 여러 앱에 나눠 적고 싶지 않은 사람을 위한 달력 앱입니다.",
-  "p": "날짜를 보다가 일정과 할 일을 바로 넣고, 자주 쓰는 제목은 다시 입력하지 않도록 만들었습니다. PC에서 열어 쓰는 흐름과 휴대폰에서 빠르게 등록하는 흐름을 함께 다룹니다.",
+  "a": "일정과 할 일, 자주 쓰는 문구를 한곳에 모아 두고 싶은 분을 위한 달력 앱입니다.",
+  "p": "달력에서 날짜를 보다가 일정과 할 일을 바로 적고 자주 쓰는 제목은 매번 입력할 필요가 없도록 만들었습니다. PC에서 달력을 열어 쓰는 법과 휴대폰에서 일정을 빨리 등록하는 법을 함께 소개합니다.",
   "f": [
    "달력에서 날짜를 눌러 그날 일정과 할 일을 봅니다.",
-   "직접 제목을 적거나 프리셋을 눌러 입력한 뒤 등록합니다.",
-   "월간·주간을 이동하고, 할 일을 끝내면 완료로 표시합니다.",
-   "코드 로그인과 보기 전용 공유는 별도 연결 기능으로 사용합니다."
+   "제목을 직접 적거나 자주 쓰는 제목을 저장해 둔 프리셋을 눌러 등록합니다.",
+   "월간 보기와 주간 보기를 오가며 끝낸 할 일은 완료로 표시합니다.",
+   "코드를 입력해 로그인하거나 다른 사람에게 보기 전용으로 달력을 공유할 수 있습니다."
   ],
-  "i": "달력·할 일·프리셋과 코드 로그인·보기 전용 공유가 원본에 구성돼 있습니다. 프리셋을 넣어도 날짜·시간·메모는 유지하며 제목을 다시 편집할 수 있습니다.",
+  "i": "달력에서 할 일과 프리셋을 관리하고 코드 로그인과 보기 전용 공유도 쓸 수 있습니다. 프리셋을 넣은 뒤에도 날짜·시간·메모는 그대로 두고 제목만 다시 고칠 수 있습니다.",
   "v": "2026-11-16 원본 빌드의 PC 체험 모드에서 날짜를 열고 프리셋 두 개를 넣어 예시 일정을 등록했습니다. 등록한 일정의 주간 표시와 할 일 목록도 확인하고 촬영했습니다. 실제 두 기기 간 동기화·알림·아이폰 설치는 시험하지 않았습니다.",
   "r": "실제 기기의 입력·스크롤·알림과 동시 편집 상황은 별도 검증이 필요합니다. 공개 예시 일정은 실제 사용자의 일정이 아닙니다.",
   "x": [
    {
-    "t": "프리셋을 눌러도 쓰던 입력은 유지하기",
-    "pb": "빠른 입력을 돕는 프리셋이 작성 중인 제목이나 다른 입력값을 뜻하지 않게 바꾸면 다시 적어야 했습니다.",
-    "cr": "반복 입력은 줄이되 사용자가 정한 날짜·시간·메모는 보존하도록 정했습니다.",
-    "ch": "교체·이어 붙이기와 이전 제목 복구를 제공하고, 프리셋과 작성 중인 일정의 값을 분리했습니다.",
-    "rs": "기존 개발 기록과 현재 README에서 입력 보존 방식을 확인했습니다. 이번 PC 체험에서는 프리셋으로 제목을 넣고 등록하는 흐름을 확인했습니다. 모든 입력 보존 조건과 실제 계정 동기화는 재검증하지 않았습니다."
+    "t": "프리셋으로 일정 제목만 바꾸기",
+    "pb": "자주 쓰는 제목을 넣으려고 프리셋을 눌렀다가 쓰던 제목이나 다른 내용까지 바뀌면 다시 적어야 했습니다.",
+    "cr": "제목을 간편하게 입력하더라도 사용자가 정한 날짜·시간·메모는 그대로 남아야 합니다.",
+    "ch": "프리셋과 작성 중인 일정을 따로 관리합니다. 제목을 바꾸거나 뒤에 이어 붙일 수 있고 이전 제목으로 되돌릴 수도 있습니다.",
+    "rs": "날짜·시간·메모를 유지하는 방식은 기존 개발 기록과 현재 README에서 확인했습니다. 이번 PC 체험에서는 프리셋으로 제목을 넣고 일정을 등록했습니다. 모든 입력값이 그대로 남는지와 실제 계정 동기화는 다시 시험하지 않았습니다."
    },
    {
-    "t": "남은 할 일을 복제하지 않고 옮기기",
-    "pb": "미리 적은 할 일의 날짜가 바뀌거나 하루에 끝내지 못하면, 내용을 다시 적고 같은 일이 중복될 수 있었습니다.",
-    "cr": "날짜만 바꿔도 제목·메모·체크리스트·완료 상태는 유지하고, 기존 항목을 옮기도록 정했습니다.",
-    "ch": "할 일별 날짜 변경과 미완료 가져오기를 넣고, 완료·완료 취소를 표시하도록 정리했습니다.",
-    "rs": "기존 기록에는 PC·모바일에서 날짜 이동과 세부 정보 보존을 확인한 결과가 있습니다. 이번 PC 체험에서는 할 일 목록과 완료 표시를 확인했습니다. 날짜 이동과 세부 정보 보존을 다시 시험한 결과는 아닙니다."
+    "t": "못 끝낸 할 일을 다른 날로 옮기기",
+    "pb": "할 일을 하루에 끝내지 못하거나 날짜가 바뀌면 같은 내용을 다시 적다가 목록에 두 번 올릴 수 있었습니다.",
+    "cr": "기존 할 일의 날짜만 바꾸고 제목·메모·체크리스트·완료 상태는 그대로 남겨야 합니다.",
+    "ch": "할 일마다 날짜를 바꾸거나 미완료 항목을 가져올 수 있게 했습니다. 완료로 표시하거나 완료를 취소한 결과도 화면에 반영합니다.",
+    "rs": "이전 기록에 따르면 PC와 모바일에서 날짜를 옮겨도 세부 정보가 그대로 남았습니다. 이번 PC 체험에서는 할 일 목록과 완료 표시만 확인했고 날짜를 옮겨 다시 시험하지는 않았습니다."
    }
   ]
  },
  "minilog": {
   "a": "맛집·카페·체험단 글을 꾸준히 올리는 개인 블로거를 위한 반자동 블로그 관리 도구입니다. 로그인 코드가 있는 사용자만 씁니다.",
-  "p": "원고·사진·협찬·제안·일정을 한곳에서 처리하되, 게시와 답장은 사람이 확인한 뒤 직접 하도록 만들었습니다. 자동 게시·자동 답글·네이버 로그인 저장은 하지 않습니다.",
+  "p": "원고·사진·협찬·제안·일정을 한곳에서 관리합니다. 게시와 답장은 사람이 확인한 뒤 직접 합니다. 자동 게시·자동 답글·네이버 로그인 저장은 하지 않습니다.",
   "f": [
    "원고에 사진을 올리고 사진마다 한 줄 메모와 실제 경험을 적습니다.",
-   "AI가 빠진 사실을 먼저 묻고, 내 문체로 초안을 씁니다. 메모에 없는 숫자는 사실 확인에 뜹니다.",
+   "AI가 빠진 내용을 먼저 묻고 내 문체로 초안을 씁니다. 메모에 없는 숫자는 사실 확인에 뜹니다.",
    "원고 점검(가이드 키워드·글자 수·광고 표시·AI 요약 대비)을 통과하면 복사해 네이버에 직접 올립니다.",
-   "게시 주소를 넣으면 협찬·월간 보고·미니허브 비교로 이어집니다."
+   "게시 주소를 입력하면 협찬 관리와 월간 보고, 미니허브 비교에 반영됩니다."
   ],
-  "i": "원고·사진·AI 초안·문체, 협찬·제안서·제안 메일, 콘텐츠 캘린더와 휴대폰 달력 구독, 내 블로그 RSS 연결, 월간 보고·누적 내역, 블로그 구조, 썸네일, 수요 예측과 한 달 계획이 구현돼 있습니다. AI는 사용자 본인의 무료 Gemini 키로만 부릅니다.",
-  "v": "2026-11-26 로컬 Cloudflare 서버와 가짜 Gemini로 화면 시험 86개를 통과한 기록이 있습니다. 공개 체험 화면이 없어 이번 소개에는 화면을 촬영하지 않았습니다.",
-  "r": "운영에서 실제 Gemini 사진 읽기 품질, 휴대폰 사진 공유, 달력 구독 등록은 실기기 확인이 필요합니다. 네이버 검색량(데이터랩) 연결은 소유자 결정 전입니다.",
+  "i": "원고와 사진, AI 초안과 문체를 관리하고 협찬 제안서와 제안 메일을 작성할 수 있습니다. 콘텐츠 캘린더를 휴대폰 달력에서 구독하고 내 블로그 RSS를 연결할 수도 있습니다. 월간 보고와 누적 내역, 블로그 구조와 썸네일을 살펴보고 수요 예측을 참고해 한 달 계획을 세웁니다. AI를 쓰려면 본인의 무료 Gemini 키가 필요합니다.",
+  "v": "2026-11-26 로컬 Cloudflare 서버와 Gemini를 흉내 낸 테스트 도구로 화면 시험 86개를 통과한 기록이 있습니다. 공개 체험 화면이 없어 이번 소개에는 화면을 촬영하지 않았습니다.",
+  "r": "운영 환경에서 Gemini가 사진을 얼마나 잘 읽는지 실제 기기로 확인해야 합니다. 휴대폰 사진 공유와 달력 구독 등록도 확인이 필요합니다. 네이버 검색량(데이터랩)을 연결할지는 소유자가 아직 결정하지 않았습니다.",
   "x": [
    {
     "t": "AI가 지어낸 숫자를 사람이 바로 찾게",
-    "pb": "AI 초안에 경험 메모에 없는 가격·시간이 섞여도 눈으로 찾기 어려웠습니다.",
-    "cr": "AI를 더 부르지 않고, 메모에 없는 숫자만 골라 사람이 확인하게 했습니다.",
-    "ch": "사진별 메모를 초안 자료로 넘기고, 본문의 가격·날짜·시간 중 메모에 없는 것을 '사실 확인'으로 표시했습니다.",
+    "pb": "AI가 경험 메모에 없는 가격이나 시간을 초안에 넣어도 알아채기 어려웠습니다.",
+    "cr": "AI를 다시 호출하지 않고 메모에 없는 숫자만 골라 사람이 확인하게 했습니다.",
+    "ch": "사진별 메모를 초안 자료로 넘기고 본문의 가격·날짜·시간 중 메모에 없는 것을 '사실 확인'으로 표시했습니다.",
     "rs": "규칙 시험과 화면 시험으로 메모에 없는 숫자만 뜨는 것을 확인했습니다. '근처' 같은 표현은 잡지 못합니다."
    },
    {
-    "t": "검색량 없이 내 기록으로 쓸 때 정하기",
+    "t": "검색량 없이 내 기록으로 글 올릴 날 정하기",
     "pb": "네이버 검색량 데이터는 새 키와 요금 확인이 필요해 바로 쓸 수 없었습니다.",
     "cr": "외부 API 없이 내 글의 게시일·조회수·태그만으로 계산하도록 했습니다.",
-    "ch": "작년 이맘때 반응이 좋던 글, 다가오는 시기, 꾸준히 잘 되는 태그를 올릴 날과 함께 보여 주고 원고로 바로 만들게 했습니다.",
-    "rs": "규칙 시험과 화면 시험이 통과했고 운영 배포를 version.json으로 확인했습니다. 조회수는 사용자가 넣은 누적 숫자 기준입니다."
+    "ch": "작년 이맘때 반응이 좋았던 글과 다가오는 시기, 꾸준히 인기 있는 태그를 추천 게시일과 함께 보여 줍니다. 여기서 바로 원고를 쓸 수 있습니다.",
+    "rs": "규칙 시험과 화면 시험을 통과했습니다. version.json으로 운영 배포를 확인했습니다. 조회수는 사용자가 입력한 누적 조회수를 씁니다."
    }
   ]
  },
  "minihub": {
   "a": "미니로그·미니어리를 함께 쓰는 두 사용자를 위한 공통 허브입니다. 로그인 코드가 있는 사용자만 씁니다.",
-  "p": "앱마다 따로 있던 로그인과 AI 사용 기록을 한곳에 모으고, 개인 앱에서 쌓인 숫자를 사람별로 비교하려고 만들었습니다. 원고·일정 같은 개인 데이터는 앱마다 따로 두고 숫자만 모읍니다.",
+  "p": "앱마다 따로 있던 로그인과 AI 사용 기록을 한곳에 모았습니다. 두 사람이 각 앱에서 얼마나 활동했는지 비교하려고 만들었습니다. 원고·일정 같은 개인 데이터는 앱마다 따로 두고 숫자만 모읍니다.",
   "f": [
    "로그인 코드로 들어가 미니로그·미니어리로 이동합니다.",
-   "통합 대시보드에서 사람별 게시 글·수익·AI 사용량을 봅니다.",
-   "월간 보고와 12개월 비교로 두 사람의 흐름을 나란히 봅니다."
+   "통합 대시보드에서 사람별 게시글·수익·AI 사용량을 봅니다.",
+   "월간 보고와 12개월 비교에서 두 사람의 활동이 어떻게 달라졌는지 나란히 봅니다."
   ],
-  "i": "코드 해시 로그인과 세션, 사용자별 Gemini 연결과 사용량 기록, 통합 대시보드·월간 보고·월별 비교, 오늘 Gemini 사용, 설정(이름·테마)이 구현돼 있습니다.",
+  "i": "로그인 코드의 해시로 사용자를 확인하고 세션을 유지합니다. 사용자별로 Gemini를 연결해 사용량을 기록합니다. 통합 대시보드와 월간 보고, 월별 비교, 오늘 Gemini 사용 내역도 볼 수 있습니다. 설정에서 이름과 테마를 바꿀 수 있습니다.",
   "v": "2026-11-26 로컬 Cloudflare 서버로 화면 시험 18개를 통과한 기록이 있습니다. 공개 체험 화면이 없어 화면을 촬영하지 않았습니다.",
-  "r": "미노피아로 넘기는 통계 숫자 범위는 소유자 결정이 필요합니다. 사용자가 늘면 화면 권한을 나눠야 합니다.",
+  "r": "어떤 통계를 미노피아에 보낼지는 소유자가 정해야 합니다. 사용자가 늘면 화면 권한을 나눠야 합니다.",
   "x": [
    {
     "t": "앱은 나누고 숫자만 모으기",
     "pb": "통합 로그인을 하면 앱 데이터까지 섞일 수 있었습니다.",
-    "cr": "로그인은 함께 쓰되 앱별 데이터는 따로 두고, 허브는 숫자만 다루게 했습니다.",
-    "ch": "세션마다 앱을 확인하고 모든 쿼리에 사용자 조건을 걸었으며, 미니로그와 같은 계산으로 사람별 월별 비교를 만들었습니다.",
-    "rs": "사람별 숫자가 각자 월간 보고와 같은지 시험으로 확인했습니다."
+    "cr": "로그인은 함께 쓰되 앱별 데이터는 따로 두고 허브는 숫자만 다루게 했습니다.",
+    "ch": "세션마다 앱을 확인하고 모든 쿼리에 사용자 조건을 넣었습니다. 월별 비교에서는 미니로그와 같은 방식으로 각 사용자의 수치를 계산했습니다.",
+    "rs": "두 사람의 수치가 각자의 월간 보고와 일치하는지 시험했습니다."
    }
   ]
  },
  "minova": {
-  "a": "AI의 정책이 사람에게 어떤 영향을 주는지 선택하며 알아보고 싶은 사람을 위한 게임입니다.",
-  "p": "도시 운영 AI가 제안한 효율적인 답이 시민에게도 좋은 답인지는 별개의 문제입니다. 인간 감독관이 되어 정책을 승인하거나 거부하고, 시민 신뢰·공정성·개인 자유·사회 안전이 충돌하는 상황을 경험하도록 만들었습니다.",
+  "a": "AI가 제안한 정책을 직접 선택하며 사람들에게 어떤 영향을 주는지 알아보는 게임입니다.",
+  "p": "도시 운영 AI가 효율적이라고 판단한 정책이 시민에게도 좋을까요? 인간 감독관이 되어 정책을 승인하거나 거부하며 시민 신뢰·공정성·개인 자유·사회 안전이 충돌하는 상황을 경험합니다.",
   "f": [
    "세계관과 인물을 살펴보고 감독관의 첫 목표를 확인합니다.",
    "사건 카드의 대사와 선택지 전문을 읽고 좌우 중 하나를 고릅니다.",
    "도시 지표와 판단 기록에서 결과를 확인하고 다음 사건을 검토합니다.",
-   "ACT I·II를 마치면 기존 지표와 판단 기록을 이어 자유 운영으로 진행합니다."
+   "ACT I·II를 마치면 기존 지표와 판단 기록을 그대로 이어서 자유 운영을 시작합니다."
   ],
-  "i": "사건 카드·조건부 후속 사건·도시 지표·판단 기록·브라우저 자동 저장이 연결돼 있습니다. ACT I·II와 자유 운영은 구현돼 있으며 ACT III는 아직 구현되지 않았습니다. 외부 AI가 매번 사건을 생성하는 방식이 아니라 작성된 사건과 게임 규칙으로 진행합니다.",
+  "i": "선택에 따라 후속 사건과 도시 지표가 달라지고 브라우저에 판단 기록이 자동으로 저장됩니다. ACT I·II와 자유 운영은 구현했지만 ACT III는 아직 구현하지 않았습니다. 미리 작성한 사건과 게임 규칙을 쓰므로 외부 AI가 매번 사건을 만들지는 않습니다.",
   "v": "2026-11-14 원본 코드의 자동 검사·타입 검사·빌드를 실행했습니다. 로컬 Chromium에서 새 게임, 한 번의 정책 선택, 네 지표 변화와 판단 기록을 확인했습니다. 자유 운영 화면은 원본 엔진의 자동 진행 한 경로로 도달해 촬영했습니다.",
-  "r": "모든 분기의 실제 플레이 검수, 실제 iOS·Android 조작, 장기 플레이의 읽기 피로도는 이번에 검증하지 않았습니다. 자유 운영 캡처가 모든 선택의 균형을 검증했다는 의미는 아닙니다.",
+  "r": "모든 분기를 직접 플레이하거나 실제 iOS·Android 기기에서 조작해 보지는 않았습니다. 오래 읽을 때의 피로도와 모든 선택지의 균형도 자유 운영 화면만으로는 알 수 없습니다.",
   "x": [
    {
     "t": "끝낸 장이 다시 나오지 않도록",
-    "pb": "이전 기록에는 ACT I 뒤쪽 사건이 일찍 섞이거나 막 전환·이어하기가 어긋나는 문제가 남아 있었습니다.",
-    "cr": "끝낸 사건과 현재 ACT를 기준으로 다음 장면을 고르고, 저장을 다시 열어도 진행을 되돌리지 않도록 했습니다.",
-    "ch": "명시적인 스토리 순서와 완료 검사를 두고, 자유 운영에서 메인 스토리를 다시 뽑지 않도록 분리했습니다.",
-    "rs": "당시 기록의 진행 경로 점검과 별도로, 이번에는 원본 엔진으로 ACT I·II 이후 자유 운영까지 한 경로를 실행했습니다. 모든 분기를 직접 플레이한 것은 아닙니다."
+    "pb": "이전 기록을 보면 ACT I 후반의 사건이 너무 일찍 나오거나 다음 막으로 넘어갈 때와 이어하기를 할 때 진행 순서가 어긋났습니다.",
+    "cr": "끝낸 사건과 현재 ACT를 기준으로 다음 장면을 고르고 저장을 다시 열어도 진행을 되돌리지 않도록 했습니다.",
+    "ch": "스토리 순서를 정하고 각 사건을 끝냈는지 확인합니다. 자유 운영에서는 메인 스토리의 사건을 다시 뽑지 않도록 했습니다.",
+    "rs": "과거에 진행 경로를 점검한 기록이 있습니다. 이번에는 원본 엔진으로 ACT I·II를 거쳐 자유 운영까지 한 경로만 실행했습니다. 모든 분기를 직접 플레이하지는 않았습니다."
    },
    {
     "t": "선택 버튼과 결과가 같은 뜻을 갖도록",
     "pb": "짧은 승인·거부 표시만으로는 어떤 정책에 동의하는지 충분히 알기 어려웠습니다. 과거 선택에 따라 달라지는 설명도 서로 맞아야 했습니다.",
-    "cr": "결정 전에 읽는 선택과 결정 후 남는 기록의 의미가 같아야 한다고 봤습니다.",
-    "ch": "분기별 선택 문구를 공통 표시 함수로 묶고, 선택지 전문을 별도로 읽을 수 있게 했습니다. 확인되지 않은 피해를 확정 사실로 쓰는 표현도 구분했습니다.",
-    "rs": "원본의 선택 정합성 검사와 전체 자동 검사 명령을 이번에 통과했습니다. 화면에서는 실제 선택 뒤 지표와 판단 기록이 갱신되는 것을 확인했습니다."
+    "cr": "선택할 때 읽은 문구와 나중에 남는 기록이 같은 뜻이어야 합니다.",
+    "ch": "분기별 선택 문구를 공통 표시 함수로 묶고 선택지 전문을 별도로 읽을 수 있게 했습니다. 확인되지 않은 피해를 확정 사실로 쓰는 표현도 구분했습니다.",
+    "rs": "원본의 선택 정합성 검사와 전체 자동 검사를 통과했습니다. 화면에서도 선택한 뒤 지표와 판단 기록이 바뀌는지 확인했습니다."
    },
    {
     "t": "긴 대사를 작은 화면에서도 읽도록",
-    "pb": "모바일에서 긴 대사와 선택 내용이 잘리거나, 다음 카드로 너무 빨리 넘어가면 판단에 필요한 내용을 놓칠 수 있었습니다.",
-    "cr": "대사를 생략하지 않고 읽을 수 있어야 하며, 한 번의 조작이 두 번의 선택으로 기록되면 안 된다고 정했습니다.",
+    "pb": "모바일에서 긴 대사와 선택 내용이 잘리거나 다음 카드로 너무 빨리 넘어가면 판단에 필요한 내용을 놓칠 수 있었습니다.",
+    "cr": "대사를 끝까지 읽을 수 있어야 합니다. 한 번 누른 선택이 두 번 기록돼서도 안 됩니다.",
     "ch": "대사는 한 창 안에서 스크롤하고 선택지 전문을 펼쳐 읽도록 정리했습니다. 카드 전환 중에는 중복 입력을 막습니다.",
-    "rs": "기존 문서에는 작은 화면의 대사 접근과 입력 보호를 확인한 범위가 기록돼 있습니다. 이번 촬영은 데스크톱 Chromium 기준이며, 실제 휴대폰의 읽기 편안함은 추가 확인이 필요합니다."
+    "rs": "기존 문서에는 작은 화면에서 대사를 읽고 입력을 보호하는 기능을 어디까지 확인했는지 적혀 있습니다. 이번에는 데스크톱 Chromium에서 촬영했으므로 실제 휴대폰에서도 읽기 편한지 추가 확인이 필요합니다."
    }
   ]
  },
  "minsnakey": {
-  "a": "그린 모양이 경주 결과에 어떤 차이를 만드는지 실험하고 싶은 사람을 위한 게임입니다.",
-  "p": "머리·몸통·꼬리를 직접 그리고 길이·무게·크기를 달리하며 코스를 달리도록 구성했습니다.",
+  "a": "직접 그린 뱀의 모양에 따라 경주 결과가 어떻게 달라지는지 실험하는 게임입니다.",
+  "p": "머리·몸통·꼬리를 직접 그리고 길이·무게·크기를 바꿔 가며 코스를 달립니다.",
   "f": [
    "머리·몸통·꼬리를 그리고 연결점을 조절합니다.",
    "코스와 조작 방식을 골라 CPU와 경주합니다.",
    "완주 기록을 비교하고 친구에게 기록 도전 링크를 보냅니다."
   ],
-  "i": "현재 README에는 그림 편집·체형별 능력치·자동/수동 경주·기록 재생·친구 도전이 설명돼 있습니다. 친구 도전은 기록 비교이며 실시간 동시 대전이 아닙니다.",
-  "v": "2026-11-14 저장소의 현재 README와 MinLab 등록 정보를 대조했습니다. 이번 작업에서 원본 앱을 새로 실행하거나 기존 검사 수치를 재검증하지는 않았습니다.",
-  "r": "체형 계산은 게임 규칙이며 실제 물성을 측정한 결과가 아닙니다. 실제 기기와 장시간 플레이의 밸런스는 이번에 검증하지 않았습니다.",
+  "i": "현재 README에는 그림 편집·체형별 능력치·자동/수동 경주·기록 재생·친구 도전이 설명돼 있습니다. 친구 도전에서는 서로의 기록을 비교합니다. 실시간 대전은 지원하지 않습니다.",
+  "v": "2026-11-14 저장소의 README와 MinLab 등록 정보를 대조했습니다. 원본 앱을 다시 실행하거나 기존 검사 수치를 검증하지는 않았습니다.",
+  "r": "체형 계산은 게임 규칙이며 실제 물성을 측정한 결과가 아닙니다. 실제 기기에서 플레이하거나 오래 플레이할 때 게임 밸런스가 적절한지는 확인하지 않았습니다.",
   "x": []
  },
  "minoom": {
   "a": "방을 돌아다니고 가구 배치를 바꾸어 보고 싶은 사람을 위한 3D 공간입니다.",
-  "p": "가구 사진을 보관하는 일과 실제 3D 모델을 배치하는 일을 구분하며, 벽과 가구가 겹치지 않는 배치를 시도하도록 구성했습니다.",
+  "p": "가구 사진은 따로 보관합니다. 3D 모델을 옮겨 가며 벽과 가구가 겹치지 않는 자리를 찾을 수 있습니다.",
   "f": [
    "PC 키보드·마우스나 모바일 조작부로 공간을 둘러봅니다.",
    "조감도에서 가구를 선택하고 위치·회전·크기를 조절합니다.",
    "충돌 여부를 확인한 뒤 배치를 저장합니다."
   ],
-  "i": "둘러보기·조감도·가구 배치 편집을 나눴습니다. Supabase 환경변수가 없는 이번 실행은 로컬 체험이며 가구와 배치는 브라우저에 저장됩니다.",
-  "v": "2026-11-16 공개 저장소와 일치하는 앱 소스를 빌드해 Chromium에서 기본 3D 공간을 렌더링했습니다. 조감도 전환·인테리어 진입·의자 선택과 배치 미리보기를 직접 조작해 촬영했습니다.",
-  "r": "원본 문서도 실제 기기 WebGL·터치와 Supabase 두 계정 동시 접속을 미검증으로 구분합니다. 사진에서 3D를 자동 생성하는 기능은 없습니다.",
+  "i": "둘러보기·조감도·가구 배치 편집을 나눴습니다. 이번에는 Supabase 환경변수 없이 로컬에서 실행해 가구와 배치를 브라우저에 저장했습니다.",
+  "v": "2026-11-16 공개 저장소와 일치하는 앱 소스를 빌드해 Chromium에서 기본 3D 공간을 렌더링했습니다. 조감도로 바꾼 뒤 인테리어 화면에서 의자를 골라 배치를 미리 보는 과정을 촬영했습니다.",
+  "r": "원본 문서에 따르면 실제 기기에서 WebGL과 터치 조작은 아직 시험하지 않았습니다. Supabase 계정 두 개로 동시에 접속하는 경우도 마찬가지입니다. 사진에서 3D를 자동 생성하는 기능은 없습니다.",
   "x": []
  },
  "valumin": {
   "a": "물건·구독·회원권을 얼마나 사용했는지 돌아보고 싶은 사람을 위한 소비 기록 앱입니다.",
-  "p": "구매 가격만으로 잘 산 물건인지 판단하기 어렵습니다. 사용 횟수·시간·보유 기간으로 비용을 나누어 보고, 자신이 정한 사용 목표와 비교하도록 만들었습니다. 실제 절약액이나 객관적인 구매 가치를 판정하는 도구는 아닙니다.",
+  "p": "구매 가격만으로 잘 산 물건인지 판단하기 어렵습니다. 사용 횟수·시간·보유 기간으로 비용을 나누어 보고 자신이 정한 사용 목표와 비교하도록 만들었습니다. 실제 절약액이나 객관적인 구매 가치를 판정하는 도구는 아닙니다.",
   "f": [
    "물건이나 구독의 가격과 사용량 기준을 등록합니다.",
    "쓸 때마다 횟수·시간을 추가하거나 날짜별 기록을 확인합니다.",
    "누적 사용 단가와 내가 정한 목표를 비교합니다.",
    "필요하면 JSON 백업을 내려받고 복원합니다."
   ],
-  "i": "소비 등록·사용 기록·사용 단가·목표 비교·백업이 구현돼 있습니다. 샘플 체험은 메모리에서 동작하고 실제 저장소와 분리됩니다. 계정이나 기기 간 자동 동기화는 없습니다.",
+  "i": "소비와 사용 내역을 기록하고 사용 단가를 목표와 비교하거나 백업할 수 있습니다. 샘플은 메모리에서만 다루므로 실제 저장소와 섞이지 않습니다. 계정이나 기기 간 자동 동기화는 없습니다.",
   "v": "2026-11-14 Valumin으로 이름을 정리한 실제 빌드에서 등록 양식·사용 횟수 추가·항목 상세를 확인하고 촬영했습니다. 이전 앱이 내보낸 백업을 복원·재다운로드·새로고침해 기록이 유지되는지 비교했습니다. 영수증 PNG·PDF 다운로드도 확인했습니다.",
-  "r": "이번 등록 화면 촬영은 양식을 여는 단계까지입니다. 새 항목 저장·모든 계산 경계값·실제 기기의 설치 이름 갱신과 오프라인 실행은 추가 확인이 필요합니다.",
+  "r": "등록 화면은 양식을 여는 단계까지만 촬영했습니다. 새 항목 저장과 모든 계산 경계값은 더 확인해야 합니다. 실제 기기에서 설치 이름이 바뀌는지와 오프라인에서 실행되는지도 아직 확인하지 않았습니다.",
   "x": [
    {
     "t": "본전의 기준을 사용자가 정하도록",
     "pb": "추천 단가 하나로는 물건마다 다른 사용 계획과 만족 기준을 담기 어려웠습니다.",
-    "cr": "사용자가 만족할 사용량을 먼저 정하고, 계산값을 실제 절약액과 혼동하지 않도록 했습니다.",
-    "ch": "사용량 목표에서 목표 단가를 계산하거나 직접 단가를 입력하도록 구성했습니다. 예시 추천과 사용자가 정한 목표를 구분합니다.",
+    "cr": "사용자가 만족할 사용량을 먼저 정하고 계산값을 실제 절약액과 혼동하지 않도록 했습니다.",
+    "ch": "사용량 목표를 정하면 목표 단가를 계산해 줍니다. 단가를 직접 입력할 수도 있습니다. 추천 예시와 직접 정한 목표는 구분해 표시합니다.",
     "rs": "기존 개발 기록과 현재 계산·등록 코드를 대조했습니다. 이번에는 예시 항목의 사용 횟수 추가와 상세 표시를 확인했으며 모든 계산식을 새로 검증한 것은 아닙니다."
    },
    {
     "t": "이름이 바뀌어도 기록을 이어 쓰도록",
     "pb": "앱 이름과 함께 저장 위치나 백업 구조까지 바꾸면 이전 기록이 보이지 않을 수 있습니다.",
-    "cr": "보이는 이름과 데이터를 보관하는 기준을 분리했습니다.",
+    "cr": "화면에 보이는 앱 이름과 데이터를 저장하는 기준을 따로 관리합니다.",
     "ch": "헤더·설치 안내·영수증 이름은 Valumin으로 맞추고 기존 주소·저장 키·설치 ID와 백업 구조는 유지했습니다.",
     "rs": "이전 앱이 만든 예시 백업을 수정본에서 읽고 복원·다시 내려받았습니다. 소비·사용 기록·결제 기간이 같았고 새로고침 뒤에도 유지됐습니다. 데모 조작은 개인 저장 데이터에 영향을 주지 않았습니다."
    }
   ]
  },
  "musclemap": {
-  "a": "어느 부위를 운동할지 찾고 루틴과 실제 세트 기록을 비교하려는 사람을 위한 앱입니다.",
-  "p": "운동 종목을 근육 지도에서 찾고, 계획한 운동과 실제로 끝낸 세트를 연결해 살펴보도록 구성했습니다.",
+  "a": "운동할 부위를 고르고 루틴과 실제 세트 기록을 비교하는 앱입니다.",
+  "p": "근육 지도에서 운동 종목을 찾고 계획한 운동과 실제로 끝낸 세트를 함께 볼 수 있습니다.",
   "f": [
    "근육 지도나 요일별 루틴에서 운동 종목을 고릅니다.",
-   "운동을 시작해 중량·반복 수와 완료 세트를 기록합니다.",
+   "운동을 시작해 중량과 반복 횟수, 완료한 세트를 기록합니다.",
    "휴식 타이머와 부위별 기록을 확인하고 JSON 백업을 보관합니다."
   ],
-  "i": "현재 README에는 근육 지도·종목 안내·세트 기록·루틴 비교·휴식 타이머가 설명돼 있습니다. 추천은 규칙 기반이며 기록은 IndexedDB에 저장됩니다.",
-  "v": "2026-11-14 저장소의 현재 README와 MinLab 등록 정보를 대조했습니다. 이번 작업에서 원본 앱을 새로 실행하거나 기존 검사 수치를 재검증하지는 않았습니다.",
-  "r": "다른 기기와 자동 동기화되지 않습니다. 운동 안내의 개인 적합성과 실제 기기의 알림·진동은 이번에 검증하지 않았습니다.",
+  "i": "현재 README에는 근육 지도·종목 안내·세트 기록·루틴 비교·휴식 타이머가 설명돼 있습니다. 정해진 규칙에 따라 운동을 추천하고 기록은 IndexedDB에 저장합니다.",
+  "v": "2026-11-14 저장소의 README와 MinLab 등록 정보를 대조했습니다. 원본 앱을 다시 실행하거나 기존 검사 수치를 검증하지는 않았습니다.",
+  "r": "다른 기기와 자동 동기화되지 않습니다. 운동 안내가 개인에게 적합한지, 실제 기기에서 알림과 진동이 작동하는지는 확인하지 않았습니다.",
   "x": []
  },
  "nutrifit": {
   "a": "먹은 식사와 영양 목표를 꾸준히 기록하려는 사람을 위한 앱입니다.",
-  "p": "식사 기록을 영양 목표와 연결하고, 도감과 밥친구를 통해 기록을 이어 가도록 구성했습니다.",
+  "p": "식사 기록을 영양 목표와 연결했습니다. 도감과 밥친구가 달라지는 모습을 보면서 꾸준히 기록하도록 만들었습니다.",
   "f": [
    "식사와 영양 정보를 기록합니다.",
    "목표와 기록을 살펴보고 메뉴 추천을 참고합니다.",
    "음식 도감과 밥친구의 변화를 확인합니다."
   ],
   "i": "현재 앱에는 식사 검색·섭취량 입력·영양 합계·음식 도감·밥친구가 연결돼 있습니다. AI 사진 분석은 기본 비활성화이며 기록은 브라우저에 저장됩니다.",
-  "v": "2026-11-16 원본 앱 소스와 공개 저장소가 일치하는지 대조하고 로컬 프로덕션 빌드에서 예시 식단을 확인했습니다. 바나나 선택·섭취량 확인·끼니 저장·음식 도감 이동을 직접 조작해 촬영했습니다.",
-  "r": "사진 분석의 실제 연결과 영양 정보의 정확성은 이번에 검증하지 않았습니다. 건강 판단이나 전문적인 식단 처방을 보장하지 않습니다.",
+  "v": "2026-11-16 원본 앱 소스와 공개 저장소가 일치하는지 대조하고 로컬 프로덕션 빌드에서 예시 식단을 확인했습니다. 바나나를 고르고 섭취량을 확인한 뒤 끼니를 저장하고 음식 도감으로 이동하는 과정을 촬영했습니다.",
+  "r": "사진 분석이 실제로 작동하는지, 영양 정보가 정확한지는 확인하지 않았습니다. 건강 판단이나 전문적인 식단 처방을 보장하지 않습니다.",
   "x": []
  },
  "choicepilot": {
   "a": "고민은 있지만 무엇부터 확인할지 정리하기 어려운 사람을 위한 도구입니다.",
-  "p": "결론을 대신 내리기보다 상황과 감정, 원하는 변화와 빠진 정보를 나누어 살펴보도록 구성했습니다.",
+  "p": "직접 결론을 내릴 수 있도록 상황과 감정, 원하는 변화와 빠진 정보를 나눠 살펴봅니다.",
   "f": [
    "고민을 적고 필요한 후속 질문에 답하거나 건너뜁니다.",
    "상황·감정·관심사·원하는 변화 요약을 확인하고 고칩니다.",
    "결정 전에 알아볼 내용과 다음 행동을 정리합니다."
   ],
-  "i": "현재 기본 흐름은 브라우저의 규칙 기반 정리입니다. 외부 언어 모델이나 Gemini API 없이 동작하며, 심리 진단이나 사실 검증 도구가 아닙니다.",
-  "v": "2026-11-14 저장소의 현재 README와 MinLab 등록 정보를 대조했습니다. 이번 작업에서 원본 앱을 새로 실행하거나 기존 검사 수치를 재검증하지는 않았습니다.",
-  "r": "문자 그대로 찾은 표현이 맥락을 놓칠 수 있어 사용자의 요약 확인이 필요합니다. AI가 판단을 대신한다고 소개하지 않습니다.",
+  "i": "브라우저에서 미리 정한 규칙에 따라 고민을 정리합니다. 외부 언어 모델이나 Gemini API 없이 작동합니다. 심리 진단이나 사실 검증에는 쓸 수 없습니다.",
+  "v": "2026-11-14 저장소의 README와 MinLab 등록 정보를 대조했습니다. 원본 앱을 다시 실행하거나 기존 검사 수치를 검증하지는 않았습니다.",
+  "r": "표현을 문자 그대로 찾다 보면 맥락을 놓칠 수 있어 사용자가 요약을 직접 확인해야 합니다. AI가 판단을 대신한다고 소개하지 않습니다.",
   "x": []
  },
  "excuse": {
-  "a": "친구에게 장난으로 보낼 핑계 문서를 만들고 싶은 사람을 위한 앱입니다.",
-  "p": "상황을 적고 이름·도장·문서 형식을 바꾸어 재미용 문서를 만들도록 구성했습니다. 실제 증명서로 사용할 문서가 아닙니다.",
+  "a": "친구에게 장난으로 보낼 핑계 문서를 만드는 앱입니다.",
+  "p": "상황을 적고 이름과 도장, 문서 형식을 바꿔 재미로 문서를 만듭니다. 실제 증명서로 쓸 수는 없습니다.",
   "f": [
    "상황을 적거나 예시를 고릅니다.",
    "이름·도장·결재 정보를 고쳐 문서를 만듭니다.",
    "다른 핑계를 고르거나 글·PNG·PDF로 저장합니다."
   ],
-  "i": "상황에 맞는 로컬 규칙으로 핑계 문서를 만듭니다. 요약·결재 형식을 고르고 이름·도장을 바꿀 수 있으며, 만든 문서는 이 브라우저에 보관합니다.",
-  "v": "2026-11-16 원본 앱 소스와 공개 저장소가 일치하는지 대조했습니다. 로컬 프로덕션 빌드에서 방 청소 예시로 문서를 생성하고 PNG 파일 내려받기와 내 문서 보관을 확인했습니다.",
-  "r": "실제 서류나 증명서로 사용할 수 없습니다. PNG 저장은 확인했으며 PDF 출력·이미지 복사·실제 휴대폰 공유는 이번에 검증하지 않았습니다.",
+  "i": "상황에 맞는 로컬 규칙으로 핑계 문서를 만듭니다. 요약·결재 형식을 고르고 이름과 도장을 바꿀 수 있습니다. 만든 문서는 이 브라우저에 보관합니다.",
+  "v": "2026-11-16 원본 앱 소스와 공개 저장소가 일치하는지 대조했습니다. 로컬 프로덕션 빌드에서 방 청소 예시로 문서를 만들었습니다. PNG 파일로 내려받고 내 문서에 보관할 수 있는지 확인했습니다.",
+  "r": "실제 서류나 증명서로 사용할 수 없습니다. PNG 저장은 확인했습니다. PDF 출력과 이미지 복사, 실제 휴대폰에서 공유하기는 시험하지 않았습니다.",
   "x": []
  },
  "minopack": {
   "a":"아침에 서울 날씨를 확인하고 자주 쓰는 도구와 게임을 한 화면에서 열고 싶은 사람을 위해 만들었어요.",
-  "p":"앱마다 주소를 찾아다니는 수고를 줄이고 싶었어요. 평소에는 한강과 시계를 보고, 앱을 찾을 때만 대시보드를 펼칠 수 있게 했어요.",
+  "p":"앱마다 주소를 찾아다니는 수고를 줄이고 싶었어요. 평소에는 한강과 시계를 보고 앱을 찾을 때만 대시보드를 펼칠 수 있게 했어요.",
   "f":["홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
-  "i":"서울의 일출·일몰과 날씨에 맞춰 한강과 작업실 창밖의 빛이 함께 바뀌어요. 미노팩 설정은 이 기기에 저장하고, 식단이나 운동 같은 기록은 각 앱에서 관리해요.",
+  "i":"서울의 일출·일몰과 날씨에 맞춰 한강과 작업실 창밖의 빛이 함께 바뀌어요. 미노팩 설정은 이 기기에 저장하고 식단이나 운동 같은 기록은 각 앱에서 관리해요.",
   "v":"미노팩 0.5.17에서 휴대폰과 PC 화면 너비로 홈을 열고 남산서울타워를 눌러 설명이 뜨는지 확인했어요.",
   "r":"날짜별 달 모양과 별똥별, 새해 첫 5분의 불꽃은 아직 시안에서만 볼 수 있어요.",
-  "x":[{"t":"다시 열어도 이어지는 한강 풍경","pb":"앱을 켤 때마다 구름과 차량이 같은 자리에서 출발해 풍경이 반복돼 보였어요.","cr":"처음 보이는 장면부터 서울 시각과 선택한 계절에 맞아야 했어요.","ch":"현재 시각으로 구름과 교통의 시작 위치를 계산하고, 차량마다 속도와 출발 간격을 달리했어요.","rs":"다른 시각에 열면 첫 화면부터 차와 구름의 위치가 달라져요."}]
+  "x":[{"t":"다시 열어도 이어지는 한강 풍경","pb":"앱을 켤 때마다 구름과 차량이 같은 자리에서 출발해 풍경이 반복돼 보였어요.","cr":"처음 보이는 장면부터 서울 시각과 선택한 계절에 맞아야 했어요.","ch":"현재 시각을 기준으로 구름과 차량의 시작 위치를 계산했어요. 차마다 속도와 출발 간격도 달리했어요.","rs":"다른 시각에 열면 첫 화면부터 차와 구름의 위치가 달라져요."}]
  },
  "minfolder": {
   "a": "공사별 계약·정산·안전 자료와 업무 메일을 함께 관리하는 실무자를 위한 폴더 관리 앱입니다.",
-  "p": "비슷한 이름의 문서가 반복되는 폴더에서 원본을 보면서 목적지를 고르고 승인할 수 있게 만들었습니다.",
+  "p": "비슷한 이름의 문서가 많아도 원본을 보면서 파일을 옮길 폴더를 고르고 이동을 승인할 수 있게 만들었습니다.",
   "f": [
    "기준 폴더를 연결하고 지도나 분할 탐색기로 필요한 가지를 엽니다.",
    "파일을 선택해 추천 위치와 근거를 살펴보고 이동을 승인합니다.",
    "Windows에서는 클래식 Outlook의 관련 메일도 업무 폴더에서 찾습니다."
   ],
-  "i": "웹에서 파일명과 상대 경로를 읽고 Windows 앱에서 로컬 파일 작업과 Outlook 연결을 지원합니다.",
+  "i": "웹에서는 파일명과 상대 경로를 읽습니다. Windows 앱에서는 로컬 파일을 다루고 Outlook을 연결할 수 있습니다.",
   "v": "0.6.2 배포에서 브라우저 통합 테스트와 Windows 앱의 실행·이동 승인 취소를 확인했습니다. 포트폴리오 화면은 예시 업무 자료로 촬영했습니다.",
   "r": "회사 공유폴더의 응답 속도와 Outlook 사서함 접근 권한은 실제 사용자 환경에서 확인해야 합니다.",
   "x": []
  },
  "mimoticon": {
   "a": "내 캐릭터로 이모티콘 세트를 만들어 보고 싶은 사람을 위한 앱입니다.",
-  "p": "그림을 처음부터 그리지 않아도 부품을 골라 캐릭터를 만들고, 제출 규격에 맞춘 묶음까지 한 번에 받도록 구성했습니다.",
+  "p": "그림을 처음부터 그리지 않아도 부품을 골라 캐릭터를 만들고 제출 규격에 맞춘 이모티콘 묶음을 한 번에 받을 수 있습니다.",
   "f": [
    "얼굴·눈·입 같은 부품을 골라 캐릭터를 만듭니다.",
-   "동작·소품·배경·글자로 장면을 여러 장 꾸밉니다.",
+   "동작·소품·배경·글자로 여러 장면을 꾸밉니다.",
    "카카오·네이버 OGQ용 PNG 묶음으로 내려받습니다."
   ],
-  "i": "미니허브 저장소 안에 앱 폴더 하나로 붙였고, 미니허브 로그인(아이디·패스키)을 같이 씁니다. 그림 생성 AI 없이 부품을 조합하는 방식입니다. 활동 숫자는 미니허브로 모입니다.",
-  "v": "2026-12-14 미니허브 README, 계획 메모, 앱 소스(내보내기 규격)를 대조했습니다. 이번 작업에서 앱을 직접 실행하지는 않았습니다.",
-  "r": "README 기준 12월 7일에 시작해 만드는 중입니다. 내보내기 장수·크기는 앱 코드에 적힌 값이며, 카카오·네이버 공식 안내와 다시 대조하지는 않았습니다.",
+  "i": "미니허브 저장소에 앱 폴더를 하나 추가하고 미니허브 로그인(아이디·패스키)을 그대로 씁니다. 그림 생성 AI 없이 부품을 조합해 그림을 만듭니다. 활동 수치는 미니허브에 모입니다.",
+  "v": "2026-12-14 미니허브 README, 계획 메모, 앱 소스(내보내기 규격)를 대조했습니다. 앱을 직접 실행하지는 않았습니다.",
+  "r": "README에 따르면 12월 7일에 개발을 시작해 지금도 만들고 있습니다. 내보낼 수 있는 이미지 장수와 크기는 앱 코드에서 확인했습니다. 카카오·네이버 공식 안내와 다시 대조하지는 않았습니다.",
   "x": []
  },
  "miniglass": {
-  "a": "조용한 공간을 걸으며 단서를 찾는 추리 게임을 좋아하는 사람을 위한 3D 게임입니다.",
-  "p": "시험실을 직접 걸어 다니며 관찰하고, 서류철에 모인 단서로 추리하도록 구성했습니다. 게임 이름은 'AI 안경 잡기'입니다.",
+  "a": "조용한 공간을 걸으며 단서를 찾는 3D 추리 게임입니다.",
+  "p": "시험실을 직접 걸어 다니며 관찰하고 서류철에 모인 단서로 추리합니다. 게임 이름은 'AI 안경 잡기'입니다.",
   "f": [
-   "PC는 WASD와 마우스, 휴대폰은 왼쪽 조이스틱과 화면 끌기로 움직입니다.",
-   "가까이 가서 물건을 확인합니다(E 또는 확인 버튼).",
+   "PC에서는 WASD와 마우스로, 휴대폰에서는 왼쪽 조이스틱과 화면 끌기로 움직입니다.",
+   "물건 가까이에서 E 키나 확인 버튼을 누릅니다.",
    "Tab으로 서류철을 열어 모은 단서를 봅니다."
   ],
-  "i": "Three.js로 만든 정적 웹 게임이고 GitHub Pages로 배포합니다. 3D 모델의 출처와 라이선스는 저장소의 models/ATTRIBUTION.txt에 따로 적었습니다.",
-  "v": "2026-12-14 저장소 README와 페이지 제목을 대조했습니다. 이번 작업에서 게임을 직접 실행하지는 않았습니다.",
+  "i": "Three.js로 만든 정적 웹 게임으로 GitHub Pages에 배포합니다. 3D 모델의 출처와 라이선스는 저장소의 models/ATTRIBUTION.txt에 따로 적었습니다.",
+  "v": "2026-12-14 저장소 README와 페이지 제목을 대조했습니다. 게임을 직접 실행하지는 않았습니다.",
   "r": "README에 따르면 검토 중인 캐릭터 수정본은 아직 배포본에 넣지 않았습니다. 스토리 길이와 결말은 이번에 확인하지 않았습니다.",
   "x": []
  },
  "b2048": {
   "a": "2048 같은 합치기 퍼즐에 손맛을 더하고 싶은 사람을 위한 게임입니다.",
-  "p": "숫자 칸을 미는 대신 당구처럼 공을 쏘아 같은 숫자를 맞히도록 바꿔, 각도와 힘을 읽는 재미를 넣었습니다.",
+  "p": "숫자 칸을 미는 대신 당구처럼 각도와 힘을 조절해 같은 숫자의 공을 맞힙니다.",
   "f": [
-   "공을 끌었다 놓아서 쏩니다.",
-   "같은 숫자 공이 부딪히면 하나로 합쳐집니다.",
+   "공을 끌었다 놓으면 발사됩니다.",
+   "숫자가 같은 공이 부딪히면 하나로 합쳐집니다.",
    "최고 기록·업적·리플레이를 봅니다."
   ],
-  "i": "React와 TypeScript, Canvas 2D로 만들었고 물리 계산을 직접 넣었습니다. 기록과 설정은 브라우저에 저장돼 계정 없이 즐길 수 있습니다. main에 올리면 GitHub Actions가 Pages로 배포합니다.",
-  "v": "2026-12-14 저장소 README와 화면 소스(도움말·기록·업적·리플레이 창)를 대조했습니다. 이번 작업에서 게임을 직접 실행하지는 않았습니다.",
-  "r": "기록이 브라우저에만 남아 다른 기기와 이어지지 않습니다. 휴대폰 손맛과 난이도는 이번에 확인하지 않았습니다.",
+  "i": "React와 TypeScript, Canvas 2D로 만들었고 물리 계산은 직접 구현했습니다. 기록과 설정을 브라우저에 저장하므로 계정 없이 즐길 수 있습니다. main에 올리면 GitHub Actions가 Pages로 배포합니다.",
+  "v": "2026-12-14 저장소 README와 화면 소스(도움말·기록·업적·리플레이 창)를 대조했습니다. 게임을 직접 실행하지는 않았습니다.",
+  "r": "기록은 브라우저에만 남아 다른 기기에서 이어서 할 수 없습니다. 휴대폰으로 플레이할 때의 손맛과 난이도는 이번에 확인하지 않았습니다.",
   "x": []
  }
 };
@@ -1254,7 +1274,7 @@ for(const [id,color,path] of [
   ['minonotes','#7257c8','M16 10h26l8 8v36H16z M41 11v10h9 M24 31h17 M24 40h12'],
   ['minoskills','#007c82','M21 20 9 32l12 12 M43 20l12 12-12 12 M37 14 27 50']
 ])ICO[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="14" fill="${color}"/><path d="${path}" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
-ICO.minlab='../brand/minlab-icon.svg';
+ICO.minlab='../brand/minlab-icon.svg?v=290';
 const ICI={};{let k=0;const n=Object.keys(ICO).length;for(const id in ICO){const im=new Image();im.onload=im.onerror=()=>{if(++k===n&&G)try{G.redraw()}catch(e){}};im.src=ICO[id];ICI[id]=im}}
 const TECHC={Claude:'#7846b7','Claude Code':'#7846b7',Codex:'#663ab0',Obsidian:'#6544b8',Markdown:'#374967','SKILL.md':'#14615a',React:'#087ea4',TypeScript:'#3178c6',JavaScript:'#f7df1e',Vite:'#646cff',Supabase:'#3ecf8e','Cloudflare Pages':'#f38020','Cloudflare Workers':'#f38020',D1:'#f38020','Gemini API':'#8e75b2',IndexedDB:'#6e5a48',PWA:'#5a0fc8',LocalStorage:'#6e5a48',Canvas:'#e34f26','GitHub Pages':'#24292f',WebGL:'#990000','Tailwind CSS':'#06b6d4',Passkey:'#3b5bdb','Three.js':'#222222','React Three Fiber':'#222222',Tauri:'#24c8db',Rust:'#b7410e',Windows:'#0078d4','File System Access API':'#4a7bd0'};
 function techC(t){const b=TECHC[t]||'#555555',n=parseInt(b.slice(1),16),l=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return[b,l>0.62?'#111':'#fff']}
@@ -1297,7 +1317,8 @@ const isSwitch=id=>id==='minihub'||id==='minopack';
 const upstream=id=>isSwitch(id)||byId[id].s==='core'?'minoffia':byId[id].s==='hub'?'minihub':'minopack';
 // The same panel slot is used at both ends, even when the two switches share a rack.
 const backbone=['minoffia','minihub','minopack'];
-const panelSlots=r=>backbone.flatMap((id,i)=>r===RK.C||where[id].r===r?[23-i]:[]);
+const fibreLinks=backbone.slice(1).map((id,i)=>({id,port:22-i}));
+const panelSlots=r=>fibreLinks.filter(link=>r===RK.C||where[link.id].r===r).map(link=>link.port);
 const clients=id=>P.filter(p=>p.id!=='minoffia'&&upstream(p.id)===id);
 const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1};
 const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
@@ -1306,8 +1327,8 @@ const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
-  if(r.svc==='spare'){add({k:'pp',u:rackU,h:1,n:0,grp:1});add({k:'plate',u:21,h:3});if(r.c==='A')add({k:'mess',u:27,h:4})}
-  else if(r.svc==='core'){add({k:'pp',u:rackU,h:1,n:4,grp:2});add({k:'brush',u:rackU-1,h:1});add({k:'kvm',u:rackU-4,h:1,grp:2});add({k:'core',u:6,h:10,id:'minoffia',grp:3});coreKit.forEach((id,i)=>add({k:'sv',u:17+i*3,h:svU(byId[id]),id,grp:3}));add({k:'sv',u:23,h:1,id:'minlab',grp:3})}
+  if(r.svc==='spare'){add({k:'pp',u:rackU,h:1,n:0,grp:1});add({k:'plate',u:21,h:3});if(r.c==='A'){add({k:'kvm',u:25,h:1,grp:2});add({k:'mess',u:27,h:4})}}
+  else if(r.svc==='core'){add({k:'pp',u:rackU,h:1,n:4,grp:2});add({k:'brush',u:rackU-1,h:1});add({k:'core',u:6,h:10,id:'minoffia',grp:3});coreKit.forEach((id,i)=>add({k:'sv',u:17+i*3,h:svU(byId[id]),id,grp:3}));add({k:'sv',u:23,h:1,id:'minlab',grp:3})}
   else{const ps=r.ids.map(id=>P.find(p=>p.id===id));add({k:'pp',u:rackU,h:1,n:ps.length,grp:4});add({k:'brush',u:rackU-2,h:1});let top=37;ps.forEach(p=>{const h=svU(p),u=top-h+1;add({k:'sv',u,h,id:p.id,grp:r.grp});top=u-2})}
   const occ=[];L.forEach(o=>{for(let u=o.u;u<o.u+o.h;u++)occ[u]=1});
   for(let u=1;u<=rackU;){if(occ[u]){u++;continue}let e=u;while(e<rackU&&!occ[e+1])e++;for(let b=u;b<=e;){const h=e-b+1>=2?2:1;add({k:'blank',u:b,h});b+=h}u=e+1}
@@ -1484,7 +1505,11 @@ function kvmShow(id){kvmOff();const u=APP[id],p=byId[id];kvmFit();
   if(!u){kns.textContent=p&&p.s==='plan'||!p.live?'NO SIGNAL · 추가 예정':'NO SIGNAL';kst.textContent='화면 없음';kgo.hidden=true;return}
   kns.textContent='신호 잡는 중…';kst.textContent='눌러서 앱 열기';kgo.hidden=false;kgo.href=u;
   const tok=++kTok;kT=setTimeout(()=>{if(tok!==kTok)return;kfr.onload=()=>{if(tok!==kTok)return;kscr.classList.add('on');kled.classList.add('on')};kfr.src=u},still?0:450)}
-function closePanel(){if(panel.hidden)return;if(focusSet)setFocus(null);kvmOff();panel.hidden=true;panelId=null;if(G)G.unpull();kick()}
+function hidePanel(){
+  if(focusSet)setFocus(null);
+  kvmOff();panel.hidden=true;panelId=null
+}
+function closePanel(){if(panel.hidden)return;hidePanel();if(G)G.unpull();kick()}
 const toastEl=$('#toast');let toastT=0;
 /* PC shortcut sheet */
 const PCM=matchMedia('(hover: hover) and (pointer: fine)');
@@ -1515,7 +1540,7 @@ function setView(v,push){
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){}}
   if(G)G.vis();
 }
-$$('[role=tab]').forEach((t,i,all)=>{t.onclick=()=>setView(t.dataset.v,true);
+$$('.seg [role=tab]').forEach((t,i,all)=>{t.onclick=()=>setView(t.dataset.v,true);
   t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const n=all[(i+d+all.length)%all.length];n.focus();setView(n.dataset.v,true)}});
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 
@@ -1524,7 +1549,7 @@ function syncCtl(){$('#lights').setAttribute('aria-pressed',String(dark));$('#st
 $('#heat').onclick=()=>{heat=!heat;syncCtl();toRack();if(G)G.thermal(heat);toast(heat?'파란 화살표는 바닥 급기, 주황 화살표는 랙 후면 열기 회수입니다. 서버 발열은 개발 기록 기반 모의 표시입니다.':'열화상을 껐어요.',3800)};
 $('#lights').onclick=()=>{dark=!dark;store.set('minlab-rack-dark',dark?'1':'0');syncCtl();if(G)G.setDark();toast(dark?'불을 껐어요. 손가락이나 마우스로 비추면 손전등처럼 보여요.':'불을 켰어요.',3200)};
 function freeUI(on){$('#free').setAttribute('aria-pressed',String(on));$('#freex').hidden=!on}
-{const h=$('#hint');if(h&&!matchMedia('(pointer:coarse)').matches)h.textContent='스크롤하면 CoolZone으로 걸어 들어가요. 끌어서 사방과 위아래를 둘러보고, 오른쪽 막대나 Q·E로 눈높이를 바꿔요.'}
+{const h=$('#hint');if(h&&!matchMedia('(pointer:coarse)').matches)h.textContent='스크롤해 통로로 들어가세요. 마우스로 끌어 둘러보고 오른쪽 막대나 Q·E로 눈높이를 조절하세요.'}
 {const g=document.querySelector('.scene .grain');if(g)try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);g.style.backgroundImage=`url(${c.toDataURL()})`}catch(e){}}
 $('#free').onclick=()=>{closeMore();closePanel();toRack();const on=!(G&&G.isFree&&G.isFree());if(G&&G.free)G.free(on);freeUI(on);
   if(on)toast(matchMedia('(pointer:coarse)').matches?'한 손가락으로 둘러보고, 두 손가락을 벌리면 앞으로, 같이 끌면 옆·위아래로 움직여요.':'Q로 올라가고 E로 내려와요. 위에서 아래로 보려면 마우스를 위로 끌어 보세요. 이동은 WASD·휠입니다.',5200);else toast('자유 시점을 껐어요. 스크롤하면 통로를 걸어요.',2400)};
@@ -1534,7 +1559,7 @@ syncCtl();
 
 /* boot */
 const feedNames=['A1','A2','B1','B2'];
-const LINES=['전원 분배기 확인 · PDU '+(RACKS.filter(r=>r.items.some(o=>o.id)).length*feedNames.length)+'대','광 인입 확인','코어 스위치 미노피아 기동','미니허브 L3 · 미노팩 L2 링크 연결',...SRV.slice().sort((a,b)=>a.grp-b.grp).map(r=>`${r.c} ${r.sh} 랙 · 장비 ${r.ids.length}대`),'프로젝트 '+P.length+'개 응답 확인','MinLab 준비 완료'];
+const LINES=['전원 분배기 확인 · PDU '+(RACKS.length*feedNames.length)+'대','랙 간 광 연결 확인','코어 스위치 미노피아 기동','미니허브 L3 · 미노팩 L2 링크 연결',...SRV.slice().sort((a,b)=>a.grp-b.grp).map(r=>`${r.c} ${r.sh} 랙 · 장비 ${r.ids.length}대`),'프로젝트 '+P.length+'개 응답 확인','MinLab 준비 완료'];
 const DONE=LINES.length;
 const bootEl=$('#boot'),log=$('#log');let bt=null;
 function setStage(s){const was=stage;stage=s;if(G){if(G.stageTo)G.stageTo(was,s);else G.redraw();G.real(real&&stage>=4&&!tlDate)}kick()}
@@ -1688,7 +1713,7 @@ const ALIAS={민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minos
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
-  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','인터넷에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
+  help(){[['ls [랙]','랙과 서버 목록 (ls 미노팩)'],['ping 이름','서버 응답과 개발일지'],['traceroute 이름','미노피아에서 서버까지 경로'],['open 이름','서버를 꺼내 소개 열기'],['status','장비실 전체 상태'],['contact','연락처'],['heat','열화상 켜고 끄기'],['lights','불 끄고 켜기'],['unplug, plug','코어 업링크 뽑기와 꽂기'],['whoami','내 출입 정보'],['clear, exit','지우기, 닫기']].forEach(([a,b])=>tprint(a.padEnd(17,' ')+b))},
   ls(a){if(!a){for(const r of RACKS){const n=r.items.filter(o=>o.id).length;tprint(`${r.c}  ${r.t}${n?` · 서버 ${n}대`:''}`)}return}
     const k=SVQ[norm(a)];if(!k){tprint(`'${a}' 랙을 찾지 못했어요. ls 미니허브, ls 미노팩, ls 코어처럼 써 보세요.`,'er');return}
     P.filter(p=>k==='pack'?(p.s==='game'||p.s==='app'):k.length===1?where[p.id].r.c===k:p.s===k).forEach(p=>tprint(`${pos[p.id]}  ${p.n}${p.p?' (추가 예정)':''}`))},
@@ -1863,7 +1888,7 @@ function openRec(id,tab){resetFilters();if(!recEl.hidden){recProj=id||'';recTab=
   rproj.value=recProj;closeMore();closeFind();recEl.hidden=false;document.documentElement.classList.add('recon');if(G&&G.hold)G.hold(true);
   recRender();recLoad().then(()=>{if(!recEl.hidden&&recTab==='i')recRender()},()=>{});
   try{$('#rclose').focus({preventScroll:true})}catch(e){}}
-closeRec=function(){if(recEl.hidden)return;recEl.hidden=true;document.documentElement.classList.remove('recon');if(G&&G.hold)G.hold(false);if(recIO){recIO.disconnect();recIO=null}
+closeRec=function(){if(recEl.hidden)return;recEl.hidden=true;document.documentElement.classList.remove('recon');if(G&&G.hold)G.hold(!$('#gate').hidden);if(recIO){recIO.disconnect();recIO=null}
   const r=recRet;recRet=null;if(r&&document.contains(r)&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 function recRender(){clearTimeout(recQT);recQ=rq.value;const id=recProj,me=id==='@me',p=id&&!me?byId[id]:null;
   if(id&&!me&&!p){
@@ -1913,7 +1938,7 @@ function recFilter(){const q=recQ.trim().toLowerCase(),src=recTab==='l'?RD.L:RD.
   if(q){const ws=q.split(/\s+/).filter(Boolean);list=list.filter(([k,r])=>{const h=hay(r)+' '+recordNames.get(k).toLowerCase();return ws.every(w=>h.includes(w))})}
   recList=list;recShown=0;recMon='';if(recIO){recIO.disconnect();recIO=null}rbody.replaceChildren();rbody.scrollTop=0;
   $('#rn').textContent=q?`${list.length}건 찾음`:`${list.length}건`;
-  if(!list.length){rbody.append(mk('p','rempty',(q||m||v)?'맞는 기록이 없어요. 다른 말로 찾아 보세요.':'아직 기록이 없어요.'));return}
+  if(!list.length){rbody.append(mk('p','rempty',(q||m||v)?'맞는 기록이 없어요. 다른 검색어로 찾아보세요.':'아직 기록이 없어요.'));return}
   recMore()}
 function recMore(){const old=rbody.querySelector('.rmore');if(old)old.remove();
   const end=Math.min(recList.length,recShown+40),f=document.createDocumentFragment();
@@ -1968,15 +1993,20 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
   }
   if(p.t.length){const ul=mk('ul','rtech');p.t.forEach(t=>{const li=mk('li','',t),[bg,fg]=techC(t);li.style.background=bg;li.style.color=fg;ul.append(li)});box.append(ul)}
   if(c){const sec=(h,v)=>{if(!v)return;box.append(mk('h3','',h),mk('p','',v))};
-    sec('누구를 위한 앱인가요',c.a);sec('왜 만들었나요',c.p);
+    sec('누가 쓰나요',c.a);sec('왜 만들었나요',c.p);
     if(c.f&&c.f.length){box.append(mk('h3','','이렇게 써요'));const ol=mk('ol');c.f.forEach(t=>ol.append(mk('li','',t)));box.append(ol)}
-    sec('어떻게 만들었나요',c.i);sec('확인한 것',c.v);sec('남은 것',c.r);
-    if(c.x&&c.x.length){box.append(mk('h3','','고쳐 온 과정'));for(const q of c.x){const cd=mk('div','rcase');cd.append(mk('b','',q.t));const dl=mk('dl');
-      for(const [h,v] of [['문제',q.pb],['기준',q.cr],['바꾼 것',q.ch],['결과',q.rs]])if(v)dl.append(mk('dt','',h),mk('dd','',v));cd.append(dl);box.append(cd)}}}
+    sec('어떻게 만들었나요',c.i);sec('어디까지 확인했나요',c.v);sec('아직 확인할 점',c.r);
+    if(c.x&&c.x.length){box.append(mk('h3','','이렇게 개선했어요'));for(const q of c.x){const cd=mk('div','rcase');cd.append(mk('b','',q.t));const dl=mk('dl');
+      for(const [h,v] of [['문제',q.pb],['기준',q.cr],['바꾼 것',q.ch],['확인 결과',q.rs]])if(v)dl.append(mk('dt','',h),mk('dd','',v));cd.append(dl);box.append(cd)}}}
   else box.append(mk('h3','','소개'),mk('p','','자세한 소개는 아직 쓰는 중이에요. 개발일지에서 만든 과정을 볼 수 있어요.'));
   const ac=mk('div','racts');
-  if(APP[id]){const a=mk('a','','앱 열기');a.href=APP[id];a.target='_blank';a.rel='noopener';ac.append(a)}
-  if(has){const lb=mk('button','','개발일지 보기');lb.type='button';lb.onclick=()=>{recTab='l';recRender()};ac.append(lb)}
+  const addLink=(label,url)=>{
+    const a=mk('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';ac.append(a)
+  };
+  if(APP[id])addLink('앱 열기',APP[id]);
+  if(['minoffia','minially','minfolder'].includes(id))addLink('포트폴리오 열기',APP[id]+'portfolio/');
+  else if(has&&id!=='minlab')addLink('포트폴리오 열기','../#/projects/'+encodeURIComponent(ARC[id]));
+  if(has){const lb=mk('button','','개발일지 보기');lb.type='button';lb.onclick=()=>{recTab='l';recRender();$('#rt-l').focus({preventScroll:true})};ac.append(lb)}
   else box.append(mk('p','rsoon','이 프로젝트는 아직 MinLab에 개발일지를 올리기 전이에요. 지금은 소개만 볼 수 있어요.'));
   if(G&&!document.documentElement.classList.contains('gated')){const sb=mk('button','','장비실에서 보기');sb.type='button';sb.onclick=()=>{closeRec();closePanel();toRack();G.focusItem(id);G.blink(id)};ac.append(sb)}
   box.append(ac);rbody.append(box)}
@@ -2012,9 +2042,9 @@ function aboutMe(){const box=mk('div','ri rabout');
   box.append(st);
   box.append(mk('h3','','이렇게 만들어요'));
   const ul=mk('ul','rwork');[
-    '역할을 나눈 AI 팀과 함께 만들어요. 미노피아가 그 팀을 관리하는 앱이에요.',
-    '만든 과정은 개발일지와 AI에게 보낸 요청으로 남겨, 여기서 그대로 볼 수 있어요.',
-    '앱마다 무엇을 확인했고 무엇이 남았는지 소개에 같이 적어요.'].forEach(t=>ul.append(mk('li','',t)));box.append(ul);
+    '미노피아에서 AI 팀에 기획과 개발, 검토를 나눠 맡겨요.',
+    '개발일지와 AI에게 보낸 요청을 여기서 함께 볼 수 있어요.',
+    '앱 소개에는 직접 확인한 내용과 앞으로 확인할 점을 적어요.'].forEach(t=>ul.append(mk('li','',t)));box.append(ul);
   box.append(mk('h3','','구성'));
   const grp=(t,ids)=>{const g=mk('div','rchips');g.append(mk('span','rct',t));ids.forEach(id=>{const p=byId[id];if(!p)return;const b=mk('button','rchip');b.type='button';b.append(icoOr(id),p.n);b.onclick=()=>{recProj=id;rproj.value=id;recTab='i';recRender()};g.append(b)});box.append(g)};
   grp('아카이브',['minlab']);grp('미노피아',['minoffia',...coreKit]);grp('미니허브',['minihub',...P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id)]);
@@ -2190,7 +2220,7 @@ function drawItem(c,r,o){
       if(sup){c.fillStyle='#c6ced4';c.font=`600 11px ${MONO}`;c.fillText(j===3?'ACTIVE':'STANDBY',sx+60,y+(hh-3)/2+1);c.fillStyle='#0b0d0f';c.fillRect(sx+140,y+6,24,hh-15);c.fillRect(sx+172,y+6,30,hh-15);
         led(c,sx+swd-44,y+(hh-3)/2,'core',o);led(c,sx+swd-28,y+(hh-3)/2,'core',o)}
       else{const used=j===0?local.length*2:0,p0=sx+52,pw=(swd-80)/12;for(let r2=0;r2<2;r2++)for(let k=0;k<12;k++){const px=p0+k*pw,py=y+3+r2*12;c.fillStyle='#090b0d';c.fillRect(px,py,pw-5,10);
-        if(r2*12+k<used||(j===0&&!r2&&k>=8&&k<=10)){c.fillStyle=k>=8?wire.fiber:k%2?wire.management:wire.service;c.fillRect(px+2,py+2,pw-9,6);
+        if(r2*12+k<used||(j===0&&!r2&&k>=9&&k<=10)){c.fillStyle=k>=8?wire.fiber:k%2?wire.management:wire.service;c.fillRect(px+2,py+2,pw-9,6);
           const peer=k<used?local[k>>1].id:backbone[k-8];
           led(c,px+pw-7,py+8,'port',o,{peer})
         }}
@@ -2707,10 +2737,11 @@ function init3D(){
     }
     return {put,block,cord,finish,get vertices(){return colors.length/3}}
   }
+  const cableBase=.044,feedRail=.088;
   const steel='#68717a',rubber='#15191d',orange='#ed691e',pair=parts(),covers=[];
   for(const sign of [-1,1]){
     const x=sign*spacing;
-    pair.block(x,RH/2,.034,.044,RH,.012,'#454d55');
+    pair.block(x,RH/2,.034,.044,RH-.09,.012,'#454d55');
     pair.block(x,feedY,.065,.078,feedH,.05,'#949ca0');
     pair.block(x,feedY,.082,.079,feedH,.004,'#c4c7c6');
     for(const y of [feedTop-.08,feedBase+.08])pair.block(x,y,.056,.082,.022,.029,'#222831');
@@ -2740,7 +2771,7 @@ function init3D(){
     covers.push(new T.BoxGeometry(.058,.089,.004).translate(x,y,.125));
     covers.push(new T.BoxGeometry(.058,.065,.004).translate(x,feedAt(1974),.104));
     // The three conductors share one black jacket below the terminal.
-    const rail=.088,floor=.044;
+    const rail=feedRail,floor=cableBase;
     pair.block(x,floor+.003,rail,.044,.008,.038,rubber);
     pair.block(x,feedBase-.006,rail,.042,.012,.032,'#363c41');
     const bottom=floor+.006,top=feedBase-.011;
@@ -2750,6 +2781,51 @@ function init3D(){
     }
   }
   const pairGeo=pair.finish(),coverGeo=mergeG(covers);
+  const earthMap=xtex(16,64,c=>{
+    c.fillStyle='#16723c';c.fillRect(0,0,16,64);
+    c.fillStyle='#f8d431';
+    for(const y of [8,40])c.fillRect(0,y,16,16)
+  });
+  // Mount the earth bar against the vertical frame directly below U1.
+  const earthMat=M({map:earthMap,roughness:.7});
+  const sillWidth=.374;
+  const earthKit=(()=>{
+    const bar=parts(),cy=.034,face=.034;
+    const disc=(x,z,r,h,n,color)=>bar.put(new T.CylinderGeometry(r,r,h,n)
+      .rotateX(Math.PI/2).translate(x,cy,z+h/2),color);
+    bar.block(0,cy,.004,sillWidth,.043,.007,'#111518');
+    for(const x of [-.138,.138]){
+      bar.block(x,cy, .009,.039,.035,.009,'#21272b');
+      disc(x, .013,.012,.015,12,'#270c08');
+      disc(x,face,.007,.0015,12,'#383d40');
+      disc(x,face+.0015,.005,.004,6,steel)
+    }
+    bar.block(0,cy,face-.003,.31,.024,.006,'#842305');
+    for(let i=-4;i<=4;i++){
+      const x=i*.026;
+      if(i===-4||i===4){
+        disc(x,face,.008,.002,16,'#716254');
+        disc(x,face+.002,.006,.001,12,'#383b3d');
+        disc(x,face+.003,.005,.004,6,steel)
+      }else{
+        disc(x,face,.0038,.0005,12,'#441202');
+        disc(x,face+.0005,.0026,.0004,12,'#0c0807')
+      }
+    }
+    // Ring lug and crimp sleeve share the stud axis and cable endpoint.
+    const lugZ=face+.005;
+    bar.block(-.115,cy,face+.001,.022,.009,.002,'#887766');
+    bar.put(new T.CylinderGeometry(.0048,.0048,.018,12).rotateZ(Math.PI/2)
+      .translate(-.132,cy,lugZ),steel);
+    const x=feedRail-postX+.021,depth=stripZ(0);
+    bar.block(x,cableBase+.003,depth,.023,.008,.031,rubber);
+    bar.put(new T.CylinderGeometry(.008,.008,.006,12)
+      .translate(x,cableBase+.009,depth),'#33393e');
+    const lead=new T.CurvePath(),mid=V(-.163,.037,.124),t=V(.002,-.007,-.046);
+    lead.add(new T.CubicBezierCurve3(V(x,cableBase+.008,depth),V(x,.112,depth-.012),mid.clone().sub(t),mid));
+    lead.add(new T.CubicBezierCurve3(mid,mid.clone().add(t),V(-.178,cy,lugZ),V(-.14,cy,lugZ)));
+    return {bar:bar.finish(),lead:new T.TubeGeometry(lead,36,.0038,12,false)}
+  })();
   // Minimize total vertical travel without crossing leads or reusing a socket.
   function powerRows(heights){
     let costs=Array(outletCount+1).fill(0);
@@ -2964,6 +3040,8 @@ function init3D(){
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;r.rearParts=[];
       r.bankBatches=[];const meters=[];
+      detailBatch(add(new T.Mesh(indexedCopy(earthKit.bar),hardware),g),r.bankBatches,3*16);
+      rearPart(r,add(new T.Mesh(earthKit.lead,earthMat),g));
       detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*16);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
@@ -2979,6 +3057,14 @@ function init3D(){
         }
       }
       rearPart(r,add(new T.Mesh(mergeG(meters),meterMat),g));
+      const inputs=[];
+      for(let col=0;col<4;col++){
+        const sign=col<2?-1:1;
+        inputs.push(tileUV(new T.PlaneGeometry(.029,.016),col,0,4,16)
+          .rotateY(-sign*.85).translate(sign*(postX-.101),.079,stripZ(col%2)+.006))
+      }
+      rearPart(r,add(new T.Mesh(mergeG(inputs),flagMat),g));
+      g.traverse(includeRear)
     }
     if(r.looms){
       r.power.remove(r.looms);
@@ -2988,11 +3074,6 @@ function init3D(){
     }
     if(!units.length){r.psu=null;return}
     const loom=parts(),flags=[],panels=[],powerLeads=[];
-    for(let col=0;col<4;col++){
-      const sign=col<2?-1:1;
-      flags.push(tileUV(new T.PlaneGeometry(.029,.016),col,0,4,16)
-        .rotateY(-sign*.85).translate(sign*(postX-.101),.079,stripZ(col%2)+.006))
-    }
     // All four strips use the same row for a server, in descending rack order.
     const heights=units.map(o=>PLH+(o.u-1+o.h/2)*UM),rows=powerRows(heights);
     const rowsMesh=new T.InstancedMesh(psuRow,hardware,units.length);
@@ -3080,7 +3161,7 @@ function init3D(){
     r.psu={units,lamps,mask:-1};
     detailBatch(r.looms,r.powerBatches,3*16);
     detailBatch(rowsMesh,r.powerBatches,1);
-    r.power.traverse(includeRear)
+    r.looms.traverse(includeRear)
   }
   // The doors and handles project 60 mm beyond the 1200 mm cabinet.
   const innerRack=(()=>{
@@ -3169,13 +3250,14 @@ function init3D(){
   let rearOpen=null,rearMoving=false;
   // Drive both door types with bounded scene time. Reverse from the current position.
   function doorProgress(t,open,dt,duration){
-    if(still)return open?1:0;
-    return Math.max(0,Math.min(1,t+(open?dt:-dt)/duration))
+    // Keep a bounded transition even when the room otherwise renders on demand.
+    const step=Math.min(dt,.06)/duration;
+    return Math.max(0,Math.min(1,t+(open?step:-step)))
   }
   const doorEase=t=>t*t*(3-2*t);
   function slideDoors(left,right,open,dt){
     const state=left.userData;
-    state.progress=doorProgress(state.progress||0,open,dt,1.1);
+    state.progress=doorProgress(state.progress||0,open,dt,1.55);
     state.k=doorEase(state.progress);
     right.position.x=AW/2+(AW+.02)*state.k;
     left.position.x=-right.position.x
@@ -3202,6 +3284,9 @@ function init3D(){
     hit.rotation.y=Math.PI;hit.userData.rear=r;hit.userData.opening=true;rearHits.push(hit)
   }
   function toggleRear(r){
+    if(rearOpen!==r&&cart.position.x*r.side>AW&&cart.position.x*r.side<rearEdge+.64&&Math.abs(cart.position.z-zc(r.i))<.63){
+      toast('후면 문 앞의 콘솔 카트를 옮겨 주세요.',2300);return
+    }
     rearOpen=rearOpen===r?null:r;
     if(rearOpen&&FV&&FV.y<overRack&&nearRear(FV.x,FV.z))FV.x=r.side*(rearEdge+.47);
     rearMoving=true;frameKick()
@@ -3212,13 +3297,13 @@ function init3D(){
     for(const r of RACKS){
       const goal=rearOpen===r?1:0;
       if(r.doorK!==goal){
-        r.doorK=doorProgress(r.doorK,goal,dt,.95);
+        r.doorK=doorProgress(r.doorK,goal,dt,1.45);
         const angle=doorEase(r.doorK)*Math.PI/2;
         for(const {hinge,side} of r.hinges)hinge.rotation.y=-side*angle;
         rearMoving||=r.doorK!==goal
       }
       r.doorRoot.visible=r.doorK>0||cam.position.x*r.side>AW+RD-.055;
-      r.power.visible=!!r.looms&&r.doorRoot.visible&&r.inView
+      r.power.visible=r.doorRoot.visible&&r.inView
     }
   }
   for(const r of RACKS){
@@ -3227,7 +3312,12 @@ function init3D(){
     fitDoors(r);
     const back=plane(.57,FH,innerRack,0,PLH+FH/2,-feedDepth-.002,g);back.rotation.y=Math.PI;
     for(const side of [-1,1])box(.013,RH,serviceDepth,frameMat,side*.2935,RH/2,-RD+serviceDepth/2,g);
-    for(const y of [.022,RH-.022])box(.575,.044,serviceDepth,frameMat,0,y,-RD+serviceDepth/2,g);
+    box(.575,.044,serviceDepth,frameMat,0,RH-.022,-RD+serviceDepth/2,g);
+    // The two raised side runners carry the power inlets. Keep the centre clear.
+    const runner=(.575-sillWidth)/2;
+    for(const side of [-1,1])box(runner,cableBase,serviceDepth,frameMat,
+      side*(sillWidth+runner)/2,cableBase/2,-RD+serviceDepth/2,g);
+    box(sillWidth,.012,serviceDepth,frameMat,0,.006,-RD+serviceDepth/2,g);
     for(const side of [-1,1])box(.018,FH,.03,frameMat,side*.227,PLH+FH/2,-feedDepth-.015,g);
     syncPower(r);
     {const rb=box(.6,RH,feedDepth-bodyDepth,rackMat,0,RH/2,-(feedDepth+bodyDepth)/2,g);
@@ -3308,20 +3398,25 @@ function init3D(){
       for(let z=4.6;z>=-5.61;z-=1.275)box(0.06,3.2,0.06,mul,x0,1.6,z)}
     /* Keep the ceiling lights on both sides of the glass. */
     for(const cx of[-6.8,6.8])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,cx,3.19,lz);p.rotation.x=Math.PI/2}
-    /* All drops meet the overhead mains, including the two through the centre roof beam. */
+    /* All three pods share the same roof height and sprinkler layout. */
     const red=M({color:'#c3271f',roughness:0.45,metalness:0.3}),brass=M({color:'#c9a24a',roughness:0.35,metalness:0.8});
-    const LX=[-6.8,-3.4,0,3.4,6.8],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
+    const podAxes=[-6.8,0,6.8],LX=[...podAxes,-3.4,3.4],ZS=[];for(let z=3.6;z>=-5.0;z-=1.2)ZS.push(z);
     for(const lx of LX){
-      const radius=lx===0 ? .045 : .03; // Keep the centre main visible beyond the roof beam.
+      const radius=podAxes.includes(lx) ? .045 : .03;
       const p=new T.Mesh(new T.CylinderGeometry(radius,radius,10.2,16),red);p.rotation.x=Math.PI/2;p.position.set(lx,3.02,-0.5);scene.add(p)}
-    const hs=[];for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);for(const cx of[-6.8,0,6.8])for(const z of(cx?[0.6,-0.9,-2.4]:[-0.9,-2.3]))hs.push([cx,cx?1.975:ROOF-.104,z]);
+    const hs=[];
+    for(const lx of LX)for(const z of ZS)hs.push([lx,2.94,z]);
+    for(const x of podAxes)for(const z of [-.9,-2.3])hs.push([x,ROOF-.104,z]);
     const dropI=new T.InstancedMesh(new T.CylinderGeometry(0.011,0.011,0.08,8),red,hs.length),headI=new T.InstancedMesh(new T.CylinderGeometry(0.016,0.012,0.03,10),brass,hs.length),defI=new T.InstancedMesh(new T.CylinderGeometry(0.026,0.026,0.004,12),brass,hs.length);
     const d=new T.Object3D();hs.forEach(([x,y,z],i)=>{const len=3.02-y-.005;d.scale.y=len/0.08;d.position.set(x,y+0.005+len/2,z);d.updateMatrix();dropI.setMatrixAt(i,d.matrix);d.scale.y=1;d.position.set(x,y,z);d.updateMatrix();headI.setMatrixAt(i,d.matrix);d.position.set(x,y-0.016,z);d.updateMatrix();defI.setMatrixAt(i,d.matrix)});
     scene.add(dropI,headI,defI);overhead.push(dropI,headI,defI);
     const collars=[];
-    for(const [x,y,z] of hs)if(x===0&&y<ROOF){
-      collars.push(new T.CylinderGeometry(.021,.021,.013,16).translate(x,ROOF-.03,z),
-        new T.CylinderGeometry(.016,.016,.026,16).translate(x,ROOF-.044,z))
+    for(const [x,y,z] of hs)if(y<ROOF){
+      const top=x===0 ? .005:0,bottom=x===0?-.025:0;
+      for(const [surface,dir] of [[top,1],[bottom,-1]]){
+        collars.push(new T.CylinderGeometry(.023,.023,.007,20).translate(x,ROOF+surface+dir*.0035,z),
+          new T.CylinderGeometry(.016,.016,.016,16).translate(x,ROOF+surface+dir*.015,z))
+      }
     }
     scene.add(new T.Mesh(mergeG(collars),frameMat));
     /* smoke detectors */
@@ -3330,15 +3425,17 @@ function init3D(){
     /* clean-agent gas: grey pipe, 360° nozzles above the pods, cylinders in the back corner */
     const gp=M({color:'#8f979d',roughness:0.4,metalness:0.7}),chrome=M({color:'#dfe4e8',roughness:0.18,metalness:0.95});
     const pipe=(a,b,r)=>{const v=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(r||0.022,r||0.022,v.length(),10),gp);m.position.copy(a).addScaledVector(v,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());scene.add(m);return m};
-    pipe(V(-6.6,3.1,-5.3),V(6.6,3.1,-5.3));for(const x of[-6.6,0.4,6.6])pipe(V(x,3.1,-5.3),V(x,3.1,1.2));pipe(V(-3.9,3.1,-5.3),V(-3.9,1.62,-5.3));
-    for(const [x,z] of[[0.4,-0.9],[0.4,-2.3],[-6.6,-0.2],[-6.6,-1.8],[6.6,-0.2],[6.6,-1.8]]){pipe(V(x,3.1,z),V(x,2.66,z),0.016);
+    pipe(V(-6.6,3.1,-5.3),V(6.6,3.1,-5.3));for(const x of[-6.6,0.4,6.6])pipe(V(x,3.1,-5.3),V(x,3.1,1.2));const headerY=1.56;
+    pipe(V(-3.9,3.1,-5.3),V(-3.9,headerY,-5.3));
+    pipe(V(-3.9,headerY+.04,-5.3),V(-3.9,headerY,-5.3),.031);
+    for(const [x,z] of[[0.4,-0.9],[0.4,-2.3],[-6.6,-0.2],[-6.6,-1.8],[6.6,-0.2],[6.6,-1.8]]){pipe(V(x,3.1,z),V(x,2.65,z),0.016);
       const nz=new T.Mesh(new T.CylinderGeometry(0.03,0.022,0.07,12),chrome);nz.position.set(x,2.62,z);scene.add(nz);info(nz,'소화가스 노즐 · 감지기가 연기를 잡으면 여기서 가스가 나와 불을 꺼요');
       const cap=new T.Mesh(new T.SphereGeometry(0.022,12,8),chrome);cap.position.set(x,2.58,z);scene.add(cap)}
     {const cyl=M({color:'#c4231c',roughness:0.35,metalness:0.4}),g=new T.Group();g.position.set(-3.9,0,-5.3);scene.add(g);
       for(let i=0;i<4;i++){const x=-0.36+i*0.24,c=new T.Mesh(new T.CylinderGeometry(0.1,0.1,1.3,20),cyl);c.position.set(x,0.68,0);g.add(c);
         const top=new T.Mesh(new T.SphereGeometry(0.1,16,8,0,Math.PI*2,0,Math.PI/2),cyl);top.position.set(x,1.33,0);g.add(top);
-        const v=new T.Mesh(new T.CylinderGeometry(0.03,0.03,0.1,10),gp);v.position.set(x,1.47,0);g.add(v);info(c,'소화가스 저장용기 · 불이 나면 물 대신 가스로 서버를 지켜요')}
-      const mf=new T.Mesh(new T.CylinderGeometry(0.025,0.025,0.82,10),gp);mf.rotation.z=Math.PI/2;mf.position.set(0,1.56,0);g.add(mf);
+        const v=new T.Mesh(new T.CylinderGeometry(.03,.03,headerY-1.42,10),gp);v.position.set(x,(1.42+headerY)/2,0);g.add(v);info(c,'소화가스 저장용기 · 불이 나면 물 대신 가스로 서버를 지켜요')}
+      const mf=new T.Mesh(new T.CylinderGeometry(0.025,0.025,0.82,10),gp);mf.rotation.z=Math.PI/2;mf.position.set(0,headerY,0);g.add(mf);
       box(0.9,0.06,0.3,kick,0,0.03,0,g);box(0.9,0.04,0.03,gp,0,1.0,-0.13,g);
       const[c,x]=mkc(512,200);x.fillStyle='#f2c200';x.fillRect(0,0,512,200);x.fillStyle='#111';for(let i=-1;i<12;i++){x.beginPath();x.moveTo(i*48,0);x.lineTo(i*48+24,0);x.lineTo(i*48-16,24);x.lineTo(i*48-40,24);x.fill();x.beginPath();x.moveTo(i*48,176);x.lineTo(i*48+24,176);x.lineTo(i*48-16,200);x.lineTo(i*48-40,200);x.fill()}
       x.fillStyle='#fff';x.fillRect(12,30,488,140);x.fillStyle='#c4231c';x.font=`700 50px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('소화가스 저장용기',256,78);x.fillStyle='#222';x.font=`600 28px ${SANS}`;x.fillText('청정소화약제 · 함부로 만지지 마세요',256,134);
@@ -3347,7 +3444,7 @@ function init3D(){
     {const[c,x]=mkc(128,160);x.fillStyle='#c4231c';x.fillRect(0,0,128,160);x.fillStyle='#fff';x.font=`700 22px ${SANS}`;x.textAlign='center';x.fillText('가스',64,40);x.fillText('수동기동',64,68);x.fillStyle='#ffd400';x.beginPath();x.arc(64,112,24,0,7);x.fill();
       const m=box(0.2,0.25,0.06,M({color:'#c4231c',roughness:0.5}),-3.25,1.35,-5.57);info(m,'가스 수동 기동함 · 사람이 직접 소화가스를 터뜨리는 버튼이에요');plane(0.19,0.24,M({map:ctex(c),roughness:0.5}),-3.25,1.35,-5.538)}
     // From outside: paired steel leaves, vestibule, glazed door.
-    // Both leaves swing away from the free camera, beyond the room boundary.
+    // The inner pair slides on a track on the room side of the jambs.
     {
       const steel=M({color:'#4a5965',roughness:.54,metalness:.32});
       const reveal=M({color:'#c0cbd2',roughness:.8}),satin=M({color:'#9ca9b3',metalness:.54,roughness:.39});
@@ -3360,9 +3457,10 @@ function init3D(){
       box(2*halfWidth,.06,3.5,reveal,0,2.43,6.34);
       box(.72,.014,.4,ceilMat,0,2.393,5.53);
       box(2*halfWidth,2.4,.06,reveal,0,1.2,8.06);
-      box(2.1,.08,.16,mul,0,2.37,4.59);
+      box(3.9,.10,.14,mul,0,2.37,4.47);
+      box(3.84,.015,.052,satin,0,2.315,4.46);
       box(2,.08,.12,mul,0,2.37,6.52);
-      box(2,.014,.18,satin,0,.011,4.59);
+      box(3.84,.014,.12,satin,0,.011,4.46);
       for(const side of [-1,1]){
         box(.06,2.4,3.5,reveal,side*(halfWidth+.03),1.2,6.34);
         for(const z of [4.64,6.52]){
@@ -3372,14 +3470,12 @@ function init3D(){
         box(.018,.09,1.82,kick,side*(halfWidth-.009),.057,5.58);
         box(.09,2.38,.16,mul,side*.995,1.19,4.59);
         box(.09,2.38,.12,mul,side*.995,1.19,6.52);
-        const leaf=add(new T.Group());leaf.position.set(side*.95,0,4.62);
+        const leaf=add(new T.Group());leaf.position.set(side*.95,0,4.46);leaf.userData.side=side;
         innerDoor.leaves.push(leaf);
         control(plane(.94,2.28,glass,-side*.475,1.17,0,leaf));
         for(const y of [.075,2.27])control(box(.944,.096,.07,satin,-side*.475,y,0,leaf));
         for(const x of [.022,.926])control(box(.038,2.10,.05,satin,-side*x,1.172,0,leaf));
         for(const y of [1.24,1.35])plane(.866,y===1.24?.14:.024,mark,-side*.475,y,-.004,leaf);
-        control(box(.03,.59,.035,chrome,-side*.814,1.075,-.10,leaf));
-        for(const y of [.85,1.30])box(.024,.024,.1,satin,-side*.814,y,-.05,leaf);
         // The outer steel leaves are static and never enter the picking list.
         const part=(w,h,d,m,x,y,z=0)=>box(w,h,d,m,side*(.95-x),y,6.52+z);
         // Steel around a real vision opening. No opaque panel behind the pane.
@@ -3557,17 +3653,36 @@ function init3D(){
     };
     return new T.TubeGeometry(path,sections.length-1,r,8,false)
   }
-  function tray(color,len,w,h,pos,rotY,exitSide=0){
-    const wires=[],ribs=new Map(),steps=Math.round(len/.05);
+  const meshPitch=.05,fibreRim=1.05,copperRim=1.12;
+  const lipX=fibreRim-.01-meshPitch,copperX=copperRim+.03+meshPitch;
+  function tray(color,len,w,h,pos,rotY,exitSide=0,bridge=false){
+    const wires=[],ribs=new Map(),steps=Math.round(len/meshPitch);
     const cuts=exitSide?RACKS.filter(r=>r.svc!=='spare'&&r.side===Math.sign(pos.x))
       .map(r=>slotZ(r)-pos.z).sort((a,b)=>a-b):[];
     function rail(x,y,start=-len/2,end=len/2,r=.0027){
       wires.push(new T.CylinderGeometry(r,r,end-start,8).rotateX(Math.PI/2).translate(x,y,(start+end)/2))
     }
-    for(let i=0;i<=4;i++)rail(w*(i/4-.5),0);
-    for(let i=0;i<=steps;i++){
+    // Cut the floor back to the lip, so the bend passes through an open bay.
+    const cutWidth=exitSide?(exitSide===Math.sign(pos.x)?fibreRim-lipX:copperX-copperRim):0;
+    for(let i=0;i<=4;i++){
+      const x=w*(i/4-.5);
+      let start=-len/2;
+      if(exitSide*x>w/2-cutWidth)for(const z of cuts){
+        rail(x,0,start,z-.078);start=z+.078
+      }
+      rail(x,0,start)
+    }
+    if(cutWidth)for(const z of cuts){
+      rail(exitSide*(w/2-cutWidth),0,z-.078,z+.078);
+      for(const dz of [-.078,.078])wires.push(new T.CylinderGeometry(.0027,.0027,cutWidth,8)
+        .rotateZ(Math.PI/2).translate(exitSide*(w-cutWidth)/2,0,z+dz))
+    }
+    if(bridge)for(const end of [-1,1])for(const side of [-1,1])
+      wires.push(new T.CylinderGeometry(.0027,.0027,h,8).translate(side*w/2,h/2,end*len/2));
+    // The yellow top rails serve as the end ribs of the cross tray.
+    for(let i=bridge?1:0;i<=(bridge?steps-1:steps);i++){
       const z=len*(i/steps-.5),open=cuts.some(c=>Math.abs(z-c)<.078)?exitSide:0;
-      if(!ribs.has(open))ribs.set(open,basketRib(w,h,open!==-1,open!==1));
+      if(!ribs.has(open))ribs.set(open,basketRib(open?w-cutWidth:w,h,open!==-1,open!==1).translate(-open*cutWidth/2,0,0));
       wires.push(ribs.get(open).clone().translate(0,0,z))
     }
     for(const rib of ribs.values())rib.dispose();
@@ -3587,33 +3702,30 @@ function init3D(){
     mesh.position.copy(pos);mesh.rotation.y=rotY;scene.add(mesh)
   }
   const fibreRadius=.003; // 6 mm outside diameter, shared by tray and rack runs
-  for(const s of[-1,1]){
-    tray('#f2c200',4.4,0.2,0.08,V(s*0.95,2.67,-1.4),0,s);
-    for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.53,frameMat,V(s*1.04,2.935,z),V(0,1,0));cyl(0.006,0.53,frameMat,V(s*0.86,2.935,z),V(0,1,0))}
-  }
-  tray('#1b1d1f',1.9,0.2,0.07,V(0,2.75,zc(2)),Math.PI/2);
-  for(const s of[-1,1]){tray('#2f9e52',4.4,0.2,0.07,V(s*1.22,2.87,-1.4),0,-s);
-    for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.33,frameMat,V(s*1.13,3.035,z),V(0,1,0));cyl(0.006,0.33,frameMat,V(s*1.31,3.035,z),V(0,1,0))}}
-
-  // Each pair of suspension rods carries the tray on a shared crossbar.
-  const supports=[];
+  // Hangers straddle each basket, clear of the dropouts and the cross tray.
+  const bridgeY=2.761,supports=[];
+  tray('#1b1d1f',1.70,.2,.07,V(0,bridgeY,zc(2)),Math.PI/2,0,true);
   for(const side of [-1,1]){
+    tray('#f2c200',4.4,.2,.08,V(side*.95,2.67,-1.4),0,side);
+    tray('#2f9e52',4.4,.2,.07,V(side*1.22,2.87,-1.4),0,-side);
     for(const [x,y] of [[.95,2.67],[1.22,2.87]]){
-      for(let z=.6;z>-3.5;z-=1.2){
-        supports.push(new T.BoxGeometry(.224,.014,.022).translate(side*x,y-.01,z));
-        for(const dx of [-.09,.09]){
-          const at=side*(x+dx);
-          supports.push(new T.CylinderGeometry(.006,.006,.02,8).translate(at,y-.01,z),
+      for(const z of [.6,-.6,-1.6,-2.8]){
+        supports.push(new T.BoxGeometry(.266,.014,.022).translate(side*x,y-.01,z));
+        for(const dx of [-.12,.12]){
+          const at=side*(x+dx),base=y-.021;
+          supports.push(new T.CylinderGeometry(.006,.006,3.2-base,10).translate(at,(3.2+base)/2,z),
             new T.CylinderGeometry(.01,.01,.008,6).translate(at,y-.021,z))
         }
       }
     }
     // Saddle over the longitudinal top rail, under the transverse basket.
-    for(const dz of [-.075,.075]){
+    for(const dz of [-.05,.05]){
       const z=zc(2)+dz;
-      supports.push(new T.BoxGeometry(.11,.009,.022).translate(side*.89,2.743,z));
-      for(const x of [.84,.86])supports.push(new T.CylinderGeometry(.005,.005,.019,6).translate(side*x,2.748,z));
-      supports.push(new T.BoxGeometry(.029,.004,.012).translate(side*.85,2.756,z))
+      supports.push(new T.BoxGeometry(.043,.004,.018).translate(side*.844,2.744,z),
+        new T.BoxGeometry(.043,.004,.018).translate(side*.844,2.756,z));
+      for(const x of [.83,.86])supports.push(
+        new T.CylinderGeometry(.003,.003,.012,8).translate(side*x,2.75,z),
+        new T.CylinderGeometry(.004,.004,.003,6).translate(side*x,2.7405,z))
     }
   }
   add(new T.Mesh(mergeG(supports),frameMat));
@@ -3665,7 +3777,6 @@ function init3D(){
   function mkSprite(col,sz){const s={isGlow:true,parent:null,position:new T.Vector3(),scale:new T.Vector3(sz||0.06,sz||0.06,1),visible:true,dead:false,
       material:{color:new T.Color(col),opacity:1,map:glowTex,dispose(){s.dead=true}},geometry:null,dispatchEvent(){},removeFromParent(){s.dead=true}};GLOW.push(s);return s}
   // Decorative racks inside the partition, containment beyond it. Both sides share one drawing and a contact-shadow map.
-  const backdropLED=[];
   const backdropMat=(()=>{
     const [sheet,ctx]=mkc(3664,512);
     const fill=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
@@ -3679,20 +3790,27 @@ function init3D(){
       fill(band(x,168,'#434b53','#242a32'),x+3,3,162,494);
       fill('#101419',x+10,32,148,456);
       fill('#21272e',x+7,6,154,22);
-      fill('#83dbf7',x+13,11,4,12);
-      ctx.fillStyle='#dbe4e9';ctx.fillText('R-0'+(i+1),x+24,22);
-      for(let j=0;j<20;j++){
-        const y=35+j*22,n=(i*13+j*7)%17;
-        fill(band(x,168,'#303740','#1e252d'),x+13,y,142,20);
-        fill('#404852',x+14,y,140,1);
-        if(n<5&&i!==j)continue;
-        for(let k=0;k<4;k++){
-          fill('#13191f',x+31+23*k,y+4,21,12);
-          fill('#424c56',x+34+23*k,y+7,15,2)
+      // Pack the six sets of nameplates in the unused atlas column.
+      for(const [row,prefix] of ['L-','R-','02-L','02-R','03-L','03-R'].entries()){
+        const y=(row*5+i)*17;
+        fill('#10151b',840,y,168,17);fill('#21272e',846,y+2,156,13);
+        ctx.save();ctx.translate(854,y+11);ctx.scale(1,.58);
+        ctx.fillStyle='#dbe4e9';ctx.fillText(prefix+pad(i+1),0,0);ctx.restore()
+      }
+      // Reuse the real 1U face artwork without adding per-panel meshes.
+      ctx.save();
+      ctx.translate(x+23,36);
+      ctx.scale(122/EW,448/(rackU*UP));
+      ctx.translate(-EX,0);
+      drawItem(ctx,null,{k:'blank',u:1,h:rackU});
+      ctx.restore();
+      for(const dx of [12,146]){
+        fill('#333a41',x+dx,34,10,452);
+        for(let j=0;j<rackU;j++){
+          const y=36+(j+.5)*448/rackU;
+          fill('#0f1317',x+dx+3,y-2,4,4);
+          fill('#626a70',x+dx+4,y-1,2,2)
         }
-        fill('#65717a',x+18,y+6,5,8);
-        fill(n===5?'#efb860':'#62e2b0',x+140,y+8,5,4);
-        if(n%3===0)fill('#78b5f3',x+131,y+8,5,4)
       }
       fill('#555e65',x+158,204,4,60);
       fill('#20252a',x+4,499,160,7)
@@ -3789,6 +3907,20 @@ function init3D(){
         for(let i=0;i<uv.count;i++)uv.setX(i,(start+2+uv.getX(i)*(width-4))/sheet.width);
         pieces.push(g);return g
       }
+      function rackRow(w,h,row){
+        // The right row faces the opposite direction. Both start at the entrance.
+        const body=panel(0,840,w,h),uv=body.attributes.uv;
+        for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*480/512);
+        body.scale(1,480/512,1).translate(0,-h*16/512,0);
+        const group=[body];
+        for(let i=0;i<5;i++){
+          const index=row*5+(row%2?4-i:i);
+          const label=panel(840,168,w/5,h*32/512),tex=label.attributes.uv;
+          for(let j=0;j<tex.count;j++)tex.setY(j,1-(index*17+1+(1-tex.getY(j))*15)/512);
+          group.push(label.translate((i-2)*w/5,h*(.5-16/512),0))
+        }
+        return group
+      }
       // Flat images at different depths give the glass a moving view into the aisle.
       // All opaque panels share the existing backdrop mesh.
       function podFront(start,h,depth,x,centerZ){
@@ -3806,7 +3938,7 @@ function init3D(){
         tile(363,80,74,420,1.2,inner).rotateX(Math.PI/2).translate(0,1.95,z-inner/2);
         const trim=(width,height,x,y,offset=0)=>tile(247,85,5,400,width,height).translate(x,y,z+offset);
         for(const side of [-1,1]){
-          panel(0,840,inner,1.95).rotateY(-side*Math.PI/2).translate(side*.6,.975,z-inner/2);
+          for(const face of rackRow(inner,1.95,(s<0?2:4)+(side>0?1:0)))face.rotateY(-side*Math.PI/2).translate(side*.6,.975,z-inner/2);
           trim(.036,1.95,side*.582,.975,.012);
           for(const y of [.89,1.21])trim(.047,.035,side*.06,y,.026);
           tile(497,82,14,416,.022,.34).translate(side*.06,1.05,z+.044)
@@ -3818,6 +3950,7 @@ function init3D(){
       function bank(start,width,x,z,w,h,depth,edge,yaw){
         const panels=pieces.length;
         if(width===768)podFront(start,h,depth,x,z);
+        else if(width===840)for(const face of rackRow(w,h,s<0?0:1))face.translate(0,h/2,depth/2);
         else panel(start,width,w,h).translate(0,h/2,depth/2);
         for(const end of [-1,1])panel(edge,128,depth,h).rotateY(end*Math.PI/2).translate(end*w/2,h/2,0);
         panel(edge,128,w,depth).rotateX(-Math.PI/2).translate(0,h,0);
@@ -3831,11 +3964,6 @@ function init3D(){
       row.renderOrder=-1;row.raycast=NORAY;
       const floor=plane(8.55,10.2,shadow,s*4.825,0.009,-1.1);
       floor.rotation.x=-Math.PI/2;floor.scale.x=s;floor.raycast=NORAY;floor.userData.contactShadow=true;
-      for(const i of [0,2,4]){
-        const dot=mkSprite('#5effaf',0.062);
-        dot.position.set(s*(sideFront-.01),RH*(1-(45+22*i)/512),-1.9+s*(i-2+0.35)*0.6);
-        backdropLED.push(dot)
-      }
     }
     const windows=add(new T.Mesh(mergeG(panes),glass));windows.raycast=NORAY;
     return mat
@@ -3903,29 +4031,53 @@ function init3D(){
   }
   const OFF=[[0,0,0],[.007,.005,.006],[-.006,.006,-.005],[.005,-.007,.006],[-.007,-.004,.005],[.008,.001,-.007],[-.002,.008,.004],[.004,.003,-.008],[-.005,-.008,-.002]];
   const ofs=(i,sc)=>{const o=OFF[i%OFF.length];return V(o[0]*sc,o[1]*sc,o[2]*sc)};
-  function strand(port,pts,col,i,sc,end,upper,lower,text){const d=typeof i==='number'?ofs(i,sc||1):i,fw=V(port.x-Math.sign(port.x)*0.03,port.y-0.004,port.z);
-    const q=[port,fw,...pts.map(v=>v.clone().add(d))];if(end)q.push(V(end.x-Math.sign(end.x)*0.03,end.y-0.004,end.z),end);
+  // Sample the two tray bends locally. A long straight run between racks
+  // should not consume the ring budget of either bend.
+  function trayStrand(c){
+    const lengths=c.getCurveLengths(),length=c.getLength(),stops=[0];
+    for(let i=0;i<c.curves.length;i++){
+      const segment=c.curves[i],start=i?lengths[i-1]:0,end=lengths[i];
+      const atPlug=start<.075||length-end<.075;
+      const step=atPlug ? .0025:segment.getPoint(0).y>2.78 ? .007:.018;
+      const count=segment.isLineCurve3?1:Math.max(1,Math.ceil((end-start)/step));
+      for(let j=1;j<=count;j++)stops.push((start+(end-start)*j/count)/length)
+    }
+    const sampled=new T.Curve(),n=stops.length-1;
+    sampled.getPointAt=(u,out)=>c.getPoint(stops[Math.round(u*n)],out);
+    sampled.getTangentAt=(u,out)=>c.getTangent(stops[Math.round(u*n)],out);
+    return cableTube(sampled,n,.0032,5)
+  }
+  function strand(port,pts,col,i,sc,end,upper,lower,text){const d=typeof i==='number'?ofs(i,sc||1):i;
+    // Keep both cable ends axial through the connector boots.
+    const tip=p=>V(p.x-Math.sign(p.x)*.022,p.y,p.z);
+    const q=[port,tip(port),V(port.x-Math.sign(port.x)*.03,port.y,port.z),...pts.map(v=>v.clone().add(d))];
+    if(end)q.push(V(end.x-Math.sign(end.x)*.03,end.y,end.z),tip(end),end);
     const c=route(q.filter((v,j)=>!j||v.distanceTo(q[j-1])>2e-3),0.03);
-    const geometry=cableTube(c,Math.min(260,Math.max(16,c.getLength()*55|0)),0.0032,5);
+    const geometry=trayStrand(c);
     geometry.userData.text=text;
     BUCK[col].push(geometry);
     labelLine(c,upper,lower,col!==wire.fiber)
   }
   function ties(a,b,step,rad){const d=b.clone().sub(a),L=d.length();d.normalize();for(let t=step/2;t<L;t+=step)TIES.push([a.clone().addScaledVector(d,t),d.clone(),rad])}
   const PPW=(EW-96)/24,ppx=j=>EX+84+j*PPW+(j>=12?4:0)+(PPW-4)/2;
-  const ROUTES=backbone.map((id,i)=>({
-    id,grp:where[id].o.grp,port:23-i,sp:Array.from({length:3},()=>mkSprite(wire.fiber,.06))
+  const ROUTES=fibreLinks.map(({id,port})=>({
+    id,grp:where[id].o.grp,port,sp:Array.from({length:3},()=>mkSprite(wire.fiber,.06))
   }));
   // The rolling edge, cable centre lines and brush slot share one bend centre.
-  const lipX=1.04,lipY=2.574,slotX=1.156;
-  function entry(r,lane=0,radial=0){
-    const s=r.side,z=slotZ(r)+s*lane,rad=slotX-lipX+radial;
+  const lipY=2.574,slotX=1.115;
+  // The lower fibre shoe and upper copper shoe use separate parts of the brush.
+  const fibreSlot=-.031,copperSlot=.046,fibreHalf=.039;
+  function entry(r,lane=0,radial=0,extend=true){
+    const s=r.side,z=slotZ(r)+s*lane,rad=.116+radial;
     const path=[V(s*(slotX+radial),RH-.055,z),V(s*(slotX+radial),RH+.038,z)];
-    for(let j=0;j<=5;j++){
-      const angle=j*Math.PI/10;
+    const neck=lipX+rad;
+    path.push(V(s*(neck+.005),lipY-.038,z));
+    for(let j=0;j<=9;j++){
+      const angle=j*Math.PI/18;
       path.push(V(s*(lipX+rad*Math.cos(angle)),lipY+rad*Math.sin(angle),z))
     }
-    path.push(V(s*.99,lipY+rad,z));
+
+    if(extend)path.push(V(s*(lipX-.025),lipY+rad,z));
     return path
   }
   // A closed section swept around a quarter circle. Raised cheeks protect the outer strands.
@@ -3951,13 +4103,8 @@ function init3D(){
     fade.addColorStop(0,'#05080bc0');fade.addColorStop(.35,'#05080b00');fade.addColorStop(1,'#030509a0');
     c.fillStyle=fade;c.fillRect(0,0,256,512)
   });
-  const earthMap=xtex(16,64,c=>{
-    c.fillStyle='#16723c';c.fillRect(0,0,16,64);
-    c.fillStyle='#f8d431';
-    for(const y of [8,40])c.fillRect(0,y,16,16)
-  });
-  const guides=[],liners=[],brushes=[],lugs=[],bonds=[];
-  function roofEntry(r,x,z){
+  const guides=[],liners=[],brushes=[],lugs=[];
+  function roofEntry(x,z){
     // Raised retaining strips surround a recessed centre seam.
     liners.push(new T.BoxGeometry(.112,.006,.196).translate(x,RH+.003,z));
     for(const side of [-1,1]){
@@ -3968,28 +4115,19 @@ function init3D(){
       for(const sign of [-1,1])lugs.push(new T.CylinderGeometry(.004,.004,.002,6)
         .translate(x+sign*.046,RH+.016,z+side*.0895))
     }
-    // A short bonding jumper from the roof stud to a clamp on the bottom rail.
-    const s=r.side,u=zc(r.i)-s*.105,y=RH+.006;
-    lugs.push(new T.CylinderGeometry(.012,.012,.004,12).translate(s*1.093,RH+.002,u),
-      new T.CylinderGeometry(.007,.007,.008,6).translate(s*1.093,RH+.008,u),
-      new T.BoxGeometry(.033,.007,.014).translate(s*1.076,y,u),
-      new T.BoxGeometry(.026,.012,.018).translate(s*.95,2.666,u),
-      new T.CylinderGeometry(.006,.006,.012,6).translate(s*.95,2.656,u));
-    const curve=new T.CubicBezierCurve3(V(s*1.063,y,u),V(s*.99,y,u),
-      V(s*.95,2.52,u+s*.045),V(s*.95,2.654,u));
-    bonds.push(new T.TubeGeometry(curve,14,.0038,8,false))
   }
-  const bed=roll(.09,.096,.156),liner=roll(.096,.101,.152);
+  const bed=roll(.09,.096,2*fibreHalf),liner=roll(.096,.101,2*fibreHalf-.004);
   const cheek=roll(.09,.132,.004),trim=roll(.132,.136,.007);
-  for(const r of RACKS.filter(r=>r.svc!=='spare')){
-    const s=r.side,x=s*slotX,z=slotZ(r);
-    const bend=(g,dz=0)=>g.clone().rotateY(s<0?Math.PI:0).translate(0,0,z+dz);
+  for(const r of RACKS){
+    const s=r.side,z=slotZ(r);
+    roofEntry(s*slotX,z);
+    if(r.svc==='spare')continue;
+    const bend=(g,dz=0)=>g.clone().rotateY(s<0?Math.PI:0).translate(0,0,z+s*fibreSlot+dz);
     guides.push(bend(bed));
     liners.push(bend(liner));
-    roofEntry(r,x,z);
     for(const sign of [-1,1]){
-      const dz=sign*.078;
-      guides.push(bend(cheek,dz),new T.BoxGeometry(.032,.014,.009).translate(s*1.043,2.672,z+dz));
+      const dz=sign*fibreHalf;
+      guides.push(bend(cheek,dz),new T.BoxGeometry(.032,.014,.009).translate(s*(lipX+.003),2.672,z+s*fibreSlot+dz));
       liners.push(bend(trim,dz))
     }
   }
@@ -3998,34 +4136,65 @@ function init3D(){
   add(new T.Mesh(mergeG(liners),guideMat));
   add(new T.Mesh(mergeG(brushes),M({map:brushMap,roughness:.91})));
   add(new T.Mesh(mergeG(lugs),M({color:'#afb6bd',metalness:.65,roughness:.42})));
-  add(new T.Mesh(mergeG(bonds),M({map:earthMap,roughness:.7})));
-  // Rear fibre runs connect the ceiling feed and the two launcher switches.
+  // Internal fibre links run from the core to the launcher switches.
   function panelLead(r,port){
     const pp=r.items.find(o=>o.k==='pp'),s=r.side;
     const pin=fp(r,pp,ppx(port));pin.x=s*(AW+frontDepth+.045);
     const z=mgr(zc(r.i)+.3*s)+(port-23)*.007,x=s*(managerX-.004);
     return [pin,V(x,pin.y,pin.z),V(x,gapY(pin.y),z),V(s*managerX,RH-.08,z),
-      ...entry(r,-.022+(port-23)*.007,-.011)]
+      ...entry(r,fibreSlot+(port-22)*.009,-.011,false)]
+  }
+  // Leave the shoe tangent to the tray floor and sweep into the aisle-side lane.
+  function edgeTurn(lead,edge,direction){
+    const start=lead[lead.length-1],side=Math.sign(start.x),radius=lipX-edge;
+    for(let j=1;j<=9;j++){
+      const angle=j*Math.PI/18;
+      lead.push(V(side*(lipX-radius*Math.sin(angle)),start.y,
+        start.z+direction*radius*(1-Math.cos(angle))))
+    }
   }
   function syncBackbone(){
     for(const [i,rt] of ROUTES.entries()){
       const target=where[rt.id].r,port=rt.port,num=pad(port+1);
-      const end=panelLead(target,port).reverse(),lane=.9+i*.027;
-      const path=i?panelLead(RK.C,port):[V(-lane,3.2,zC+.06)];
-      path.push(V(-lane,2.677,path[path.length-1].z));
-      if(target.side>0){
-        const z=zC+(i-1.5)*.055;
-        path.push(V(-lane,2.677,z),V(-lane,2.757,z),V(lane,2.757,z),V(lane,2.677,z))
+      const end=panelLead(target,port),edge=.883+i*.009;
+      const path=panelLead(RK.C,port),floor=lipY+.105;
+      if(target.side===RK.C.side){
+        const dir=Math.sign(slotZ(target)-slotZ(RK.C));
+        edgeTurn(path,edge,dir);edgeTurn(end,edge,-dir)
+      }else{
+        // Enter the raised bridge through its open ends, clear of both side rails.
+        const bridge=zC+.064,deck=bridgeY+.007;
+        const sweep=(a,b,c)=>path.push(...new T.CubicBezierCurve3(path[path.length-1],a,b,c).getPoints(9).slice(1));
+        // Follow the other core fibre to the end of its bend before climbing.
+        edgeTurn(path,edge,1);
+        const start=path[path.length-1];
+        path.push(V(-edge,floor,start.z+.036));
+        if(where[ROUTES[0].id].r.side===RK.C.side&&where[ROUTES[0].id].r.i<RK.C.i)
+          TIES.push([V(-edge+.0045,floor,start.z+.018),V(0,0,1),.0095,.0055]);
+        sweep(V(-edge,floor,zC-.012),V(-edge,deck,zC+.012),V(-edge,deck,zC+.024));
+        sweep(V(-edge,deck,zC+.047),V(-.877,deck,bridge),V(-.849,deck,bridge));
+        // The launcher can be moved to either end of its row or under the bridge.
+        const dir=Math.sign(RK.C.i-target.i);
+        const span=Math.min(.4,Math.abs(end[end.length-1].z-zC)-(lipX-edge)-.025);
+        const exit=dz=>zC+dir*(.064+(dz-.064)*(span-.064)/.336);
+        path.push(V(.906,deck,exit(.064)));
+        if(dir){
+          sweep(V(1.012,deck,exit(.064)),V(.99,floor,exit(.215)),V(.944,floor,exit(.27)));
+          sweep(V(.921,floor,exit(.2975)),V(edge,floor,exit(.331)),V(edge,floor,exit(.4)));
+          edgeTurn(end,edge,-dir)
+        }else{
+          const tip=end.pop();
+          sweep(V(1.013,deck,zC),V(.965,floor,tip.z),tip)
+        }
       }
-      path.push(V(target.side*lane,2.677,end[0].z),...end);
+      path.push(...end.reverse());
       rt.c=route(path,.048);rt.len=rt.c.getLength();
       const geometry=cableTube(rt.c,Math.max(144,Math.ceil(rt.len*55)),fibreRadius,6);
       if(!trunks[i])trunks[i]=add(new T.Mesh(geometry,frontMaterials[wire.fiber]));
       else{trunks[i].geometry.dispose();trunks[i].geometry=geometry}
-      trunks[i].userData.cableText=i?
-        `광케이블 · 미노피아 ↔ ${byId[rt.id].n}\nPP-C ${num}번 ↔ PP-${target.c} ${num}번`:
-        '광케이블 · 백본 인입\n천장 ↔ PP-C 24번';
-      labelLine(rt.c,i?'C-'+num:'UP',target.c+'-'+num)
+      trunks[i].userData.cableText=
+        `광케이블 · 미노피아 ↔ ${byId[rt.id].n}\nPP-C ${num}번 ↔ PP-${target.c} ${num}번`;
+      labelLine(rt.c,'C-'+num,target.c+'-'+num)
     }
   }
   function syncFront(){
@@ -4044,32 +4213,85 @@ function init3D(){
       pt.y+=(o.h*UP/2-(core?128+Math.floor(j/12)*12:jackY(j)))/PXM;
       return pt
     }
-    const spans=[],saddles=new Set();
-    function sideRun(r,pt,bundle){
+    const spans=[],saddles=new Set(),strapRuns=new Map(),plugs=[[],[]],optical=[];
+    // One instanced group per connector type. Local +X points into the aisle.
+    function mountPlugs(ports,m){
+      if(!ports.length)return;
+      const mesh=new T.InstancedMesh(m.finish(),hardware,ports.length);
+      ports.forEach((pt,i)=>mesh.setMatrixAt(i,new T.Matrix4().makeRotationY(pt.x>0?Math.PI:0).setPosition(pt)));
+      frontLoom.add(mesh)
+    }
+    function fibrePlugs(ports){
+      const m=parts();
+      // Compact LC housing, release latch, retaining collar and tapered boot.
+      m.block(.001,0,0,.003,.009,.010,'#293743');
+      m.block(.006,0,0,.010,.0068,.008,'#07568a');
+      m.block(.006,.0036,0,.008,.001,.0044,'#143d5e');
+      m.put(new T.BoxGeometry(.010,.001,.0034).rotateZ(.19).translate(.007,.0045,0),'#b7d9e3');
+      m.block(.011,0,0,.003,.008,.0088,'#0a739d');
+      m.put(new T.CylinderGeometry(.0034,.0041,.010,12).rotateZ(-Math.PI/2).translate(.017,0,0),'#227a89');
+      for(let j=0;j<3;j++){
+        const r=.0043-j*.00023;
+        m.put(new T.CylinderGeometry(r,r,.0011,12).rotateZ(-Math.PI/2).translate(.014+j*.0026,0,0),'#38a8bb')
+      }
+      mountPlugs(ports,m)
+    }
+    function plugBank(ports,color){
+      const m=parts();
+      m.block(.004,0,0,.009,.0088,.0114,'#a8bac4');
+      m.block(.004,.0045,0,.007,.001,.006,'#536975');
+      m.put(new T.BoxGeometry(.010,.0012,.004).rotateZ(.24).translate(.006,.0056,0),'#d3e6e8');
+      m.block(.010,0,0,.004,.0094,.011,color);
+      m.put(new T.CylinderGeometry(.0036,.005,.012,10).rotateZ(-Math.PI/2).translate(.017,0,0),color);
+      for(let j=0;j<3;j++){
+        const r=.0051-j*.0004;
+        m.put(new T.CylinderGeometry(r,r,.0012,10).rotateZ(-Math.PI/2).translate(.014+j*.003,0,0),color)
+      }
+      mountPlugs(ports,m)
+    }
+    function sideRun(r,pt,bundle,peer){
       const s=r.side,x=s*managerX,z=mgr(zc(r.i)+.3*s);
       const y=gapY(pt.y+.012),via=[V(x,y,pt.z+s*.026),V(x,y,z)];
       if(!bundle)return via;
-      const {lane,col,row}=bundle,u=slotZ(r)+s*(.038+col*.007);
+      // Reverse the order at the other end so the strands never cross.
+      const {lane,col,row}=bundle,offset=col*.007;
+      const dir=Math.sign(slotZ(peer)-slotZ(r));
+      const centre=slotZ(r)+s*copperSlot,u=centre-dir*offset;
       // Independent lanes above the brush. Strand applies the rack offset later.
       const radius=.076+row*.0068;
       via.push(V(x,RH-.08,z));
       const point=(dx,dy)=>via.push(V(s*dx,dy,u).sub(lane));
-      point(slotX+row*.007,RH-.055);point(slotX+row*.007,2.62);
-      for(let i=0;i<=5;i++){
-        const angle=i*Math.PI/10;
-        point(1.15-radius*Math.cos(angle),2.8+radius*Math.sin(angle))
+      // One straight descent from the upper shoe, clear of the fibre tray.
+      point(slotX+row*.007,RH-.055);
+      point(slotX+row*.007,RH+.044);
+      point(copperX-radius+.012,2.62);
+      point(copperX-radius,2.75);
+      for(let i=0;i<=9;i++){
+        const angle=i*Math.PI/18;
+        point(copperX-radius*Math.cos(angle),2.8+radius*Math.sin(angle))
       }
-      point(1.22+col*.007,2.8+radius);
+      // Concentric quarter circles, tangent to both the shoe and the long run.
+      const flat=copperX+.022,bend=.066,turn=bend+offset;
+      point(flat,2.8+radius);
+      if(!strapRuns.has(r))strapRuns.set(r,[]);
+      strapRuns.get(r).push(V(s*(copperX+.011),2.8+radius,u));
+      for(let i=1;i<=16;i++){
+        const a=i*Math.PI/32;
+        via.push(V(s*(flat+turn*Math.sin(a)),2.8+radius,
+          centre+dir*(bend-turn*Math.cos(a))).sub(lane))
+      }
       saddles.add(r);
       return via
     }
     for(const [index,id] of backbone.entries()){
       const {r}=where[id],name=byId[id].n;
       const panel=r.items.find(o=>o.k==='pp');
-      for(const rt of index?[ROUTES[index]]:ROUTES){
+      for(const rt of ROUTES){
+        if(index&&rt.id!==id)continue;
         const i=index?0:23-rt.port;
         const end=socket(id,index?24:8+i),from=fp(r,panel,ppx(rt.port));
-        const peer=index?'미노피아':i?byId[rt.id].n:'외부 인입';
+        optical.push(from,end);
+        const peer=index?'미노피아':byId[rt.id].n;
         strand(from,[...sideRun(r,from,false),...sideRun(r,end,false).reverse()],wire.fiber,i,.8,end,
           'PP-'+r.c+pad(rt.port+1),'SFP'+(i+1),
           `광케이블 · ${name} ↔ ${peer}\nPP-${r.c} ${pad(rt.port+1)}번 ↔ ${name} SFP${i+1}`)
@@ -4080,16 +4302,21 @@ function init3D(){
       // Longer runs rest on the tray, shorter branches lie above them.
       const peers=[...new Set(local.map(p=>where[p.id].r))].filter(src=>src!==r)
         .sort((a,b)=>Math.abs(b.i-r.i)-Math.abs(a.i-r.i));
-      const counts=new Map();
+      const counts=new Map(),widths=new Map();
+      for(const p of local){
+        const rack=where[p.id].r;
+        widths.set(rack,(widths.get(rack)||0)+2)
+      }
       for(const [i,p] of local.entries()){
         const {r:src,o}=where[p.id],remote=src!==r;
         for(let lan=0;lan<2;lan++){
           const j=2*i+lan,a=fp(src,o,EX+lanX(lan)),b=socket(id,j);
+          plugs[lan].push(a,b);
           const lane=V((j%5-2)*.007,(Math.floor(j/5)-2)*.007,(Math.floor(j/5)-2)*.007);
           const n=counts.get(src)||0;
           counts.set(src,n+1);
-          const bundle=remote&&{lane,col:n-2.5,row:peers.indexOf(src)};
-          const path=sideRun(src,a,bundle),dest=sideRun(r,b,bundle);
+          const bundle=remote&&{lane,col:n-(widths.get(src)-1)/2,row:peers.indexOf(src)};
+          const path=sideRun(src,a,bundle,r),dest=sideRun(r,b,bundle,src);
           if(remote&&src.side===r.side){
             const start=path[path.length-1].clone().add(lane),end=dest[dest.length-1].clone().add(lane);
             spans.push({start,end,side:r.side})
@@ -4117,12 +4344,23 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
         ties(V(x,g.lo,z),V(x,g.hi,z),.17,index===2?.021:.018)
       }
     }
+    fibrePlugs(optical);
+    plugBank(plugs[0],wire.service);
+    plugBank(plugs[1],wire.management);
     const shoes=[],bands=[];
+    for(const points of strapRuns.values()){
+      const bounds=new T.Box3().setFromPoints(points).expandByScalar(.004);
+      const c=bounds.getCenter(V()),size=bounds.getSize(V());
+      for(const sign of [-1,1]){
+        bands.push(new T.BoxGeometry(.013,.0018,size.z+.002).translate(c.x,c.y+sign*size.y/2,c.z),
+          new T.BoxGeometry(.013,size.y,.0018).translate(c.x,c.y,c.z+sign*size.z/2))
+      }
+    }
     for(const r of saddles){
       const saddle=(ri,ro,width,dz)=>roll(ri,ro,width).translate(-lipX,-lipY,0)
-        .rotateY(r.side>0?Math.PI:0).translate(r.side*1.15,2.8,slotZ(r)+r.side*.038+dz);
-      shoes.push(saddle(.067,.072,.052,0));
-      for(const dz of [-.026,.026])shoes.push(saddle(.067,.096,.004,dz))
+        .rotateY(r.side>0?Math.PI:0).translate(r.side*copperX,2.8,slotZ(r)+r.side*copperSlot+dz);
+      shoes.push(saddle(.067,.072,.058,0));
+      for(const dz of [-.029,.029])shoes.push(saddle(.067,.096,.004,dz))
     }
     if(shoes.length)frontLoom.add(new T.Mesh(mergeG(shoes),guideMat));
     for(const side of [-1,1])for(let z=.5;z>-3.5;z-=.25){
@@ -4209,14 +4447,14 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function trayPath(a,b,lane){const zx=zc(2)+lane*0.6;
     const up=e=>{
       const s=e.r.side,lead=managerLead(e,lane),{x,z}=lead[lead.length-1];
-      return [...lead,V(x,RH-.08,z),...entry(e.r,.038+lane*.07),V(s*(.95+lane),2.695,z)]
+      return [...lead,V(x,RH-.08,z),...entry(e.r,fibreSlot+.012+lane*.07),V(s*(.95+lane),2.695,z)]
     };
     if(localPatch(a,b)){
       const pts=[...managerLead(a,lane),...managerLead(b,lane).reverse()];
       return pts.filter((p,i)=>!i||p.distanceTo(pts[i-1])>.002)
     }
     const A=up(a),B=up(b).reverse(),mid=[];
-    if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.695,zx),V(xa,2.755,zx),V(xb,2.755,zx),V(xb,2.695,zx))}
+    if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.695,zx),V(xa,bridgeY+.005,zx),V(xb,bridgeY+.005,zx),V(xb,2.695,zx))}
     const p=[...A,...mid,...B];return p.filter((q,i)=>!i||q.distanceTo(p[i-1])>2e-3)}
   let REAL=[],realOn=false,cabHot=-1,cabT=0,cabP=null;
   function cabTag(name,rel,col){const[c,x]=mkc(256,92);x.fillStyle='#f4f6f7';x.fillRect(0,0,256,92);x.fillStyle=col;x.fillRect(0,0,16,92);
@@ -4286,7 +4524,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       for(const [r,{x,z,lo,hi}] of groups){
         if(groups.size===1){run([V(x,lo,z),V(x,hi,z)],.005);continue}
         const rail=r.side*(.96+lane*.018);
-        run([V(x,lo,z),V(x,RH-.08,z),...entry(r,.017+lane*.011,.009),V(rail,trayY,z),V(rail,trayY,cross)],.005)
+        run([V(x,lo,z),V(x,RH-.08,z),...entry(r,fibreSlot+.012+lane*.011,.009),V(rail,trayY,z),V(rail,trayY,cross)],.005)
       }
       if([...groups.keys()].some(r=>r.side!==RK.C.side)){
         const rail=.96+lane*.018;
@@ -4325,16 +4563,16 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   /* traceroute */
   let tr=null;
   function startTrace(id,cb){if(tr){if(!tr.done){while(tr.i<tr.hops.length)emitHop();finishTrace()}dropObj(tr.m);dropObj(tr.s)}tr=null;
-    const C=RK.C,p=byId[id],entry=fp(C,C.items.find(o=>o.k==='pp'),ppx(ROUTES[0].port));
-    const pts=[V(ax(C,.08),2.6,entry.z),V(ax(C,.08),entry.y,entry.z),entry];
-    const hops=[['1  인터넷 → PP-C 광 인입','모형']],segs=[3];
-    let prev={r:C,p:entry};
-    const chain=['minoffia'];
-    if(upstream(id)!=='minoffia')chain.push(upstream(id));
+    const p=byId[id],core=ep('minoffia');
+    const pts=[core.p,V(ax(core.r,.08),core.p.y,core.p.z)];
+    const hops=[[`1  미노피아 · ${deviceRole('minoffia')}`,pos.minoffia]],segs=[2];
+    let prev=core;
+    const chain=[];
+    if(id!=='minoffia'&&upstream(id)!=='minoffia')chain.push(upstream(id));
     if(id!=='minoffia'&&!p.p)chain.push(id);
     if(!down)for(const key of chain){
       const next=ep(key);
-      pts.push(...aislePath(prev,prev.p.y,next,next.p.y,1.9,.08,.08).slice(1));
+      pts.push(...aislePath(prev,prev.p.y,next,next.p.y,1.9,.08,.08).slice(prev===core?2:1));
       segs.push(pts.length);hops.push([`${hops.length+1}  ${byId[key].n} · ${deviceRole(key)}`,pos[key]]);
       prev=next
     }
@@ -4374,7 +4612,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   let drawer=null;
   const sideMat=M({color:'#2a2f34',roughness:0.5,metalness:0.4});
   function pull(r,o){
-    unpullNow();if(!o||(o.k!=='sv'&&o.k!=='core'))return;
+    unpullNow(true);if(!o||(o.k!=='sv'&&o.k!=='core'))return;
     const top=(rackU+1-o.u-o.h)*UP,hp=o.h*UP;const[c,x]=mkc(Math.round(EW*FS),Math.round(hp*FS));x.drawImage(r.cv,EX*FS,top*FS,EW*FS,hp*FS,0,0,Math.round(EW*FS),Math.round(hp*FS));x.scale(FS,FS);
     const bw=EW/PXM,bh=hp/PXM,bd=serverDepth,cx=((EX+EW/2)/CW-0.5)*FW,cy=(0.5-(top+hp/2)/CH)*FH;
     const g=new T.Group();r.face.add(g);
@@ -4556,7 +4794,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     invalidateRear();syncPower(r);if(R!==r)syncPower(R);syncFront();
     mapActivity();drawRack(r);if(R!==r)drawRack(R);unpullNow();ledPlace();clearLinks();realRebuild();thSrv();
     focusOn(R,o,false);slot(R,o,true);setTimeout(()=>{seatHit({hits:0},2.4)},420);
-    toast(`${byId[o.id].n} 서버를 ${R.c}랙 U${pad(o.u)} 자리로 옮겼어요. 새로고침하면 처음 자리로 돌아가요.`,3600);if(typeof openPanel==='function')setTimeout(()=>{openPanel(o.id,true)},60);frameKick()}
+    toast(`${byId[o.id].n} 서버를 ${R.c}랙 U${pad(o.u)} 자리로 옮겼어요. 새로고침하면 처음 자리로 돌아가요.`,3600);frameKick()}
   function realRebuild(){if(!realG)return;for(const m of realG)dropObj(m);for(const q of REAL){const j=PICK.indexOf(q.pk);if(j>=0)PICK.splice(j,1);dropObj(q.pk);q.sp.forEach(dropObj);dropObj(q.tA);dropObj(q.tB)}realG=null;REAL=[];cabHot=-1;cabP=null;if(realOn)setReal(true)}
   function realVis(){if(!realG)return;const on=realOn&&!spr;realG.forEach(m=>m.visible=on);if(!on)for(const q of REAL){q.sp.forEach(s=>s.visible=false);q.tA.visible=q.tB.visible=false}}
   /* app hologram: a pulled server projects its app above itself; tap it to flip */
@@ -4659,7 +4897,13 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     });
     for(const resource of [geometry,materials,textures])for(const item of resource)item.dispose()
   }
-  function unpullNow(){exKill();holoKill();if(!drawer)return;drawer.r.face.remove(drawer.g);const i=PICK.indexOf(drawer.b);if(i>=0)PICK.splice(i,1);disposeServer(drawer.g);drawer=null}
+  // A rack selection owns its details and KVM. Do not close an archive or replacement selection.
+  function hideDrawerPanel(){
+    if(drawer&&panelId===drawer.o.id&&view==='rack')hidePanel()
+  }
+  function unpullNow(replacing=false){
+    if(!replacing)hideDrawerPanel();
+    exKill();holoKill();if(!drawer)return;drawer.r.face.remove(drawer.g);const i=PICK.indexOf(drawer.b);if(i>=0)PICK.splice(i,1);disposeServer(drawer.g);drawer=null}
 
   /* exploded view: the pulled server floats out, opens and spreads its parts; each part is one piece of the app's stack */
   const XK=[
@@ -5122,7 +5366,87 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const inBlk=(x,z)=>Math.abs(x)<OUTER&&z<-0.22&&z>-3.57,inSideRack=(x,z)=>Math.abs(x)>sideFront-.14&&Math.abs(z+1.9)<1.64;
   const inCooling=(x,z)=>Math.abs(z-cooler.z)<cooler.depth/2+.15&&Math.abs(Math.abs(x)-cooler.x)<cooler.w/2+.15;
   const nearRear=(x,z)=>RACKS.some(r=>(r===rearOpen||r.doorK>0)&&x*r.side>AW&&x*r.side<rearEdge+.39&&Math.abs(z-zc(r.i))<.38);
-  const floorPath=(x,z)=>!nearRear(x,z)&&!inSideRack(x,z)&&!inCooling(x,z)&&(!inBlk(x,z)||(Math.abs(x)<=WALK&&doorsOpen));
+  const cart=add(new T.Group()),cartHome=V(RK.A.side*(AW+RD/2),0,.26);
+  cart.position.copy(cartHome);
+  const cartTools=$('#cart-tools'),cartMsg=$('#cart-msg'),cartWheels=[];
+  const cartHint='손잡이를 끌거나 바닥을 누르세요';
+  let cartMotion=null;
+  const nearCart=(x,z)=>Math.abs(x-cart.position.x)<.4&&Math.abs(z-cart.position.z)<.4;
+  const byDoor=z=>Math.abs(cart.position.x)<AW+.32&&Math.abs(cart.position.z-z)<.53;
+  let cartView=null,cartTimer;
+  function cartNotice(message=''){
+    clearTimeout(cartTimer);
+    cartMsg.hidden=!message;
+    cartMsg.textContent=message;
+    if(message)cartTimer=setTimeout(()=>{cartMsg.hidden=true},2200)
+  }
+  function selectCart(on){
+    cartTools.hidden=!on;
+    cartView=on?{x:cs.x,y:cs.y,z:cs.z,yaw:cs.yaw,pitch:cs.pitch}:null;
+    cartNotice(on&&!pd?.moved?cartHint:'');
+    if(!on){cartMotion=null;if(pd)pd.cartDrag=null}
+    tip.hidden=true;hoverAt=null;frameKick()
+  }
+  // The footprint includes the push bar. A turning cart needs extra clearance.
+  function cartFits(x,z,pad=.32){
+    const ax=Math.abs(x);
+    if(ax+pad>4.55||z+pad>4.55||z-pad<wallZ+backShift+.08)return false;
+    if(z+pad> -3.5&&z-pad<-.29){
+      if(ax+pad>sideFront||ax+pad>AW-.02&&ax-pad<rearEdge)return false;
+      if(!doorsOpen||RACKS.some(r=>(r===rearOpen||r.doorK>0)&&r.side*x>AW&&ax-pad<rearEdge+.32&&Math.abs(z-zc(r.i))<.31+pad))return false
+    }
+    if(Math.abs(ax-cooler.x)<cooler.w/2+pad&&Math.abs(z-cooler.z)<cooler.depth/2+pad)return false;
+    if(Math.abs(x+3.9)<.48+pad&&Math.abs(z-(-5.3+backShift))<.2+pad)return false;
+    return cam.position.y>=overRack||Math.abs(cam.position.x-x)>pad+.08||Math.abs(cam.position.z-z)>pad+.08
+  }
+  function cartPlane(cx,cy,height){
+    const rc=cvs.getBoundingClientRect();
+    ndc.set((cx-rc.left)/rc.width*2-1,1-(cy-rc.top)/rc.height*2);
+    cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
+    const d=ray.ray.direction,k=(height-cam.position.y)/d.y;
+    return k>0&&k<16?ray.ray.at(k,V()):null
+  }
+  function aimCart(x,z){
+    if(!cartMsg.hidden)cartNotice();
+    cartMotion={x,z};frameKick()
+  }
+  function rollCart(dt){
+    const p=cart.position,m=cartMotion,dx=m.x-p.x,dz=m.z-p.z,len=Math.hypot(dx,dz);
+    if(len<.001){cartMotion=null;return}
+    const step=still?len:Math.min(len,dt*(pd?.cartDrag?2.4:1.45));
+    const n=Math.ceil(step/.032),sx=dx/len*step/n,sz=dz/len*step/n;
+    const oldX=p.x,oldZ=p.z;
+    for(let i=0;i<n;i++){
+      // Stay short of the sliding panels while the approach sensor opens them.
+      if(doorsOpen&&!still&&Math.abs(p.x+sx)<AW&&
+        ((Math.abs(p.z+sz+.335)<.34&&doorL.userData.k<.94)||
+         (Math.abs(p.z+sz+3.445)<.34&&farL.userData.k<.94)))return;
+      if(cartFits(p.x+sx,p.z+sz)){p.x+=sx;p.z+=sz}
+      else if(sx&&cartFits(p.x+sx,p.z))p.x+=sx;
+      else if(sz&&cartFits(p.x,p.z+sz))p.z+=sz;
+      else break
+    }
+    const moved=Math.hypot(p.x-oldX,p.z-oldZ);
+    if(moved<.00001){
+      cartMotion=null;cartNotice('이쪽은 막혀 있어요. 다른 방향을 선택하세요');return
+    }
+    for(const wheel of cartWheels)wheel.rotation.y=Math.atan2(p.x-oldX,p.z-oldZ)-cart.rotation.y;
+    if(Math.hypot(p.x-m.x,p.z-m.z)<.001)cartMotion=null;
+  }
+  function turnCart(dir){
+    cartMotion=null;
+    if(!cartFits(cart.position.x,cart.position.z,.42)){cartNotice('회전할 공간이 부족해요');return}
+    cart.rotation.y+=dir*Math.PI/2;cartNotice();frameKick()
+  }
+  $('#cart-left').onclick=()=>turnCart(-1);
+  $('#cart-right').onclick=()=>turnCart(1);
+  $('#cart-reset').onclick=()=>{
+    cartMotion=null;
+    if(!cartFits(cartHome.x,cartHome.z)){cartNotice('A랙 앞에서 한 걸음 물러나세요');return}
+    cart.position.copy(cartHome);cart.rotation.y=0;cartNotice('A랙 앞에 놓았어요');frameKick()
+  };
+  $('#cart-done').onclick=()=>selectCart(false);
+  const floorPath=(x,z)=>!nearCart(x,z)&&!nearRear(x,z)&&!inSideRack(x,z)&&!inCooling(x,z)&&(!inBlk(x,z)||(Math.abs(x)<=WALK&&doorsOpen));
   // Above the highest tray the free camera can cross the rack row.
   // Keep its normal collision rules below that level and leave 10 cm at the ceiling.
   const overRack=3.01,freeMax=3.10;
@@ -5141,6 +5465,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   let savedView=null;
   function setFree(on,reset=false){
     if(on===!!FV)return;
+    if(cartView)selectCart(false);
     stopWalk();vrOn=false;yv=0;wv=0;wkOn=false;
     if(on){
       if(!doorsOpen)bootQuick();
@@ -5204,7 +5529,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       else if(k==='Enter'){const a=$('#papp');if(a&&!panel.hidden&&a.href&&!a.hidden&&a.offsetParent!==null)a.click();else return}else return;e.preventDefault();return}
     if(k==='ArrowUp'||k==='w')walkBy(1);else if(k==='ArrowDown'||k==='s')walkBy(-1);
     else if(k==='ArrowLeft'||k==='a'){vrOn=false;yv=1.6;kick()}else if(k==='ArrowRight'||k==='d'){vrOn=false;yv=-1.6;kick()}else return;e.preventDefault()});
-  function escKey(){if(rearOpen){toggleRear(rearOpen);return true}if(ex&&ex.tk){$('#flip').click();kick();return true}if(F||WV){release();return true}return false}
+  function escKey(){if(!cartTools.hidden){selectCart(false);return true}if(rearOpen){toggleRear(rearOpen);return true}if(ex&&ex.tk){$('#flip').click();kick();return true}if(F||WV){release();return true}return false}
   let doorTip=-1e9,snapNext=false;
   function walkZ(){const rc=track.getBoundingClientRect(),span=Math.max(1,track.offsetHeight-innerHeight);const p=Math.min(1,Math.max(0,-rc.top/span));let z=3.2+(-2.9-3.2)*p;if(!doorsOpen){if(z<0.15&&!badged){const n=performance.now();if(n-doorTip>5000){doorTip=n;toast('카드를 찍으면 문이 열려요.',2600)}}z=Math.max(z,0.25)}else if((doorL.userData.k||0)<0.55)z=Math.max(z,0.2);return z}
   function itemY(o){return o?PLH+(o.u-1+o.h/2)*UM:1.2}
@@ -5217,7 +5542,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     $('#back2').hidden=false;hudSync();kick();
   }
   function release(){if(spr)sprKill();pinch=null;if(WV){WV=false;wSelT=-1;yawU=0;pitchU=0;$('#back2').hidden=true;kick();return}if(!F)return;stopWalk();F=null;unpull();yawU=savedView?.yaw??0;pitchU=savedView?.pitch??0;savedView=null;$('#back2').hidden=true;hudSync();kick()}
-  function unpull(){exClose();if(drawer&&drawer.tk)railSnd(false);if(drawer){drawer.tk=0;if(drawer.cy){drawer.cy=null;if(hl)hl.visible=false}if(drawer.ph){drawer.k=Math.min(1,drawer.ph.x/0.22);drawer.ph=null}}if(still)unpullNow()}
+  function unpull(){hideDrawerPanel();exClose();if(drawer&&drawer.tk)railSnd(false);if(drawer){drawer.tk=0;if(drawer.cy){drawer.cy=null;if(hl)hl.visible=false}if(drawer.ph){drawer.k=Math.min(1,drawer.ph.x/0.22);drawer.ph=null}}if(still)unpullNow()}
   function hudSync(){$$('[data-go]').forEach(b=>b.setAttribute('aria-current',String(!!F&&F.r.c===b.dataset.go)))}
   $$('[data-go]').forEach(b=>b.onclick=()=>{closePanel();focusOn(RK[b.dataset.go],null,false)});
   $('#back2').onclick=()=>{closePanel();release()};
@@ -5257,20 +5582,33 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       const lead=cableHit(h?.object.userData.cab!=null?h.distance+.04:h?.distance??Infinity);
       if(lead)return lead
     }
+    if(h?.object.userData.cart)return {cart:h.object.userData.cart};
     if(h?.object.userData.entry)return{entry:innerDoor};if(!doorsOpen&&h&&h.object.userData&&(h.object.userData.r||h.object.userData.holo))return{locked:1};if(h&&h.object.userData&&h.object.userData.reader)return{reader:1};if(h&&h.object.userData&&h.object.userData.holo)return{holo:1};if(h&&h.object.userData&&h.object.userData.cab!=null)return{cab:h.object.userData.cab};if(h&&h.object.userData&&h.object.userData.wall!=null)return{wall:h.object.userData.wall,uv:h.uv};if(h&&h.object.userData&&h.object.userData.info)return{info:h.object.userData.info};if(!h||!h.object.userData||!h.object.userData.r)return null;if(h.object.userData.spo)return{r:h.object.userData.r,o:h.object.userData.spo,spo:h.object.userData.spo};
     const r=h.object.userData.r;if(h.object.userData.hd||!h.uv)return{r,o:null};
     const px=h.uv.x*CW,py=(1-h.uv.y)*CH,U=rackU-Math.floor(py/UP);
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
-  function label(hit){if(hit.entry)return hit.entry.open?"닫기":"열기";if(hit.rear)return hit.rear.c+'랙 · 후면 문 '+(rearOpen===hit.rear?'닫기':'열기');if(hit.locked)return'CoolZone 안 장비 · 카드를 찍으면 볼 수 있어요';if(hit.holo)return'앱 홀로그램 · 눌러서 뒤집기';if(hit.cab!=null)return REAL[hit.cab].rel+' · 연결 보기';if(hit.wall!=null)return WV?WROLE[hit.wall]:'상황판 · 눌러서 가까이 보기';if(hit.info)return hit.info;if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
+  function label(hit){
+    if(hit.cart)return hit.cart==='screen'?'노트북 · 터미널 열기':
+      '콘솔 카트 · 끌어서 이동';
+    if(hit.entry)return hit.entry.open?"닫기":"열기";if(hit.rear)return hit.rear.c+'랙 · 후면 문 '+(rearOpen===hit.rear?'닫기':'열기');if(hit.locked)return'CoolZone 안 장비 · 카드를 찍으면 볼 수 있어요';if(hit.holo)return'앱 홀로그램 · 눌러서 뒤집기';if(hit.cab!=null)return REAL[hit.cab].rel+' · 연결 보기';if(hit.wall!=null)return WV?WROLE[hit.wall]:'상황판 · 눌러서 가까이 보기';if(hit.info)return hit.info;if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id){const p=byId[o.id];if(heat&&!p.p)return`${p.n} · 약 ${(24+15*heatK(p)).toFixed(1)}°C`;return`${p.n} · ${pos[o.id]}`+(p.p?'':` · 30일 기록 ${p.rh||0}건`)}
     const nm={kvm:'KVM 콘솔 · 눌러서 서버 찾기',mess:'연락처 · 눌러서 열기',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',brush:'케이블 브러시',plate:'증설 예정 자리',nx:'다음 앱 자리 · 서버 꽂기에서 누르면 빠져요'}[o.k];
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
   let pd=null;const ptr={x:0,y:0,has:false,cx:0,cy:0};const tip=$('#tip');let hoverAt=null;
   cvs.addEventListener('pointerdown',e=>{{const rc=cvs.getBoundingClientRect();ptr.x=(e.clientX-rc.left)/rc.width*2-1;ptr.y=-((e.clientY-rc.top)/rc.height)*2+1;ptr.has=true}FP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pd?.cartDrag&&FP.size>=2){pd.cartDrag=null;pd.moved=true;cartMotion=null}
     if(ex&&ex.tk&&FP.size>=2){const[q1,q2]=[...FP.values()];exP={d:Math.hypot(q1.x-q2.x,q1.y-q2.y),mx:(q1.x+q2.x)/2,my:(q1.y+q2.y)/2};if(pd){pd.moved=true;pd.part=null}return}
     if(F&&FP.size>=2){if(pd){clearTimeout(pd.lt);if(pd.grab===2)grabEnd();if(pd.grab===3)carryEnd();pd.grab=0;pd.moved=true}if(pinchStart())return}
     if(FV&&FP.size>=2){const[q1,q2]=[...FP.values()];fg={d:Math.hypot(q1.x-q2.x,q1.y-q2.y),mx:(q1.x+q2.x)/2,my:(q1.y+q2.y)/2};if(pd)pd.moved=true;return}
-    yv=0;vrOn=false;pd={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',btn:e.button,sh:e.shiftKey,yaw:yawU,pitch:pitchU,fy:FV?FV.yaw:0,fp:FV?FV.pitch:0,moved:false,ery:ex?ex.ry:0,erx:ex?ex.rx:0};if(ex&&ex.tk){pd.part=!ex.solo&&ex.k>.8?partHit(e.clientX,e.clientY):null;pd.origin=pd.part?.offset.clone()}else if(linkMode){const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&where[h.o.id])pd.cab=h.o.id}else if(F&&drawerHit(e.clientX,e.clientY)){pd.grab=1;const q=pd;q.lt=setTimeout(()=>{if(pd===q&&q.grab===1&&!q.moved&&drawer&&!drawer.ph){if(carryStart())q.grab=3}},420)}if(pd.m&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
+    yv=0;vrOn=false;pd={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,m:e.pointerType==='mouse',btn:e.button,sh:e.shiftKey,yaw:yawU,pitch:pitchU,fy:FV?FV.yaw:0,fp:FV?FV.pitch:0,moved:false,ery:ex?ex.ry:0,erx:ex?ex.rx:0};if(ex&&ex.tk){pd.part=!ex.solo&&ex.k>.8?partHit(e.clientX,e.clientY):null;pd.origin=pd.part?.offset.clone()}else if(linkMode){const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&where[h.o.id])pd.cab=h.o.id}else if(F&&drawerHit(e.clientX,e.clientY)){pd.grab=1;const q=pd;q.lt=setTimeout(()=>{if(pd===q&&q.grab===1&&!q.moved&&drawer&&!drawer.ph){if(carryStart())q.grab=3}},420)}if(!ex&&!drawer&&!linkMode&&!F&&!WV&&e.button===0&&!e.shiftKey){
+      const hit=pick(e.clientX,e.clientY);
+      if(hit?.cart==='move'){
+        const anchor=cartPlane(e.clientX,e.clientY,Math.min(.97,cam.position.y-.15));
+        pd.cartDrag={anchor,origin:cart.position.clone(),height:Math.min(.97,cam.position.y-.15)};
+        cartMotion=null
+      }
+    }
+    if((pd.m||pd.cartDrag)&&cvs.setPointerCapture)try{cvs.setPointerCapture(e.pointerId)}catch(_){} });
   cvs.addEventListener('pointermove',e=>{const rc=cvs.getBoundingClientRect();ptr.x=(e.clientX-rc.left)/rc.width*2-1;ptr.y=-((e.clientY-rc.top)/rc.height)*2+1;ptr.has=true;
     if(FP.has(e.pointerId))FP.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(exP&&FP.size>=2){if(ex&&ex.tk){const[q1,q2]=[...FP.values()],d=Math.hypot(q1.x-q2.x,q1.y-q2.y),mx=(q1.x+q2.x)/2,my=(q1.y+q2.y)/2;exPan(mx-exP.mx,my-exP.my);if(exP.d>10)exZoomAt(ex.zt*d/exP.d,mx,my);exP.d=d;exP.mx=mx;exP.my=my}cvs.classList.add('drag');tip.hidden=true;kick();return}
@@ -5278,6 +5616,19 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(FV&&fg&&FP.size>=2){if(!F&&!WV&&!(ex&&ex.tk)){const[q1,q2]=[...FP.values()],d=Math.hypot(q1.x-q2.x,q1.y-q2.y),mx=(q1.x+q2.x)/2,my=(q1.y+q2.y)/2;
       fvFwd((d-fg.d)*.005);fvSide(-(mx-fg.mx)*.0035);fvMove(0,(my-fg.my)*.003,0);fg.d=d;fg.mx=mx;fg.my=my}cvs.classList.add('drag');tip.hidden=true;kick();return}
     if(pd&&pd.id===e.pointerId){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>(pd.m?6:12)){pd.moved=true;cvs.classList.add('drag');tip.hidden=true}
+      if(pd.cartDrag){
+        if(pd.moved){
+          if(cartTools.hidden)selectCart(true);
+          const g=pd.cartDrag,point=cartPlane(e.clientX,e.clientY,g.height);
+          if(point&&g.anchor){
+            point.sub(g.anchor).clampLength(0,5).add(g.origin);aimCart(point.x,point.z)
+          }else{
+            const a=cam.rotation.y,k=Math.max(.001,cam.position.distanceTo(g.origin)/rc.height);
+            aimCart(g.origin.x+k*(dx*Math.cos(a)+dy*Math.sin(a)),g.origin.z+k*(dy*Math.cos(a)-dx*Math.sin(a)))
+          }
+        }
+        return
+      }
       if(pd.grab===3){pd.moved=true;carryMove(e.clientX,e.clientY);kick();return}
       if(pd.grab){if(pd.moved){if(pd.grab===1){clearTimeout(pd.lt);pd.grab=2;grabStart()}grabMove(dx,dy)}kick();return}
       if(pd.moved&&pd.cab){dragCable(pd.cab,e.clientX,e.clientY)}
@@ -5290,11 +5641,12 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     kick()});
   const endDrag=e=>{FP.delete(e.pointerId);if(exP&&FP.size<2){exP=null;if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.ery=ex?ex.ry:0;pd.erx=ex?ex.rx:0}}}if(pinch&&FP.size<2)pinchEnd();if(FP.size<2&&fg){fg=null;if(FP.size===0)cvs.classList.remove('drag');if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.lx=q.x;pd.ly=q.y;pd.fy=FV?FV.yaw:0;pd.fp=FV?FV.pitch:0}}}
     if(!pd||pd.id!==e.pointerId)return;const was=pd;pd=null;cvs.classList.remove('drag');if(dc){dropObj(dc);dc=null;frameKick()}
+    if(was.cartDrag&&e.type!=='pointerup')cartMotion=null;
     clearTimeout(was.lt);if(was.moved&&!was.grab&&!F&&!WV&&!FV&&was.vx&&performance.now()-was.vt<80){yv=Math.max(-1.6,Math.min(1.6,was.vx*1.6))}if(was.grab===2){grabEnd();return}if(was.grab===3){carryEnd();return}
     if(was.cab&&was.moved){if(e.type!=='pointerup')return;const h=pick(e.clientX,e.clientY);if(h&&h.o&&h.o.id&&h.o.id!==was.cab){sfx(1300,0.05);cable(was.cab,h.o.id);linkResult(was.cab,h.o.id);linkA=null}else toast('다른 서버 위에서 손을 떼면 이어져요.',2600);return}
     if(!was.moved&&e.type==='pointerup')tap(e.clientX,e.clientY)};
   cvs.addEventListener('pointerleave',()=>{hoverAt=null;hoverMark(null);tip.hidden=true});
-  cvs.addEventListener('touchstart',e=>{if(F&&((e.touches.length===1&&drawerHit(e.touches[0].clientX,e.touches[0].clientY))||e.touches.length>=2))e.preventDefault()},{passive:false});
+  cvs.addEventListener('touchstart',e=>{if(pd?.cartDrag)e.preventDefault();else if(F&&((e.touches.length===1&&drawerHit(e.touches[0].clientX,e.touches[0].clientY))||e.touches.length>=2))e.preventDefault()},{passive:false});
   cvs.addEventListener('touchmove',e=>{if((pd&&pd.grab)||pinch)e.preventDefault()},{passive:false});
   // A wheel gesture can start over the HUD or the controls instead of the canvas.
   addEventListener('wheel',e=>{
@@ -5374,7 +5726,15 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function dragCable(a,cx,cy){const A=ep(a),rc=cvs.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
     const n=new T.Vector3();cam.getWorldDirection(n);const pl=new T.Plane().setFromNormalAndCoplanarPoint(n,A.p),P2=new T.Vector3();if(!ray.ray.intersectPlane(pl,P2))return;
     const mid=A.p.clone().lerp(P2,0.5);mid.y-=Math.min(0.3,A.p.distanceTo(P2)*0.3);if(dc)dropObj(dc);dc=tube(new T.QuadraticBezierCurve3(A.p.clone(),mid,P2),'#ff9a3c',0.008,1);tip.hidden=true;frameKick()}
-  function tap(x,y){if(ex&&ex.tk){exTap(x,y);return}const h=pick(x,y,true);if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
+  function tap(x,y){if(ex&&ex.tk){exTap(x,y);return}const h=pick(x,y,true);
+    if(cartView&&h&&!h.cart)selectCart(false);
+    if(cartView&&!h){
+      const target=cartPlane(x,y,0);
+      if(target&&cartFits(target.x,target.z))aimCart(target.x,target.z);
+      else cartNotice('비어 있는 바닥을 선택하세요');
+      return
+    }
+    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
     if(h.o&&h.o.k==='kvm'){const fb=$('#find-btn');if(fb)fb.click();return}
     if(h.o&&h.o.k==='mess'){openContact();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
@@ -5601,8 +5961,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       cs[key]+=ramp*((2+step)*decay-2*mean)
     }
   }
-  function update(t,dt){tNow=t;
-    for(let i=0;i<backdropLED.length;i++)backdropLED[i].visible=still||Math.sin(t*(2+i*0.31)+i)>0.25;
+  function update(t,dt){tNow=t;if(cartMotion)rollCart(dt);
     const a=still?1:1-Math.exp(-dt*5);
     if(F){const r=F.r,dist=1.05,fy=F.y+(ex?0.1*ex.e:0);ct.x=-r.side*(dist-AW);ct.z=zc(r.i);ct.y=F.eye??Math.max(0.95,Math.min(1.6,fy+0.3));ct.yaw=-r.side*Math.PI/2+yawU*0.6;ct.pitch=Math.atan2(fy-ct.y,dist)+pitchU*0.6;
       const se=spr&&spr.r===r?Math.max(0,Math.min(1,spr.s)):0;if(se>0){const e=se*se*(3-2*se),cx=-r.side*0.5,cz=zc(r.i)+(r.i<2?-1.25:1.25),cy=1.3,px=r.side*AW,pz=zc(r.i),py=1.05,hd=Math.hypot(px-cx,pz-cz);
@@ -5626,7 +5985,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(yv&&!pd&&!F&&!WV&&!FV){yawU+=yv*dt;yv*=Math.exp(-dt*4.5);if(Math.abs(yv)<0.03)yv=0}
     if(vrOn&&!pd&&!WV&&!FV){const k=still?1:1-Math.exp(-dt*7),h=F?0:yawHome();yawU+=(h-yawU)*k;pitchU+=(0-pitchU)*k;if(Math.abs(yawU-h)<0.004&&Math.abs(pitchU)<0.004){yawU=h;pitchU=0;vrOn=false}}
     if(vrEl){const off=!WV&&!FV&&!vrOn&&(Math.abs(yawU-(F?0:yawHome()))>0.3||Math.abs(pitchU)>0.25);if(vrEl.hidden===off)vrEl.hidden=!off}
-    {const ta=(F||FV)?'none':'';if(cvs.style.touchAction!==ta)cvs.style.touchAction=ta}
+    {const ta=(F||FV||!cartTools.hidden)?'none':'';if(cvs.style.touchAction!==ta)cvs.style.touchAction=ta}
     const walking=!(F||WV||FV);
     if(walking){const tz=walkZ();if(!wkOn){wkOn=true;wkz=snapNext?tz:cs.z;wv=0}
       if(still){wkz=tz;wv=0}else{const d=tz-wkz,VM=1.25,AC=1.8,DC=2.6,ds=Math.sign(d)*Math.min(VM,Math.sqrt(2*DC*Math.abs(d)));
@@ -5664,13 +6023,20 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const fv=FOV0+aisleFov+(spr&&F&&spr.r===F.r?8*Math.max(0,Math.min(1,spr.s)):0);
     if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
     cam.position.set(cs.x+shk*Math.sin(t*71),cs.y+shk*Math.sin(t*97),cs.z);cam.rotation.set(cs.pitch,cs.yaw,0);
+    // Release floor picking when the user resumes exploring the room.
+    if(cartView&&!pd?.cartDrag&&(F||WV||
+      Math.hypot(cs.x-cartView.x,cs.y-cartView.y,cs.z-cartView.z)>.08||
+      Math.hypot(cs.yaw-cartView.yaw,cs.pitch-cartView.pitch)>.055))selectCart(false);
     /* containment lights: front piece first, as you come in */
     {const can=doorsOpen;segBusy=false;for(const sg of SEG){if(!sg.on&&can&&cs.z<sg.z+1.5){sg.on=true;sg.t0=t}else if(sg.on&&!can)sg.on=false;
         let tk;if(sg.on){const e=t-sg.t0;tk=still?1:e<0.05?0.75:e<0.11?0.08:e<0.32?Math.min(1,0.3+(e-0.11)/0.3):1;if(e<0.6)segBusy=true;sg.k=tk}else{sg.k=Math.max(0,sg.k-dt*3);if(sg.k>0)segBusy=true}
         sg.m.emissiveIntensity=(dark?0.04:STRIP_I)*sg.k}
       const k1=(SEG[0].k+SEG[1].k)/2,k2=(SEG[2].k+SEG[3].k)/2,lf=dark?0.06:1;pod1.intensity=0.62*lf*(0.3+0.7*k1);pod2.intensity=0.62*lf*(0.3+0.7*k2);if(POOLS[0])POOLS[0].material.opacity=0.16*k1}
     /* doors */
-    const fo=doorsOpen&&cs.z<(F?.trip?2.15:frontOpen?1.85:1.7),ro=doorsOpen&&cs.z<(farOpen?-1.76:-1.95);
+    // Only an approach along the aisle triggers a sliding door.
+    const inAisle=Math.abs(cs.x)<AW+.12&&cs.y<ROOF;
+    const fo=doorsOpen&&(byDoor(-.335)||(inAisle&&cs.z>(frontOpen?-1.87:-1.68)&&cs.z<(F?.trip?2.15:frontOpen?1.85:1.7)));
+    const ro=doorsOpen&&(byDoor(-3.445)||(inAisle&&cs.z<(farOpen?-1.93:-2.12)&&cs.z>(farOpen?-5.2:-5)));
     if(fo!==frontOpen){frontOpen=fo;doorSnd(fo)}if(ro!==farOpen){farOpen=ro;doorSnd(ro)}
     slideDoors(doorL,doorR,fo,dt);
     slideDoors(farL,farR,ro,dt);
@@ -5697,8 +6063,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     updateRear(dt);
     if(innerDoor.k!==Number(innerDoor.open)){
       const door=innerDoor;
-      door.k=doorProgress(door.k,door.open,dt,1.15);
-      for(const hinge of door.leaves)hinge.rotation.y=Math.sign(hinge.position.x)*doorEase(door.k)*1.42
+      door.k=doorProgress(door.k,door.open,dt,1.65);
+      for(const leaf of door.leaves)leaf.position.x=leaf.userData.side*(.95+.95*doorEase(door.k))
     }
     rearOnly=enclosedRearView();
     if(rearOnly){
@@ -5775,7 +6141,11 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* perf: when nothing moves, draw at about 30 fps */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
-  function busy(){return !!(F?.trip||innerDoor.k!==Number(innerDoor.open)||rearMoving||moveKeys.size||wheelTravel||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP||Math.abs((doorL.userData.k||0)-(frontOpen?1:0))>0.002||Math.abs((farL.userData.k||0)-(farOpen?1:0))>0.002)}
+  function doorsMoving(){
+    return rearMoving||innerDoor.k!==Number(innerDoor.open)||
+      doorL.userData.progress!==Number(frontOpen)||farL.userData.progress!==Number(farOpen)
+  }
+  function busy(){return !!(cartMotion||F?.trip||doorsMoving()||moveKeys.size||wheelTravel||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP)}
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
@@ -5783,7 +6153,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
-    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel))frameKick();else last=0}
+    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel||doorsMoving()))frameKick();else last=0}
   function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
   size();
@@ -5932,6 +6302,92 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     r.g.traverse(includeRear);r.doorRoot.traverse(includeRear)
   }
   scene.traverse(o=>{if(o.isLight)includeRear(o)});
+  // The console cart moves independently of the baked room meshes.
+  {
+    const body=parts(),graphite='#101419',alloy='#73808b',trim='#25313a';
+    const caster=parts();
+    for(const [r,d,color] of [[.047,.032,'#080a0c'],[.032,.034,alloy],[.013,.039,trim]])
+      caster.put(new T.CylinderGeometry(r,r,d,16).rotateZ(Math.PI/2),color);
+    const wheelGeo=caster.finish();
+    for(const side of [-1,1]){
+      const x=side*.218;
+      body.block(x,.117,0,.04,.038,.46,alloy);
+      for(const end of [-1,1]){
+        const z=end*.193;
+        body.block(x,.087,z,.035,.031,.037,trim);
+        const wheel=add(new T.Mesh(wheelGeo,hardware),cart);
+        wheel.position.set(x,.049,z);cartWheels.push(wheel)
+      }
+    }
+    body.block(0,.117,-.045,.44,.035,.087,trim);
+    body.block(0,.395,-.045,.102,.54,.084,alloy);
+    body.block(0,.652,-.045,.112,.038,.095,graphite);
+    body.block(0,.808,-.045,.077,.30,.065,'#44515b');
+    body.block(0,.937,0,.32,.04,.27,trim);
+    // Equipment shelf with raised rails and a recessed height latch.
+    body.block(0,.524,.084,.383,.016,.174,trim);
+    for(const side of [-1,1])body.block(side*.186,.546,.084,.012,.034,.174,graphite);
+    body.block(0,.542,.166,.38,.022,.012,graphite);
+    body.block(0,.651,.009,.062,.021,.021,'#de7404');
+    for(let j=0;j<5;j++)body.block(0,.71+j*.035,-.011,.017,.005,.004,graphite);
+    body.block(0,.972,0,.574,.032,.435,graphite);
+    body.block(0,.99,0,.558,.007,.424,'#333b42');
+    for(const side of [-1,1]){
+      body.block(side*.276,1.002,-.025,.012,.021,.368,trim);
+      body.block(side*.205,.973,.251,.019,.024,.099,alloy)
+    }
+    const grip=(w,r,color)=>body.put(new T.CylinderGeometry(r,r,w,12)
+      .rotateZ(Math.PI/2).translate(0,.973,.296),color);
+    grip(.43,.013,alloy);grip(.365,.016,graphite);
+    for(const side of [-1,1]){
+      body.put(new T.CylinderGeometry(.017,.017,.014,16).rotateZ(Math.PI/2)
+        .translate(side*.174,.973,.296),'#ff8a05');
+      body.block(side*.128,1.008,-.114,.063,.012,.016,graphite)
+    }
+    body.block(0,.998,0,.355,.012,.236,alloy);
+    body.block(0,1.005,.076,.12,.002,.066,trim);
+    for(let row=0;row<6;row++)for(let key=0;key<15;key++){
+      if(row===5&&key>=4&&key<=10)continue;
+      body.block((key-7)*.021,1.006,row*.021-.09,.019,.004,.018,graphite)
+    }
+    body.block(0,1.006,.015,.124,.004,.018,graphite);
+    const tilt=-.21;
+    body.put(new T.BoxGeometry(.355,.219,.012).rotateX(tilt).translate(0,1.112,-.135),graphite);
+    add(new T.Mesh(body.finish(),hardware),cart);
+    const shade=xtex(256,256,c=>{
+      function spot(x,y,r,alpha){
+        const g=c.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,`rgba(0,0,0,${alpha})`);g.addColorStop(1,'rgba(0,0,0,0)');
+        c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+      }
+      spot(128,128,126,.22);
+      for(const x of [58,198])for(const y of [66,190])spot(x,y,20,.65)
+    });
+    const shadow=plane(.8,.8,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}),0,.01,0,cart);
+    shadow.rotation.x=-Math.PI/2;shadow.raycast=NORAY;
+    const display=xtex(768,444,c=>{
+      c.fillStyle='#081319';c.fillRect(0,0,768,444);
+      c.fillStyle='#1f333d';c.fillRect(0,0,768,60);
+      c.font='bold 26px monospace';c.fillStyle='#d8ebf2';c.fillText('MinLab   /   POD-01',30,39);
+      c.fillStyle='#52eab0';c.font='bold 54px monospace';c.fillText('>_ Terminal',42,166);
+      c.font='28px monospace';c.fillStyle='#bed3dc';c.fillText('ls    ping    traceroute    help',44,235);
+      c.fillStyle='#52eab0';c.fillText('minlab $ _',44,306);
+      c.font='bold 27px sans-serif';c.fillText('눌러서 터미널 열기',44,398)
+    });
+    plane(.334,.193,new T.MeshBasicMaterial({map:display,toneMapped:false}),0,1.114,-.128,cart).rotation.x=tilt;
+    const hitMat=new T.MeshBasicMaterial({visible:false});
+    const target=(m,action)=>{m.userData.cart=action;PICK.push(m)};
+    const screen=box(.367,.225,.022,hitMat,0,1.113,-.135,cart);
+    screen.rotation.x=tilt;target(screen,'screen');
+    target(box(.36,.023,.236,hitMat,0,1.001,0,cart),'screen');
+    target(box(.46,.11,.112,hitMat,0,.973,.287,cart),'move');
+    target(box(.57,.035,.43,hitMat,0,.971,0,cart),'move');
+    target(box(.118,.81,.1,hitMat,0,.542,-.045,cart),'move');
+    plane(.34,.033,new T.MeshBasicMaterial({map:xtex(680,66,c=>{
+      c.fillStyle='#182630';c.fillRect(0,0,680,66);c.font='bold 38px sans-serif';
+      c.fillStyle='#e6f0f5';c.textAlign='center';c.fillText('콘솔 카트   ·   손잡이 끌기',340,47)
+    })}),0,.971,.218,cart)
+  }
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
   return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){held=!!on;if(held){stopWalk();cancelAnimationFrame(raf);raf=last=0}else frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
@@ -6050,22 +6506,46 @@ const NET=(()=>{
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
   const html=(tag,cl,t)=>{const el=document.createElement(tag);el.className=cl;if(t!=null)el.textContent=t;return el};
-  const day=()=>dates[+range.value];
+  let toolsLabel,otherLabel,infoMotion;
+  // Move continuously. Only refresh cards when the playhead crosses a date.
+  const intervalMs=1150;
+  range.step='any';
+  const dateIndex=()=>Math.floor(range.valueAsNumber);
+  const day=()=>dates[dateIndex()];
+  let playFrame=0;
+  function cancelPlayback(){
+    cancelAnimationFrame(playFrame);playFrame=0;
+    clearTimeout(timer);timer=0
+  }
+  function runTimeline(){
+    const start=range.valueAsNumber,origin=performance.now();
+    function frame(now){
+      const previous=dateIndex();
+      const position=Math.min(dates.length,start+Math.max(0,now-origin)/intervalMs);
+      range.valueAsNumber=position;
+      if(dateIndex()!==previous)updateDate();
+      if(position<dates.length)playFrame=requestAnimationFrame(frame);
+      else{playFrame=0;sync()}
+    }
+    playFrame=requestAnimationFrame(frame)
+  }
   const appeared=k=>!day()||!!(activity[k]?.first&&activity[k].first<=day());
+  const dateCaption=$('#ncaption').textContent;
   function readDates(){
     dates=[...new Set(P.map(p=>activity[p.id]?.first).filter(Boolean))].sort();
     range.max=String(dates.length);range.value=range.max;play.disabled=range.disabled=!dates.length;
-    if(!dates.length)$('#ncaption').textContent='개발일지를 불러오지 못해 현재 구성만 표시해요.';
+    $('#ncaption').textContent=dates.length?dateCaption:activityFailed
+      ?'개발일지를 불러오지 못해 현재 구성만 표시해요.'
+      :'날짜가 있는 개발일지가 없어 현재 구성만 표시해요.';
     build();sync()
   }
   function build(){
-    const narrow=view.clientWidth<550,w=narrow?374:690,extra=day()?0:78,h=(narrow?568:430+Math.max(0,other.length-2)*48)+extra;
+    const narrow=view.clientWidth<550,w=narrow?374:690,extra=78,h=(narrow?568:430+Math.max(0,other.length-2)*48)+extra;
     const width=narrow?148:174,step=narrow?45:48;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
     const links=sv('g',{},svg),cards=sv('g',{},svg);
     nodes={};edges=[];
     function node(k,x,y){
-      if(!appeared(k))return;
       const p=byId[k],role=roles[k],height=role?50:36;
       const g=sv('g',{class:'gsel'+(role?' dev':''),tabindex:0,role:'button','aria-label':p.n+' 상세 정보','data-app':k,transform:'translate('+(x-width/2)+' '+(y-height/2)+')'},cards);
       nodes[k]={x,y,g,height};
@@ -6074,9 +6554,7 @@ const NET=(()=>{
       const label=sv('text',{class:'nm',x:36,y:height/2+(role?-2:5)},g);
       label.textContent=k==='b2048'?'2048 Billiards':p.n;
       if(role)sv('text',{class:'rl',x:36,y:height/2+14},g).textContent=role;
-      const a=activity[k],age=day()&&a?((Date.parse(day())-Date.parse(a.dates.find(d=>d<=day())))/86400000):Infinity;
-      const recent=day()?age<7:a?.week,month=day()?age<30:a?.month;
-      sv('circle',{cx:width-12,cy:height/2,r:3.7,fill:recent?'#6edcff':month?'#66e6a3':'#74808d',class:recent?'recent':''},g);
+      nodes[k].led=sv('circle',{cx:width-12,cy:height/2,r:3.7},g);
       g.onpointermove=e=>{if(e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
       g.onpointerleave=e=>{if(hover===k){hover=null;show(cur);sync()}};
       g.onfocus=()=>{if(g.matches(":focus-visible")){hold();show(k)}};
@@ -6088,10 +6566,10 @@ const NET=(()=>{
     if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+i*step));
     if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+(narrow?i:i%5)*step));
     const base=(folded.has('minihub')?186:172+3*step+32);
-    sv('text',{x:left,y:base-27,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards).textContent='독립 프로젝트';
+    otherLabel=sv('text',{class:'map-caption',x:left,y:base-27,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards);otherLabel.textContent='독립 프로젝트';
     other.forEach((k,i)=>node(k,left,base+i*step));
-    if(extra){
-      sv('text',{x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards).textContent='미노피아 개발 중 만든 공통 도구';
+    {
+      toolsLabel=sv('text',{class:'map-caption',x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards);toolsLabel.textContent='미노피아 개발 중 만든 공통 도구';
       coreKit.forEach((k,i)=>node(k,i?w-left:left,toolY))
     }
     function wire(a,b,type,d){
@@ -6113,7 +6591,7 @@ const NET=(()=>{
         const sign=rail<x?-1:1;
         wire('minoffia',k,0,'M'+(w/2+sign*width/2)+' 36 H'+rail+' V'+y+' H'+(x+sign*width/2))
       }
-      if(!byId[k].kit&&k!=='minoffia'&&extra){
+      if(!byId[k].kit&&k!=='minoffia'){
         for(const tool of coreKit){
           const sx=nodes[tool].x,rail=x<=left?13:x===344?245:w-13;
           const dest=x+Math.sign(rail-x)*width/2;
@@ -6131,27 +6609,46 @@ const NET=(()=>{
     }
     view.replaceChildren(svg);
     for(const g of cards.querySelectorAll('.nm'))if(g.getComputedTextLength()>width-55){g.setAttribute('textLength',width-55);g.setAttribute('lengthAdjust','spacingAndGlyphs')}
-    if(!nodes[cur])cur=Object.keys(nodes)[0]||'minoffia';
+    apply();updateDate(false)
+  }
+  // Keep SVG identity, layout and animation clocks intact across timeline ticks.
+  function updateDate(selectNew=true){
+    const date=day();
+    hover=null;
+    view.classList.toggle('instant',lowMo());
+    for(const [k,n] of Object.entries(nodes)){
+      const a=activity[k];
+      n.visible=(!date||!byId[k].kit)&&appeared(k);
+      n.g.setAttribute('aria-hidden',String(!n.visible));
+      n.g.setAttribute('tabindex',n.visible?'0':'-1');
+      const age=date&&a?(Date.parse(date)-Date.parse(a.dates.find(d=>d<=date)))/86400000:Infinity;
+      const recent=date?age<7:a?.week,month=date?age<30:a?.month;
+      n.led.setAttribute('fill',recent?'#6edcff':month?'#66e6a3':'#74808d');
+      n.led.classList.toggle('recent',!!recent&&n.visible)
+    }
+    toolsLabel.style.opacity=date?0:1;
+    otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
+    if(selectNew)cur=date?P.find(p=>activity[p.id]?.first===date&&nodes[p.id]?.visible)?.id||cur:'minoffia';
+    if(!nodes[cur]?.visible)cur=Object.keys(nodes).find(k=>nodes[k].visible)||'minoffia';
     $('#nwhen').textContent=day()||'현재';
     range.setAttribute('aria-valuetext',day()||'현재');
-    apply();show(cur)
+    show(cur)
   }
   function show(id){
     const p=byId[id];if(!p)return;
     const active=new Set([id]);
-    for(const e of edges)if(e.a===id||e.b===id){active.add(e.a);active.add(e.b)}
+    for(const e of edges)if(nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
     for(const [k,n] of Object.entries(nodes)){
-      n.g.classList.toggle('cur',id===k);n.g.style.opacity=active.has(k)?1:.46
+      n.g.classList.toggle('cur',id===k);n.g.style.opacity=!n.visible?0:active.has(k)?1:.46
     }
     for(const e of edges){
-      const on=e.a===id||e.b===id;
-      if(e.type===3){
-        e.g.style.display=on?'':'none';
-        e.g.lastChild.style.display=on&&!p.kit&&!lowMo()?'':'none';
-        e.g.style.opacity=1;continue
-      }
-      e.g.style.opacity=on?1:.23;e.g.lastChild.style.display=on&&!lowMo()?'':'none'
+      const available=nodes[e.a].visible&&nodes[e.b].visible,on=e.a===id||e.b===id;
+      e.g.style.opacity=!available?0:on?1:e.type===3?0:.23;
+      e.g.lastChild.style.display=available&&on&&!(e.type===3&&p.kit)&&!lowMo()?'':'none'
     }
+    const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
+    if(info.dataset.selection===infoKey)return;
+    info.dataset.selection=infoKey;
     const h=html('div','gih'),ic=icoEl(id);h.append(ic,html('b','',p.n),html('span','dw',GUN(id)));
     const role=html('p','gir',(deviceRole(id)+' · '+p.c)+' · '+pos[id]);
     const tags=html('div','gtags');for(const t of p.t){const el=html('span','',t);const [bg,fg]=techC(t);el.style.background=bg;el.style.color=fg;tags.append(el)}
@@ -6167,11 +6664,13 @@ const NET=(()=>{
     if(!p.kit&&!day())for(const tool of coreKit){
       const b=html('button','',byId[tool].n);b.onclick=()=>pick(tool);shortcuts.append(b)
     }
+    infoMotion?.cancel();
+    if(!lowMo()&&visible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),repo,shortcuts,actions)
   }
   function pick(id){
     hold();cur=id;
-    if(!nodes[id]){
+    if(!nodes[id]?.visible){
       folded.delete(hub.includes(id)?'minihub':'minopack');range.value=range.max;reset();build();foldButtons()
     }else show(id)
   }
@@ -6188,6 +6687,7 @@ const NET=(()=>{
   function apply(){
     const x=view.clientWidth*(zoom-1)/2,y=view.clientHeight*(zoom-1)/2;
     dx=Math.max(-x,Math.min(x,dx));dy=Math.max(-y,Math.min(y,dy));
+    if(svg)svg.classList.toggle('zooming',!lowMo()&&!touch.size&&!drag);
     if(svg)svg.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
     view.style.touchAction=zoom>1?'none':'pan-y';
     $('#nreset').textContent=Math.round(zoom*100)+'%'
@@ -6212,33 +6712,40 @@ const NET=(()=>{
   view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>touch.delete(e.pointerId);
   window.addEventListener("pointerup",e=>touch.delete(e.pointerId));
   let paused=lowMo(),hover=null,resume=0;
-  function stop(){clearTimeout(timer);timer=0;view.classList.add('asleep')}
+  function stop(){cancelPlayback();view.classList.add('asleep')}
   function hold(){
     clearTimeout(resume);resume=setTimeout(()=>{resume=0;sync()},6000);sync()
   }
   function sync(){
-    stop();
+    cancelPlayback();
     play.textContent=paused?'▶ 재생':'Ⅱ 정지';
-    if(!visible||!gateShown||opening||$('#archive').open||document.hidden||!$('#rec').hidden||!dates.length)return;
+    if(!visible||!gateShown||opening||$('#archive').open||document.hidden||!$('#rec').hidden||!dates.length){stop();return}
     view.classList.remove('asleep');
     if(paused||hover||resume||touch.size||reading||info.contains(document.activeElement)||view.querySelector(':focus-visible'))return;
-    timer=setTimeout(()=>{
-      range.value=day()?+range.value+1:0;
-      cur=day()?P.find(p=>activity[p.id]?.first===day())?.id||cur:'minoffia';
-      build();sync()
-    },day()?1150:4500)
+    if(day())runTimeline();
+    else timer=setTimeout(()=>{
+      range.value=0;updateDate();sync()
+    },intervalMs)
   }
-  range.oninput=()=>{paused=true;sync();build()};
+  range.oninput=()=>{paused=true;sync();updateDate()};
+  // Handle date keys before the landing screen blocks room shortcuts.
+  window.addEventListener('keydown',e=>{
+    if(e.target!==range)return;
+    const next={ArrowLeft:Math.ceil(range.valueAsNumber)-1,ArrowDown:Math.ceil(range.valueAsNumber)-1,
+      ArrowRight:dateIndex()+1,ArrowUp:dateIndex()+1,Home:0,End:dates.length}[e.key];
+    if(next==null)return;
+    e.preventDefault();range.value=next;range.oninput()
+  },true);
   play.onclick=()=>{
     paused=!paused;clearTimeout(resume);resume=0;hover=null;
-    if(!paused&&!day()){range.value=0;build()}
+    if(!paused&&!day()){range.value=0;updateDate()}
     sync()
   };
   info.onpointerenter=e=>{if(e.pointerType==='mouse'){reading=true;sync()}};
   info.onpointerleave=()=>{reading=false;sync()};
   info.onfocusin=sync;info.onfocusout=()=>queueMicrotask(sync);
   view.addEventListener('focusout',()=>queueMicrotask(sync));
-  window.addEventListener('pointerup',()=>{if(visible&&!timer)sync()});
+  window.addEventListener('pointerup',()=>{if(visible&&!timer&&!playFrame)sync()});
   view.addEventListener('pointercancel',sync);
   play.disabled=range.disabled=true;
   let width=0;new ResizeObserver(()=>{if(view.clientWidth&&view.clientWidth!==width){width=view.clientWidth;build()}}).observe(view);
@@ -6249,8 +6756,11 @@ const NET=(()=>{
     sync()
   },{threshold:[0,.15]}).observe(view);
   document.addEventListener('visibilitychange',sync);
-  new MutationObserver(sync).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
-  return {build,stop,pick,pulse(id){if(visible&&nodes[id]){hold();show(id)}},idle(){apply();sync()}};
+  new MutationObserver(()=>{
+    if($('#rec').hidden&&visible&&!dates.length&&activityReady)readDates();
+    else sync()
+  }).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
+  return {build,stop,pick,pulse(id){if(visible&&nodes[id]?.visible){hold();show(id)}},idle(){apply();sync()}};
 })();
 
 /* ---------- 3. dev traffic: records per day, drag to pick days, ports light up ---------- */
@@ -6431,7 +6941,9 @@ window.toMain=toMain;
 if(btn)btn.onclick=()=>go('');
 /* tap anywhere while it opens: finish at once */
 gateEl.addEventListener('pointerdown',e=>{if(opening&&gateEl.classList.contains('split'))hideGate()});
-window.addEventListener('keydown',e=>{if(!gateShown)return;e.stopPropagation();if(opening&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
+// Let focused controls handle keys before blocking room shortcuts.
+gateEl.addEventListener('keydown',e=>e.stopPropagation());
+window.addEventListener('keydown',e=>{if(!gateShown||recEl.contains(e.target))return;if(!gateEl.contains(e.target))e.stopPropagation();if(opening&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
 
 if(GATE_SKIP){hideGate();roomStarted=true;boot3D();start()}
 else{

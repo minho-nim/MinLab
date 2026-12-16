@@ -98,6 +98,21 @@
       ]
     },
     {
+      "id": "proj-minoclaw",
+      "repository": "minho-nim/minihub/tree/main/minoclaw",
+      "name": "미노클로 (MinoClaw)",
+      "description": "40초 동안 집게를 조작해 인형을 뽑고, 사진으로 만든 인형을 기계에 넣거나 뽑은 인형을 진열하는 게임",
+      "category": "게임",
+      "appUrl": "https://minoclaw.pages.dev/try",
+      "techStack": [
+        "Three.js",
+        "JavaScript",
+        "TypeScript",
+        "Cloudflare Pages",
+        "Gemini"
+      ]
+    },
+    {
       "id": "proj-minihub",
       "repository": "minho-nim/minihub/tree/main/hub",
       "name": "미니허브 (MINIHUB)",

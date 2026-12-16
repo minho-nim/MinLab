@@ -10,7 +10,7 @@ interface JsonBackupModalProps {
   isOpen: boolean;
   onClose: () => void;
   projects: Project[];
-  onRestore: (projects: Project[]) => boolean;
+  onRestore: (projects: Project[]) => Promise<boolean>;
   showToast: (text: string, type: "success" | "error" | "info") => void;
 }
 
@@ -26,6 +26,8 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
   );
   const [checked, setChecked] = useState(false);
   const [importText, setImportText] = useState("");
+  const [upload, setUpload] = useState<{name: string; text: string} | null>(null);
+  const [reading, setReading] = useState(false);
   const [importStatus, setImportStatus] = useState<{
     message: string;
     isError: boolean;
@@ -56,15 +58,22 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setChecked(false);
+    setReading(true);
+    setUpload(null);
+    setImportText("");
+    setImportStatus(null);
     const reader = new FileReader();
+    reader.onloadend = () => setReading(false);
     reader.onload = (event) => {
       const content = event.target?.result as string;
-      setImportText(content);
+      // Avoid laying out several megabytes of JSON in the textarea.
+      setUpload({ name: file.name, text: content });
       setChecked(false);
       const res = parseImportJson(content);
       if (res.success && res.projects) {
         setImportStatus({
-          message: `${res.projects.length}개 프로젝트 데이터 확인. 아래 '복원 적용'을 누르면 반영됩니다.`,
+          message: `${res.projects.length}개 프로젝트 데이터 확인. 변경 내용을 검토한 뒤 초안으로 복원할 수 있습니다.`,
           isError: false,
         });
       } else {
@@ -85,8 +94,10 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
     reader.readAsText(file);
   };
 
-  const handleApplyImport = () => {
-    if (!importText.trim()) {
+  const handleApplyImport = async () => {
+    if (reading) return;
+    const text = upload?.text ?? importText;
+    if (!text.trim()) {
       setImportStatus({
         message: "복원할 JSON 내용을 입력하거나 파일을 선택하세요.",
         isError: true,
@@ -94,7 +105,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
       return;
     }
 
-    const res = parseImportJson(importText);
+    const res = parseImportJson(text);
     if (res.success && res.projects) {
       if (!checked) {
         const diff = contentChanges(projects, res.projects);
@@ -110,7 +121,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
       );
       if (!confirmed) return;
       exportToJson(projects);
-      if (!onRestore(res.projects)) {
+      if (!await onRestore(res.projects)) {
         setImportStatus({
           message: "저장하지 못했습니다. 현재 데이터는 유지됩니다.",
           isError: true,
@@ -127,14 +138,14 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
     }
   };
 
-  const handleResetToDefault = () => {
+  const handleResetToDefault = async () => {
     if (
       window.confirm(
         "초기 프로젝트 데이터로 되돌리시겠습니까? 현재 작성된 데이터는 덮어씌워집니다.",
       )
     ) {
       exportToJson(projects);
-      if (!onRestore(INITIAL_PROJECTS)) {
+      if (!await onRestore(INITIAL_PROJECTS)) {
         showToast("저장하지 못했습니다. 현재 데이터는 유지됩니다.", "error");
         return;
       }
@@ -242,6 +253,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
               <div>
                 <input
                   type="file"
+                  disabled={reading}
                   ref={fileInputRef}
                   accept=".json,application/json"
                   onChange={handleFileUpload}
@@ -260,11 +272,14 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
                 <label className="block text-[11px] text-muted mb-1">
                   또는 JSON 텍스트 직접 입력
                 </label>
+                {upload && <p className="text-xs">선택한 파일 · {upload.name} (직접 입력하면 파일 선택이 해제됩니다)</p>}
                 <textarea
+                  disabled={reading}
                   rows={5}
                   aria-label="JSON 텍스트"
                   value={importText}
                   onChange={(e) => {
+                    setUpload(null);
                     setImportText(e.target.value);
                     setChecked(false);
                     setImportStatus(null);
@@ -288,6 +303,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
 
               <button
                 type="button"
+                disabled={reading}
                 onClick={handleApplyImport}
                 className="w-full py-2 bg-accent hover:bg-accent-hover text-white font-medium rounded-md transition-colors"
               >

@@ -1,3 +1,4 @@
+const { edition } = require("./portfolio-fixtures.cjs");
 /* Native links follow the main-first visitor order without rewriting source data. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -27,7 +28,7 @@ const evidence =
       const saved = await page.evaluate(() =>
         localStorage.getItem("minlab_projects_data_v2"),
       );
-      const source = JSON.parse(saved).filter(
+      const source = edition().filter(
         (p) => p.visible !== false && p.id !== "proj-1792485558773",
       );
       const mainIds = [

@@ -6,7 +6,7 @@ import { X, FolderGit2 } from 'lucide-react';
 interface WorkLogModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (log: WorkLog, targetProjectId: string) => boolean;
+  onSave: (log: WorkLog, targetProjectId: string) => Promise<boolean>;
   initialLog?: WorkLog | null;
   projects?: Project[];
   defaultProjectId?: string | null;
@@ -64,7 +64,7 @@ export const WorkLogModal: React.FC<WorkLogModalProps> = ({
   const dialogRef=useModalFocus(isOpen,onClose);
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projectId) {
       setError('기록할 프로젝트를 선택해 주세요.');
@@ -104,7 +104,7 @@ export const WorkLogModal: React.FC<WorkLogModalProps> = ({
       createdAt: initialLog ? initialLog.createdAt : new Date().toISOString(),
     };
 
-    if (!onSave(newLog, projectId)) return;
+    if (!await onSave(newLog, projectId)) return;
     onClose();
   };
 

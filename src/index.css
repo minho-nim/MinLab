@@ -133,3 +133,79 @@
   .smart-header .brand {font-size:14px}
   .room-link {padding-inline:10px}
 }
+
+/* Keep the independent archive URLs intact. Inside the room use the main drawing grid. */
+html.room-archive {
+  --color-canvas:#e7eaed; --color-surface:#f4f5f7; --color-surface-alt:#e3e9f3;
+  --color-ink:#14181c; --color-ink-secondary:#313b46; --color-muted:#525e6a;
+  --color-line:#cdd3d8; --color-line-strong:#929ea9; --color-accent:#2453d6;
+  --color-accent-line:#9cb2ee; --color-accent-soft:#dce6ff; --color-accent-hover:#143da2;
+  --color-header:#e7eaedf7; --color-on-accent:white; --page-width:1200px;
+  --font-sans:"IBM Plex Sans KR",Pretendard,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.room-archive body {
+  background-image:linear-gradient(#2453d612 1px,transparent 1px),linear-gradient(90deg,#2453d612 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.room-archive .smart-header {background:var(--color-header);border-bottom:1px solid var(--color-line)}
+.room-archive .smart-header>div {height:64px;min-height:0}
+.room-archive .smart-header .brand {display:flex;align-items:center;font:750 15px system-ui;letter-spacing:.14em;text-transform:uppercase}
+.room-archive .brand img {margin-right:10px}
+.room-archive .brand span {display:none}
+.room-archive .smart-header nav a[aria-current] {box-shadow:inset 0 -2px var(--color-accent)}
+.room-archive .room-link {min-height:34px;border-radius:5px;border-color:#aeb7c0;background:#f4f5f7}
+.room-archive #main-content {padding-top:18px}
+.room-archive div:has(>nav[aria-label="기록 종류"]) {border:0;padding:0;background:none}
+.room-archive nav[aria-label="기록 종류"] {background:#d7dce2;border:1px solid #c4cbd4;padding:3px;gap:2px;border-radius:7px}
+.room-archive nav[aria-label="기록 종류"] a {font-size:13px;padding:8px 18px;border-radius:5px;font-weight:650;color:#46515d}
+.room-archive nav[aria-label="기록 종류"] .bg-accent-soft {background:#14181c;color:white}
+.archive-title {display:flex;align-items:center;justify-content:space-between;margin:20px 0 24px;gap:18px}
+.archive-title p,.room-archive .journal-date {font:650 11px ui-monospace,monospace;letter-spacing:.11em;color:var(--color-accent)}
+.archive-title h1 {font-size:36px;font-weight:750;letter-spacing:-.05em;line-height:1.35;margin:5px 0}
+.archive-title span {font-size:13px;color:var(--color-muted)}
+.archive-trend {width:min(46%,390px)}
+.archive-trend>div {display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.archive-trend [role=group] {border-bottom:1px solid #8b9db3;height:48px}
+.archive-trend button {flex:1;display:flex;justify-content:center;align-items:end;height:100%}
+.archive-trend i {width:72%;background:#2453d6;border-radius:2px 2px 0 0}
+.archive-trend button:is(:hover,[aria-pressed=true]) i {background:#108546}
+.room-archive :is(.journal-filters,.journal-detail,.version-index,.journal-mobile details) {
+  border:1px solid #bfc8d0;border-radius:8px;
+  background:radial-gradient(circle at 9px 9px,#aeb6bd 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 9px) 9px,#aeb6bd 2px,transparent 2.5px),linear-gradient(#f6f7f9,#eceff3);
+  box-shadow:inset 0 1px white,0 2px 2px #14181c08;
+}
+.room-archive .journal-filters {padding:18px 20px;gap:14px}
+.room-archive .journal-filters label {font-size:12px;font-weight:600;gap:6px}
+.room-archive .journal-filters :is(select,input){width:100%;background-color:#fff;border:1px solid #bac4d0;border-radius:5px;min-height:40px;font-size:14px;font-weight:450}
+.room-archive .journal-result {font-size:13px;min-height:46px}
+.room-archive .journal-desktop {grid-template-columns:minmax(264px,32%) minmax(0,1fr);gap:18px}
+.room-archive .version-index {padding:10px;scrollbar-width:thin;scrollbar-color:#9eacbc transparent;max-height:68vh}
+.room-archive .version-index button {padding:12px 14px;border-radius:5px}
+.room-archive .version-index button:hover {background:#e2e8f1}
+.room-archive .version-index button[aria-current] {background:#dfe9ff;border-left:3px solid #2453d6;border-radius:5px}
+.room-archive .version-index button[aria-current] small {color:var(--color-accent)}
+.room-archive .version-index strong {font-size:14px;line-height:1.55;margin:4px 0}
+.room-archive .journal-date {font-size:12px;padding:12px}
+.room-archive .journal-detail {position:relative;padding:26px 28px}
+.room-archive .journal-detail>.text-link {display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 137px);font-weight:700}
+.room-archive .journal-detail>.text-link:before {content:"";width:7px;height:7px;background:#17b45a;border-radius:50%;box-shadow:0 0 0 3px #17b45a22}
+.archive-step {display:flex;gap:4px;position:absolute;top:22px;right:22px}
+.archive-step button {padding:6px 10px;font-size:12px;border:1px solid #c2cbd5;border-radius:5px;background:white}
+.archive-step button:enabled:hover {border-color:var(--color-accent);color:var(--color-accent)}
+.room-archive .log-content h3 {font-size:22px;line-height:1.45;border-bottom:1px solid var(--color-line);padding-bottom:18px}
+.room-archive .journal-mobile details {padding:0 16px;margin-bottom:10px}
+.room-archive .journal-mobile summary small {color:var(--color-accent)}
+.room-archive .journal-mobile details[open] {border-color:var(--color-accent)}
+@media(max-width:760px) {
+  .room-archive #main-content {padding:14px 14px 36px}
+  .room-archive .smart-header>div {height:56px}
+  .room-archive .brand img {width:24px;margin-right:6px}
+  .room-archive .smart-header .brand {font-size:13px}
+  .archive-title {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:18px 0}
+  .archive-title h1 {font-size:28px}
+  .archive-trend {width:100%}
+  .room-archive .journal-filters {grid-template-columns:repeat(2,minmax(0,1fr));padding:15px;gap:10px}
+  .room-archive .journal-filters label:nth-child(-n+2) {grid-column:1/-1}
+  .room-archive .journal-filters :is(select,input){font-size:16px;min-width:0}
+}

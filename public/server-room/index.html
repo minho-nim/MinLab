@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinLab 장비실</title>
+<link rel="icon" type="image/svg+xml" href="../brand/minlab-icon.svg">
+<link rel="apple-touch-icon" href="../brand/minlab-icon-180.png">
 <meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 CoolZone 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +80,30 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 td button{border:0;background:none;padding:0;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-color:var(--o);text-underline-offset:4px;cursor:pointer;min-height:24px;text-align:left}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:8px}
 .dot.p{background:var(--a)}
-.topo{display:grid;justify-items:center}
+.topo{display:grid;justify-items:center;grid-template-columns:minmax(0,1fr)}
+#ai-filter{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 26px;font-size:14px}
+#ai-filter b{margin-right:8px}
+#ai-filter button,.tsv h3 button{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:9px;cursor:pointer}
+#ai-filter [aria-pressed=true]{background:#cdbaff;color:#211443;border-color:transparent}
+.topo .ai-match{outline:2px solid #b995ff;outline-offset:2px;box-shadow:0 0 14px #ac7cff40}
+.core-group{width:min(100%,680px);border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;display:grid;gap:14px}
+.core-group .tcore,.tsv h3 button{display:flex;align-items:center;justify-content:center;gap:10px}
+.core-group .tcore{padding:12px}
+.core-group .tcore .ic,.tsv h3 .ic{width:28px;height:28px}
+.tsv{align-self:start}
+.tsv h3 button{font:inherit;padding:6px 0;border:0;min-height:40px}
+.tsv h3 button::after{content:'↗';color:var(--mut);font-size:16px}
+#c-C{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#c-C button{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:13px;text-align:left;font-weight:650;border-radius:10px;justify-items:start}
+#c-C .ic{grid-row:span 2;width:28px;height:28px}
+#c-C small{color:var(--mut);font-size:12px;font-weight:400}
+@media(max-width:670px){
+#c-C{grid-template-columns:1fr}
+#c-C button{display:flex;padding:8px 10px}
+#c-C small{margin-left:auto}
+#ai-filter b{width:100%}
+#ai-filter button{padding:9px 10px;font-size:13px}
+}
 .tnet{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
 .tcore{background:var(--o);color:#1a0d04;border-radius:12px;padding:14px 22px;text-align:center;font-weight:700;font-size:20px;border:0;cursor:pointer;min-height:44px}
 .tcore small{display:block;font-weight:400;font-size:14px}
@@ -570,6 +595,9 @@ html.gated #rec{z-index:260}
 body.exm #panel{overscroll-behavior:contain;background:color-mix(in srgb,var(--panel) 98%,transparent);top:16px;bottom:auto;left:auto;right:16px;width:314px;max-height:calc(100% - 32px);padding:15px}
 body.exm #xbench{display:grid!important;gap:12px;font-size:13px;line-height:1.55}
 #xbench :is(div,label){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#xbench #xbays[hidden]{display:none}
+#xbench #xbays{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+#xbench #xbays button{padding:6px 0;font:600 12px monospace}
 #xbench strong{font-size:17px}
 #xbench input{flex:1;min-width:0;accent-color:#d6a800}
 #xbench :is(select,button){border:1px solid var(--line);padding:8px 9px;border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
@@ -637,7 +665,7 @@ html:has(#archive[open]){overflow:hidden}
 </dialog>
 <div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
-    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">아카이브</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
+    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">아카이브</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
     <section class="ghero">
       <h2 class="vh">Minho Lee</h2>
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
@@ -737,7 +765,6 @@ html:has(#archive[open]){overflow:hidden}
           <button id="link" aria-pressed="false" hidden style="display:none">서버 잇기</button>
           <button id="term-btn" aria-expanded="false" aria-controls="term" hidden style="display:none">터미널</button>
           <button id="color-btn" aria-haspopup="dialog" aria-controls="color-key">색상 안내</button>
-          <button id="power-btn" aria-haspopup="dialog">서버 전력</button>
           <button id="lights" aria-pressed="false">불 끄기</button>
           <button id="snd" aria-pressed="false">소리</button>
           <button id="still" aria-pressed="false">절전 모드</button>
@@ -776,17 +803,18 @@ html:has(#archive[open]){overflow:hidden}
 </section>
 
 <section id="v-topology" class="band" role="tabpanel" aria-labelledby="t-topology" hidden>
-  <h2>네트워크 토폴로지</h2>
-  <p>앱의 역할을 장비로 표현한 모형입니다. 미니허브는 공용 로그인, 미노팩은 앱 실행을 맡아요. 실제 프로젝트 관계는 연결선에서 확인하세요.</p>
+  <h2>장비 연결도</h2>
+  <p>장비를 누르면 소개가 열려요. AI를 선택하면 개발에 참여한 프로젝트가 표시돼요.</p>
+  <div id="ai-filter" aria-label="개발 참여 AI" role="group"><b>개발 참여 AI</b></div>
   <div class="topo">
     <div class="tnet">인터넷 · 광 인입</div>
     <div class="stem"></div>
-    <button class="tcore" data-id="minoffia">미노피아<small>코어 스위치</small></button>
-    <div class="chips" id="c-C"></div>
+    <div class="core-group"><button class="tcore" data-id="minoffia">미노피아<small>코어 스위치</small></button>
+    <div class="chips" id="c-C"></div></div>
     <div class="stem"></div>
     <div class="tbr">
-      <div class="tsv"><h3>미니허브<small class="mono">L3 스위치</small></h3><div class="chips" id="c-B"></div></div>
-      <div class="tsv"><h3>미노팩<small class="mono">L2 스위치</small></h3><h4>D 게임</h4><div class="chips" id="c-D"></div><h4>H 퍼즐·추리 게임</h4><div class="chips" id="c-H"></div><h4>E 기록 앱</h4><div class="chips" id="c-E"></div><h4>F 도구 앱</h4><div class="chips" id="c-F"></div></div>
+      <div class="tsv"><h3><button data-id="minihub">미니허브<small class="mono">L3 스위치</small></button></h3><div class="chips" id="c-B"></div></div>
+      <div class="tsv"><h3><button data-id="minopack">미노팩<small class="mono">L2 스위치</small></button></h3><h4>D 게임</h4><div class="chips" id="c-D"></div><h4>H 퍼즐·추리 게임</h4><div class="chips" id="c-H"></div><h4>E 기록 앱</h4><div class="chips" id="c-E"></div><h4>F 도구 앱</h4><div class="chips" id="c-F"></div></div>
     </div>
   </div>
 </section>
@@ -797,7 +825,8 @@ html:has(#archive[open]){overflow:hidden}
     <label>조립<input id="xrange" type="range" min="0" max="100" value="100" aria-label="분해 정도">분해</label>
     <select id="xparts" aria-label="사용 기술과 참여 AI 선택"></select>
     <div><button id="xflow">데이터 흐름</button><button id="xsolo">단독 보기</button><button id="xreset">위치 초기화</button></div>
-    <p id="xnote"></p><small id="xcase"></small>
+    <div id="xbays" role="group" aria-label="NAS 드라이브 인출" hidden></div>
+    <p id="xnote" aria-live="polite"></p><small id="xcase"></small>
   </section>
 
   <div class="ph"><span id="psvc"></span><button id="pclose" aria-label="닫기">닫기</button></div>
@@ -1222,10 +1251,10 @@ let dark=store.get('minlab-rack-dark')==='1';
 let stage=0,down=false,doorsOpen=false,view='rack',panelId=null,G=null;
 /* app icons: real icons from each app's repo, letter tiles where the repo has none */
 for(const [id,color,path] of [
-  ['minlab','#175745','M12 48V16l20 22 20-22v32 M25 49h14'],
   ['minonotes','#7257c8','M16 10h26l8 8v36H16z M41 11v10h9 M24 31h17 M24 40h12'],
   ['minoskills','#007c82','M21 20 9 32l12 12 M43 20l12 12-12 12 M37 14 27 50']
 ])ICO[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="14" fill="${color}"/><path d="${path}" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
+ICO.minlab='../brand/minlab-icon.svg';
 const ICI={};{let k=0;const n=Object.keys(ICO).length;for(const id in ICO){const im=new Image();im.onload=im.onerror=()=>{if(++k===n&&G)try{G.redraw()}catch(e){}};im.src=ICO[id];ICI[id]=im}}
 const TECHC={Claude:'#7846b7','Claude Code':'#7846b7',Codex:'#663ab0',Obsidian:'#6544b8',Markdown:'#374967','SKILL.md':'#14615a',React:'#087ea4',TypeScript:'#3178c6',JavaScript:'#f7df1e',Vite:'#646cff',Supabase:'#3ecf8e','Cloudflare Pages':'#f38020','Cloudflare Workers':'#f38020',D1:'#f38020','Gemini API':'#8e75b2',IndexedDB:'#6e5a48',PWA:'#5a0fc8',LocalStorage:'#6e5a48',Canvas:'#e34f26','GitHub Pages':'#24292f',WebGL:'#990000','Tailwind CSS':'#06b6d4',Passkey:'#3b5bdb','Three.js':'#222222','React Three Fiber':'#222222',Tauri:'#24c8db',Rust:'#b7410e',Windows:'#0078d4','File System Access API':'#4a7bd0'};
 function techC(t){const b=TECHC[t]||'#555555',n=parseInt(b.slice(1),16),l=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return[b,l>0.62?'#111':'#fff']}
@@ -1294,8 +1323,32 @@ for(const p of P){
   tr.cells[0].textContent=pos[p.id];const b=tr.querySelector('button');b.replaceChildren(icoEl(p.id),p.n);b.onclick=()=>openPanel(p.id);
   tr.cells[2].textContent=deviceRole(p.id);tr.cells[3].textContent=p.rn?p.rn+'건':'-';tr.cells[4].textContent=p.d;tb.append(tr);logCells.set(p.id,tr.cells[3]);
 }
-for(const p of P){if(p.id==='minoffia')continue;const b=document.createElement('button');b.type='button';const i=document.createElement('i');if(p.p)i.className='p';b.append(i,icoEl(p.id),p.n+(equipment[p.id]?' · '+deviceRole(p.id):''));b.onclick=()=>openPanel(p.id);$('#c-'+where[p.id].r.c).append(b)}
-$('.tcore').onclick=()=>openPanel('minoffia');
+const XAI={minlab:['Claude','Codex'],minoffia:['Claude Code','Codex'],minihub:['Claude Code'],minilog:['Claude Code'],minially:['Claude Code'],minova:['Codex'],minsnakey:['Codex'],minoom:['Codex'],mimoticon:['Claude Code'],miniglass:['Codex']};
+const repos={minlab:'MinLab',minoffia:'minoffia',minihub:'minihub/tree/main/hub',minially:'minihub/tree/main/minially',minilog:'minihub/tree/main/mini-log',mimoticon:'minihub/tree/main/mimoticon',minopack:'minopack',minfolder:'MinLab/tree/main/apps/minfolder',minova:'MINOVA',miniglass:'MINIGLASS',minoom:'minoom',minsnakey:'MinSnakey',b2048:'2048-puzzle-billiards',valumin:'Valumin',musclemap:'musclemap',nutrifit:'NutriFit-web',choicepilot:'ChoicePilot',excuse:'excuseoffice'};
+for(const p of P){
+  let b=$('.topo [data-id="'+p.id+'"]');
+  if(b)b.prepend(icoEl(p.id));
+  else{
+    b=document.createElement('button');b.type='button';b.dataset.id=p.id;
+    const i=document.createElement('i');if(p.p)i.className='p';
+    if(where[p.id].r===RK.C){
+      const role=document.createElement('small');role.textContent=deviceRole(p.id);
+      b.append(icoEl(p.id),p.n,role)
+    }else b.append(i,icoEl(p.id),p.n);
+    $('#c-'+where[p.id].r.c).append(b)
+  }
+  b.onclick=()=>openPanel(p.id)
+}
+const aiFilter=$('#ai-filter');
+for(const ai of ['',...new Set(Object.values(XAI).flat())]){
+  const b=document.createElement('button');b.textContent=ai||'전체';
+  b.setAttribute('aria-pressed',String(!ai));
+  b.onclick=()=>{
+    for(const btn of aiFilter.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn===b));
+    for(const node of document.querySelectorAll('.topo [data-id]'))node.classList.toggle('ai-match',!!ai&&!!XAI[node.dataset.id]?.includes(ai))
+  };
+  aiFilter.append(b)
+}
 
 /* panel */
 const panel=$('#panel');
@@ -1303,7 +1356,17 @@ const panel=$('#panel');
 // App URLs verified against minho-nim/minopack src/data.ts. Keep launcher logs separate.
 const packApps=['valumin','nutrifit','musclemap','choicepilot','excuse','minfolder','minova','minsnakey','minoom'];
 const coreRows=['C','B','D','H','E','F'];
-const activity=Object.create(null);
+const activity=Object.create(null),pushes=new Map(),activityLevel=Object.create(null);
+function refreshLights(){
+  const now=Date.now(),day=86400000,today=Math.floor((now+9*3600000)/day);
+  for(const {id} of P){
+    const a=activity[id],push=pushes.get(id);
+    const age=push<=now?today-Math.floor((push+9*3600000)/day):Infinity;
+    activityLevel[id]=a?.week||age<7?2:a?.month||age<30?1:0
+  }
+  if(panelId)renderMeta(panelId);
+  kick()
+}
 let activityReady=false,activityFailed=false,loadActivity;
 function syncActivity(logs){
   const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
@@ -1324,8 +1387,7 @@ function syncActivity(logs){
       p.rl=latest.date;p.rt=latest.title;p.rv=(latest.version||'').replace(/^v/,'')
     }
   }
-  activityReady=true;activityFailed=false;mapActivity();
-  if(panelId)renderMeta(panelId);
+  activityReady=true;activityFailed=false;mapActivity();refreshLights();
   G?.refreshHolo();
   updStat();kick()
 }
@@ -1382,6 +1444,7 @@ function renderMeta(id){
   const dl=$('#pmeta');dl.replaceChildren();
   const row=(k,v)=>{if(!v)return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)};
   row('분류',p.c);row('위치',pos[id]);
+  if(pushes.has(id))row('GitHub 푸시',new Date(pushes.get(id)+9*3600000).toISOString().slice(0,10)+' · '+repos[id]);
   if(p.kit)row('연결','전체 프로젝트 '+projectIds.length+'개');else if(id==='minopack'){row('버전','v'+p.rv);row('개발','미노피아 → 미노팩')}
   else if(p.m)row('저장소 규칙','미노피아 작업 규칙 적용');
   if(!p.kit)row('개발 도구','미노피아 노트 · 스킬');
@@ -1702,17 +1765,17 @@ const projectLine='#f5f8ff';
     }
     const hint=document.createElement('small');hint.textContent=note;key.append(hint)
   }
-  section('장비 배선',[
-    [wire.fiber,'하늘색','광케이블 · 랙 간 백본'],
-    [wire.service,'노랑','UTP · 서비스 데이터'],
-    [wire.management,'회색','UTP · 장비 관리·모니터링'],
-    ['#090b0e','검정','전원선 · PDU에서 서버로']
-  ],'장비 간에는 LAN1로 서비스 데이터를, LAN2로 관리 데이터를 보냅니다. 연결선을 켜면 프로젝트 관계가 흰 선으로 표시돼요.');
+  section('케이블',[
+    [wire.fiber,'하늘색','랙 사이를 잇는 광케이블'],
+    [wire.service,'노랑','앱 데이터를 보내는 랜선'],
+    [wire.management,'회색','장비를 관리하는 랜선'],
+    ['#090b0e','검정','전원선']
+  ],'');
   section('전면 LED',[
-    [lamps.on,'녹색','전원·링크 정상, 동작 시 점멸'],
-    [lamps.check,'주황','전원 경고·장애'],
-    [lamps.locate,'파랑','장비 식별 (UID)']
-  ],'LED는 모의 장비 상태를 표시합니다. 개발 기록은 상황판에서 확인하세요.',true);
+    [lamps.on,'녹색','정상 작동'],
+    [lamps.check,'주황','점검 필요'],
+    [lamps.locate,'파랑','선택한 장비']
+  ],'활동등은 최근 일주일 안에 개발 기록이 있으면 깜빡여요.',true);
   $('#color-btn').onclick=()=>{closeMore();G?.hold(true);key.showModal();key.scrollTop=0};
   key.querySelector('button').onclick=()=>key.close();
   key.onkeydown=e=>e.stopPropagation();
@@ -1745,7 +1808,35 @@ function filterOptions(select,label,values){
 }
 /* v45: every server has an intro; logs only where ARC */
 let RD=null,recLoading=null,recTab='i',recProj='',recRet=null,recQ='',recList=[],recShown=0,recMon='',recIO=null,recQT=0;
-function recLoad(){if(RD)return Promise.resolve(RD);if(recLoading)return recLoading;
+let nextCheck=0;
+async function checkPushes(){
+  if(document.hidden||Date.now()<nextCheck)return;
+  nextCheck=Date.now()+600000;
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
+  try{
+    const res=await fetch('https://api.github.com/users/minho-nim/repos?type=owner&sort=pushed&per_page=100',
+      {credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
+    if(!res.ok)return;
+    const rows=await res.json();
+    if(!Array.isArray(rows))return;
+    pushes.clear();
+    for(const [id,path] of Object.entries(repos)){
+      if(path.includes('/'))continue;
+      const stamp=Date.parse(rows.find(r=>!r.private&&r.name===path)?.pushed_at);
+      if(stamp<=Date.now())pushes.set(id,stamp)
+    }
+  }catch{/* Retain the last known activity. */}
+  finally{clearTimeout(timer);refreshLights()}
+}
+function pollActivity(){
+  if(document.hidden||!RD||Date.now()<nextCheck)return;
+  recLoad(true).catch(()=>{})
+}
+document.addEventListener('visibilitychange',pollActivity);
+setInterval(pollActivity,60000);
+function recLoad(refresh=false){
+  checkPushes();
+  if(RD&&!refresh)return Promise.resolve(RD);if(recLoading)return recLoading;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   recLoading=(SITE?get('../data/github-drafts.json'):get('feed.json').catch(()=>get('https://minho-nim.github.io/MinLab/data/github-drafts.json'))).then(j=>{
     const L={},Q={};for(const p of RP){L[p.id]=[];Q[p.id]=[]}
@@ -1761,7 +1852,7 @@ function recLoad(){if(RD)return Promise.resolve(RD);if(recLoading)return recLoad
     }
     const by=(x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||'').localeCompare(x.createdAt||'');
     for(const k in L){L[k].sort(by);Q[k].sort(by)}
-    RD={L,P:Q};recCounts();syncActivity(L);return RD}).catch(e=>{recLoading=null;throw e});
+    RD={L,P:Q};recCounts();syncActivity(L);recLoading=null;return RD}).catch(e=>{recLoading=null;throw e});
   return recLoading}
 const cnt=(k,id)=>RD?(id&&id!=='@me'?(RD[k][id]||[]).length:RP.reduce((n,p)=>n+RD[k][p.id].length,0)):null;
 loadActivity=()=>recLoad().catch(()=>{activityFailed=true;if(panelId)renderMeta(panelId);updStat()});
@@ -2092,13 +2183,17 @@ function drawItem(c,r,o){
     c.fillStyle='#dde3e7';fit(c,'사람은 승인 세 번, 나머지는 AI 팀.',w-40,15,600,SANS);c.fillText('사람은 승인 세 번, 나머지는 AI 팀.',x+18,T+104);
     /* a full chassis: six line cards with two rows of ports each, two supervisors, then the power shelf */
     const sx=x+12,swd=w-24;let y=T+120;
+    const local=clients(o.id).filter(p=>!isSwitch(p.id));
     for(let j=0;j<8;j++){const sup=j===3||j===4,hh=sup?27:31;c.fillStyle=sup?'#262b30':'#1f2428';rr(c,sx,y,swd,hh-3,3);c.fill();
       c.fillStyle='#3a4148';c.fillRect(sx+4,y+3,6,hh-9);c.fillRect(sx+swd-10,y+3,6,hh-9);
       c.fillStyle='#9aa4ac';c.font=`600 11px ${MONO}`;c.textBaseline='middle';c.fillText(sup?'SUP'+(j-2):'R-'+coreRows[j<3?j:j-2],sx+16,y+(hh-3)/2+1);
       if(sup){c.fillStyle='#c6ced4';c.font=`600 11px ${MONO}`;c.fillText(j===3?'ACTIVE':'STANDBY',sx+60,y+(hh-3)/2+1);c.fillStyle='#0b0d0f';c.fillRect(sx+140,y+6,24,hh-15);c.fillRect(sx+172,y+6,30,hh-15);
         led(c,sx+swd-44,y+(hh-3)/2,'core',o);led(c,sx+swd-28,y+(hh-3)/2,'core',o)}
-      else{const used=j===0?6:0,p0=sx+52,pw=(swd-80)/12;for(let r2=0;r2<2;r2++)for(let k=0;k<12;k++){const px=p0+k*pw,py=y+3+r2*12;c.fillStyle='#090b0d';c.fillRect(px,py,pw-5,10);
-        if(r2*12+k<used||(j===0&&!r2&&k>=8&&k<=10)){c.fillStyle=k>=8?wire.fiber:k%2?wire.management:wire.service;c.fillRect(px+2,py+2,pw-9,6)}}
+      else{const used=j===0?local.length*2:0,p0=sx+52,pw=(swd-80)/12;for(let r2=0;r2<2;r2++)for(let k=0;k<12;k++){const px=p0+k*pw,py=y+3+r2*12;c.fillStyle='#090b0d';c.fillRect(px,py,pw-5,10);
+        if(r2*12+k<used||(j===0&&!r2&&k>=8&&k<=10)){c.fillStyle=k>=8?wire.fiber:k%2?wire.management:wire.service;c.fillRect(px+2,py+2,pw-9,6);
+          const peer=k<used?local[k>>1].id:backbone[k-8];
+          led(c,px+pw-7,py+8,'port',o,{peer})
+        }}
         led(c,sx+swd-18,y+(hh-3)/2,'core',o,{rackCode:coreRows[j<3?j:j-2]})}
       y+=hh}
     {const yy=y+2,ph=T+H-6-yy;c.fillStyle='#181b1f';rr(c,sx,yy,swd,ph,3);c.fill();const pw=(swd-12)/4;
@@ -2338,7 +2433,6 @@ function init3D(){
     closeMore();stopWalk();rackChoice.value=c||drawer?.r?.c||'B';
     samplePower();powerPanel.showModal();powerRowsUI()
   }
-  $('#power-btn').onclick=()=>openPower();
   rackChoice.onchange=powerRowsUI;
   $('#power-close').onclick=()=>powerPanel.close();
   powerPanel.onkeydown=e=>e.stopPropagation();
@@ -2490,9 +2584,9 @@ function init3D(){
     }
     return true
   }
-  // Keep every face that could be front-facing anywhere in a local 10 cm
+  // Keep every face that could be front-facing anywhere in a local 2 cm
   // box around the sampled eye. Turning in place never changes this test.
-  const localEye=new T.Vector3(),eyeMargin=.05;
+  const localEye=new T.Vector3(),eyeMargin=.01;
   function copyFacing(data,out,offset,pos,eye){
     for(let i=0;i<data.length;i+=3){
       const a=data[i]*3,b=data[i+1]*3,c=data[i+2]*3;
@@ -2519,7 +2613,7 @@ function init3D(){
         else{
           localEye.copy(cam.position).applyMatrix4(facing.inverse);
           if(!facing.active||localEye.distanceToSquared(facing.eye)>eyeMargin*eyeMargin){
-            facing.eye.copy(localEye);facing.active=true;first=0
+            facing.sample=(facing.sample||0)+1;facing.eye.copy(localEye);facing.active=true;first=0
           }
         }
       }
@@ -2535,12 +2629,16 @@ function init3D(){
       for(let i=first;i<ranges.length;i++){
         const part=ranges[i];if(!part.visible)continue;
         if(facing?.active){
-          const start=length;
-          length=copyFacing(part.data,buffer.array,start,mesh.geometry.attributes.position.array,facing.eye);
-          part.kept=length-start
+          // Turning in place retains the same front-facing triangles.
+          if(part.sample!==facing.sample){
+            part.filtered??=new part.data.constructor(part.data.length);
+            part.kept=copyFacing(part.data,part.filtered,0,mesh.geometry.attributes.position.array,facing.eye);
+            part.sample=facing.sample
+          }
+          buffer.array.set(part.filtered.subarray(0,part.kept),length);length+=part.kept
         }else{
           buffer.array.set(part.data,length);length+=part.data.length;
-          if(facing)part.kept=part.data.length
+          if(facing){part.kept=part.data.length;part.sample=0}
         }
       }
       if(instanced)mesh.count=length/buffer.itemSize;
@@ -2837,12 +2935,12 @@ function init3D(){
       g.position.set(r.side*(AW+feedDepth),0,zc(r.i));g.rotation.y=r.side*Math.PI/2;
       g.visible=false;r.power=g;
       r.bankBatches=[];const meters=[];
-      detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*48);
+      detailBatch(add(new T.Mesh(indexedCopy(rearGuide),guideMat),g),r.bankBatches,3*16);
       for(const sign of [-1,1]){
         const bank=add(new T.Group(),g);
         bank.position.set(sign*postX,0,bankZ);
         bank.rotation.y=-sign*Math.PI/2;bank.scale.x=stripScale;
-        detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*48);
+        detailBatch(add(new T.Mesh(indexedCopy(pairGeo),hardware),bank),r.bankBatches,3*16);
         add(new T.Mesh(coverGeo,lid),bank);
         for(let i=0;i<2;i++){
           const face=pduFaces[(sign<0?0:2)+i];
@@ -2951,7 +3049,7 @@ function init3D(){
     detailBatch(faces,r.powerBatches,6);
     lamps.count=0;
     r.psu={units,lamps,mask:-1};
-    detailBatch(r.looms,r.powerBatches,3*48);
+    detailBatch(r.looms,r.powerBatches,3*16);
     detailBatch(rowsMesh,r.powerBatches,1);
     r.power.traverse(includeRear)
   }
@@ -3937,7 +4035,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       TIES.forEach(([p,d,rad,depth=rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,depth));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
     frontBatches.revision=-1;
-    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*48);
+    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*16);
     tagMat.map.needsUpdate=true
   }
   syncFront();
@@ -4248,7 +4346,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(c.ret&&c.p.distanceTo(c.home)<0.004&&c.v.length()<0.05){d.cy=null;d.b.rotation.set(0,0,0);d.b.position.copy(c.home)}}
   // Preserve individual blink phases. Repack instances only when the visible rack set changes.
   const activeLED=[],ledMatrix=new T.Matrix4();
-  const isSignal=L=>L.kind==='act'||L.kind==='port'||L.rackCode;
+  const isSignal=L=>L.kind==='act'||L.kind==='port'||L.kind==='core';
   let ledMask=-1;
   const ledTransforms=inst.instanceMatrix.array.slice();
   function updatePowerLights(r){
@@ -4275,7 +4373,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function updateLights(t,all){
     for(const r of RACKS)updatePowerLights(r);
     let mask=0;
-    for(let i=0;i<RACKS.length;i++)if(all||RACKS[i].showLED)mask|=1<<i;
+    for(let i=0;i<RACKS.length;i++)if(all||RACKS[i].showLED||RACKS[i]===drawer?.r)mask|=1<<i;
     const repack=mask!==ledMask;
     if(repack){
       activeLED.length=0;ledMask=mask;
@@ -4289,16 +4387,16 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       inst.instanceMatrix.needsUpdate=inst2.instanceMatrix.needsUpdate=true
     }
     const gk=dark?1.35:1.05;
-    const moving=drawer&&drawer.b.visible?drawer:null;
-    if(moving)moving.b.updateWorldMatrix(true,false);
+    const front=drawer?.b.visible?drawer.b:ex?.bez;
+    if(front?.visible)front.updateWorldMatrix(true,false);
     let shifted=false;
     let changed=false;
     for(let i=0;i<activeLED.length;i++){const L=activeLED[i];let v=0,col=CG;
-      const attached=moving&&moving.o===L.o&&isSignal(L);
+      const attached=front?.visible&&drawer?.o===L.o&&isSignal(L);
       if(attached){
         const top=(rackU+1-L.o.u-L.o.h)*UP;
-        ledMatrix.makeTranslation((L.x-EX-EW/2)/PXM,(top+L.o.h*UP/2-L.y)/PXM,serverDepth/2+.001);
-        ledMatrix.premultiply(moving.b.matrixWorld);
+        ledMatrix.makeTranslation((L.x-EX-EW/2)/PXM,(top+L.o.h*UP/2-L.y)/PXM,front.geometry.parameters.depth/2+.001);
+        ledMatrix.premultiply(front.matrixWorld);
         inst.setMatrixAt(i,ledMatrix);inst2.setMatrixAt(i,ledMatrix);shifted=L.onDrawer=true
       }else if(L.onDrawer){
         ledMatrix.fromArray(ledTransforms,L.index*16);
@@ -4313,6 +4411,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
           // Only the chassis status lamp doubles as the blue identification light.
           if(L.o.id&&(L.o.id===testFault||L.o.id===inc?.id)){col=CA;v=bl(6,.15)}
           else if(L.o.id&&(blinks[L.o.id]>t||F?.o===L.o)){col=uidColor;v=1}
+          else if(activityLevel[L.o.id])v=activityLevel[L.o.id]===2?bl(3.6,.18):.35
         }
         else switch(L.kind){
           case'pwr':v=L.plan?0:1;break;
@@ -4467,7 +4566,6 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     [/File System/,'disk','파일 접근','데이터를 보관하고 다시 읽는 역할이에요.'],
     [/./,'tool','개발·실행 환경','빌드·배포 또는 실행에 쓰는 기술을 나타내는 모형이에요.']];
   /* AI that wrote the app's code, only where the repo or dev records show it */
-  const XAI={minlab:['Claude','Codex'],minoffia:['Claude Code','Codex'],minihub:['Claude Code'],minilog:['Claude Code'],minially:['Claude Code'],minova:['Codex'],minsnakey:['Codex'],minoom:['Codex'],mimoticon:['Claude Code'],miniglass:['Codex']};
   /* slots laid out like a real 2U server: drive cage at the front, fan wall, two CPU sockets with DIMM banks, PCIe riser and four PSUs at the back */
   const XS={tool:[[-.07,-.07],[.07,-.07],[0,.08]],ai:[[0,-0.075],[0,0.075]],cpu:[[-0.12,0.02],[0.12,0.02]],ram:[[-0.0595,0.02],[0.0595,0.02],[-0.2075,0.02],[0.2075,0.02]],disk:[[-0.15,0.2],[-0.05,0.2],[0.05,0.2]],nic:[[-0.14,-0.205],[-0.14,-0.16]],gpu:[[-0.13,-0.11],[-0.13,-0.15]],psu:[[0.205,-0.15],[0.15,-0.15],[0.095,-0.15],[0.04,-0.15]]};
   const XD={tool:[0,.25,-.04],ai:[0,0.36,0.02],cpu:[0,0.18,0],ram:[0,0.14,0],disk:[0,0.17,0.1],nic:[0,0.22,-0.08],gpu:[0,0.28,-0.08],psu:[0.07,0.12,-0.06]};
@@ -4478,7 +4576,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     x.fillStyle=fg;x.textBaseline='middle';x.fillText(t,40,51,452);x.fillStyle='#c9d2d8';x.font=`600 30px ${SANS}`;x.fillText(role,26,112);
     const s=new T.Sprite(new T.SpriteMaterial({map:ctex(c),transparent:true,depthTest:false,depthWrite:false,opacity:0}));s.scale.set(0.135,0.04,1);s.renderOrder=20;return s}
   function xPart(kind,t,p){const g=new T.Group();let h=0.01;
-    if(kind==='cpu'){const ch=new T.Mesh(new T.BoxGeometry(0.06,0.006,0.06),[xm('#1b1d20'),xm('#1b1d20'),M({map:xtex(128,128,(x)=>{x.fillStyle='#b9bec4';x.fillRect(0,0,128,128);x.fillStyle='#2a2d31';x.font=`700 20px ${MONO}`;x.fillText(t.slice(0,9),10,58);x.font=`600 14px ${MONO}`;x.fillText('MINLAB',10,84)}),roughness:0.35,metalness:0.7}),xm('#1b1d20'),xm('#1b1d20'),xm('#1b1d20')]);g.add(ch);
+    if(kind==='cpu'){const ch=new T.Mesh(new T.BoxGeometry(0.06,0.006,0.06),[xm('#1b1d20'),xm('#1b1d20'),M({map:xtex(128,128,(x)=>{x.fillStyle='#b9bec4';x.fillRect(0,0,128,128);x.fillStyle='#2a2d31';x.font=`700 20px ${MONO}`;x.fillText(t.slice(0,9),10,58);x.font=`600 14px ${MONO}`;x.fillText('CPU',10,84)}),roughness:0.35,metalness:0.7}),xm('#1b1d20'),xm('#1b1d20'),xm('#1b1d20')]);g.add(ch);
       const fin=new T.InstancedMesh(new T.BoxGeometry(0.07,0.03,0.003),xm('#c9cfd4',0.35,0.8),9),d=new T.Object3D();for(let i=0;i<9;i++){d.position.set(0,0.022,-0.032+i*0.008);d.updateMatrix();fin.setMatrixAt(i,d.matrix)}g.add(fin);h=0.04}
     else if(kind==='tool'){
       const m=new T.Mesh(new T.BoxGeometry(.076,.007,.05),[xm('#273347'),xm('#273347'),M({map:xtex(256,144,x=>{
@@ -4534,7 +4632,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function exBuild(r,o,front){const p=byId[o.id];const bw=EW/PXM,bh=Math.max(0.044,o.h*UM),bd=0.5,yb=-bh/2+0.008;
     const X=new T.Group(),parts=[],pick=[],labs=[];const add=(m,from,d,tech)=>{batchPart(m);m.position.set(...from);X.add(m);parts.push({m,from:m.position.clone(),d:new T.Vector3(...d),dl:Math.min(0.16,parts.length*0.011),tech,rs:0,lift:0});if(tech){m.traverse(c=>{if(c.isMesh){c.userData.tech=tech;pick.push(c)}})}return m};
     const metal=xm('#b4bbc1',0.38,0.75),dark=xm('#1c2125',0.6,0.4);
-    const lid=new T.Mesh(new T.BoxGeometry(bw,0.005,bd),M({map:xtex(256,256,(x)=>{x.fillStyle='#aeb5bb';x.fillRect(0,0,256,256);x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<14;i++)x.fillRect(30+i*14,20,6,60);x.fillStyle='#f1f3f4';x.fillRect(40,150,176,64);x.fillStyle='#222';x.font=`700 20px ${SANS}`;x.fillText(p.n,52,178,150);x.font=`600 14px ${MONO}`;x.fillText((p.rv?'v'+p.rv:'MINLAB')+' · '+p.id.toUpperCase().slice(0,10),52,202,160)}),roughness:0.4,metalness:0.65}));
+    const lid=new T.Mesh(new T.BoxGeometry(bw,0.005,bd),M({map:xtex(256,256,(x)=>{x.fillStyle='#aeb5bb';x.fillRect(0,0,256,256);x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<14;i++)x.fillRect(30+i*14,20,6,60);x.fillStyle='#f1f3f4';x.fillRect(40,150,176,64);x.fillStyle='#222';x.font=`700 20px ${SANS}`;x.fillText(p.n,52,178,150);x.font=`600 14px ${MONO}`;if(p.rv)x.fillText('v'+p.rv,52,202,160)}),roughness:0.4,metalness:0.65}));
     add(lid,[0,bh/2,0],[0,0,0]).userData.lid=1;
     add(new T.Mesh(new T.BoxGeometry(bw,0.004,bd),dark),[0,-bh/2,0],[0,-0.05,0]);
     for(const s of[-1,1])add(new T.Mesh(new T.BoxGeometry(0.004,bh,bd),metal),[s*bw/2,0,0],[s*0.11,0,0]);
@@ -4590,6 +4688,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       for(let i=0;i<bays;i++){
         const sled=new T.Group(),x=(i-3.5)*.058;
         sled.userData.soloWidth=.24;
+        sled.userData.bay=i;
         const top=M({map:xtex(128,192,ctx=>{
           ctx.fillStyle='#474f55';ctx.fillRect(0,0,128,192);
           ctx.fillStyle='#bbc4ca';ctx.fillRect(6,5,116,181);
@@ -4597,7 +4696,8 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
           ctx.fillStyle='#122237';ctx.textAlign='center';ctx.font='700 22px '+MONO;
           ctx.fillText(p.id==='minonotes'?'NOTES':'SKILLS',64,48);
           ctx.font='700 38px '+MONO;ctx.fillText(pad(i+1),64,98);
-          for(let j=0;j<22;j++)ctx.fillRect(20+j*4,114,1+(j%3),24);
+          ctx.font='700 15px sans-serif';ctx.fillText(driveMap[p.id][i][0],64,122,94);
+          for(let j=0;j<22;j++)ctx.fillRect(20+j*4,132,1+(j%3),15);
           for(const a of [11,117])for(const b of [12,180]){ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill()}
         }),roughness:.55});
         const drive=new T.Mesh(new T.BoxGeometry(.052,.061,.084),[metal,metal,top,dark,dark,dark]);sled.add(drive);
@@ -4664,7 +4764,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     /* blueprint turntable under the parts */
     const[rc2,rx2]=mkc(512,512);rx2.strokeStyle='#9fe3ff';rx2.lineWidth=4;rx2.beginPath();rx2.arc(256,256,248,0,7);rx2.stroke();rx2.lineWidth=2;rx2.beginPath();rx2.arc(256,256,214,0,7);rx2.stroke();
     for(let i=0;i<120;i++){const a2=i/120*Math.PI*2,l2=i%10?10:24;rx2.beginPath();rx2.moveTo(256+(248-l2)*Math.cos(a2),256+(248-l2)*Math.sin(a2));rx2.lineTo(256+248*Math.cos(a2),256+248*Math.sin(a2));rx2.stroke()}
-    rx2.fillStyle='#9fe3ff';rx2.font=`600 20px ${MONO}`;rx2.textAlign='center';rx2.fillText('MINLAB · EXPLODED VIEW',256,30+8);rx2.fillText(p.id.toUpperCase().slice(0,16),256,488);
+    rx2.fillStyle='#9fe3ff';rx2.font=`600 20px ${MONO}`;rx2.textAlign='center';rx2.fillText('EXPLODED VIEW',256,30+8);rx2.fillText(p.id.toUpperCase().slice(0,16),256,488);
     const ring=new T.Mesh(new T.PlaneGeometry(0.62,0.62),new T.MeshBasicMaterial({map:ctex(rc2),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=yb-0.09;X.add(ring);
     // One spinning blade mesh. The anchors still follow their own sliding fan trays.
     const blades=new T.InstancedMesh(
@@ -4675,13 +4775,13 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     X.traverse(m=>{
       if(m.isMesh&&[].concat(m.material).every(mat=>!mat.transparent&&mat.depthWrite))m.renderOrder=-2
     });
-    return{X,parts,pick,labs,fans,blades,fanMatrix:new T.Matrix4(),flows,lights,point,ring,sel:null}}
+    return{X,bez,parts,pick,labs,fans,blades,fanMatrix:new T.Matrix4(),flows,lights,point,ring,sel:null}}
   function explode(id){const w=where[id];if(!w)return false;
     if(ex&&ex.tk){ex.tk=0;railSnd(false);frameKick();return false}
     if(!drawer||drawer.o!==w.o)focusOn(w.r,w.o,true);if(!drawer)return false;exKill();drawer.f=0;setTimeout(exzSync,0);
     const b=exBuild(w.r,w.o,drawer.b.material[4].map);const st=new T.Vector3(drawer.b.position.x,drawer.b.position.y,drawer.b.position.z);
     w.r.face.add(b.X);b.X.position.copy(st);ex={...b,front:drawer.b.material[4].map,r:w.r,o:w.o,st,k:still?1:0,tk:1,e:0,ry:0,rx:0,tr:-0.55,tx:0.38,idle:0,s:1,zm:1,zt:1,pv:new T.Vector3(),pt:new T.Vector3()};exP=null;toastEl.hidden=true;benchInit();railSnd(true);frameKick();return true}
-  function exKill(){if(!ex)return;ex.r.face.remove(ex.X);disposeServer(ex.X,ex.front);
+  function exKill(){if(!ex)return;bayRow.replaceChildren();ex.r.face.remove(ex.X);disposeServer(ex.X,ex.front);
     if(drawer&&drawer.o===ex.o)drawer.b.visible=true;ex=null}
   function exClose(){if(ex){ex.tk=0;if(still)exKill()}}
   /* v43: zoom while a server is open: pinch, wheel / trackpad, or the + and − buttons; zooms toward the finger or pointer */
@@ -4721,8 +4821,10 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       const start=u.lid ? .36 : u.hardware==='냉각 팬' ? .45 : u.component==='psu' ? .5 : q.tech ? .62+q.dl*.65 : .55;
       const e=ez((k-start)/.26),on=q===ex.sel;
       q.m.visible=!ex.solo||on;
-      q.lift+=((on&&q.tech?e:0)-q.lift)*fa;
-      q.m.position.copy(q.from).addScaledVector(q.d,e);q.m.position.y+=.055*q.lift;
+      q.lift+=((on&&(q.tech||u.bay!=null)?e:0)-q.lift)*fa;
+      q.m.position.copy(q.from).addScaledVector(q.d,e);
+      if(u.bay!=null)q.m.position.z+=.1*q.lift;
+      else q.m.position.y+=.055*q.lift;
       if(u.lid){q.m.rotation.x=-1.45*e;q.m.position.z=q.from.z-.27*e;q.m.position.y=q.from.y+.245*e}
       q.m.position.addScaledVector(q.offset,e);
       if(q.end){q.end.copy(q.m.position);q.end.y+=u.h*.5}
@@ -4797,6 +4899,17 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     ex.blades.instanceMatrix.needsUpdate=true;
     for(const q of ex.parts)if(q.m.userData.halo){const hl=q.m.userData.halo;hl.material.opacity=lo*(0.45+(still?0.3:0.3*Math.sin(t*3)));hl.scale.setScalar(1+(still?0:0.08*Math.sin(t*3)))}
   }
+  const driveMap={
+    minonotes:[
+      ['00 받은편지함','분류하기 전의 메모'],['10 프로젝트','프로젝트별 업무, 대화와 버전'],
+      ['20 영역','계속 관리하는 분야'],['30 자료','조사 자료와 아이디어'],
+      ['40 지식','개념 노트, AI, MCP와 스킬'],['50 기록','일간·주간 기록과 업무 대화'],
+      ['90 대시보드','표와 그림판'],['99 보관','완료한 작업']
+    ],
+    minoskills:[['시험·점검',7],['문서',7],['시작·구조',7],['게임',12],['보안',3],['화면·디자인',9],['도구',2],['배포',1]]
+      .map(([name,count])=>[name,'스킬 지도 기준 '+count+'개'])
+  };
+  const bayRow=$('#xbays');
   const partMenu=$('#xparts'),spread=$('#xrange'),soloBtn=$('#xsolo'),flowBtn=$('#xflow');
   function benchInit(){
     ex.labels=ex.parts.filter(q=>q.lab);ex.proj=new T.Matrix4();ex.inv=new T.Matrix4();ex.target=1;ex.center=new T.Vector3();ex.pivot=new T.Vector3();ex.solo=false;ex.run=false;
@@ -4813,6 +4926,15 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
         const n=counts[q.name]=(counts[q.name]||0)+1;if(n>1)q.name+=' '+n
       }
       q.key=String(i)
+    }
+    bayRow.replaceChildren();bayRow.hidden=!driveMap[ex.o.id];
+    for(const q of ex.parts){
+      const i=q.m.userData.bay;if(i==null)continue;
+      const btn=document.createElement('button');
+      btn.textContent=pad(i+1);btn.title=btn.textContent+' · '+driveMap[ex.o.id][i][0];
+      btn.setAttribute('aria-label',btn.title);
+      btn.onclick=()=>{if(!ex)return;ex.target=1;spread.value=100;setPart(ex.sel===q?null:q)};
+      bayRow.append(btn)
     }
     for(const q of ex.labels)partMenu.add(new Option(q.name,q.key));
     $('#xname').textContent=byId[ex.o.id].n+' 분해도';spread.value=100;
@@ -4836,6 +4958,15 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       '상단 덮개':'덮개가 열리면 내부 모듈이 차례로 분리돼요.','냉각 팬':'공기를 순환시켜 부품의 열을 식혀요.','메인보드':'CPU와 메모리, 저장 장치를 연결해요.','전원 공급 장치':'각 부품에 필요한 전력을 공급해요.','제어 보드':'스위치의 동작을 관리해요.','라인 카드':'포트로 들어오는 데이터를 전달해요.','프로세서':'프로그램의 명령을 처리해요.','메모리':'처리 중인 데이터를 잠시 담아 둬요.','드라이브':'전원을 꺼도 데이터를 보관해요.'};
     $('#xnote').textContent=q?(q.tech?q.tech.desc:hardware[q.name.replace(/ \d+$/,'')]||q.name):'부품을 끌어 옮기거나 빈 곳을 드래그해 돌려 보세요.';
     $('#xcase').textContent=ex.run?'선택한 기술의 연결만 밝아져요. 보라색은 개발 참여 AI를 뜻해요. 실제 통신량은 표시하지 않아요.':q?.kind==='ai'?'세부 담당 범위는 확인되지 않았어요.':q?.tech?byId[ex.o.id].d:(ex.o.id==='minlab'?'개발일지와 프로젝트를 모아 보여 주는 관리 서버 모형이에요.':'장비와 부품은 프로젝트 역할을 표현한 모형이에요.');
+    if(!bayRow.hidden){
+      const bay=q?.m.userData.bay;
+      Array.from(bayRow.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===bay)));
+      if(bay!=null){
+        const [name,desc]=driveMap[ex.o.id][bay];
+        $('#xnote').textContent='드라이브 '+pad(bay+1)+' · '+name;
+        $('#xcase').textContent=desc
+      }else if(!q)$('#xnote').textContent='번호를 눌러 드라이브별 분류를 확인하세요.'
+    }
     frameKick()
   }
   function benchReset(){
@@ -5560,7 +5691,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     // Large merged meshes span the entire room. Rebuild bounds only when
     // the batch itself changes. Cabinet shells already have their own ranges.
     if(!b.fixed&&m.isMesh&&ni>3000){
-      b.details=[];detailBatch(m,b.details,3*128)
+      b.details=[];detailBatch(m,b.details,3*32)
     }
   }
   function statChk(){const sc=++statN%15===0;for(const b of STAT){if(b.fixed||!b.mesh)continue;let ch=false;const ms=sc?new Map():null;
@@ -5756,7 +5887,6 @@ const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
   const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
-  const repos={minlab:'MinLab',minoffia:'minoffia',minihub:'minihub/tree/main/hub',minially:'minihub/tree/main/minially',minilog:'minihub/tree/main/mini-log',mimoticon:'minihub/tree/main/mimoticon',minopack:'minopack',minfolder:'MinLab/tree/main/apps/minfolder',minova:'MINOVA',miniglass:'MINIGLASS',minoom:'minoom',minsnakey:'MinSnakey',b2048:'2048-puzzle-billiards',valumin:'Valumin',musclemap:'musclemap',nutrifit:'NutriFit-web',choicepilot:'ChoicePilot',excuse:'excuseoffice'};
   const roles={minoffia:equipment.minoffia,minihub:'L3 · 공용 로그인',minopack:'L2 · 앱 런처'};
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;

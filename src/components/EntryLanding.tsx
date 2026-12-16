@@ -1,3 +1,4 @@
+import { RoomLink } from "./RoomLink";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect } from "react";
 
@@ -35,6 +36,7 @@ export function EntryLanding() {
         <a className="entry-brand" href="#/start" aria-label="MinLab 메인">
           MinLab.
         </a>
+        <RoomLink />
       </header>
       <div className="entry-content">
         <h1 id="entry-title">MinLab 둘러보기</h1>

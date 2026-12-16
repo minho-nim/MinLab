@@ -1,3 +1,4 @@
+import { embedded, RoomLink } from "./RoomLink";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { MotionControl } from "./MotionControl";
@@ -38,15 +39,15 @@ export function SmartHeader({ view }: { view: string }) {
         본문으로 건너뛰기
       </a>
       <header
-        inert={compact && !open}
-        aria-hidden={compact && !open}
-        className={"smart-header " + (compact ? "compact" : "")}
+        inert={compact && !open && !embedded}
+        aria-hidden={compact && !open && !embedded}
+        className={"smart-header " + (compact && !embedded ? "compact" : "")}
       >
         <div>
           <a href="#/start" className="brand" aria-label="MinLab 메인">
             MinLab<span>.</span>
           </a>
-          <span className="header-subtitle">프로젝트 아카이브</span>
+          <RoomLink />
           <nav aria-label="메인 메뉴">
             {links.map(([id, title, url]) => (
               <a
@@ -68,7 +69,7 @@ export function SmartHeader({ view }: { view: string }) {
           </button>
         </div>
       </header>
-      {compact && !open && (
+      {compact && !open && !embedded && (
         <div className="floating-navigation">
           <a href="#/" className="floating-project-link">
             프로젝트

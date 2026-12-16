@@ -325,13 +325,14 @@ test("updated public project names and Minially URL keep custom text, IDs and re
 });
 
 test("MINIHUB apps retain separate catalog identities and migrate only the old Minially repository", () => {
-  const stored = catalog.filter((p) => !["proj-minihub", "proj-minilog"].includes(p.id)).map((p) =>
+  const stored = catalog.filter((p) => !["proj-minihub", "proj-minilog", "proj-minoclaw"].includes(p.id)).map((p) =>
     p.id === "proj-minially" ? { ...p, githubUrl: "https://github.com/minho-nim/minially" } : p,
   );
   const result = connectCatalogOnce(stored, memoryStorage(), "projects");
   for (const [id, path, liveUrl] of [
     ["proj-minially", "minially", "https://minially.pages.dev/"],
     ["proj-minihub", "hub", "https://minihub.pages.dev/"],
+    ["proj-minoclaw", "minoclaw", "https://minoclaw.pages.dev/try"],
     ["proj-minilog", "mini-log", "https://mini-log.pages.dev/"],
   ]) {
     const matches = result.filter((p) => p.id === id);

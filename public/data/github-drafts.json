@@ -1,8 +1,524 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-15T23:01:31.963+09:00",
+  "generatedAt": "2026-12-16T11:12:17.250+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-246",
+        "date": "2026-12-16",
+        "title": "짧은 키 입력 반영과 소화 주배관 가시성 개선",
+        "version": "2.4.6",
+        "content": "작업 목적\n자유시점 이동의 편차를 줄이고 소화설비를 옮기지 않고도 주배관이 보이도록 개선함.\n\n주요 변경\n- 짧은 키 입력 누락과 프레임 간격에 따른 이동 편차를 줄이고 가려진 장비의 렌더링을 줄였음.\n- 중앙 소화 주배관의 지름을 60mm에서 90mm로 키웠음.",
+        "reason": "짧게 누른 키가 빠지고 프레임 간격에 따라 이동량이 달라졌음. 정면에서는 천장 프레임에 배관이 가려졌음.",
+        "testResult": "PR #97의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.228+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "6a69939f8dde4b697d3b16af28b41de2ab66906943dc87b3c0e9a43042b110af",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/97",
+            "https://github.com/minho-nim/MinLab/commit/4ccea389b6f5908f699eec52be140fa8c73b2a9a"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.228+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-246:prompt:pipe",
+        "date": "2026-12-16",
+        "title": "소화 주배관 지름 조정하기",
+        "prompt": "MinLab 장비실 정면에서 천장 프레임이 소화배관을 가리는 부분을 개선하세요. 주배관과 헤드 위치를 유지하고 주배관의 지름만 조금 키우세요.",
+        "outcome": "중앙 소화 주배관의 지름을 60mm에서 90mm로 키웠음.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "2c11a01b8eac7917febd326c6a0fe5720fbd5358f371acac407fbab520b32fbc",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/97",
+            "https://github.com/minho-nim/MinLab/commit/4ccea389b6f5908f699eec52be140fa8c73b2a9a"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.228+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-246:prompt:walk",
+        "date": "2026-12-16",
+        "title": "자유시점의 짧은 조작 반영하기",
+        "prompt": "MinLab 장비실에서 짧게 누른 이동 키도 반영되도록 하세요. 프레임 간격에 따른 이동 거리 차이를 줄이고 기존 자유시점, 화질과 상호작용을 유지하세요.",
+        "outcome": "짧은 키 입력 누락과 프레임 간격에 따른 이동 편차를 줄이고 가려진 장비의 렌더링을 줄였음.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "02e8cfff2fd553db235b1d7b9e01a92d342250b3b4c115d672360bb9873b119b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/97",
+            "https://github.com/minho-nim/MinLab/commit/4ccea389b6f5908f699eec52be140fa8c73b2a9a"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.228+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-247",
+        "date": "2026-12-16",
+        "title": "랙 후면 근접 시 가려진 장비 렌더링 줄이기",
+        "version": "2.4.7",
+        "content": "작업 목적\n랙 뒷면이 화면을 채울 때 보이는 부분을 기준으로 렌더링 범위를 좁혔음.\n\n주요 변경\n- 불투명한 부분 뒤의 장비와 배경을 덜 그리면서 타공망 사이로 보이는 장비는 계속 표시하도록 함.",
+        "reason": "랙 후면에 가까이 갔을 때 시야가 좁아져도 랙 너머의 장비를 계속 그려 부담이 컸음.",
+        "testResult": "PR #98의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.236+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "ae59adbca9e9fe99286c11e60f4e804c07761373d39ed8086e665a78d8e2fa61",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/98",
+            "https://github.com/minho-nim/MinLab/commit/d1dab24fb72126d423da255547418e4e03ab76ba"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.236+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-247:prompt:rear",
+        "date": "2026-12-16",
+        "title": "후면 근접 시 렌더링 최적화하기",
+        "prompt": "MinLab 자유시점에서 랙 뒷면을 가까이 볼 때 느려지는 원인을 살펴보고 랙 뒤에 가려지는 장비와 배경부터 최적화하세요. 타공망 너머의 장비와 문 개폐 동작, 화질을 유지하며 같은 조건에서 전후 프레임을 비교하세요.",
+        "outcome": "불투명한 부분 뒤의 장비와 배경을 덜 그리면서 타공망 사이로 보이는 장비는 계속 표시하도록 함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "a727cceec6a61b171e011fd43a7af23afe2090dbd4c45b78777158f023ca3bdd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/98",
+            "https://github.com/minho-nim/MinLab/commit/d1dab24fb72126d423da255547418e4e03ab76ba"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.236+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-248",
+        "date": "2026-12-16",
+        "title": "랙 상단 케이블 인입구와 광케이블 결속 개선",
+        "version": "2.4.8",
+        "content": "작업 목적\n트레이에서 랙 상단 브러시까지 케이블이 꺾이는 경로와 고정 부품을 실제 사진에 맞춰 다듬었음.\n\n주요 변경\n- 케이블 경로를 나누고 곡면 가이드와 고무 마감을 적용함. 브러시와 벨크로의 표면은 텍스처로 표현함.",
+        "reason": "트레이에서 내려오는 케이블이 정리대 앞에서 겹치고 굽힘과 고정 방식이 실제 배선과 달라 보였음.",
+        "testResult": "배선 재생성 전후 라벨 106개, 결속 75개와 동적 연결 27개가 유지됨을 확인함. 소프트웨어 렌더링으로 세 시점을 각 6프레임씩 비교했으며 시점별 차이가 있어 전반적인 성능 향상으로 단정하지 않았음. PR #99의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.246+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "57077cb83b1183362850ace7ededc93b241fd336d63c3a572fb9fe51e8a6f263",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/99",
+            "https://github.com/minho-nim/MinLab/commit/ca9e64ef950d77acc116406361af1955311ea3c2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.246+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-248:prompt:inlet",
+        "date": "2026-12-16",
+        "title": "광케이블이 랙 상단으로 들어가는 경로 정리하기",
+        "prompt": "MinLab 장비실의 실제 랙 참고 사진을 바탕으로 트레이 끝 드롭아웃의 곡면과 고무 마감을 표현하세요. 광케이블과 흰색 업링크가 겹치지 않게 분리하고, 다발의 처짐과 벨크로 결속을 정리하세요. 반복되는 브러시와 직물 무늬는 질감으로 표현하고 전후 프레임을 비교하세요.",
+        "outcome": "케이블 경로를 나누고 곡면 가이드와 고무 마감을 적용함. 브러시와 벨크로의 표면은 텍스처로 표현함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "4cbb6113a7d97f010e113b37ed829c5fd7233f003df4f129305c4800f6cb9dc6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/99",
+            "https://github.com/minho-nim/MinLab/commit/ca9e64ef950d77acc116406361af1955311ea3c2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.246+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-249",
+        "date": "2026-12-16",
+        "title": "서버 자동 이동과 진입 전환, 전면 배선과 항온항습기 개선",
+        "version": "2.4.9",
+        "content": "작업 목적\n프로젝트 선택부터 서버 인출까지 동작을 나누고 모바일 구성도와 장비실 설비 배치를 개선함.\n\n주요 변경\n- 자동 이동 중간에 가속하고 랙 앞에서 감속한 뒤 서버가 나오도록 변경함.\n- 진입 전환이 실제로 끝난 뒤 문을 정리하도록 하고 모바일 정보 카드 고정과 내부 스크롤을 제거함.\n- 전면 케이블을 정리대 안으로 넣고 깊이 90cm인 항온항습기를 실내에 30cm 나오도록 배치함.",
+        "reason": "카드 인증 뒤 화면이 급하게 회전하고 모바일 정보 카드가 구성도를 가렸음. 전면 배선이 정리대 밖으로 나오고 항온항습기가 벽에 너무 깊이 들어가 보였음.",
+        "testResult": "MuscleMap 자동 이동을 15Hz와 60Hz로 모의 실행해 각각 4.40초와 4.33초에 서버 인출이 시작됨을 확인함. 네 가지 화면 폭에서 정보 카드 겹침과 선택 동작도 확인함. PR #100의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.250+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "1ee9cfdb6690088998a5f393fd8ce5e7202b451d0d09ac092dcfaae9e7f00504",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/100",
+            "https://github.com/minho-nim/MinLab/commit/0d4515b30647fb26b50450581b9654401765f09d"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.250+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-249:prompt:gate",
+        "date": "2026-12-16",
+        "title": "장비실 진입과 모바일 구성도 스크롤 개선하기",
+        "prompt": "MinLab 메인에서 장비실로 진입할 때 양쪽 문이 부드럽게 열리도록 하세요. 메인 복귀는 무음으로 유지하세요. 모바일에서는 정보 카드가 프로젝트 구성도를 가리지 않게 하고 카드 안에 별도 스크롤이 생기지 않도록 하세요.",
+        "outcome": "진입 전환이 실제로 끝난 뒤 문을 정리하도록 하고 모바일 정보 카드 고정과 내부 스크롤을 제거함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "df0a281f7395fd80035fda06282c5aafd5086b9ef08e32d660d6547365242f05",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/100",
+            "https://github.com/minho-nim/MinLab/commit/0d4515b30647fb26b50450581b9654401765f09d"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.250+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-249:prompt:room",
+        "date": "2026-12-16",
+        "title": "랙 전면 배선과 항온항습기 위치 조정하기",
+        "prompt": "MinLab의 E랙 사진처럼 정리대 밖으로 나온 전면 케이블을 가이드 사이로 넣어 수직으로 올리세요. 항온항습기는 상황판 양쪽 외곽선에 맞추고 옆면이 보이도록 반매립하세요. 비상문을 가리지 않게 하고 소화설비 위치는 유지하세요.",
+        "outcome": "전면 케이블을 정리대 안으로 넣고 깊이 90cm인 항온항습기를 실내에 30cm 나오도록 배치함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "50f066588678d3adc25d5a51d1dd71c94b896c588ee352ef5af2296b0c834acb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/100",
+            "https://github.com/minho-nim/MinLab/commit/0d4515b30647fb26b50450581b9654401765f09d"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.250+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-16-minlab-249:prompt:travel",
+        "date": "2026-12-16",
+        "title": "카드 인증 후 서버까지 부드럽게 이동하기",
+        "prompt": "MinLab 구성도에서 서버로 이동을 선택하면 카드 인증 후 문을 통과해 해당 랙으로 이동하도록 하세요. 출발과 정지는 부드럽게 유지하고 통로 중간에만 살짝 가속하세요. 랙을 향해 회전을 마친 뒤 서버를 인출하고 자유시점 조작 속도는 유지하세요.",
+        "outcome": "자동 이동 중간에 가속하고 랙 앞에서 감속한 뒤 서버가 나오도록 변경함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "dddf0d9e741a5263cfa446b103b7ec41c1140c5ef52c76ba715a03385afbb28c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/100",
+            "https://github.com/minho-nim/MinLab/commit/0d4515b30647fb26b50450581b9654401765f09d"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.250+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-242",
+        "date": "2026-12-15",
+        "title": "랙 뒷문 세부 표현과 화면 밖 장비 렌더링 개선",
+        "version": "2.4.2",
+        "content": "작업 목적\nMinLab 장비실의 뒷문을 정교하게 표현하고 카메라에 보이지 않는 장비의 렌더링을 줄였음.\n\n주요 변경\n- 손잡이와 잠금장치, 경첩 및 육각 타공망의 표현을 개선함.\n- 화면 밖이나 불투명한 랙에 완전히 가려진 장비와 배선을 그리지 않도록 변경함.",
+        "reason": "후면 도어를 가까이 볼 때 부품이 단순하고, 시야 밖 배선까지 그려 이동이 끊기는 문제가 있었음.",
+        "testResult": "PR #93의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.200+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "609d930d2458d78d55bf2ff4d5ed2efb8f594c313490a2a665f501c5be995893",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/93",
+            "https://github.com/minho-nim/MinLab/commit/2d202d193ed60629b8d40a99fa6723f76752a616"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.200+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-242:prompt:door",
+        "date": "2026-12-15",
+        "title": "후면 양개 도어와 타공망 다듬기",
+        "prompt": "MinLab 장비실에서는 랙 뒤로 이동해 양개 도어를 직접 열 수 있습니다. 실물 사진의 비율에 맞춰 손잡이와 잠금장치, 경첩을 다듬고 육각 타공망 사이로 내부가 보이도록 하세요. 기존 개폐 기능은 유지하세요.",
+        "outcome": "손잡이와 잠금장치, 경첩 및 육각 타공망의 표현을 개선함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "c20889cc365e06d6aee3b323e5001b91c59bd0ce5249cf0859e6fdd13e1eea13",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/93",
+            "https://github.com/minho-nim/MinLab/commit/2d202d193ed60629b8d40a99fa6723f76752a616"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.200+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-242:prompt:hidden",
+        "date": "2026-12-15",
+        "title": "보이지 않는 장비와 배선 제외하기",
+        "prompt": "MinLab의 3D 장비실을 자유시점으로 둘러볼 때 화면에 나오지 않는 장비부터 렌더링 대상에서 제외하세요. 화질과 동적 연결 연출을 유지하고 개선 전후를 같은 시점에서 비교하세요.",
+        "outcome": "화면 밖이나 불투명한 랙에 완전히 가려진 장비와 배선을 그리지 않도록 변경함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "c94d67a9b57f1828eb4d4815cec203bd32c74b1aa381a7f7edee93365b99ec87",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/93",
+            "https://github.com/minho-nim/MinLab/commit/2d202d193ed60629b8d40a99fa6723f76752a616"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.200+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-243",
+        "date": "2026-12-15",
+        "title": "자유시점 조작과 랙 깊이, 서버 후면 정리",
+        "version": "2.4.3",
+        "content": "작업 목적\n장비실 이동 입력을 구분해 조절하고 바닥 타일을 기준으로 랙과 주변 설비를 정리함.\n\n주요 변경\n- 자유시점 이동과 회전은 빠르게 하고 휠 이동은 느리게 조정함.\n- 랙 본체를 바닥 두 칸에 맞추고 서버 후면에 통풍망과 확장 슬롯을 표현함. 스프링클러 위치를 유지하며 배관을 연결함.",
+        "reason": "직접 이동할 때는 반응이 느리고 휠로는 너무 멀리 움직였음. 랙과 바닥 줄눈이 어긋나고 천장 헤드가 떠 보였음.",
+        "testResult": "PR #94의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.205+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "267062f4b50faf362764e7284d240f381b9b8009bdb1ad99737d5a52a4a4c503",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/94",
+            "https://github.com/minho-nim/MinLab/commit/029ace2cf34e45eced845007c99c184ead4cd90f"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.205+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-243:prompt:controls",
+        "date": "2026-12-15",
+        "title": "직접 이동과 휠 감도 분리하기",
+        "prompt": "MinLab 자유시점에서 이동과 회전은 더 빠르게 반응하도록 조정하세요. 휠을 한 번 굴렸을 때는 이동 거리를 줄여 가까운 서버를 지나치지 않도록 하세요.",
+        "outcome": "자유시점 이동과 회전은 빠르게 하고 휠 이동은 느리게 조정함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "d2d1465554c7e87ba69adf6d5998923db7866c0ace52a57e9fa32ba3e704334a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/94",
+            "https://github.com/minho-nim/MinLab/commit/029ace2cf34e45eced845007c99c184ead4cd90f"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.205+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-243:prompt:layout",
+        "date": "2026-12-15",
+        "title": "바닥 칸에 랙을 맞추고 후면과 배관 보강하기",
+        "prompt": "MinLab의 600mm 바닥 타일 두 칸에 깊이 120cm의 랙 본체를 맞추세요. 실물 장비처럼 서버 후면의 빈 공간을 채우고, 공중에 떠 보이는 스프링클러는 원래 위치에서 배관에 연결하세요.",
+        "outcome": "랙 본체를 바닥 두 칸에 맞추고 서버 후면에 통풍망과 확장 슬롯을 표현함. 스프링클러 위치를 유지하며 배관을 연결함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "fa75b3602ea24f2180c139fd57881f59f23299bb8cf0307e7f2ad7573f278e2f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/94",
+            "https://github.com/minho-nim/MinLab/commit/029ace2cf34e45eced845007c99c184ead4cd90f"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.205+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-244",
+        "date": "2026-12-15",
+        "title": "미노팩 자체 개발일지와 연결 앱 기록 구분",
+        "version": "2.4.4",
+        "content": "작업 목적\n미노팩의 개발일지 집계 기준을 정리해 장비 목록과 상세 화면, 홀로그램에 반영함.\n\n주요 변경\n- 미노팩과 연결 앱의 기록을 구분해 세 화면에 반영하고 한강·작업실 검색과 앱 열기 버튼의 가독성을 개선함.",
+        "reason": "미노팩과 연결된 앱의 기록을 함께 볼 때 미노팩 자체 작업량을 구분하기 어려웠음.",
+        "testResult": "PR #95의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.213+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "e8d3025558fa9f9183e36cf1313f36e53f6a9b032d3eb976fe4b39fdb89a6d5b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/95",
+            "https://github.com/minho-nim/MinLab/commit/a35e412648f92fbef6218e3826c0ac85c5231b24"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.213+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-244:prompt:records",
+        "date": "2026-12-15",
+        "title": "미노팩 장비실 기록과 검색 결과 맞추기",
+        "prompt": "MinLab에서 미노팩의 자체 개발일지와 연결 앱의 기록이 구분되도록 집계 기준을 맞추세요. 장비 목록과 상세 화면, 홀로그램에서 최신 건수를 확인할 수 있게 하고 한강과 작업실 검색 및 어두운 화면의 앱 열기 버튼을 개선하세요.",
+        "outcome": "미노팩과 연결 앱의 기록을 구분해 세 화면에 반영하고 한강·작업실 검색과 앱 열기 버튼의 가독성을 개선함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "b1be6d9cac685d047b8f981231f4d9455ee952886706e7f4f031b3b3ae8b3d87",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/95",
+            "https://github.com/minho-nim/MinLab/commit/a35e412648f92fbef6218e3826c0ac85c5231b24"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.213+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-245",
+        "date": "2026-12-15",
+        "title": "장비실 이동과 문 개폐 속도, 프로젝트 구성도 조정",
+        "version": "2.4.5",
+        "content": "작업 목적\n장비실 동작을 완만하게 만들고 미노피아와 공통 개발 도구의 관계를 구성도에 반영함.\n\n주요 변경\n- 이동과 회전 속도를 낮추고 출입문과 랙 뒷문 개폐, 콘센트와 천장 배관 형태를 다듬었음.\n- 미노피아 노트와 스킬을 구성도 하단에 배치하고 전체 프로젝트와의 연결을 유지함.",
+        "reason": "시점 변화와 문 동작이 너무 빠르고, 구성도에서는 미노피아를 개발하면서 만든 공통 도구가 먼저 만들어진 것처럼 보였음.",
+        "testResult": "PR #96의 CI와 병합 후 GitHub Pages 배포 성공을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-16T11:12:17.224+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "2bc5a4511c6ab266131f79adf7888991ada3b8ab2f674a85400e6151f5387744",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/96",
+            "https://github.com/minho-nim/MinLab/commit/88cebd24238962b6d6ef63dc5a3a954954360ac2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.224+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-245:prompt:motion",
+        "date": "2026-12-15",
+        "title": "이동 속도와 문 개폐 동작 다듬기",
+        "prompt": "MinLab 장비실의 이동과 회전 속도를 낮추고 출입문과 랙 뒷문이 부드럽게 출발하고 멈추도록 하세요. 실물 사진을 참고해 콘센트 구멍을 다듬고 천장 배관이 과도하게 내려오지 않도록 조정하세요.",
+        "outcome": "이동과 회전 속도를 낮추고 출입문과 랙 뒷문 개폐, 콘센트와 천장 배관 형태를 다듬었음.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "4579a3edaf6bee4a7af90066bed1bd97acc160ed3cc05fb727fd7e0f7461271d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/96",
+            "https://github.com/minho-nim/MinLab/commit/88cebd24238962b6d6ef63dc5a3a954954360ac2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.224+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-15-minlab-245:prompt:tools",
+        "date": "2026-12-15",
+        "title": "공통 개발 도구의 위치 바로잡기",
+        "prompt": "MinLab 구성도에서 미노피아를 개발하는 과정에 만들어진 노트와 스킬의 위치를 조정하세요. 모든 앱이 함께 사용하는 개발 자원임을 알아볼 수 있도록 각 프로젝트와의 연결을 유지하세요.",
+        "outcome": "미노피아 노트와 스킬을 구성도 하단에 배치하고 전체 프로젝트와의 연결을 유지함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "a00b109f7e70b83ef8a3e91214e2ea0d4986738cb0c73b05c33f1d7e75f54342",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/96",
+            "https://github.com/minho-nim/MinLab/commit/88cebd24238962b6d6ef63dc5a3a954954360ac2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T11:12:17.224+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-1792485558773",

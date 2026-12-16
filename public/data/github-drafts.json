@@ -5,6 +5,52 @@
   "drafts": [
     {
       "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-16-minially-ocr-first-222",
+        "date": "2026-12-16",
+        "title": "사진을 OCR로 먼저 읽고 Gemini로 보완",
+        "version": "1.34.15",
+        "content": "작업 목적\n미니어리의 사진 일정 등록을 기기 내 OCR 우선 방식으로 개선함. 일반 문서는 읽은 글만 AI에 보내고 표·인식이 불확실한 사진은 Gemini 이미지 분석으로 보완하도록 구현함.\n\n주요 변경\n- 한국어·영어 OCR 엔진과 언어 자료를 자체 제공하고 웹 캐시·Windows 설치형 앱에 연결함.\n- 사진별 읽은 원문을 펼쳐 수정·재분석하고 필요한 사진만 Gemini로 보완할 수 있게 함. 수정 후 재분석 전에는 이전 후보 등록을 막음.\n- 표·여러 열·낮은 인식 품질·일정 미발견 시 사진과 원문으로 한 번 보완하고 연결·한도 오류에 이미지 호출을 반복하지 않음.\n- 사진 3장·사진별 원문 12000자·후보 30개를 지원하며 일부 실패해도 성공한 결과를 보존함. 같은 날 여러 행사의 시간·출처를 임의로 섞지 않도록 확인을 강화함.\n- 기존 인증·사용량 제한·일정 등록 흐름과 일반 앱의 보안 정책을 유지하고 OCR 워커에만 WASM 실행을 허용함.",
+        "reason": "사용자가 OCR로 먼저 읽고 AI로 분석하되 복잡한 표나 잘못 읽은 부분은 Gemini로 보완하며 웹과 Windows 앱에 반영하도록 요청함.",
+        "testResult": "PR #222 전체 검사에서 기본 단위 132개·데스크톱 단위 25개·서버 및 동기화 29개·화면 309개 통과함. 실제 한국어·영어 OCR, 390·400·1400px 화면, 설치형 앱 OCR을 확인함. Windows 패키지 실행·업데이트 설치 검사도 통과했으나 첫 배포 공개는 다른 main 변경으로 웹 검사가 취소되어 차단됨. 최신 main에서 배포 검사를 이어감. AI 응답은 모의 서버로 검사해 유료 API를 호출하지 않았음. 민랩 기록 정리에서는 앱 시험을 추가 실행하지 않음.",
+        "nextSteps": "운영 버전·설치 파일·자동 업데이트 피드와 배포 화면은 미니어리 배포 절차에서 다시 확인함. 복잡한 실물 사진·손글씨·실제 Gemini 인식 정확도는 별도 검증이 필요함.",
+        "createdAt": "2026-12-16T13:46:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "be1339d776a2c097a648db391296bd195a6c17363bfe4f3dcd2862738a685e5a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/222"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T13:46:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-16-minially-ocr-first-222:prompt:ocr-first",
+        "date": "2026-12-16",
+        "title": "OCR 우선 사진 일정 분석",
+        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·PWA·Windows 앱입니다. 사진에서 일정을 등록할 때 한국어·영어 OCR로 먼저 원문을 읽고 그 텍스트를 기존 Gemini 분석에 전달하도록 개선하세요. 복잡한 표나 잘못 읽은 부분은 이미지와 원문을 함께 보내 보완하세요.\n\n사진별 원문을 확인·수정하고 다시 분석할 수 있게 하세요. 일부 사진이 실패해도 나머지 결과를 유지하고, 날짜·시간·출처를 확인한 후보만 기존 일정 등록 흐름으로 넘기세요. 기존 인증·사용량 제한·보안 정책을 유지하고 모바일과 PC에서 확인하세요. 웹과 Windows 앱은 같은 버전과 소스로 검사한 뒤 함께 배포하세요.",
+        "outcome": "로컬 OCR·텍스트 분석·이미지 보완·원문 수정 흐름을 구현하고 PR의 전체 자동 검사에서 통과함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "00406b26fa4d9ed21d9342f74aeb2b32161eba031b103027681e16af07cdb8da",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/222"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-16T13:46:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
       "projectId": "proj-1792485558773",
       "record": {
         "id": "codex:proj-1792485558773:2026-12-16-minlab-246",
@@ -258,52 +304,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-16T11:12:17.250+09:00"
-        }
-      }
-    },
-    {
-      "kind": "log",
-      "projectId": "proj-minially",
-      "record": {
-        "id": "codex:proj-minially:2026-12-16-minially-ocr-first-222",
-        "date": "2026-12-16",
-        "title": "사진을 OCR로 먼저 읽고 Gemini로 보완",
-        "version": "1.34.15",
-        "content": "작업 목적\n미니어리의 사진 일정 등록을 기기 내 OCR 우선 방식으로 개선함. 일반 문서는 읽은 글만 AI에 보내고 표·인식이 불확실한 사진은 Gemini 이미지 분석으로 보완하도록 구현함.\n\n주요 변경\n- 한국어·영어 OCR 엔진과 언어 자료를 자체 제공하고 웹 캐시·Windows 설치형 앱에 연결함.\n- 사진별 읽은 원문을 펼쳐 수정·재분석하고 필요한 사진만 Gemini로 보완할 수 있게 함. 수정 후 재분석 전에는 이전 후보 등록을 막음.\n- 표·여러 열·낮은 인식 품질·일정 미발견 시 사진과 원문으로 한 번 보완하고 연결·한도 오류에 이미지 호출을 반복하지 않음.\n- 사진 3장·사진별 원문 12000자·후보 30개를 지원하며 일부 실패해도 성공한 결과를 보존함. 같은 날 여러 행사의 시간·출처를 임의로 섞지 않도록 확인을 강화함.\n- 기존 인증·사용량 제한·일정 등록 흐름과 일반 앱의 보안 정책을 유지하고 OCR 워커에만 WASM 실행을 허용함.",
-        "reason": "사용자가 OCR로 먼저 읽고 AI로 분석하되 복잡한 표나 잘못 읽은 부분은 Gemini로 보완하며 웹과 Windows 앱에 반영하도록 요청함.",
-        "testResult": "PR #222 전체 검사에서 기본 단위 132개·데스크톱 단위 25개·서버 및 동기화 29개·화면 309개 통과함. 실제 한국어·영어 OCR, 390·400·1400px 화면, 설치형 앱 OCR을 확인함. Windows 패키지 실행·업데이트 설치 검사도 통과했으나 첫 배포 공개는 다른 main 변경으로 웹 검사가 취소되어 차단됨. 최신 main에서 배포 검사를 이어감. AI 응답은 모의 서버로 검사해 유료 API를 호출하지 않았음. 민랩 기록 정리에서는 앱 시험을 추가 실행하지 않음.",
-        "nextSteps": "운영 버전·설치 파일·자동 업데이트 피드와 배포 화면은 미니어리 배포 절차에서 다시 확인함. 복잡한 실물 사진·손글씨·실제 Gemini 인식 정확도는 별도 검증이 필요함.",
-        "createdAt": "2026-12-16T13:46:58+09:00",
-        "source": {
-          "repository": "minho-nim/minihub/tree/main/minially",
-          "fingerprint": "be1339d776a2c097a648db391296bd195a6c17363bfe4f3dcd2862738a685e5a",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/minihub/pull/222"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-16T13:46:58+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minially",
-      "record": {
-        "id": "codex:proj-minially:2026-12-16-minially-ocr-first-222:prompt:ocr-first",
-        "date": "2026-12-16",
-        "title": "OCR 우선 사진 일정 분석",
-        "prompt": "미니어리는 일정·할 일·메모를 관리하는 웹·PWA·Windows 앱입니다. 사진에서 일정을 등록할 때 한국어·영어 OCR로 먼저 원문을 읽고 그 텍스트를 기존 Gemini 분석에 전달하도록 개선하세요. 복잡한 표나 잘못 읽은 부분은 이미지와 원문을 함께 보내 보완하세요.\n\n사진별 원문을 확인·수정하고 다시 분석할 수 있게 하세요. 일부 사진이 실패해도 나머지 결과를 유지하고, 날짜·시간·출처를 확인한 후보만 기존 일정 등록 흐름으로 넘기세요. 기존 인증·사용량 제한·보안 정책을 유지하고 모바일과 PC에서 확인하세요. 웹과 Windows 앱은 같은 버전과 소스로 검사한 뒤 함께 배포하세요.",
-        "outcome": "로컬 OCR·텍스트 분석·이미지 보완·원문 수정 흐름을 구현하고 PR의 전체 자동 검사에서 통과함.",
-        "source": {
-          "repository": "minho-nim/minihub/tree/main/minially",
-          "fingerprint": "00406b26fa4d9ed21d9342f74aeb2b32161eba031b103027681e16af07cdb8da",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/minihub/pull/222"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-16T13:46:58+09:00"
         }
       }
     },
@@ -869,6 +869,27 @@
       }
     },
     {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-5-1:prompt:request",
+        "date": "2026-12-15",
+        "title": "당겨 여는 대시보드",
+        "prompt": "미노팩은 서울 한강 풍경과 개인 작업실에서 자주 쓰는 앱을 여는 웹 런처입니다. 홈 상단을 아래로 당기거나 눌러 즐겨찾기와 전체 앱을 검색하도록 하세요. 기존 작업실 이동을 유지하고 배경 어둡기는 직접 조절하게 하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "888180519b59090a4bbf7169dd3c59b5ae8386f6ad0f49513b606a08bb8a650b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/5e49edb1591c69e009be5533cc9c5df56dd6c08e"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-15T23:01:31.923+09:00"
+        }
+      }
+    },
+    {
       "kind": "log",
       "projectId": "proj-minopack",
       "record": {
@@ -1233,27 +1254,6 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-15T23:01:31.963+09:00"
-        }
-      }
-    },
-    {
-      "kind": "prompt",
-      "projectId": "proj-minopack",
-      "record": {
-        "id": "codex:proj-minopack:minopack-0-5-1:prompt:request",
-        "date": "2026-12-15",
-        "title": "당겨 여는 대시보드",
-        "prompt": "미노팩은 서울 한강 풍경과 개인 작업실에서 자주 쓰는 앱을 여는 웹 런처입니다. 홈 상단을 아래로 당기거나 눌러 즐겨찾기와 전체 앱을 검색하도록 하세요. 기존 작업실 이동을 유지하고 배경 어둡기는 직접 조절하게 하세요.",
-        "outcome": "",
-        "source": {
-          "repository": "minho-nim/minopack",
-          "fingerprint": "888180519b59090a4bbf7169dd3c59b5ae8386f6ad0f49513b606a08bb8a650b",
-          "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
-            "https://github.com/minho-nim/minopack/commit/5e49edb1591c69e009be5533cc9c5df56dd6c08e"
-          ],
-          "engine": "codex",
-          "generatedAt": "2026-12-15T23:01:31.923+09:00"
         }
       }
     },

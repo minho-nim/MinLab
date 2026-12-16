@@ -2956,20 +2956,34 @@ function init3D(){
 
   /* trays: wire mesh baskets on top, cables inside */
   const wireTex=(()=>{const[c,x]=mkc(128,128);x.clearRect(0,0,128,128);x.strokeStyle='#fff';x.lineWidth=7;for(const p of[4,68]){x.beginPath();x.moveTo(p,0);x.lineTo(p,128);x.stroke();x.beginPath();x.moveTo(0,p);x.lineTo(128,p);x.stroke()}return c})();
-  function tray(color,len,w,h,pos,rotY){const g=new T.Group();g.position.copy(pos);g.rotation.y=rotY||0;scene.add(g);
+  const slotZ=r=>zc(r.i)+r.side*.15;
+  function tray(color,len,w,h,pos,rotY,exitSide=0){const g=new T.Group();g.position.copy(pos);g.rotation.y=rotY||0;scene.add(g);
     const t=ctex(wireTex,[w/0.1,len/0.1]),ts=ctex(wireTex,[len/0.1,h/0.1]);
     const m=M({color,map:t,alphaTest:0.4,side:T.DoubleSide,metalness:0.4,roughness:0.4}),ms=M({color,map:ts,alphaTest:0.4,side:T.DoubleSide,metalness:0.4,roughness:0.4});
     plane(w,len,m,0,0,0,g).rotation.x=-Math.PI/2;
-    for(const s of[-1,1]){const p=plane(len,h,ms,s*w/2,h/2,0,g);p.rotation.y=Math.PI/2}
+    // Leave a window in the basket wall, preserving wire spacing across the cuts.
+    const walls=[];
+    for(const s of [-1,1]){
+      const cuts=s===exitSide?RACKS.filter(r=>r.svc!=='spare'&&r.side===Math.sign(pos.x))
+        .map(r=>slotZ(r)-pos.z).sort((a,b)=>a-b):[];
+      let lo=-len/2;
+      for(const opening of [...cuts,len/2+.078]){
+        const hi=opening-.078,wall=new T.PlaneGeometry(hi-lo,h),uv=wall.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setX(i,.5-hi/len+uv.getX(i)*(hi-lo)/len);
+        walls.push(wall.rotateY(Math.PI/2).translate(s*w/2,h/2,(lo+hi)/2));
+        lo=opening+.078
+      }
+    }
+    add(new T.Mesh(mergeG(walls),ms),g);
     const rm=M({color,metalness:0.4,roughness:0.4});for(const s of[-1,1])box(0.008,0.008,len,rm,s*w/2,h,0,g);return g}
   const fibreRadius=.003; // 6 mm outside diameter, shared by tray and rack runs
   for(const s of[-1,1]){
-    tray('#f2c200',4.4,0.2,0.08,V(s*0.95,2.67,-1.4));
+    tray('#f2c200',4.4,0.2,0.08,V(s*0.95,2.67,-1.4),0,s);
     for(let k=0;k<3;k++)cyl(fibreRadius,4.4,M({color:'#f5d000',roughness:0.5}),V(s*0.95-0.04+k*0.04,2.685,-1.4),V(0,0,1));
     for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.53,frameMat,V(s*1.04,2.935,z),V(0,1,0));cyl(0.006,0.53,frameMat,V(s*0.86,2.935,z),V(0,1,0))}
   }
   tray('#1b1d1f',1.9,0.2,0.07,V(0,2.75,zc(2)),Math.PI/2);
-  for(const s of[-1,1]){tray('#2f9e52',4.4,0.2,0.07,V(s*1.22,2.87,-1.4));
+  for(const s of[-1,1]){tray('#2f9e52',4.4,0.2,0.07,V(s*1.22,2.87,-1.4),0,-s);
     for(let z=0.6;z>-3.5;z-=1.2){cyl(0.006,0.33,frameMat,V(s*1.13,3.035,z),V(0,1,0));cyl(0.006,0.33,frameMat,V(s*1.31,3.035,z),V(0,1,0))}}
 
   /* patch routes with moving packets */
@@ -3216,7 +3230,12 @@ function init3D(){
   const frontLoom=add(new T.Group());
   const frontMaterials=Object.fromEntries(Object.keys(BUCK).map(color=>[color,
     M({color,roughness:color==='#22c4e8'?.35:.6})]));
-  const tieMat=M({color:'#15171a',roughness:.85});
+  const tieMat=M({roughness:.94,map:xtex(128,32,c=>{
+    c.fillStyle='#141619';c.fillRect(0,0,128,32);
+    c.fillStyle='#323539';
+    for(let y=2;y<30;y+=3)for(let x=y%2*2;x<128;x+=4)c.fillRect(x,y,2,2);
+    for(const y of [0,30])c.fillRect(0,y,128,2)
+  })});
   const printSheet=mkc(1024,1024),ink=printSheet[1];
   const tagMat=M({map:ctex(printSheet[0]),side:T.DoubleSide});
   let tagCount=0;
@@ -3260,36 +3279,67 @@ function init3D(){
     {grp:8,acc:ACC.app,fib:'#f5d000',pts:[V(-0.86,2.79,zC+0.03),V(1.0,2.79,zC+0.03),V(1.0,2.7,zC+0.03),V(1.0,2.7,zB)]},
     {grp:7,acc:ACC.game,fib:'#f5d000',pts:[V(-0.82,2.81,zC-0.06),V(0.92,2.81,zC-0.06),V(0.92,2.69,zC-0.06),V(0.92,2.69,zH)]},
     {grp:9,acc:ACC.app,fib:'#f5d000',pts:[V(-0.78,2.83,zC+0.08),V(0.96,2.83,zC+0.08),V(0.96,2.71,zC+0.08),V(0.96,2.71,zF)]}];
-  // A short curved dropout at the basket edge, with an open drop to the roof slot.
-  const guides=[],brushes=[];
-  function entry(r,lane=0){
-    const s=r.side,z=zc(r.i)+s*(.15+lane);
-    return [V(s*1.16,RH-.055,z),V(s*1.16,RH+.06,z),V(s*1.155,2.61,z),
-      V(s*1.13,2.65,z),V(s*1.075,2.68,z),V(s*.99,2.69,z)]
+  // The rolling edge, cable centre lines and brush slot share one bend centre.
+  const lipX=1.04,lipY=2.574,slotX=1.156;
+  function entry(r,lane=0,radial=0){
+    const s=r.side,z=slotZ(r)+s*lane,rad=slotX-lipX+radial;
+    const path=[V(s*(slotX+radial),RH-.055,z),V(s*(slotX+radial),RH+.038,z)];
+    for(let j=0;j<=5;j++){
+      const angle=j*Math.PI/10;
+      path.push(V(s*(lipX+rad*Math.cos(angle)),lipY+rad*Math.sin(angle),z))
+    }
+    path.push(V(s*.99,lipY+rad,z));
+    return path
   }
+  // A closed section swept around a quarter circle. Raised cheeks protect the outer strands.
+  function roll(inner,outer,width){
+    const section=new T.Shape();
+    section.absarc(0,0,outer,0,Math.PI/2,false);
+    section.absarc(0,0,inner,Math.PI/2,0,true);
+    section.closePath();
+    const g=new T.ExtrudeGeometry(section,{depth:width,bevelEnabled:false,curveSegments:6});
+    g.translate(lipX,lipY,-width/2);
+    g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+    return g
+  }
+  // Brush and screw detail is printed once for every inlet, including oblique views.
+  const brushMap=xtex(256,512,c=>{
+    c.fillStyle='#0a0c0e';c.fillRect(0,0,256,512);
+    for(let j=0;j<228;j++){
+      const y=28+2*j;
+      for(const side of [-1,1]){
+        const len=96+5*Math.sin(j*13+side)+2*Math.sin(j*.61);
+        c.fillStyle=['#212529','#393e43','#16191c','#272b30'][(j+side+1)%4];
+        c.fillRect(128-side*108,y,side*len,1.6)
+      }
+    }
+    c.fillStyle='#414850';
+    for(const y of [0,484])c.fillRect(0,y,256,28);
+    for(const x of [0,236])c.fillRect(x,0,20,512);
+    for(const x of [15,241])for(const y of [14,498]){
+      c.fillStyle='#b3bcc3';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();
+      c.fillStyle='#171b1e';c.fillRect(x-5,y-1,10,2);c.fillRect(x-1,y-5,2,10)
+    }
+  });
+  const guides=[],liners=[],brushes=[];
+  const bed=roll(.09,.096,.156),liner=roll(.096,.101,.152);
+  const cheek=roll(.09,.132,.004),trim=roll(.132,.136,.007);
   for(const r of RACKS.filter(r=>r.svc!=='spare')){
-    const x=r.side*1.16,z=entry(r)[0].z;
-    brushes.push(new T.BoxGeometry(.093,.006,.166).translate(x,RH+.003,z));
-    const profile=new T.Shape();
-    profile.moveTo(1.125,2.57);
-    profile.quadraticCurveTo(1.125,2.66,1.035,2.66);
-    profile.lineTo(1.035,2.72);
-    profile.quadraticCurveTo(1.19,2.72,1.19,2.57);
-    profile.closePath();
+    const s=r.side,x=s*slotX,z=slotZ(r);
+    const bend=(g,dz=0)=>g.clone().rotateY(s<0?Math.PI:0).translate(0,0,z+dz);
+    guides.push(bend(bed));
+    liners.push(bend(liner),new T.BoxGeometry(.098,.009,.18).translate(x,RH+.0045,z));
+    brushes.push(new T.PlaneGeometry(.094,.176).rotateX(-Math.PI/2).translate(x,RH+.0095,z));
     for(const sign of [-1,1]){
-      const plate=new T.ExtrudeGeometry(profile,{depth:.005,bevelEnabled:false,curveSegments:8});
-      plate.rotateY(r.side<0?Math.PI:0).translate(0,0,z+sign*.078-r.side*.0025);
-      plate.setIndex(Array.from({length:plate.attributes.position.count},(_,i)=>i));
-      guides.push(plate)
-    }
-    for(let i=0;i<8;i++){
-      const angle=(i+.5)*Math.PI/16;
-      guides.push(new T.BoxGeometry(.005,.019,.156).rotateZ(r.side*angle)
-        .translate(r.side*(1.035+.09*Math.cos(angle)),2.57+.09*Math.sin(angle),z))
+      const dz=sign*.078;
+      guides.push(bend(cheek,dz),new T.BoxGeometry(.032,.014,.009).translate(s*1.043,2.672,z+dz));
+      liners.push(bend(trim,dz))
     }
   }
-  add(new T.Mesh(mergeG(guides),blk));
-  add(new T.Mesh(mergeG(brushes),M({color:'#07090b',roughness:1})));
+  for(const g of [bed,liner,cheek,trim])g.dispose();
+  add(new T.Mesh(mergeG(guides),frameMat));
+  add(new T.Mesh(mergeG(liners),guideMat));
+  add(new T.Mesh(mergeG(brushes),M({map:brushMap,roughness:.91})));
   // The last six ports on the core panel feed the five racks and the ceiling uplink.
   function panelLead(r,port){
     const pp=r.items.find(o=>o.k==='pp'),s=r.side;
@@ -3323,11 +3373,27 @@ function init3D(){
       /* fibre: patch panel -> left manager -> over the top -> yellow tray -> toward the core */
       const yp=gapY(fp(r,pp,ppx(0)).y-.035),np=Math.min(LITE?4:6,pp.n+2),tx=s*(0.95+ln);
       const zp=fp(r,pp,ppx((np-1)/2)).z;
-      const F=[V(xf,yp,zp),V(xf,yp,zf),V(s*managerX,RH-.08,zf),...entry(r,.003),V(tx,2.69,zx)];
-      if(s>0)F.push(V(tx,2.775,zx),V(-(0.95+ln),2.775,zx),V(-(0.95+ln),2.69,zx),V(-(0.95+ln),2.69,zx+0.3));
-      else F.push(V(tx,2.69,zx+0.25*(zx>zr?1:-1)));
-      for(let j=0;j<np;j++)strand(fp(r,pp,ppx(j)),F,'#22c4e8',j,1,null,'PP-'+r.c,pad(j+1));
-      ties(F[0],F[1],0.09,0.014);
+      // Rotate the bundle cross-section around the bend, keeping strands 6.8 mm apart.
+      const gather=zp-s*.044,span=zf-gather;
+      const run=t=>V(xf,yp-.009*4*t*(1-t),gather+t*span);
+      const spread=.0034/Math.sin(Math.PI/np);
+      for(let j=0;j<np;j++){
+        const angle=j*2*Math.PI/np,radial=spread*Math.cos(angle),lane=spread*Math.sin(angle);
+        const F=[0,.5,1].map(t=>run(t).add(V(s*radial,lane,0)));
+        F.push(V(xf+s*radial,RH-.08,zf+s*lane),...entry(r,.003+lane,radial),V(tx+s*lane,2.69+radial,zx));
+        if(s>0)F.push(V(tx+lane,2.775+radial,zx),V(-tx-lane,2.775+radial,zx),
+          V(-tx-lane,2.69+radial,zx),V(-tx-lane,2.69+radial,zx+.3));
+        else F.push(V(tx+s*lane,2.69+radial,zx+.25*(zx>zr?1:-1)));
+        strand(fp(r,pp,ppx(j)),F,'#22c4e8',0,1,null,'PP-'+r.c,pad(j+1))
+      }
+      const wrap=spread+.004;
+      for(const t of [.22,.78])TIES.push([run(t),run(t+.05).sub(run(t-.05)).normalize(),wrap]);
+      ties(V(s*slotX,RH+.018,slotZ(r)+s*.003),V(s*slotX,lipY,slotZ(r)+s*.003),.116,wrap);
+      if(r===RK.C){
+        // One flattened wrap around the six parallel core leads.
+        const half=(ROUTES.length-1)*.007/2;
+        TIES.push([V(s*slotX,RH+.052,slotZ(r)-s*(.022+half)),V(0,1,0),.006,half+.005])
+      }
       /* copper: servers -> right manager -> up -> top switch; uplink bundle -> green tray */
       const sw=it('dsw')||it('fw'),ys=fp(r,sw,EX+EW*0.5).y;const srcs=r.items.filter(o=>o.k==='sv'||o.k==='core');let li=0,ylo=ys;
       // Match the front artwork of the switch and firewall.
@@ -3341,16 +3407,22 @@ function init3D(){
             const source=r.c+'U'+pad(o.k==='core'?unit:o.u);
             strand(pt,[V(xf,gapY(pt.y),pt.z+s*.026),V(xf,gapY(pt.y),zl),V(xc,gapY(ys-.03),zl),V(xf,gapY(ys-.03),e.z+s*.023)],col,li,.9,e,source,white?'WHT':'BLU');li++}}}
       ties(V(xc,ylo,zl),V(xc,ys-0.05,zl),0.16,0.016);
-      const gx=s*(1.22+ln*0.8),U=[V(xf,gapY(ys),zl),V(s*managerX,RH-.08,zl),...entry(r,.034),V(s*1.02,2.8,zr+s*.184),V(gx,2.895,zl),V(gx,2.895,zc(2)+0.3*(zc(2)>zr?1:-1))];
+      // Copper stays separate from the fibre bend and enters the green basket from its inner side.
+      const gx=s*(1.22+ln*.8),uz=slotZ(r)+s*.065;
+      const U=[V(xf,gapY(ys),zl),V(xf,RH-.08,zl),V(s*slotX,RH-.055,uz),
+        V(s*slotX,2.64,uz),V(s*1.087,2.79,uz),V(s*1.087,2.895,uz),V(gx,2.895,uz),
+        V(gx,2.895,zl),V(gx,2.895,zc(2)+.3*(zc(2)>zr?1:-1))];
       const radius=LITE ? .0066 : .008;
       for(let j=0;j<(LITE?2:4);j++){
         const offset=V(j%2 ? .0033 : -.0033,0,LITE ? 0 : j<2 ? -.0033 : .0033);
         strand(fp(r,sw,uplinkX(j)),U,'#eef1f3',offset,1,null,sw.name||'FW-01',pad((sw.k==='fw'?1:9)+j))
       }
-      ties(U[9],U[10],.4,radius)}
+      ties(U[0],U[1],.15,radius);
+      ties(V(s*slotX,RH+.018,uz),U[3],.16,radius);
+      ties(U[U.length-2],U[U.length-1],.4,radius)}
     for(const col in BUCK)if(BUCK[col].length)frontLoom.add(new T.Mesh(mergeG(BUCK[col]),frontMaterials[col]));
-    {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.007,10),tieMat,TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
-      TIES.forEach(([p,d,rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,rad));im.setMatrixAt(i,mm)});frontLoom.add(im);
+    {const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,.012,10,1,true),tieMat,TIES.length),mm=new T.Matrix4(),q=new T.Quaternion(),axis=V(0,1,0);
+      TIES.forEach(([p,d,rad,depth=rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,depth));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
     frontBatches.revision=-1;
     for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*96);
@@ -3405,7 +3477,7 @@ function init3D(){
   /* real connections: out of the server, up the rack front, over the top into the yellow tray,
      along the row, across the black tray above the core rack, then down to the other end */
   function trayPath(a,b,lane){const zx=zc(2)+lane*0.6;
-    const up=(e,l)=>{const s=e.r.side,z=e.p.z,zm=mgr(zc(e.r.i)+0.3*s)+l*0.22,tx=s*(0.95+l);return[e.p,V(s*(AW-.015),e.p.y,z),V(s*(AW-.015),e.p.y,zm),V(s*.86,RH-.08,zm),...entry(e.r,.049+l*.10),V(tx,2.695,zm)]};
+    const up=(e,l)=>{const s=e.r.side,z=e.p.z,zm=mgr(zc(e.r.i)+0.3*s)+l*0.22,tx=s*(0.95+l);return[e.p,V(s*(AW-.015),e.p.y,z),V(s*(AW-.015),e.p.y,zm),V(s*.86,RH-.08,zm),...entry(e.r,.038+l*.07),V(tx,2.695,zm)]};
     const A=up(a,lane),B=up(b,lane).reverse(),mid=[];
     if(a.r.side!==b.r.side){const xa=a.r.side*(0.95+lane),xb=b.r.side*(0.95+lane);mid.push(V(xa,2.695,zx),V(xa,2.755,zx),V(xb,2.755,zx),V(xb,2.695,zx))}
     if(a.r===b.r&&(a.r.c==='C'||a.o.id==='minopack')){
@@ -3474,7 +3546,7 @@ function init3D(){
       for(const [r,{x,z,lo,hi}] of groups){
         if(groups.size===1){run([V(x,lo,z),V(x,hi,z)],.005);continue}
         const rail=r.side*(.96+lane*.018);
-        run([V(x,lo,z),V(x,RH-.1,z),V(r.side*.86,RH-.08,z),...entry(r,.017+lane*.01),V(rail,trayY,z),V(rail,trayY,cross)],.005)
+        run([V(x,lo,z),V(x,RH-.1,z),V(r.side*.86,RH-.08,z),...entry(r,.017+lane*.011,.009),V(rail,trayY,z),V(rail,trayY,cross)],.005)
       }
       if([...groups.keys()].some(r=>r.side!==RK.C.side)){
         const rail=.96+lane*.018;

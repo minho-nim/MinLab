@@ -111,7 +111,7 @@ const siteId = "proj-1792485558773";
       assert.equal(await page.locator(".browser-showcase").count(), 0);
       assert.ok(
         (await page.locator(".showcase-empty").innerText()).includes(
-          "구현 전 구상",
+          "아직 구상 단계라 실행할 수 있는 앱이나 실제 화면은 없습니다.",
         ),
       );
       assert.equal(

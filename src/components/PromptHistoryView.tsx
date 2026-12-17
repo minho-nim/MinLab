@@ -10,7 +10,7 @@ export function PromptHistoryView({
 }: {
   projects: Project[];
   projectId?: string | null;
-  onUpdateProject: (project: Project) => boolean;
+  onUpdateProject: (project: Project) => Promise<boolean>;
   readOnly?: boolean;
 }) {
   const [editing, setEditing] = useState<{
@@ -49,7 +49,7 @@ export function PromptHistoryView({
       },
     });
   };
-  const save = () => {
+  const save = async () => {
     if (!editing) return;
     const target = projects.find((project) => project.id === editing.projectId);
     if (
@@ -67,7 +67,7 @@ export function PromptHistoryView({
         )
       : [editing.prompt, ...current];
     if (
-      onUpdateProject({
+      await onUpdateProject({
         ...target,
         promptHistory: updated,
         updatedAt: new Date().toISOString(),

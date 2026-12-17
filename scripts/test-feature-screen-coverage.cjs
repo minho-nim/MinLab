@@ -1,3 +1,4 @@
+const { edition } = require("./portfolio-fixtures.cjs");
 /* Real supplied captures and preserved record-only MinLab data, isolated storage. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -33,7 +34,7 @@ const siteId = "proj-1792485558773";
       const raw = await page.evaluate(() =>
         localStorage.getItem("minlab_projects_data_v2"),
       );
-      const site = JSON.parse(raw).find((p) => p.id === siteId);
+      const site = edition().find((p) => p.id === siteId);
       assert.ok(
         site.workLogs.length && site.promptHistory.length,
         "Site records stay in the original data",

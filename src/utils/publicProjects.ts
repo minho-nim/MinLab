@@ -1,6 +1,12 @@
 import type { Project } from "../types";
 import snapshot from "../data/archiveSnapshot.json";
+import feed from "../../public/data/github-drafts.json";
 import config from "../../archive.config.json";
+
+// Only prompts explicitly in the release feed belong on visitor pages.
+// A legacy changelog imported as a prompt is still available to the editor.
+const released = new Set(feed.drafts.filter(d => d.kind === "prompt")
+  .map(d => JSON.stringify([d.projectId, d.record.id])));
 
 function valuminLaunchUrl(value: string): string {
   try {
@@ -36,6 +42,8 @@ export function publicProject(project: Project): Project {
     : project.description;
   return {
     ...project,
+    promptHistory: project.promptHistory?.filter(item =>
+      released.has(JSON.stringify([project.id, item.id]))),
     name,
     englishName: valumin || name !== project.name ? name : project.englishName,
     description,

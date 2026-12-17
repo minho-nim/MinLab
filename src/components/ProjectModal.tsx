@@ -11,7 +11,7 @@ import { normalizeProjectStatus } from "../utils/storage";
 interface ProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (project: Project) => boolean;
+  onSave: (project: Project) => Promise<boolean>;
   initialProject?: Project | null;
   allProjects?: Project[];
 }
@@ -101,7 +101,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const dialogRef = useModalFocus(isOpen, close);
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mediaBusy) {
       setError("이미지 최적화가 완료된 뒤 저장해 주세요.");
@@ -172,7 +172,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       updatedAt: now,
     };
 
-    if (!onSave(projectToSave)) return;
+    if (!await onSave(projectToSave)) return;
     setDirty(false);
     onClose();
   };

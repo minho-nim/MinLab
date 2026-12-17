@@ -665,6 +665,51 @@ html:has(#archive[open]){overflow:hidden}
   .rtabs button{font-size:13px;padding:0 2px}
   .rti h2{font-size:15px}
 }
+#term{max-height:min(76dvh,530px);bottom:max(12px,env(safe-area-inset-bottom))}
+#term .th{gap:5px}
+#term .th strong{margin-right:auto;letter-spacing:.06em}
+#term .th button,#term .rack-line>*{min-height:44px;font-size:14px;font-weight:600;padding:0 11px}
+#term .th [aria-pressed=true],#port-link{color:#08221c;background:#79e5b5;border-color:#79e5b5}
+#rack-console{overflow:auto;overscroll-behavior:contain;padding:14px;font-family:inherit}
+.rack-line{display:flex;gap:8px}
+.rack-line>*{border:1px solid #33584a;border-radius:8px;cursor:pointer}
+#rack-port{min-width:0;flex:1;color:#ebfff7;background:#14221f;font-size:16px}
+#port-status{margin:14px 0 4px;line-height:1.5;color:#9dc8bb}
+#port-logs button{width:100%;display:grid;grid-template-columns:42px 1fr auto;gap:4px 8px;align-items:center;text-align:left;background:transparent;border:none;border-top:1px solid #253b33;color:#effaf7;padding:12px 0;cursor:pointer;min-height:50px}
+#port-logs button:hover{background:#132420}
+#port-logs b{color:#79e5b5;text-align:center}
+#port-logs small{grid-column:2/-1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#aec2bb;font-size:12px}
+#port-logs span{color:#79e5b5;font-size:12px}
+#term button{cursor:pointer;touch-action:manipulation}
+#term [hidden]{display:none}
+#term .tsug button,#cart-tools button{min-height:44px}
+#term .tsug{flex-shrink:0}
+#cart-tools:not([hidden]){bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:500px){
+ #cart-tools:not([hidden]){gap:3px;padding:4px}
+ #cart-tools button{padding:0 7px;min-width:44px;font-size:13px}
+ #term .th{padding-left:10px}
+ #term .th button{padding:0 8px}
+ #rack-console{padding:10px}
+}
+#walk-pad{display:none}
+@media(pointer:coarse),(max-width:740px){
+ body:not(.foc) #walk-pad:not([hidden]){
+   display:grid;place-items:center;position:absolute;z-index:3;
+   bottom:max(90px,calc(78px + env(safe-area-inset-bottom)));left:max(18px,env(safe-area-inset-left));
+   width:96px;height:96px;border-radius:50%;touch-action:none;user-select:none;
+   background:radial-gradient(circle,#16212bbd 42%,#14212b85 43%);border:1px solid #ffffff80;
+   box-shadow:0 3px 10px #0002
+ }
+ #walk-pad:before{content:'▲';position:absolute;top:3px;color:white;font-size:11px}
+ #walk-pad i{width:38px;height:38px;border-radius:50%;background:#f1f6f8e8;box-shadow:0 2px 7px #0006}
+ #walk-pad.active i{background:#ffd321}
+ body:not(.foc) .scene:has(#walk-pad:not([hidden])) #toast{bottom:calc(50% + 10px)!important;pointer-events:none}
+ #walk-pad:not([hidden])~#thl{bottom:198px}
+ .scene:has(#cart-tools:not([hidden]),#more:not([hidden]),#find:not([hidden])) #walk-pad{visibility:hidden}
+ #eye{width:44px}
+ #dock{bottom:max(10px,env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -771,12 +816,14 @@ html:has(#archive[open]){overflow:hidden}
         <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
         <button id="vr" type="button" hidden aria-label="정면 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="310" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
       </nav>
+      <div id="walk-pad" hidden aria-hidden="true"><i></i></div>
       <div id="thl" hidden role="status"><b>열화상 · 모의 표시</b><small style="color:#73e9ff">↑ 냉기 공급</small><small style="color:#ffc683">↑ 열기 회수</small><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
       <div id="cart-tools" role="group" aria-label="콘솔 카트 이동" hidden>
         <span id="cart-msg" role="status" hidden></span>
         <button id="cart-left" aria-label="왼쪽으로 90도 회전">↶ 90°</button>
         <button id="cart-right" aria-label="오른쪽으로 90도 회전">↷ 90°</button>
         <button id="cart-reset">원위치</button>
+        <button id="cart-console">콘솔</button>
         <button id="cart-done">완료</button>
       </div>
       <div class="dock" id="dock">
@@ -785,7 +832,8 @@ html:has(#archive[open]){overflow:hidden}
           <button id="archive-btn" aria-haspopup="dialog">아카이브</button>
           <button id="free" aria-pressed="false">자유 시점</button>
           <button id="link" aria-pressed="false" hidden style="display:none">서버 잇기</button>
-          <button id="term-btn" aria-expanded="false" aria-controls="term" hidden style="display:none">터미널</button>
+          <button id="term-btn" aria-expanded="false" aria-controls="term">카트 콘솔</button>
+          <button id="elements-btn">요소 미리보기</button>
           <button id="color-btn" aria-haspopup="dialog" aria-controls="color-key">색상 안내</button>
           <button id="lights" aria-pressed="false">불 끄기</button>
           <button id="snd" aria-pressed="false">소리</button>
@@ -892,7 +940,12 @@ html:has(#archive[open]){overflow:hidden}
 <div id="boot" class="mono" hidden aria-live="polite"><div id="badge" hidden><button id="tapcard">카드 찍기</button></div><div id="log"></div><button id="skip" hidden>건너뛰기</button></div>
 <div id="contact" class="pop" role="dialog" aria-label="연락처" hidden><div class="ph"><b>연락처</b><button id="cclose">닫기</button></div><p>mino · 통신·데이터센터 코어망 구축 일을 하며 AI와 함께 앱을 만듭니다.</p><p><a href="https://github.com/minho-nim" target="_blank" rel="noopener">GitHub · minho-nim</a></p><p><a href="https://github.com/minho-nim/MinLab" target="_blank" rel="noopener">MinLab 저장소</a></p></div>
 <section id="term" class="mono" hidden aria-label="터미널">
-  <div class="th"><span>visitor@minlab-pod01</span><button id="tclose" aria-label="터미널 닫기">닫기</button></div>
+  <div class="th"><strong>POD-01</strong><button id="rack-mode" aria-pressed="true">랙 연결</button><button id="shell-mode" aria-pressed="false">터미널</button><button id="tclose" aria-label="터미널 닫기">닫기</button></div>
+  <div id="rack-console">
+    <div class="rack-line"><select id="rack-port" aria-label="연결할 랙"></select><button id="port-link">연결</button></div>
+    <p id="port-status" role="status"></p>
+    <div id="port-logs"></div>
+  </div>
   <div id="tout" role="log" aria-live="polite"></div>
   <form id="tform"><label for="tin">$</label><input id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></form>
   <div class="tsug" id="tsug"></div>
@@ -906,6 +959,7 @@ html:has(#archive[open]){overflow:hidden}
   <button id="chkreset">점검 다시 하기</button>
 </aside>
 
+<script src="./models.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1490,6 +1544,7 @@ function renderMeta(id){
   else if(!p.kit)row('개발일지','아직 MinLab 개발일지는 없어요');
 }
 function openPanel(id,from3d){
+  if(!term.hidden&&(mobile()||!rackConsole.hidden))closeTerm();
   if(G&&!doorsOpen){cardNudge();return}
   const p=byId[id];panelId=id;$('#ledInfo').open=false;
   if(!activityReady)loadActivity();
@@ -1546,7 +1601,7 @@ $('#plink').onclick=()=>{const id=panelId;if(!id)return;closePanel();toRack();if
 $('#pclose').onclick=closePanel;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
   if(!recEl.hidden)return;
-  if(!term.hidden&&term.contains(document.activeElement)){closeTerm();$('#term-btn').focus();return}
+  if(!term.hidden){closeTerm();return}
   if(!chk.hidden&&chk.contains(document.activeElement)){closeChk();$('#chk-btn').focus();return}
   if(linkMode){setLink(false);return}
   if(!$('#keys').hidden){keysToggle(false);return}
@@ -1558,6 +1613,7 @@ $('#see').onclick=()=>{const id=panelId;setView('rack',true);$('#see').hidden=tr
 const VIEWS=['rack','elevation','topology'];
 function setView(v,push){
   if(!VIEWS.includes(v))v='rack';view=v;
+  if(v!=='rack'&&!term.hidden)closeTerm();
   for(const x of VIEWS){$('#v-'+x).hidden=x!==v;const t=$('#t-'+x);t.setAttribute('aria-selected',String(x===v));t.tabIndex=x===v?0:-1}
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){}}
   if(G)G.vis();
@@ -1570,12 +1626,12 @@ addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 function syncCtl(){$('#lights').setAttribute('aria-pressed',String(dark));$('#still').setAttribute('aria-pressed',String(still));$('#heat').setAttribute('aria-pressed',String(heat))}
 $('#heat').onclick=()=>{heat=!heat;syncCtl();toRack();if(G)G.thermal(heat);toast(heat?'파란 화살표는 바닥 급기, 주황 화살표는 랙 후면 열기 회수입니다. 서버 발열은 개발 기록 기반 모의 표시입니다.':'열화상을 껐어요.',3800)};
 $('#lights').onclick=()=>{dark=!dark;store.set('minlab-rack-dark',dark?'1':'0');syncCtl();if(G)G.setDark();toast(dark?'불을 껐어요. 손가락이나 마우스로 비추면 손전등처럼 보여요.':'불을 켰어요.',3200)};
-function freeUI(on){$('#free').setAttribute('aria-pressed',String(on));$('#freex').hidden=!on}
+function freeUI(on){$('#walk-pad').hidden=!on;$('#free').setAttribute('aria-pressed',String(on));$('#freex').hidden=!on}
 {const h=$('#hint');if(h&&!matchMedia('(pointer:coarse)').matches)h.textContent='스크롤해 통로로 들어가세요. 마우스로 끌어 둘러보고 오른쪽 막대나 Q·E로 눈높이를 조절하세요.'}
 {const g=document.querySelector('.scene .grain');if(g)try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);g.style.backgroundImage=`url(${c.toDataURL()})`}catch(e){}}
-$('#free').onclick=()=>{closeMore();closePanel();toRack();const on=!(G&&G.isFree&&G.isFree());if(G&&G.free)G.free(on);freeUI(on);
-  if(on)toast(matchMedia('(pointer:coarse)').matches?'한 손가락으로 둘러보고, 두 손가락을 벌리면 앞으로, 같이 끌면 옆·위아래로 움직여요.':'Q로 올라가고 E로 내려와요. 위에서 아래로 보려면 마우스를 위로 끌어 보세요. 이동은 WASD·휠입니다.',5200);else toast('자유 시점을 껐어요. 스크롤하면 통로를 걸어요.',2400)};
-$('#freex').onclick=()=>{if(G&&G.free)G.free(false);freeUI(false);toast('스크롤로 걷는 보기로 돌아왔어요.',2200)};
+$('#free').onclick=()=>{closeMore();closePanel();toRack();const on=!(G&&G.isFree&&G.isFree());if(G&&G.free)G.free(on);
+  if(on)toast(matchMedia('(pointer:coarse)').matches?'왼쪽 원으로 이동하고 화면을 끌어 둘러보세요. 두 손가락으로도 이동할 수 있어요.':'Q로 올라가고 E로 내려와요. 위에서 아래로 보려면 마우스를 위로 끌어 보세요. 이동은 WASD·휠입니다.',5200);else toast('자유 시점을 껐어요. 스크롤하면 통로를 걸어요.',2400)};
+$('#freex').onclick=()=>{if(G&&G.free)G.free(false);toast('스크롤로 걷는 보기로 돌아왔어요.',2200)};
 $('#still').onclick=()=>{still=!still;store.set('minlab-rack-still',still?'1':'0');syncCtl();kick()};
 syncCtl();
 
@@ -1726,10 +1782,39 @@ function trace(id){const p=byId[id];if(!p)return;
 /* terminal */
 const term=$('#term'),tout=$('#tout'),tin=$('#tin');const hist=[];let hi=0;
 function tprint(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;tout.append(d);while(tout.children.length>200)tout.firstChild.remove();tout.scrollTop=tout.scrollHeight}
-function openTerm(){term.hidden=false;$('#term-btn').setAttribute('aria-expanded','true');if(!tout.children.length)tprint('MinLab POD-01 콘솔이에요. help를 입력하거나 아래 명령을 눌러 보세요.','ok');try{tin.focus({preventScroll:true})}catch(e){}}
-function closeTerm(){term.hidden=true;$('#term-btn').setAttribute('aria-expanded','false')}
+const rackPort=$('#rack-port'),rackConsole=$('#rack-console');
+let readRack,linkedRack=null;
+function consoleMode(racks){
+  G?.cartScreen(racks?linkedRack:null);
+  rackConsole.hidden=!racks;
+  for(const el of [tout,$('#tform'),$('#tsug')])el.hidden=racks;
+  $('#rack-mode').setAttribute('aria-pressed',String(racks));
+  $('#shell-mode').setAttribute('aria-pressed',String(!racks));
+  if(racks)rackPort.focus({preventScroll:true});
+  else{
+    if(!tout.children.length)tprint('help를 입력하거나 아래 명령을 눌러 보세요.','ok');
+    tin.focus({preventScroll:true})
+  }
+}
+function openTerm(){
+  closeMore();closeFind();closePanel();toastEl.hidden=true;
+  const rack=G?.cartRack()||RK.B;
+  term.hidden=false;$('#term-btn').setAttribute('aria-expanded','true');
+  rackPort.replaceChildren(...RACKS.map(r=>new Option(r.c+'랙 · '+r.sh,r.c)));
+  rackPort.value=rack.c;
+  readRack(rack);consoleMode(true)
+}
+function closeTerm(){
+  term.hidden=true;linkedRack=null;G?.cartScreen(null);$('#term-btn').setAttribute('aria-expanded','false');
+  $('#more-btn').focus({preventScroll:true})
+}
+$('#shell-mode').onclick=()=>consoleMode(false);
+$('#rack-mode').onclick=()=>consoleMode(true);
+rackPort.onchange=()=>readRack(null);
+$('#port-link').onclick=()=>readRack(linkedRack?null:RK[rackPort.value]);
+$('#elements-btn').onclick=()=>{closeMore();location.href='./elements.html'};
 $('#term-btn').onclick=()=>term.hidden?openTerm():closeTerm();
-$('#tclose').onclick=()=>{closeTerm();$('#term-btn').focus()};
+$('#tclose').onclick=closeTerm;
 const norm=x=>x.toLowerCase().replace(/[\s·()\-_.]/g,'');
 const ALIAS={민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
@@ -1760,7 +1845,7 @@ const CMD={
   plug(){if(!down){tprint('업링크는 꽂혀 있어요.','ok');return}$('#plug').click();tprint('업링크를 다시 꽂았어요. 코어부터 부팅해요.','ok')},
   contact(){tprint('GitHub · github.com/minho-nim','ok');tprint('A 랙의 연락처 판을 눌러도 열려요.');openContact()},
   clear(){tout.replaceChildren()},
-  exit(){closeTerm();$('#term-btn').focus()}
+  exit(){closeTerm()}
 };
 const CAL={도움말:'help',목록:'ls',dir:'ls',핑:'ping',경로:'traceroute',tracert:'traceroute',trace:'traceroute',열기:'open',상태:'status',cls:'clear',quit:'exit',닫기:'exit',reboot:'plug'};
 function run(line){line=line.trim();if(!line)return;tprint('$ '+line,'in');hist.push(line);hi=hist.length;
@@ -1897,7 +1982,10 @@ function recLoad(refresh=false){
       }
       (e.kind==='log'?L:Q)[k].push(e.record)
     }
-    const by=(x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||'').localeCompare(x.createdAt||'');
+    // A batch can share its timestamp. Resolve those ties by version, e.g. 2.10 before 2.9.
+    const by=(x,y)=>(y.date||'').localeCompare(x.date||'')||
+      (y.createdAt||'').localeCompare(x.createdAt||'')||
+      String(y.version||'').localeCompare(String(x.version||''),'en',{numeric:true});
     for(const k in L){L[k].sort(by);Q[k].sort(by)}
     RD={L,P:Q};recCounts();syncActivity(L);recLoading=null;return RD}).catch(e=>{recLoading=null;throw e});
   return recLoading}
@@ -2076,6 +2164,33 @@ function aboutMe(){const box=mk('div','ri rabout');
   for(const [t,h] of [['메일 보내기','mailto:lmh000603@naver.com'],['GitHub','https://github.com/minho-nim'],['MinLab 저장소','https://github.com/minho-nim/MinLab']]){const a=mk('a','',t);a.href=h;if(h[0]==='h'){a.target='_blank';a.rel='noopener'}ac.append(a)}
   box.append(ac);box.append(mk('p','rmail','lmh000603@naver.com'));
   rbody.append(box)}
+// Resolve the current rack slots on connection. Reuse the archive feed and its filters.
+readRack=async rack=>{
+  const list=$('#port-logs'),status=$('#port-status'),button=$('#port-link');
+  list.replaceChildren();linkedRack=rack;G?.cartScreen(rack);
+  button.textContent=rack?'해제':'연결';
+  if(!rack){status.textContent=rackPort.value+'랙에 연결하면 서버별 개발일지를 볼 수 있어요.';return}
+  const slots=rack.items.filter(o=>o.id&&byId[o.id]).sort((a,b)=>b.u-a.u);
+  const prefix=rack.c+'랙 연결됨 · ';
+  if(!slots.length){status.textContent=prefix+'설치된 프로젝트가 없는 예비 랙입니다.';return}
+  status.textContent=prefix+'개발일지를 불러오는 중…';
+  let data;
+  try{data=await recLoad()}catch{
+    if(linkedRack!==rack)return;
+    linkedRack=null;G?.cartScreen(null);button.textContent='재시도';status.textContent='기록을 불러오지 못했어요. 다시 연결해 주세요.';return
+  }
+  if(linkedRack!==rack)return;
+  status.textContent=prefix+'프로젝트 '+slots.length+'개';
+  list.replaceChildren(...slots.map(o=>{
+    const logs=data.L[o.id]||[],last=logs[0],row=mk('button');
+    row.type='button';
+    row.append(mk('b','','U'+pad(o.u)),mk('strong','',byId[o.id].n),
+      mk('span','',last?'일지 '+logs.length+'건 ›':'소개 ›'));
+    if(last)row.append(mk('small','',last.date+' · '+(last.title||last.task||'최근 기록')));
+    row.onclick=()=>openRec(o.id,last?'l':'i');
+    return row
+  }))
+};
 openRecAny=openRec;
 $('#rclose').onclick=closeRec;
 recEl.addEventListener('pointerdown',e=>{if(e.target===recEl)closeRec()});
@@ -2308,6 +2423,7 @@ function drawHead(r,c){
 
 function init3D(){
   const T=window.THREE;if(!T)return null;
+  const {parts,mergeG,buildCart}=minLabModels(T);
   const cvs=$('#gl'),scn=$('#scene');let R;
   const LITE=mq('(pointer: coarse)').matches||Math.min(screen.width||999,screen.height||999)<700;
   /* v38: a built-in or weak graphics chip gets no edge smoothing and fewer pixels; the room was limited by pixels, not by code */
@@ -2362,10 +2478,19 @@ function init3D(){
   const [ventPanel,ventCtx]=mkc(512,512);
   {const pitch=tilePitch,front=-.4;
     const [c,x]=mkc(512,512),v=ventCtx;
-    x.fillStyle='#d6d9d6';x.fillRect(0,0,512,512);seed=11;
+    // Satin finish and bevels are drawn once, shared by all floor panels.
+    const satin=x.createLinearGradient(0,0,460,512);
+    satin.addColorStop(0,'#b9c1c6');satin.addColorStop(.44,'#c9d1d4');satin.addColorStop(1,'#bcc3c7');
+    x.fillStyle=satin;x.fillRect(0,0,512,512);seed=11;
     for(let i=0;i<3200;i++){const g=118+rnd()*110|0,px=rnd()*512,py=rnd()*512,s=1+rnd()*2.4;x.fillStyle=`rgba(${g},${g},${g-6},.55)`;x.fillRect(px,py,s,s)}
     x.strokeStyle='#505557';x.lineWidth=4;x.strokeRect(0,0,512,512);
     x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.strokeRect(4,4,504,504);
+    for(let k=0;k<2;k++){
+      x.save();x.translate(256,256);x.rotate(k*Math.PI);x.translate(-256,-256);
+      x.fillStyle=k?'#17293242':'#ffffff99';
+      x.fillRect(3,3,506,3);x.fillRect(3,3,3,506);
+      x.restore()
+    }
     v.drawImage(c,0,0);
     // Shade the punched edges in the texture to keep the geometry flat.
     for(const [color,dy,r] of [['#fff',1,5.8],['#899196',-1,5.4],['#303a41',0,4.7]]){
@@ -2389,7 +2514,7 @@ function init3D(){
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       g.setIndex(idx);g.computeVertexNormals();
-      add(new T.Mesh(g,M({map:ctex(tile),roughnessMap:spec,roughness:.58,metalness:.05})))
+      add(new T.Mesh(g,M({map:ctex(tile),roughness:.58,metalness:.05}))).userData.floorPanel=true
     }
   }
   /* floor tape: green arrow tape along the walkway, yellow at the door (v42: taken off, user) */
@@ -2744,21 +2869,6 @@ function init3D(){
   const hardware=M({vertexColors:true,metalness:.14,roughness:.65});
   const lid=M({color:'#dbf3ff',transparent:true,opacity:.24,depthWrite:false,roughness:.23});
   // Merge all small solid parts by vertex color, once for both sides of every bay.
-  function parts(){
-    const pieces=[],colors=[];
-    function put(g,color){
-      const c=new T.Color(color);
-      for(let j=0;j<g.attributes.position.count;j++)colors.push(c.r,c.g,c.b);
-      pieces.push(g)
-    }
-    function block(x,y,z,w,h,d,color){put(new T.BoxGeometry(w,h,d).translate(x,y,z),color)}
-    function cord(curve,radius,color,minSteps=24){put(new T.TubeGeometry(curve,Math.max(minSteps,Math.ceil(curve.getLength()*72)),radius,6,false),color)}
-    function finish(){
-      const geo=mergeG(pieces);
-      geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));return geo
-    }
-    return {put,block,cord,finish,get vertices(){return colors.length/3}}
-  }
   const cableBase=.044,feedRail=.088;
   const steel='#68717a',rubber='#15191d',orange='#ed691e',pair=parts(),covers=[];
   for(const sign of [-1,1]){
@@ -4414,10 +4524,6 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     tagMat.map.needsUpdate=true
   }
   syncFront();
-  function mergeG(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index.count}
-    const hu=gs.every(g=>g.attributes.uv),Pa=new Float32Array(nv*3),Na=new Float32Array(nv*3),Ua=hu?new Float32Array(nv*2):null,Ia=new(nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
-    for(const g of gs){Pa.set(g.attributes.position.array,ov*3);Na.set(g.attributes.normal.array,ov*3);if(hu)Ua.set(g.attributes.uv.array,ov*2);const ix=g.index.array;for(let i=0;i<ix.length;i++)Ia[oi+i]=ix[i]+ov;ov+=g.attributes.position.count;oi+=ix.length;g.dispose()}
-    const m=new T.BufferGeometry();m.setAttribute('position',new T.BufferAttribute(Pa,3));m.setAttribute('normal',new T.BufferAttribute(Na,3));if(hu)m.setAttribute('uv',new T.BufferAttribute(Ua,2));m.setIndex(new T.BufferAttribute(Ia,1));return m}
   /* MinLab tags: graphite plate, service colour notch on the left, the rack letter in a ring, service name */
   for(const r of RACKS){const[c,x]=mkc(256,96),ac=ACC[r.svc]||'#8a949c';x.fillStyle='#1d2228';x.fillRect(0,0,256,96);
     x.fillStyle=ac;x.beginPath();x.moveTo(0,0);x.lineTo(30,0);x.lineTo(14,96);x.lineTo(0,96);x.fill();
@@ -5020,7 +5126,23 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     const bez=new T.Mesh(new T.BoxGeometry(bw,bh,0.01),[dark,dark,dark,dark,M({map:front,roughness:0.55,metalness:0.2}),dark]);add(bez,[0,0,bd/2-0.005],[0,0,0.16]);
     add(new T.Mesh(new T.BoxGeometry(bw,bh,0.006),M({map:xtex(256,64,(x)=>{x.fillStyle='#2b3035';x.fillRect(0,0,256,64);x.fillStyle='#0a0c0e';for(let i=0;i<6;i++)x.fillRect(12+i*20,20,14,12);x.fillStyle='#d4d9dd';x.fillRect(170,14,70,36)}),roughness:0.6})),[0,0,-bd/2+0.003],[0,0,-0.12]);
     const core=o.k==='core',nas=!!p.kit,big=!core&&o.h>=4;let tray=0;
-    const fanTex=xtex(128,128,(x)=>{x.fillStyle='#101214';x.fillRect(0,0,128,128);x.fillStyle='#3a4046';for(let a=0;a<7;a++){x.beginPath();x.ellipse(64+26*Math.cos(a*0.9),64+26*Math.sin(a*0.9),24,10,a*0.9+0.6,0,7);x.fill()}x.fillStyle='#22272b';x.beginPath();x.arc(64,64,16,0,7);x.fill()});
+    // One texture for the entire instanced fan bank. Rotation uses the existing clock.
+    const fanTex=xtex(128,128,x=>{
+      x.translate(64,64);
+      const rim=x.createRadialGradient(0,0,46,0,0,64);
+      rim.addColorStop(0,'#0c1014');rim.addColorStop(.81,'#202831');rim.addColorStop(1,'#090d10');
+      x.fillStyle=rim;x.fillRect(-64,-64,128,128);
+      for(let i=0;i<7;i++){
+        const blade=x.createLinearGradient(13,-6,50,16);
+        blade.addColorStop(0,'#28313a');blade.addColorStop(.74,'#515f69');blade.addColorStop(1,'#303940');
+        x.fillStyle=blade;x.beginPath();x.moveTo(10,-6);x.quadraticCurveTo(36,-23,55,-9);
+        x.quadraticCurveTo(60,6,52,22);x.quadraticCurveTo(34,3,12,6);x.closePath();x.fill();
+        x.rotate(2*Math.PI/7)
+      }
+      for(const [radius,color] of [[16,'#68717a'],[14,'#1b232b'],[5,'#424f58']]){
+        x.fillStyle=color;x.beginPath();x.arc(0,0,radius,0,Math.PI*2);x.fill()
+      }
+    });
     const fh=Math.min(big?0.15:0.07,bh-0.012),fans=[];
     if(core){/* a modular chassis switch: power shelf at the bottom, line cards and a supervisor stacked in slots, a midplane, fabric cards and fan trays at the back */
       const shelf=xm('#9aa2a8',0.4,0.7),fin=xm('#c9cfd4',0.35,0.8),cage=xm('#8f979d',0.4,0.75),blk=xm('#0d0f11',0.7,0.2);
@@ -5273,9 +5395,10 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     ex.ring.visible=!ex.solo;ex.ring.material.opacity=0.55*lo;if(!still)ex.ring.rotation.z+=dt*0.25;
     ex.blades.count=0;for(let i=0;i<ex.fans.length;i++){
       const f=ex.fans[i];
-      if(!still)f.rotation.z-=dt*(4+18*(1-e2));
+      if(!f.parent.visible)continue;
+      if(!still)f.rotation.z-=dt*(4+18*(1-e2))*(1+(i%3)*.035);
       f.parent.updateMatrix();f.updateMatrix();
-      if(f.parent.visible)ex.blades.setMatrixAt(ex.blades.count++,ex.fanMatrix.multiplyMatrices(f.parent.matrix,f.matrix))
+      ex.blades.setMatrixAt(ex.blades.count++,ex.fanMatrix.multiplyMatrices(f.parent.matrix,f.matrix))
     }
     ex.blades.instanceMatrix.needsUpdate=true;
     for(const q of ex.parts)if(q.m.userData.halo){const hl=q.m.userData.halo;hl.material.opacity=lo*(0.45+(still?0.3:0.3*Math.sin(t*3)));hl.scale.setScalar(1+(still?0:0.08*Math.sin(t*3)))}
@@ -5390,6 +5513,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const nearRear=(x,z)=>RACKS.some(r=>(r===rearOpen||r.doorK>0)&&x*r.side>AW&&x*r.side<rearEdge+.39&&Math.abs(z-zc(r.i))<.38);
   const cart=add(new T.Group()),cartHome=V(RK.A.side*(AW+RD/2),0,.26);
   cart.position.copy(cartHome);
+  let cartScreen;
   const cartTools=$('#cart-tools'),cartMsg=$('#cart-msg'),cartWheels=[];
   const cartHint='손잡이를 끌거나 바닥을 누르세요';
   let cartMotion=null;
@@ -5403,6 +5527,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(message)cartTimer=setTimeout(()=>{cartMsg.hidden=true},2200)
   }
   function selectCart(on){
+    if(on&&!term.hidden)closeTerm();
     cartTools.hidden=!on;
     cartView=on?{x:cs.x,y:cs.y,z:cs.z,yaw:cs.yaw,pitch:cs.pitch}:null;
     cartNotice(on&&!pd?.moved?cartHint:'');
@@ -5467,6 +5592,13 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(!cartFits(cartHome.x,cartHome.z)){cartNotice('A랙 앞에서 한 걸음 물러나세요');return}
     cart.position.copy(cartHome);cart.rotation.y=0;cartNotice('A랙 앞에 놓았어요');frameKick()
   };
+  $('#cart-console').onclick=openTerm;
+  function cartRack(){
+    stopWalk();selectCart(false);
+    // Prefer the nearest populated bay. Spare bays can still be selected manually.
+    const distance=r=>Math.hypot(cart.position.x-r.side*AW,cart.position.z-zc(r.i));
+    return RACKS.filter(r=>r.items.some(o=>o.id)).sort((a,b)=>distance(a)-distance(b))[0]
+  }
   $('#cart-done').onclick=()=>selectCart(false);
   const floorPath=(x,z)=>!nearCart(x,z)&&!nearRear(x,z)&&!inSideRack(x,z)&&!inCooling(x,z)&&(!inBlk(x,z)||(Math.abs(x)<=WALK&&doorsOpen));
   // Above the highest tray the free camera can cross the rack row.
@@ -5486,6 +5618,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const arc=d=>Math.atan2(Math.sin(d),Math.cos(d));
   let savedView=null;
   function setFree(on,reset=false){
+    freeUI(on);
     if(on===!!FV)return;
     if(cartView)selectCart(false);
     stopWalk();vrOn=false;yv=0;wv=0;wkOn=false;
@@ -5610,7 +5743,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     const px=h.uv.x*CW,py=(1-h.uv.y)*CH,U=rackU-Math.floor(py/UP);
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
   function label(hit){
-    if(hit.cart)return hit.cart==='screen'?'노트북 · 터미널 열기':
+    if(hit.cart)return hit.cart==='screen'?'노트북 · 랙 연결과 터미널':
       '콘솔 카트 · 끌어서 이동';
     if(hit.entry)return hit.entry.open?"닫기":"열기";if(hit.rear)return hit.rear.c+'랙 · 후면 문 '+(rearOpen===hit.rear?'닫기':'열기');if(hit.locked)return'CoolZone 안 장비 · 카드를 찍으면 볼 수 있어요';if(hit.holo)return'앱 홀로그램 · 눌러서 뒤집기';if(hit.cab!=null)return REAL[hit.cab].rel+' · 연결 보기';if(hit.wall!=null)return WV?WROLE[hit.wall]:'상황판 · 눌러서 가까이 보기';if(hit.info)return hit.info;if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id){const p=byId[o.id];if(heat&&!p.p)return`${p.n} · 약 ${(24+15*heatK(p)).toFixed(1)}°C`;return`${p.n} · ${pos[o.id]}`+(p.p?'':` · 30일 기록 ${p.rh||0}건`)}
@@ -5662,6 +5795,12 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     else if(e.pointerType==='mouse'){hoverAt={x:e.clientX,y:e.clientY}}
     kick()});
   const endDrag=e=>{FP.delete(e.pointerId);if(exP&&FP.size<2){exP=null;if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.ery=ex?ex.ry:0;pd.erx=ex?ex.rx:0}}}if(pinch&&FP.size<2)pinchEnd();if(FP.size<2&&fg){fg=null;if(FP.size===0)cvs.classList.remove('drag');if(pd){const q=FP.get(pd.id);if(q){pd.x=q.x;pd.y=q.y;pd.lx=q.x;pd.ly=q.y;pd.fy=FV?FV.yaw:0;pd.fp=FV?FV.pitch:0}}}
+    // When the first finger lifts, continue looking from the remaining finger.
+    if(FV&&!F&&!WV&&fg===null&&pd?.id===e.pointerId&&FP.size===1&&e.type==='pointerup'){
+      const [[id,q]]=FP;
+      Object.assign(pd,{id,x:q.x,y:q.y,lx:q.x,ly:q.y,fy:FV.yaw,fp:FV.pitch,moved:true,cartDrag:null});
+      return
+    }
     if(!pd||pd.id!==e.pointerId)return;const was=pd;pd=null;cvs.classList.remove('drag');if(dc){dropObj(dc);dc=null;frameKick()}
     if(was.cartDrag&&e.type!=='pointerup')cartMotion=null;
     clearTimeout(was.lt);if(was.moved&&!was.grab&&!F&&!WV&&!FV&&was.vx&&performance.now()-was.vt<80){yv=Math.max(-1.6,Math.min(1.6,was.vx*1.6))}if(was.grab===2){grabEnd();return}if(was.grab===3){carryEnd();return}
@@ -5692,7 +5831,40 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const moveKeys=new Set(),walkCodes={KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',KeyQ:'q',KeyE:'e',
     ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
   let wheelTravel=0,walkTime=null;
-  function stopWalk(){moveKeys.clear();wheelTravel=0;walkTime=null}
+  // Reuse keyboard motion, collisions and the room's single frame clock.
+  const padEl=$('#walk-pad'),knob=padEl.firstElementChild;
+  let stick=null;
+  function resetStick(){
+    if(!stick)return;
+    stick=null;moveKeys.delete('stick');knob.style.transform='';padEl.classList.remove('active')
+  }
+  function stopWalk(){resetStick();moveKeys.clear();wheelTravel=0;walkTime=null}
+  function steer(e){
+    if(!stick||e.pointerId!==stick.id)return;
+    advanceWalk(e.timeStamp);
+    if(!stick)return;
+    const x=e.clientX-stick.cx,y=e.clientY-stick.cy,d=Math.hypot(x,y);
+    const reach=Math.min(1,29/Math.max(1,d)),gain=Math.min(1,Math.max(0,(d-5)/24))/Math.max(1,d);
+    stick.x=x*gain;stick.z=-y*gain;
+    knob.style.transform='translate('+x*reach+'px,'+y*reach+'px)';
+    if(gain)moveKeys.add('stick');else moveKeys.delete('stick');
+    frameKick()
+  }
+  padEl.onpointerdown=e=>{
+    if(stick||!FV||F||WV||!live())return;
+    const b=padEl.getBoundingClientRect();
+    padEl.setPointerCapture(e.pointerId);
+    stick={id:e.pointerId,cx:b.left+b.width/2,cy:b.top+b.height/2,x:0,z:0};
+    padEl.classList.add('active');steer(e)
+  };
+  padEl.onpointermove=steer;
+  padEl.onpointerup=padEl.onpointercancel=padEl.onlostpointercapture=e=>{
+    if(stick?.id!==e.pointerId)return;
+    if(e.type==='pointerup')advanceWalk(e.timeStamp);
+    resetStick();frameKick()
+  };
+  addEventListener('orientationchange',stopWalk);
+  padEl.oncontextmenu=e=>e.preventDefault();
   function advanceWalk(now){
     const start=walkTime??now;
     if(now<start)return;
@@ -5726,8 +5898,9 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function walkFree(dt){
     if(WV||ex||!live()){stopWalk();return}
     if(!moveKeys.size&&!wheelTravel)return;
-    let x=0,z=0,y=0;
+    let x=stick?.x||0,z=stick?.z||0,y=0;
     for(const code of moveKeys){
+      if(code==='stick')continue;
       const k=walkCodes[code];
       x+=(k==='d')-(k==='a');z+=(k==='w')-(k==='s');y+=(k==='q')-(k==='e')
     }
@@ -6102,7 +6275,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(tr&&!tr.done){tr.u=Math.min(1,tr.u+dt*1.1/tr.len);tr.s.position.copy(tr.c.getPointAt(tr.u));while(tr.i<tr.hops.length&&tr.u>=tr.at[tr.i]-1e-3)emitHop();if(tr.u>=1){while(tr.i<tr.hops.length)emitHop();finishTrace()}}
     else if(tr)tr.s.visible=false;
     if(t-urT>0.2){urT=t;ruler()}
-    if(t-mmT>0.08){mmT=t;drawMini()}
+    if(t-mmT>(LITE ? .12 : .08)){mmT=t;drawMini()}
     /* torch */
     if(dark){spot.position.copy(cam.position);dirv.set(ptr.has?ptr.x:0,ptr.has?ptr.y:0,0.5).unproject(cam).sub(cam.position).normalize();spot.target.position.copy(cam.position).addScaledVector(dirv,3)}
     /* hover */
@@ -6160,7 +6333,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     if(F&&F.o){U=F.o.u+F.o.h-1;c=F.r.c}
     else{const rc=cvs.getBoundingClientRect(),h=pick(rc.left+rc.width/2,rc.top+rc.height*0.45);if(h&&h.r&&h.U){U=Math.max(1,Math.min(rackU,h.U));c=h.r.c}}
     if(U==null){urm.style.opacity='.35';return}urm.style.opacity='1';urm.style.top=((rackU-U+0.5)/rackU*100)+'%';urt.textContent=`${c} U${pad(U)}`}
-  /* perf: when nothing moves, draw at about 30 fps */
+  /* Idle on touch devices at ~15 fps. Input and camera motion bypass the limit. */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
   function doorsMoving(){
@@ -6171,7 +6344,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
-    if(idle&&last&&now-last<31){if(!still&&live())raf=requestAnimationFrame(frame);else last=0;return}
+    const idleFrameMs=LITE&&!heat&&!dark&&!inc&&!down?64:31;
+    if(idle&&last&&now-last<idleFrameMs){if(!still&&live())raf=requestAnimationFrame(frame);else last=0;return}
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
@@ -6284,6 +6458,15 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
         for(let k=0;k<3;k++){const ck=['r','g','b'][k];out[k]=(hg[ck]+(hs[ck]-hg[ck])*hw)*hI+ac[ck]*aI+dc[ck]*dI*nl+ei*ET[k]}
         for(const L of PL){_d.subVectors(L.p,_p);const dd=_d.length();if(dd>=L.d)continue;_d.multiplyScalar(1/dd);const nd=side?Math.abs(_n.dot(_d)):Math.max(0,_n.dot(_d));if(nd<=0)continue;const fo=Math.pow(Math.max(0,1-dd/L.d),L.k)*L.i*nd;
           out[0]+=L.c.r*fo;out[1]+=L.c.g*fo;out[2]+=L.c.b*fo}
+        // Bake contact shadows and the reflected light strips into existing floor vertices.
+        if(o.userData.floorPanel){
+          const ax=Math.abs(_p.x),z=_p.z;
+          const dz=Math.max(0,z+.4,-3.4-z),dx=Math.max(0,AW-ax,ax-AW-RD);
+          const contact=Math.exp(-5*Math.hypot(dx,dz));
+          const strip=Math.exp(-3*dz-5*ax*ax);
+          const level=.81-.52*contact+.28*strip;
+          out[0]*=level*.97;out[1]*=level;out[2]*=level*1.035
+        }
         for(let k=0;k<3;k++){const ck=['r','g','b'][k],alb=tint?tint[i*3+k]:dfc[ck];
           const sp=(tint ? .04*(1-mt)+alb*mt:f0[k])*eI*.8*ET[k]*.7;
           col[i*3+k]=hasMap?(alb*(1-mt)*out[k]+sp+add*m.emissive[ck]*alb):(alb*(1-mt)*out[k]+sp)}}
@@ -6326,93 +6509,22 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   scene.traverse(o=>{if(o.isLight)includeRear(o)});
   // The console cart moves independently of the baked room meshes.
   {
-    const body=parts(),graphite='#101419',alloy='#73808b',trim='#25313a';
-    const caster=parts();
-    for(const [r,d,color] of [[.047,.032,'#080a0c'],[.032,.034,alloy],[.013,.039,trim]])
-      caster.put(new T.CylinderGeometry(r,r,d,16).rotateZ(Math.PI/2),color);
-    const wheelGeo=caster.finish();
-    for(const side of [-1,1]){
-      const x=side*.218;
-      body.block(x,.117,0,.04,.038,.46,alloy);
-      for(const end of [-1,1]){
-        const z=end*.193;
-        body.block(x,.087,z,.035,.031,.037,trim);
-        const wheel=add(new T.Mesh(wheelGeo,hardware),cart);
-        wheel.position.set(x,.049,z);cartWheels.push(wheel)
-      }
-    }
-    body.block(0,.117,-.045,.44,.035,.087,trim);
-    body.block(0,.395,-.045,.102,.54,.084,alloy);
-    body.block(0,.652,-.045,.112,.038,.095,graphite);
-    body.block(0,.808,-.045,.077,.30,.065,'#44515b');
-    body.block(0,.937,0,.32,.04,.27,trim);
-    // Equipment shelf with raised rails and a recessed height latch.
-    body.block(0,.524,.084,.383,.016,.174,trim);
-    for(const side of [-1,1])body.block(side*.186,.546,.084,.012,.034,.174,graphite);
-    body.block(0,.542,.166,.38,.022,.012,graphite);
-    body.block(0,.651,.009,.062,.021,.021,'#de7404');
-    for(let j=0;j<5;j++)body.block(0,.71+j*.035,-.011,.017,.005,.004,graphite);
-    body.block(0,.972,0,.574,.032,.435,graphite);
-    body.block(0,.99,0,.558,.007,.424,'#333b42');
-    for(const side of [-1,1]){
-      body.block(side*.276,1.002,-.025,.012,.021,.368,trim);
-      body.block(side*.205,.973,.251,.019,.024,.099,alloy)
-    }
-    const grip=(w,r,color)=>body.put(new T.CylinderGeometry(r,r,w,12)
-      .rotateZ(Math.PI/2).translate(0,.973,.296),color);
-    grip(.43,.013,alloy);grip(.365,.016,graphite);
-    for(const side of [-1,1]){
-      body.put(new T.CylinderGeometry(.017,.017,.014,16).rotateZ(Math.PI/2)
-        .translate(side*.174,.973,.296),'#ff8a05');
-      body.block(side*.128,1.008,-.114,.063,.012,.016,graphite)
-    }
-    body.block(0,.998,0,.355,.012,.236,alloy);
-    body.block(0,1.005,.076,.12,.002,.066,trim);
-    for(let row=0;row<6;row++)for(let key=0;key<15;key++){
-      if(row===5&&key>=4&&key<=10)continue;
-      body.block((key-7)*.021,1.006,row*.021-.09,.019,.004,.018,graphite)
-    }
-    body.block(0,1.006,.015,.124,.004,.018,graphite);
-    const tilt=-.21;
-    body.put(new T.BoxGeometry(.355,.219,.012).rotateX(tilt).translate(0,1.112,-.135),graphite);
-    add(new T.Mesh(body.finish(),hardware),cart);
-    const shade=xtex(256,256,c=>{
-      function spot(x,y,r,alpha){
-        const g=c.createRadialGradient(x,y,0,x,y,r);
-        g.addColorStop(0,`rgba(0,0,0,${alpha})`);g.addColorStop(1,'rgba(0,0,0,0)');
-        c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
-      }
-      spot(128,128,126,.22);
-      for(const x of [58,198])for(const y of [66,190])spot(x,y,20,.65)
-    });
-    const shadow=plane(.8,.8,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}),0,.01,0,cart);
-    shadow.rotation.x=-Math.PI/2;shadow.raycast=NORAY;
-    const display=xtex(768,444,c=>{
-      c.fillStyle='#081319';c.fillRect(0,0,768,444);
-      c.fillStyle='#1f333d';c.fillRect(0,0,768,60);
-      c.font='bold 26px monospace';c.fillStyle='#d8ebf2';c.fillText('MinLab   /   POD-01',30,39);
-      c.fillStyle='#52eab0';c.font='bold 54px monospace';c.fillText('>_ Terminal',42,166);
-      c.font='28px monospace';c.fillStyle='#bed3dc';c.fillText('ls    ping    traceroute    help',44,235);
-      c.fillStyle='#52eab0';c.fillText('minlab $ _',44,306);
-      c.font='bold 27px sans-serif';c.fillText('눌러서 터미널 열기',44,398)
-    });
-    plane(.334,.193,new T.MeshBasicMaterial({map:display,toneMapped:false}),0,1.114,-.128,cart).rotation.x=tilt;
+    const model=buildCart({cart,hardware,cartWheels,frameKick,anisotropy:ANI,projectName:id=>byId[id].n});
+    cartScreen=model.cartScreen;
     const hitMat=new T.MeshBasicMaterial({visible:false});
     const target=(m,action)=>{m.userData.cart=action;PICK.push(m)};
     const screen=box(.367,.225,.022,hitMat,0,1.113,-.135,cart);
-    screen.rotation.x=tilt;target(screen,'screen');
+    screen.rotation.x=model.tilt;target(screen,'screen');
     target(box(.36,.023,.236,hitMat,0,1.001,0,cart),'screen');
     target(box(.46,.11,.112,hitMat,0,.973,.287,cart),'move');
     target(box(.57,.035,.43,hitMat,0,.971,0,cart),'move');
     target(box(.118,.81,.1,hitMat,0,.542,-.045,cart),'move');
-    plane(.34,.033,new T.MeshBasicMaterial({map:xtex(680,66,c=>{
-      c.fillStyle='#182630';c.fillRect(0,0,680,66);c.font='bold 38px sans-serif';
-      c.fillStyle='#e6f0f5';c.textAlign='center';c.fillText('콘솔 카트   ·   손잡이 끌기',340,47)
-    })}),0,.971,.218,cart)
+    target(box(.424,.089,.355,hitMat,0,.912,0,cart),'move');
+    target(box(.06,.035,.103,hitMat,.222,1.011,.048,cart),'screen');
   }
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
-  return{stageTo(a,b){stageTo(a,b);drawBms()},esc:escKey,hold(on){held=!!on;if(held){stopWalk();cancelAnimationFrame(raf);raf=last=0}else frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
+  return{stageTo(a,b){stageTo(a,b);drawBms()},cartRack,cartScreen,esc:escKey,hold(on){held=!!on;if(held){stopWalk();cancelAnimationFrame(raf);raf=last=0}else frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,
     refreshHolo(){
       if(!holo)return;
       for(const [face,paint] of [[holo.f,hFront],[holo.b,hBack]]){
@@ -6946,6 +7058,7 @@ function go(focusId){
   slideGate(true,hideGate)
 }
 function toMain(){
+  if(!term.hidden)closeTerm();
   if(gateShown||!gateEl)return;
   try{closeMore();closePanel();if(typeof closeFind==='function')closeFind()}catch(e){}if(G)G.release();
   showGate();gateEl.scrollTop=0;
@@ -6967,7 +7080,7 @@ gateEl.addEventListener('pointerdown',e=>{if(opening&&gateEl.classList.contains(
 gateEl.addEventListener('keydown',e=>e.stopPropagation());
 window.addEventListener('keydown',e=>{if(!gateShown||recEl.contains(e.target))return;if(!gateEl.contains(e.target))e.stopPropagation();if(opening&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
 
-if(GATE_SKIP){hideGate();roomStarted=true;boot3D();start()}
+if(GATE_SKIP){hideGate();roomStarted=true;ready=true;boot3D();start()}
 else{
   showGate();
   const requestedServer=roomServer(new URLSearchParams(location.search).get('server'));

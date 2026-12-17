@@ -8,6 +8,7 @@ function comparable(value: unknown): string {
   );
 }
 export function contentChanges(before: Project[], after: Project[]) {
+  if (before === after) return { added: [], removed: [], changed: [], reordered: false };
   return {
     added: after.filter((p) => !before.some((b) => b.id === p.id)),
     removed: before.filter((p) => !after.some((a) => a.id === p.id)),
@@ -18,12 +19,4 @@ export function contentChanges(before: Project[], after: Project[]) {
     reordered:
       before.map((p) => p.id).join("|") !== after.map((p) => p.id).join("|"),
   };
-}
-export function storeDraft(projects: Project[]) {
-  try {
-    localStorage.setItem(draftKey, JSON.stringify(projects));
-    return true;
-  } catch {
-    return false;
-  }
 }

@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" class="gated">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MinLab 장비실</title>
+<title>MinLab</title>
 <link rel="icon" href="../favicon.ico?v=cube2" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="16x16" href="../brand/minlab-icon-16.png?v=cube2">
 <link rel="icon" type="image/png" sizes="32x32" href="../brand/minlab-icon-32.png?v=cube2">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../brand/minlab-tab.svg">
+<meta name="apple-mobile-web-app-title" content="MinLab">
 <link rel="apple-touch-icon" sizes="180x180" href="../brand/minlab-icon-180.png?v=cube2">
-<link rel="manifest" href="../site.webmanifest?v=cube2">
+<link rel="manifest" href="../site.webmanifest?v=intro1">
 <meta property="og:image" content="https://minho-nim.github.io/MinLab/brand/minlab-icon-512.png?v=cube2">
 <meta name="claude:search" content="MinLab 포트폴리오 첫 화면 시안. Three.js로 만든 서버실 CoolZone 컨테인먼트 안을 걷는 3D 화면으로, 유리 지붕과 유리 슬라이딩 문이 달린 통로 좌우에 마주 선 랙에 미노피아 코어 스위치와 미니허브, 미노팩 프로젝트 서버가 노란 이름표를 붙이고 U 단위로 실장되어 있다. 스크롤로 통로를 걸어 들어가고 장비를 누르면 꺼내져 소개가 열린다. 데이터센터, 서버 랙, 3D 포트폴리오와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -701,7 +702,7 @@ html:has(#archive[open]){overflow:hidden}
 <dialog id="color-key" aria-labelledby="color-title">
   <header><b id="color-title">LED와 케이블 색상</b><button type="button" autofocus>닫기</button></header>
 </dialog>
-<div id="gate" hidden role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
+<div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
     <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">개발일지</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
     <section class="ghero">
@@ -709,7 +710,7 @@ html:has(#archive[open]){overflow:hidden}
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
       <div class="gdim" id="gdim" aria-hidden="true"><i></i><i></i><span class="dw">A-01 · NAME</span></div>
       <p class="gline">AI 팀과 함께 만든 프로젝트를 한 장비실에 모았습니다.</p>
-      <button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i>장비실 가기<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      <button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i><span>장비실 가기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
@@ -7246,7 +7247,7 @@ function whoosh(rev){if(still)return;try{const ac=new(window.AudioContext||windo
   const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+0.18);g.gain.exponentialRampToValueAtTime(0.0001,t+0.95);
   const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=70;const ot=rev?t+0.72:t;og.gain.setValueAtTime(0.0001,ot);og.gain.exponentialRampToValueAtTime(0.035,ot+0.04);og.gain.exponentialRampToValueAtTime(0.0001,ot+0.35);
   s.connect(f);f.connect(g);g.connect(ac.destination);o.connect(og);og.connect(ac.destination);s.start(t);o.start(t);s.stop(t+1.1);o.stop(t+1.1);setTimeout(()=>{try{ac.close()}catch(e){}},1400)}catch(e){}}
-let ready=false,want=null,opening=false;
+let opening=false;
 const btn=$('#genter');
 // Keep the archive's own router, project editor and data store. Only mount it
 // on demand, without reloading the room or losing the current camera.
@@ -7342,8 +7343,22 @@ function slideGate(open,finish){
 }
 function go(focusId){
   if(opening||!gateShown)return;
-  if(!ready){want=focusId||'';btn.textContent='장비실 준비 중…';btn.disabled=true;return}
   opening=true;if(NET)NET.stop();
+  if(!roomStarted){
+    // Paint the loading state before the first WebGL scene is built.
+    btn.disabled=true;
+    const label=btn.querySelector('span');
+    const title=label.textContent;
+    label.textContent='장비실 준비 중…';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      boot3D();btn.disabled=false;label.textContent=title;
+      revealRoom(focusId)
+    }));
+    return
+  }
+  revealRoom(focusId)
+}
+function revealRoom(focusId){
   if(lowMo()||!G){enterRoom(focusId);hideGate();return}
   halves();gateEl.classList.add('split');gateEl.scrollTop=0;if(FIB)FIB.stop();
   // Reuse the pre-rendered entrance. Refresh once if returning from a different viewpoint.
@@ -7374,15 +7389,18 @@ if(btn)btn.onclick=()=>go('');
 gateEl.addEventListener('pointerdown',e=>{if(opening&&gateEl.classList.contains('split'))hideGate()});
 // Let focused controls handle keys before blocking room shortcuts.
 gateEl.addEventListener('keydown',e=>e.stopPropagation());
-window.addEventListener('keydown',e=>{if(!gateShown||recEl.contains(e.target))return;if(!gateEl.contains(e.target))e.stopPropagation();if(opening&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
+window.addEventListener('keydown',e=>{if(!gateShown||recEl.contains(e.target))return;if(!gateEl.contains(e.target))e.stopPropagation();if(opening&&roomStarted&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
 
-hideGate();
-ready=true;
-boot3D();
+// The root redirect and saved home-screen shortcuts both land here.
 const entry=new URLSearchParams(location.search);
 const requestedPanel=entry.get('panel');
-enterRoom(roomServer(entry.get('server')));
-if(requestedPanel && /^#\/(?:about|development-log|projects\/[^/?]+)?(?:\?.*)?$/.test(requestedPanel))openArchive(requestedPanel);
+const validPanel=requestedPanel && /^#\/(?:about|development-log|projects\/[^/?]+)?(?:\?.*)?$/.test(requestedPanel);
+const server=roomServer(entry.get('server'));
+if(server||validPanel||entry.has('room')||['#elevation','#topology'].includes(location.hash)){
+  hideGate();boot3D();
+  enterRoom(server);
+  if(validPanel)openArchive(requestedPanel)
+}else showGate();
 }
 </script>
 </body>

@@ -45,7 +45,10 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       "the server room opens project records in place",
     );
     assert.equal((await toarc.textContent()).trim(), "프로젝트 기록 보기");
-    assert.ok(await room.locator("#gate").isHidden());
+    await room.locator("#gate").waitFor({state:"visible"});
+    assert.equal(await room.title(), "MinLab");
+    await room.locator("#genter").click();
+    await room.locator("#gate").waitFor({state:"hidden"});
     // Read the initialized model only in this isolated test response.
     await room.route("**/server-room/index.html", async route => {
       const response = await route.fetch();
@@ -68,6 +71,9 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     }, {times:1});
     await room.goto(site + "#/");
     await room.waitForURL(/\/server-room\/index\.html$/);
+    await room.locator("#gate").waitFor({state:"visible"});
+    await room.locator("#genter").click();
+    await room.locator("#gate").waitFor({state:"hidden"});
     const audit = await room.evaluate(() => window.auditRoom());
     assert.equal(new Set(audit.racks.map(r=>r.id)).size, audit.racks.length);
     for (const rack of audit.racks) {

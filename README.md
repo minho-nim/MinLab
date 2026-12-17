@@ -2,7 +2,7 @@
 
 ![미노피아](https://img.shields.io/badge/중심-미노피아-e07a3a?style=flat-square)
 ![프로젝트](https://img.shields.io/badge/프로젝트-16개-3b2a1e?style=flat-square)
-![Three.js](https://img.shields.io/badge/첫_화면-Three.js-222222?style=flat-square&logo=threedotjs)
+![Three.js](https://img.shields.io/badge/장비실-Three.js-222222?style=flat-square&logo=threedotjs)
 ![React](https://img.shields.io/badge/아카이브-React_·_Vite-4a7bd0?style=flat-square&logo=react)
 ![GitHub Pages](https://img.shields.io/badge/배포-GitHub_Pages-6e5a48?style=flat-square&logo=github)
 
@@ -11,7 +11,7 @@ AI와 함께 만든 프로젝트를 한곳에 모은 포트폴리오입니다. �
 > 미노피아 = 규칙(토큰 0) + 역할을 나눈 AI 팀 + 사람의 승인 3번.
 > 사람은 승인 세 번, 나머지는 AI 팀.
 
-**[장비실 열기](https://minho-nim.github.io/MinLab/)** · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
+**[MinLab 열기](https://minho-nim.github.io/MinLab/)** · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
 
 ## 새 소식
 
@@ -66,7 +66,7 @@ CoolZone 컨테인먼트 양쪽에 랙이 마주 서 있고, 프로젝트는 서
 - **KVM 콘솔**: `ls`, `ping`, `traceroute`, `status` 같은 명령으로 장비실을 둘러봅니다.
 - **더보기**: 불 끄기, 열화상, 팬 소리, 절전 모드. A 랙의 연락처 판을 누르면 연락처가 열립니다.
 
-[민랩 장비실](./public/server-room/index.html)은 Three.js를 cdnjs에서 불러옵니다. [사무실용 IDC](./public/idc/)는 Three.js와 익명 장비 목록을 자체 포함합니다. 기본 주소와 `#/`, `#/start`, `#/home`은 장비실로 연결됩니다. 구성도는 장비실에서 열 수 있습니다. 포트폴리오와 개발일지 링크는 장비실 안에서 해당 기록을 엽니다. 관리와 백업은 `#/admin`, 편집용 독립 미리보기는 `?archive`에서 사용할 수 있습니다.
+[민랩 장비실](./public/server-room/index.html)은 Three.js를 cdnjs에서 불러옵니다. [사무실용 IDC](./public/idc/)는 Three.js와 익명 장비 목록을 자체 포함합니다. 기본 주소와 `#/`, `#/start`, `#/home`에서는 소개와 프로젝트 구성도를 먼저 보여줍니다. **장비실 가기**를 누르면 3D 장비실이 열립니다. 사무실용 IDC는 바로 입장합니다. 포트폴리오와 개발일지 링크는 장비실 안에서 해당 기록을 엽니다. 관리와 백업은 `#/admin`, 편집용 독립 미리보기는 `?archive`에서 사용할 수 있습니다.
 
 MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행됩니다. 예전 `apps/crossroads/` 주소에 접속하면 이 브라우저에 저장된 게임 기록을 내려받거나 새 주소로 이동할 수 있습니다.
 

@@ -36,3 +36,10 @@ nav,#cart-tools,#toast,#load,#exz{left:50%;transform:translateX(-50%);bottom:20p
 @media(max-width:740px){
   body.foc:not(.exm) #toast{bottom:calc(40dvh + 20px);width:max-content;max-width:92vw;white-space:normal;font-size:12px}
 }
+
+#tour{background:#83ebcf;color:#0b2d2a}
+#tour-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;padding:7px;display:flex;align-items:center;gap:5px;background:#0b1924f5;border:1px solid #ffffff30;border-radius:14px;white-space:nowrap}
+#tour-label{padding:0 10px;color:#96f3db}
+.touring :is(nav,#walk-pad,#eye,#mini,#tip,.brand),.foc #tour,body:has(#cart-tools:not([hidden])) #tour{display:none!important}
+@media(max-width:480px){.brand{gap:5px;padding:6px;left:9px;font-size:13px}.brand img{width:22px;height:22px}#tour-bar{font-size:12px}#tour-label{padding:0 4px}}
+@media(max-width:345px){.brand b{display:none}}

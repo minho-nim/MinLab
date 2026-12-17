@@ -54,9 +54,14 @@ function roomModels(T,site,promptName,rackName){
     const caster=parts();
     for(const [r,d,color] of [[.047,.033,inset],[.032,.035,'#53616d'],[.014,.048,alloy]])
       caster.put(new T.CylinderGeometry(r,r,d,12).rotateZ(Math.PI/2),color);
-    for(const side of [-1,1])caster.block(side*.021,.021,0,.005,.054,.025,trim);
-    caster.block(0,.046,0,.046,.009,.032,trim);
-    const wheelGeo=caster.finish();
+    for(const side of [-1,1])for(let k=0;k<3;k++)
+      caster.put(new T.BoxGeometry(.002,.012,.005).translate(side*.018,.024,0)
+        .rotateX(k*2*Math.PI/3),k?alloy:accent);
+    const tires=add(new T.InstancedMesh(caster.finish(),hardware,4),cart);
+    const fork=parts();
+    for(const side of [-1,1])fork.block(side*.021,.021,0,.005,.054,.025,trim);
+    fork.block(0,.046,0,.046,.009,.032,trim);
+    const wheelGeo=fork.finish();
     for(const side of [-1,1]){
       const x=side*.218;
       shell(x,.121,0,.066,.045,.47,.025,'#495762');
@@ -65,7 +70,16 @@ function roomModels(T,site,promptName,rackName){
         shell(x,.121,z,.069,.048,.087,.026,graphite);
         body.block(x,.146,z,.031,.003,.008,accent);
         const wheel=add(new T.Mesh(wheelGeo,hardware),cart);
-        wheel.position.set(x,.049,z);cartWheels.push(wheel)
+        wheel.position.set(x,.049,z);
+        const index=cartWheels.length,spin=new T.Matrix4(),pose=new T.Matrix4();
+        let angle=0;
+        wheel.roll=(yaw,travel)=>{
+          angle=(angle+travel/.047)%(2*Math.PI);
+          wheel.rotation.y=yaw;wheel.updateMatrix();
+          tires.setMatrixAt(index,pose.multiplyMatrices(wheel.matrix,spin.makeRotationX(angle)));
+          tires.instanceMatrix.needsUpdate=true
+        };
+        wheel.roll(0,0);cartWheels.push(wheel)
       }
     }
     body.block(0,.121,-.045,.40,.041,.092,trim);
@@ -172,8 +186,13 @@ function roomModels(T,site,promptName,rackName){
         });
         if(!bays.length)c.fillText('예비 랙',42,232)
       }else{
-        c.font='32px monospace';c.fillStyle='#bed3dc';c.fillText('ls    ping    traceroute    help',42,232);
+        c.font='32px monospace';c.fillStyle='#bed3dc';c.fillText('TTY 01   /   CONSOLE READY',42,215);
+        c.font='25px monospace';c.fillStyle='#7fa2b1';c.fillText('ls    ping    traceroute    help',42,252);
         c.fillStyle='#52eab0';c.fillText(promptName+' $ _',42,293)
+      }
+      c.fillStyle='#1d3943';c.fillRect(0,343,768,3);
+      for(let i=0;i<5;i++){
+        c.fillStyle=i<4?'#52eab0':'#536d79';c.fillRect(650+i*14,47-i*6,9,6+i*6)
       }
       c.font='bold 32px sans-serif';c.fillStyle='#52eab0';
       c.fillText(rack?rackName(rack):'랙 연결  /  터미널 열기',42,394);

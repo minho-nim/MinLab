@@ -83,6 +83,16 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       assert.ok(audit.installed.includes(server),project.id);
       if (project.liveUrl) assert.equal(audit.apps[server],project.liveUrl,project.id);
     }
+    // A development log does not imply a separate, published portfolio.
+    await room.locator("#toarc").click();
+    await room.locator("#rt-i").click();
+    for (const id of ["musclemap", "minoffia", "minially", "minfolder"]) {
+      await room.selectOption("#rproj", id);
+      const portfolio = room.locator("#rbody .racts").getByText("포트폴리오 열기", { exact: true });
+      if (id === "musclemap") assert.equal(await portfolio.count(), 0);
+      else assert.equal(await portfolio.getAttribute("href"), audit.apps[id] + "portfolio/");
+    }
+    await room.locator("#rclose").click();
     await room.goto(site + "#/projects/proj-musclemap");
     const panel = room.frameLocator("#archive iframe");
     await panel.locator('.project-story[data-project-id="proj-musclemap"]').waitFor();

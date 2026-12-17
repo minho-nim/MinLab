@@ -938,7 +938,7 @@ html:has(#archive[open]){overflow:hidden}
   <button id="chkreset">점검 다시 하기</button>
 </aside>
 
-<script src="./models.js"></script>
+<script src="./models.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1992,7 +1992,7 @@ function recRender(){clearTimeout(recQT);recQ=rq.value;const id=recProj,me=id===
   $('.rtabs').hidden=me;if(me)recTab='i';
   for(const [k,b] of [['i','#rt-i'],['l','#rt-l'],['p','#rt-p']]){const e=$(b);e.setAttribute('aria-selected',String(recTab===k));e.tabIndex=recTab===k?0:-1}
   recCounts();$('#rqw').hidden=recTab==='i';
-  $('#rarchive').textContent=recTab==='i'?(recProj==='@me'?'소개 보기':ARC[recProj]||recProj.startsWith('archive:')?'포트폴리오':'프로젝트 검색'):'전체 기록';
+  $('#rarchive').textContent=recTab==='i'?(recProj==='@me'?'소개 보기':ARC[recProj]||recProj.startsWith('archive:')?'프로젝트 정보':'프로젝트 검색'):'전체 기록';
   if(recIO){recIO.disconnect();recIO=null}
   rbody.replaceChildren();rbody.scrollTop=0;
   if(recTab==='i'&&id&&!me&&!p){
@@ -2095,13 +2095,8 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
     const a=mk('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';ac.append(a)
   };
   if(APP[id])addLink('앱 열기',APP[id]);
+  // Archive membership alone does not imply a published case study.
   if(['minoffia','minially','minfolder'].includes(id))addLink('포트폴리오 열기',APP[id]+'portfolio/');
-  else if(has&&id!=='minlab'){
-    const portfolio=mk('button','','포트폴리오 열기');
-    portfolio.type='button';
-    portfolio.onclick=()=>openArchive('#/projects/'+encodeURIComponent(ARC[id]));
-    ac.append(portfolio)
-  }
   if(has){const lb=mk('button','','개발일지 보기');lb.type='button';lb.onclick=()=>{recTab='l';recRender();$('#rt-l').focus({preventScroll:true})};ac.append(lb)}
   else box.append(mk('p','rsoon','이 프로젝트는 아직 MinLab에 개발일지를 올리기 전이에요. 지금은 소개만 볼 수 있어요.'));
   if(G&&!document.documentElement.classList.contains('gated')){const sb=mk('button','','장비실에서 보기');sb.type='button';sb.onclick=()=>{closeRec();closePanel();toRack();G.focusItem(id);G.blink(id)};ac.append(sb)}
@@ -2122,7 +2117,7 @@ function introAll(){const box=mk('div','ri');
   const soon=P.filter(p=>!ARC[p.id]&&p.s!=='core');
   if(soon.length)box.append(mk('p','rsoon',`${soon.map(p=>p.n).join(', ')}는 아직 MinLab에 개발일지를 올리기 전이라 소개만 있어요.`));
   for(const p of RP)if(!byId[p.id]){
-    const b=mk('button','rmore',p.n+(p===concept?' · 구상 중 · 포트폴리오 보기':' · 기록 보기'));
+    const b=mk('button','rmore',p.n+(p===concept?' · 구상 중 · 프로젝트 정보':' · 기록 보기'));
     b.onclick=()=>{if(p===concept)return openArchive('#/projects/'+encodeURIComponent(p.id.slice(8)));rproj.value=p.id;rproj.onchange();$('#rt-l').click()};box.append(b)
   }
   rbody.append(box)}
@@ -2533,12 +2528,18 @@ function init3D(){
       x.fillRect(3,3,506,3);x.fillRect(3,3,3,506);
       x.restore()
     }
+    x.strokeStyle='#859096';x.lineWidth=1.5;x.strokeRect(8,8,496,496);
     v.drawImage(c,0,0);
+    for(const x of [17,495])for(const y of [17,495]){
+      v.fillStyle='#4b5961';v.beginPath();v.arc(x,y,6,0,Math.PI*2);v.fill();
+      v.fillStyle='#d1d8db';v.beginPath();v.arc(x,y,4.5,0,Math.PI*2);v.fill();
+      v.fillStyle='#43535e';v.fillRect(x-3,y-1,6,2)
+    }
     // Shade the punched edges in the texture to keep the geometry flat.
     for(const [color,dy,r] of [['#fff',1,5.8],['#899196',-1,5.4],['#303a41',0,4.7]]){
       v.fillStyle=color;v.beginPath();
       for(let i=0;i<24;i++)for(let j=0;j<24;j++){
-        const u=26+i*20,w=26+j*20+dy;
+        const u=26+i*20+(j%2?3:-3),w=26+j*20+dy;
         v.moveTo(u+r,w);v.arc(u,w,r,0,Math.PI*2)
       }
       v.fill()
@@ -2576,7 +2577,13 @@ function init3D(){
     const l2=plane(10.2,0.5,wm2,-9.38,0.25,-0.5);l2.rotation.y=Math.PI/2;const r2=plane(10.2,0.5,wm2,9.38,0.25,-0.5);r2.rotation.y=-Math.PI/2}
   const overhead=[];
   /* ceiling */
-  const ceilMat=M({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:CEIL_I});
+  const diffuser=xtex(64,256,c=>{
+    const band=c.createLinearGradient(0,0,64,0);
+    for(const [x,color] of [[0,'#54606a'],[.055,'#949fa9'],[.07,'#deedf3'],[.3,'#ffffff'],[.7,'#ffffff'],[.93,'#deedf3'],[.945,'#949fa9'],[1,'#54606a']])band.addColorStop(x,color);
+    c.fillStyle=band;c.fillRect(0,0,64,256);
+    c.fillStyle='#73828e';for(const y of [0,127,254])c.fillRect(0,y,64,2)
+  });
+  const ceilMat=M({map:diffuser,emissiveMap:diffuser,emissive:'#ffffff',emissiveIntensity:CEIL_I});
   {const[c,x]=mkc(256,256);x.fillStyle='#f1f2f1';x.fillRect(0,0,256,256);seed=17;for(let i=0;i<5000;i++){x.fillStyle=`rgba(120,124,126,${0.18*rnd()})`;x.fillRect(rnd()*256,rnd()*256,1.5,1.5)}x.strokeStyle='#c3c8cb';x.lineWidth=4;x.strokeRect(0,0,256,256);
     const cl=plane(20,14,M({map:ctex(c,[33.3,23.3]),roughness:0.95}),0,3.2,-1);cl.rotation.x=Math.PI/2;overhead.push(cl);
     for(const lx of[-2.4,0,2.4])for(const lz of[2.4,0.6,-1.2,-3.0,-4.8]){const p=plane(0.24,1.8,ceilMat,lx,3.19,lz);p.rotation.x=Math.PI/2}}
@@ -2715,15 +2722,19 @@ function init3D(){
     geometry.setIndex(source.index.clone());
     return geometry
   }
-  function detailBatch(mesh,list,step){
+  function detailBatch(mesh,list,step,ribs=[]){
     mesh.updateWorldMatrix(true,false);
     const geo=mesh.geometry,instanced=mesh.isInstancedMesh;
     const buffer=instanced?mesh.instanceMatrix:geo.index;
     const original=buffer.array.slice(),ranges=[],v=new T.Vector3(),m=new T.Matrix4();
     const stride=buffer.itemSize,total=instanced?mesh.count:buffer.count;
     if(instanced)geo.computeBoundingBox();
-    for(let start=0;start<total;start+=step){
-      const end=Math.min(start+step,total),bounds=new T.Box3();
+    let rib=0;
+    for(let start=0;start<total;){
+      while(rib<ribs.length&&start>=ribs[rib][1])rib++;
+      const span=ribs[rib],wire=span&&start>=span[0];
+      const end=wire?Math.min(start+48*10,span[1]):Math.min(start+step,span?.[0]??total);
+      const bounds=new T.Box3();
       for(let i=start;i<end;i++){
         if(instanced){
           mesh.getMatrixAt(i,m);
@@ -2731,7 +2742,19 @@ function init3D(){
         }else bounds.expandByPoint(v.fromBufferAttribute(geo.attributes.position,original[i]))
       }
       bounds.applyMatrix4(mesh.matrixWorld).expandByScalar(.001);
-      ranges.push({bounds,data:original.subarray(start*stride,end*stride),visible:true})
+      const data=original.subarray(start*stride,end*stride);
+      const part={bounds,data,visible:true};
+      if(wire){
+        // Eight sides nearby, four beyond arm's reach. Keep every bend and
+        // every cross wire, using the original vertices and the same draw.
+        const coarse=new data.constructor(data.length/2);
+        for(let i=0,j=0;i<data.length;i+=12){
+          coarse[j++]=data[i];coarse[j++]=data[i+1];coarse[j++]=data[i+8];
+          coarse[j++]=data[i+1];coarse[j++]=data[i+10];coarse[j++]=data[i+8]
+        }
+        part.fine=data;part.coarse=coarse
+      }
+      ranges.push(part);start=end
     }
     buffer.setUsage(T.DynamicDrawUsage);
     // Software WebGL pays vertex shading costs even for back faces. Only
@@ -2819,6 +2842,13 @@ function init3D(){
             visible=visible&&!part.distant
           }
         }
+        if(visible&&part.coarse){
+          const indices=all||part.bounds.distanceToPoint(cam.position)<1.45?part.fine:part.coarse;
+          if(indices!==part.data){
+            part.data=indices;part.sample=-1;
+            if(first<0)first=i
+          }
+        }
         if(part.visible!==visible){if(first<0)first=i;part.visible=visible}
         if(first<0&&visible)offset+=part.kept??part.data.length
       }
@@ -2829,14 +2859,14 @@ function init3D(){
         if(facing?.active){
           // Turning in place retains the same front-facing triangles.
           if(part.sample!==facing.sample){
-            part.filtered??=new part.data.constructor(part.data.length);
+            part.filtered??=new part.data.constructor((part.fine||part.data).length);
             part.kept=copyFacing(part.data,part.filtered,0,mesh.geometry.attributes.position.array,facing.eye);
             part.sample=facing.sample
           }
           buffer.array.set(part.filtered.subarray(0,part.kept),length);length+=part.kept
         }else{
           buffer.array.set(part.data,length);length+=part.data.length;
-          if(facing){part.kept=part.data.length;part.sample=0}
+          if(facing||part.coarse){part.kept=part.data.length;part.sample=0}
         }
       }
       if(instanced)mesh.count=length/buffer.itemSize;
@@ -3507,13 +3537,27 @@ function init3D(){
   const leaves=[];
   function leaf(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
     plane(AW-.02,2.03,glass,0,1.045,0,g);
-    {const B=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0);g.add(new T.Mesh(mergeG([B(AW+.02,0.035,0.035,0,0.0175),B(AW+.02,0.035,0.035,0,2.08),B(0.035,2.1,0.035,-AW/2+.0075,1.05),B(0.035,2.1,0.035,AW/2-.0075,1.05)]),blk))}
-    box(0.02,0.34,0.03,M({color:'#9aa2a8',metalness:0.8,roughness:0.3}),-Math.sign(x)*(AW/2-.06),1.05,0.03,g);return g}
+    // Keep both hangers, the frame and the centre seal in one moving mesh.
+    const B=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0);
+    g.add(new T.Mesh(mergeG([
+      B(AW-.006,.035,.035,0,.0175),B(AW-.006,.035,.035,0,2.08),
+      B(.035,2.0275,.035,-AW/2+.0205,1.04875),B(.035,2.0275,.035,AW/2-.0205,1.04875),
+      B(.003,2.097,.027,-Math.sign(x)*(AW/2-.0015),1.0485),
+      B(.042,.0065,.018,-.18,2.10075),B(.042,.0065,.018,.18,2.10075)
+    ]),blk));
+    return g}
   // Write the opaque end walls and rack faces to depth before distant room panels.
   function endWall(z,face,inside){
     for(const s of[-1,1]){const p=box(RD,ROOF,0.04,blk,s*(AW+RD/2),ROOF/2,z,null);p.renderOrder=-4;OCC.push(p)}
     const hd=box(AW*2,ROOF-2.1,.04,blk,0,(ROOF+2.1)/2,z);hd.renderOrder=-4;OCC.push(hd);
-    box(AW*2,.04,.06,frameMat,0,2.105,z);
+    const out=Math.sign(z+1.9);
+    const trackZ=z+out*.045;
+    box(2.52,.052,.05,frameMat,0,2.13,trackZ);
+    box(2.52,.012,.009,blk,0,2.108,trackZ+out*.029);
+    for(const side of [-1,1]){
+      box(.024,.07,.061,blk,side*1.25,2.13,trackZ);
+      box(.018,2.1,.006,blk,side*(AW+.009),1.05,z+out*.023)
+    }
     const[c,x]=mkc(512,128);x.fillStyle='#15171a';x.fillRect(0,0,512,128);x.fillStyle='#f4f6f7';x.textAlign='center';x.textBaseline='middle';
     fit(x,inside,470,30,600,SANS);x.fillText(inside,256,64);plane(1.2,.15,M({map:ctex(c),roughness:0.6}),0,(ROOF+2.1)/2,z+face*0.021).rotation.y=face>0?0:Math.PI;
   }
@@ -3538,10 +3582,10 @@ function init3D(){
     x.fillStyle='#c6ced4';x.font=`600 20px ${MONO}`;x.textAlign='center';x.fillText('CARD',64,168);
     plane(0.075,0.112,M({map:ctex(c),roughness:0.5}),1.59,1.12,-0.3345);
     box(0.05,0.008,0.006,readerLed,1.59,1.175,-0.333)}
-  box(0.12,0.05,0.05,M({color:'#e9ecee',roughness:0.5}),0,2.06,-0.33);
+  box(.12,.042,.03,M({color:'#e9ecee',roughness:.5}),0,2.133,-.295);
   const beaconMat=M({color:'#5a0d0a',emissive:'#ff2a1a',emissiveIntensity:0.6,roughness:0.3});
   {const m=new T.Mesh(new T.CylinderGeometry(0.035,0.035,0.07,16),beaconMat);m.position.set(0.48,ROOF+.04,-0.38);scene.add(m);box(0.09,0.02,0.09,blk,0.48,ROOF+.005,-0.38)}
-  const doorL=leaf(-AW/2,-0.335),doorR=leaf(AW/2,-0.335),farL=leaf(-AW/2,-3.445),farR=leaf(AW/2,-3.445);let frontOpen=false,farOpen=false;
+  const doorL=leaf(-AW/2,-0.335),doorR=leaf(AW/2,-0.335),farL=leaf(-AW/2,-3.465),farR=leaf(AW/2,-3.465);let frontOpen=false,farOpen=false;
   // Close the gap above both rack rows while keeping the rack labels visible.
   for(const side of [-1,1]){
     box(.025,ROOF-RH,3.04,glass,side*(AW+.05),(RH+ROOF)/2,-1.9);
@@ -3552,6 +3596,7 @@ function init3D(){
     for(let z=-0.4;z>=-3.42;z-=0.6025)box(2*AW+.04,0.03,0.04,blk,0,ROOF,z);
     for(const s of[-1,1])box(0.04,0.04,3.04,blk,s*AW,ROOF,-1.9);
     box(0.05,0.03,3.04,blk,0,ROOF-.01,-1.9)}
+  for(const side of [-1,1])box(.015,.015,3.04,frameMat,side*(AW-.028),ROOF-.012,-1.9);
   const stripMat=M({color:'#ffffff',emissive:'#7fc8ff',emissiveIntensity:STRIP_I});
   /* v34: the CoolZone ceiling strips come on in pieces, front first, as you walk in after the card opens the door */
   const SEGN=4,SEG=[];let segBusy=false;for(let k=0;k<SEGN;k++){const z=-0.45-(k+0.5)*(2.9/SEGN),m=M({color:'#ffffff',emissive:'#7fc8ff',emissiveIntensity:0});for(const sx of[-AW+.18,AW-.18])box(0.025,0.012,2.9/SEGN-0.012,m,sx,ROOF-.025,z);SEG.push({z,m,k:0,on:false,t0:0})}
@@ -3592,9 +3637,24 @@ function init3D(){
       }
     }
     scene.add(new T.Mesh(mergeG(collars),frameMat));
+    // Sprinkler unions and ceiling clamps stay concentric with the run.
+    for(const x of LX)for(const z of [-4.2,-1.2,1.8]){
+      const radius=podAxes.includes(x)?.051:.036;
+      const collar=add(new T.Mesh(new T.CylinderGeometry(radius,radius,.042,10,1,true),red));
+      collar.rotation.x=Math.PI/2;collar.position.set(x,3.02,z);
+      box(.018,.18-radius,.02,frameMat,x,3.11+radius/2,z)
+    }
     /* smoke detectors */
-    {const sm=M({color:'#f4f5f5',roughness:0.6}),pts=[];for(const x of[-5.2,-1.8,1.8,5.2,-8.2,8.2])for(const z of[3.0,0.6,-1.8,-4.2])pts.push([x,z]);
-      const si=new T.InstancedMesh(new T.CylinderGeometry(0.06,0.065,0.035,16),sm,pts.length);pts.forEach(([x,z],i)=>{d.position.set(x,3.18,z);d.updateMatrix();si.setMatrixAt(i,d.matrix)});scene.add(si);overhead.push(si)}
+    {
+      const sensor=parts(),pts=[];
+      for(const x of [-5.2,-1.8,1.8,5.2,-8.2,8.2])for(const z of [3,.6,-1.8,-4.2])pts.push([x,z]);
+      sensor.put(new T.CylinderGeometry(.06,.065,.035,16,1,true),'#f4f5f5');
+      sensor.put(new T.CylinderGeometry(.065,.047,.013,12,1,true).translate(0,-.024,0),'#36424a');
+      sensor.put(new T.CylinderGeometry(.047,.042,.008,12).translate(0,-.0345,0),'#f4f5f5');
+      const si=new T.InstancedMesh(sensor.finish(),hardware,pts.length);
+      pts.forEach(([x,z],i)=>si.setMatrixAt(i,new T.Matrix4().makeTranslation(x,3.1825,z)));
+      scene.add(si);overhead.push(si)
+    }
     /* clean-agent gas: grey pipe, 360° nozzles above the pods, cylinders in the back corner */
     const gp=M({color:'#8f979d',roughness:0.4,metalness:0.7}),chrome=M({color:'#dfe4e8',roughness:0.18,metalness:0.95});
     const pipe=(a,b,r)=>{const v=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(r||0.022,r||0.022,v.length(),10),gp);m.position.copy(a).addScaledVector(v,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());scene.add(m);return m};
@@ -3607,12 +3667,26 @@ function init3D(){
     {const cyl=M({color:'#c4231c',roughness:0.35,metalness:0.4}),g=new T.Group();g.position.set(-3.9,0,-5.3);scene.add(g);
       for(let i=0;i<4;i++){const x=-0.36+i*0.24,c=new T.Mesh(new T.CylinderGeometry(0.1,0.1,1.3,20),cyl);c.position.set(x,0.68,0);g.add(c);
         const top=new T.Mesh(new T.SphereGeometry(0.1,16,8,0,Math.PI*2,0,Math.PI/2),cyl);top.position.set(x,1.33,0);g.add(top);
-        const v=new T.Mesh(new T.CylinderGeometry(.03,.03,headerY-1.42,10),gp);v.position.set(x,(1.42+headerY)/2,0);g.add(v);info(c,'소화가스 저장용기 · 불이 나면 물 대신 가스로 서버를 지켜요')}
+        const v=new T.Mesh(new T.CylinderGeometry(.03,.03,headerY-1.42,10),gp);v.position.set(x,(1.42+headerY)/2,0);g.add(v);
+        for(const h of [.27,1.0]){
+          const strap=add(new T.Mesh(new T.CylinderGeometry(.102,.102,.035,20,1,true),gp),g);
+          strap.position.set(x,h,0);
+          box(.062,.035,.02,gp,x,h,-.107,g)
+        }
+        box(.085,.048,.06,brass,x,1.462,0,g);
+        const gauge=add(new T.Mesh(new T.CylinderGeometry(.026,.026,.018,14),chrome),g);
+        gauge.rotation.x=Math.PI/2;gauge.position.set(x,1.465,.038);
+        box(.003,.022,.002,kick,x+.004,1.472,.0475,g).rotation.z=-.52;
+        info(c,'소화가스 저장용기 · 불이 나면 물 대신 가스로 서버를 지켜요')}
       const mf=new T.Mesh(new T.CylinderGeometry(0.025,0.025,0.82,10),gp);mf.rotation.z=Math.PI/2;mf.position.set(0,headerY,0);g.add(mf);
-      box(0.9,0.06,0.3,kick,0,0.03,0,g);box(0.9,0.04,0.03,gp,0,1.0,-0.13,g);
+      box(0.9,0.06,0.3,kick,0,0.03,0,g);for(const h of [.27,1])box(.96,.04,.03,gp,0,h,-.13,g);
+      for(const side of [-1,1])box(.025,1.01,.026,gp,side*.467,.515,-.13,g);
       const[c,x]=mkc(512,200);x.fillStyle='#f2c200';x.fillRect(0,0,512,200);x.fillStyle='#111';for(let i=-1;i<12;i++){x.beginPath();x.moveTo(i*48,0);x.lineTo(i*48+24,0);x.lineTo(i*48-16,24);x.lineTo(i*48-40,24);x.fill();x.beginPath();x.moveTo(i*48,176);x.lineTo(i*48+24,176);x.lineTo(i*48-16,200);x.lineTo(i*48-40,200);x.fill()}
       x.fillStyle='#fff';x.fillRect(12,30,488,140);x.fillStyle='#c4231c';x.font=`700 50px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('소화가스 저장용기',256,78);x.fillStyle='#222';x.font=`600 28px ${SANS}`;x.fillText('청정소화약제 · 함부로 만지지 마세요',256,134);
-      plane(0.78,0.3,M({map:ctex(c),roughness:0.6}),0,2.0,-0.29,g)}
+      // Stand the warning plate off the wall, in front of the supply riser.
+      for(const side of [-1,1])box(.023,.036,.336,gp,side*.33,2,-.132,g);
+      box(.79,.31,.012,kick,0,2,.042,g);
+      plane(.78,.3,M({map:ctex(c),roughness:.6}),0,2,.049,g)}
     /* manual release box */
     {const[c,x]=mkc(128,160);x.fillStyle='#c4231c';x.fillRect(0,0,128,160);x.fillStyle='#fff';x.font=`700 22px ${SANS}`;x.textAlign='center';x.fillText('가스',64,40);x.fillText('수동기동',64,68);x.fillStyle='#ffd400';x.beginPath();x.arc(64,112,24,0,7);x.fill();
       const m=box(0.2,0.25,0.06,M({color:'#c4231c',roughness:0.5}),-3.25,1.35,-5.57);info(m,'가스 수동 기동함 · 사람이 직접 소화가스를 터뜨리는 버튼이에요');plane(0.19,0.24,M({map:ctex(c),roughness:0.5}),-3.25,1.35,-5.538)}
@@ -3853,12 +3927,14 @@ function init3D(){
     }
     if(bridge)for(const end of [-1,1])for(const side of [-1,1])
       wires.push(new T.CylinderGeometry(.0027,.0027,h,8).translate(side*w/2,h/2,end*len/2));
+    const ribStart=wires.reduce((n,g)=>n+g.index.count,0);
     // The yellow top rails serve as the end ribs of the cross tray.
     for(let i=bridge?1:0;i<=(bridge?steps-1:steps);i++){
       const z=len*(i/steps-.5),open=cuts.some(c=>Math.abs(z-c)<.078)?exitSide:0;
       if(!ribs.has(open))ribs.set(open,basketRib(open?w-cutWidth:w,h,open!==-1,open!==1).translate(-open*cutWidth/2,0,0));
       wires.push(ribs.get(open).clone().translate(0,0,z))
     }
+    const ribEnd=wires.reduce((n,g)=>n+g.index.count,0);
     for(const rib of ribs.values())rib.dispose();
     for(const side of [-1,1]){
       const x=side*w/2;
@@ -3873,6 +3949,7 @@ function init3D(){
       rail(x,h/2,start,len/2)
     }
     const mesh=new T.Mesh(mergeG(wires),M({color,metalness:.4,roughness:.4}));
+    mesh.userData.ribs=[ribStart,ribEnd];
     mesh.position.copy(pos);mesh.rotation.y=rotY;scene.add(mesh)
   }
   const fibreRadius=.003; // 6 mm outside diameter, shared by tray and rack runs
@@ -4025,6 +4102,7 @@ function init3D(){
     fill(band(2548,120,'#303740','#252d35'),2548,5,120,488);
     fill('#4a535e',2549,6,2,484);
     fill(band(2672,128,'#44484f','#383e46'),2672,0,128,512);
+// @shared airHandler
     // Two fascia tiles in the same atlas. A downflow unit returns air at the top only.
     for(const active of [true,false]){
       ctx.save();ctx.translate(active?2800:3296,0);
@@ -4058,11 +4136,24 @@ function init3D(){
       for(let j=0;j<4;j++)fill(j?'#8c99a2':status,280,181+j*18,18,5);
       fill('#77828b',314,257,19,67);fill('#25303a',317,260,13,61);
       fill('#acb8c1',319,264,7,50);
+      // Closed filter access cassette with two recessed quarter-turn catches.
+      fill('#768793',26,278,263,76);fill('#ebeff1',28,280,259,72);
+      fill('#ccd4d9',32,284,251,65);
+      fill('#52616d',48,300,134,32);
+      ctx.fillStyle='#f6fbff';ctx.font='bold 15px '+MONO;ctx.fillText('FILTER  '+(active?'01':'02'),60,322);
+      for(const x of [205,254]){
+        fill('#43505b',x,304,14,23);fill('#aebbc3',x+3,307,8,16);fill('#485664',x+6,309,2,12)
+      }
+      for(let y=28;y<134;y+=10)for(let x=26;x<340;x+=7)fill('#586874',x,y,2,3);
+      fill('#384c57',27,407,206,5);fill(status,27,407,active?170:32,5);
+      ctx.fillStyle='#374751';ctx.font='bold 15px '+MONO;
+      ctx.fillText(active?'RETURN AIR   /   FAN ON':'RETURN AIR   /   READY',28,440);
       for(const x of [10,351])for(const y of [156,364,385,477]){
         fill('#f7fbfe',x,y,6,4);fill('#5b6770',x,y,6,3);fill('#24333c',x+1,y+1,4,1)
       }
       ctx.restore()
     }
+// @endshared
     fill(band(3168,128,'#aab5bd','#89959e'),3168,0,128,512);
     for(const y of [1,150,375,491])fill('#75818b',3168,y,128,3);
     fill('#343e46',3168,494,128,18);
@@ -4290,6 +4381,8 @@ function init3D(){
       c.fillStyle=['#212529','#444a50','#16191c','#30363b'][j%4];
       c.fillRect(0,j*2,length,1.6)
     }
+    c.fillStyle='#596069';
+    for(let y=0;y<512;y+=8)c.fillRect(6,y,186+28*Math.sin(y*.31),.8);
     const fade=c.createLinearGradient(0,0,256,0);
     fade.addColorStop(0,'#05080bc0');fade.addColorStop(.35,'#05080b00');fade.addColorStop(1,'#030509a0');
     c.fillStyle=fade;c.fillRect(0,0,256,512)
@@ -5694,12 +5787,14 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   }
   function aimCart(x,z){
     if(!cartMsg.hidden)cartNotice();
-    cartMotion={x,z};frameKick()
+    cartMotion={x,z,speed:cartMotion?.speed||0};frameKick()
   }
   function rollCart(dt){
     const p=cart.position,m=cartMotion,dx=m.x-p.x,dz=m.z-p.z,len=Math.hypot(dx,dz);
     if(len<.001){cartMotion=null;return}
-    const step=still?len:Math.min(len,dt*(pd?.cartDrag?2.4:1.45));
+    const target=Math.min(pd?.cartDrag?2.4:1.45,Math.sqrt(9*len));
+    m.speed+=Math.min(target-m.speed,dt*5);
+    const step=still?len:Math.min(len,dt*m.speed);
     const n=Math.ceil(step/.032),sx=dx/len*step/n,sz=dz/len*step/n;
     const oldX=p.x,oldZ=p.z;
     for(let i=0;i<n;i++){
@@ -5716,7 +5811,12 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(moved<.00001){
       cartMotion=null;cartNotice('이쪽은 막혀 있어요. 다른 방향을 선택하세요');return
     }
-    for(const wheel of cartWheels)wheel.rotation.y=Math.atan2(p.x-oldX,p.z-oldZ)-cart.rotation.y;
+    for(const wheel of cartWheels){
+      const yaw=Math.atan2(p.x-oldX,p.z-oldZ)-cart.rotation.y;
+      const delta=arc(yaw-wheel.rotation.y);
+      const angle=wheel.rotation.y+delta*(still?1:1-Math.exp(-dt*19));
+      wheel.roll(angle,moved*Math.cos(yaw-angle))
+    }
     if(Math.hypot(p.x-m.x,p.z-m.z)<.001)cartMotion=null;
   }
   function turnCart(dir){
@@ -5729,7 +5829,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   $('#cart-reset').onclick=()=>{
     cartMotion=null;
     if(!cartFits(cartHome.x,cartHome.z)){cartNotice('A랙 앞에서 한 걸음 물러나세요');return}
-    cart.position.copy(cartHome);cart.rotation.y=0;cartNotice('A랙 앞에 놓았어요');frameKick()
+    cart.position.copy(cartHome);cart.rotation.y=0;for(const wheel of cartWheels)wheel.roll(0,0);cartNotice('A랙 앞에 놓았어요');frameKick()
   };
   $('#cart-console').onclick=openTerm;
   function cartRack(){
@@ -6404,7 +6504,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     // Only an approach along the aisle triggers a sliding door.
     const inAisle=Math.abs(cs.x)<AW+.12&&cs.y<ROOF;
     const fo=doorsOpen&&(byDoor(-.335)||(inAisle&&cs.z>(frontOpen?-1.87:-1.68)&&cs.z<(F?.trip?2.15:frontOpen?1.85:1.7)));
-    const ro=doorsOpen&&(byDoor(-3.445)||(inAisle&&cs.z<(farOpen?-1.93:-2.12)&&cs.z>(farOpen?-5.2:-5)));
+    const ro=doorsOpen&&(byDoor(-3.465)||(inAisle&&cs.z<(farOpen?-1.93:-2.12)&&cs.z>(farOpen?-5.2:-5)));
     if(fo!==frontOpen){frontOpen=fo;doorSnd(fo)}if(ro!==farOpen){farOpen=ro;doorSnd(ro)}
     slideDoors(doorL,doorR,fo,dt);
     slideDoors(farL,farR,ro,dt);
@@ -6479,7 +6579,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       x.fillStyle='#e58145';x.fillRect(x0,y0,x1-x0,y1-y0)
     }
     /* aisle floor */
-    let[a0,b0]=m2s(-AW,-0.335),[a1,b1]=m2s(AW,-3.445);x.fillStyle='rgba(79,168,255,.16)';x.fillRect(a0,b1,a1-a0,b0-b1);
+    let[a0,b0]=m2s(-AW,-0.335),[a1,b1]=m2s(AW,-3.465);x.fillStyle='rgba(79,168,255,.16)';x.fillRect(a0,b1,a1-a0,b0-b1);
     x.strokeStyle='rgba(79,168,255,.35)';x.setLineDash([2,3]);x.strokeRect(a0,b1,a1-a0,b0-b1);x.setLineDash([]);
 // @shared miniRacks
     for(const r of RACKS){const[x0,x1,z0,z1]=rackBox(r);const[p0,q0]=m2s(x0,z0),[p1,q1]=m2s(x1,z1);const on=F&&F.r===r;
@@ -6489,7 +6589,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
 // @endshared
     /* doors */
     const door=(z,k)=>{const[d0,e0]=m2s(-AW,z),[d1]=m2s(AW,z),gap=(d1-d0)*0.5*k;x.strokeStyle='#8fd0ff';x.lineWidth=2;x.beginPath();x.moveTo(d0,e0);x.lineTo((d0+d1)/2-gap,e0);x.moveTo((d0+d1)/2+gap,e0);x.lineTo(d1,e0);x.stroke();x.lineWidth=1};
-    door(-0.335,doorL.userData.k||0);door(-3.445,farL.userData.k||0);
+    door(-0.335,doorL.userData.k||0);door(-3.465,farL.userData.k||0);
     x.fillStyle='#9aa3ab';const[ix,iy]=m2s(0,MZ1);x.fillRect(ix-w*.23,iy-3,w*.46,2);
     /* me */
     const[cx,cy]=m2s(Math.max(MX0+0.1,Math.min(MX1-0.1,cs.x)),Math.min(MZ1-.3,Math.max(MZ0+.1,cs.z)));const yw=cs.yaw,dx=-Math.sin(yw),dz=-Math.cos(yw),L=sm?16:22,sp=0.55;
@@ -6511,12 +6611,13 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* Idle on touch devices at ~15 fps. Input and camera motion bypass the limit. */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
+  const autoMoving=()=>false;
 // @shared frame
   function doorsMoving(){
     return rearMoving||innerDoor.k!==Number(innerDoor.open)||
       doorL.userData.progress!==Number(frontOpen)||farL.userData.progress!==Number(farOpen)
   }
-  function busy(){return !!(cartMotion||F?.trip||doorsMoving()||moveKeys.size||wheelTravel||strideX||strideZ||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP)}
+  function busy(){return !!(autoMoving()||cartMotion||F?.trip||doorsMoving()||moveKeys.size||wheelTravel||strideX||strideZ||segBusy||wv||pd||drawer||ex||spr||(tr&&!tr.done)||TH.k!==TH.tk||SLIDES.length||cabP)}
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
@@ -6527,7 +6628,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
-    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel||doorsMoving()))frameKick();else last=0}
+    wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel||autoMoving()||doorsMoving()))frameKick();else last=0}
 // @endshared
   function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;const ratio=pcap();if(PRc!==ratio){PRc=ratio;R.setPixelRatio(PRc)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
@@ -6578,7 +6679,10 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     let nv=0,ni=0;for(const o of L){nv+=o.geometry.attributes.position.count;if(ixd)ni+=o.geometry.index.count}
     const names=Object.keys(L[0].geometry.attributes),out={};for(const nm of names)out[nm]=new Float32Array(nv*L[0].geometry.attributes[nm].itemSize);
     const idx=ixd?(nv>65535?new Uint32Array(ni):new Uint16Array(ni)):null;let vo=0,io=0;
-    for(const o of L){const g=o.geometry,mw=o.matrixWorld,c=g.attributes.position.count;_n3.getNormalMatrix(mw);
+    const ribs=[];
+    for(const o of L){
+      if(o.userData.ribs)ribs.push(o.userData.ribs.map(n=>n+io));
+      const g=o.geometry,mw=o.matrixWorld,c=g.attributes.position.count;_n3.getNormalMatrix(mw);
       for(const nm of names){const a=g.attributes[nm],sz=a.itemSize,o2=out[nm];
         for(let i=0;i<c;i++){if(nm==='position'){_v3.fromBufferAttribute(a,i).applyMatrix4(mw);o2[(vo+i)*3]=_v3.x;o2[(vo+i)*3+1]=_v3.y;o2[(vo+i)*3+2]=_v3.z}
           else if(nm==='normal'){_v3.fromBufferAttribute(a,i).applyMatrix3(_n3).normalize();o2[(vo+i)*3]=_v3.x;o2[(vo+i)*3+1]=_v3.y;o2[(vo+i)*3+2]=_v3.z}
@@ -6590,7 +6694,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     // Large merged meshes span the entire room. Rebuild bounds only when
     // the batch itself changes. Cabinet shells already have their own ranges.
     if(!b.fixed&&m.isMesh&&ni>3000){
-      b.details=[];detailBatch(m,b.details,3*24)
+      b.details=[];detailBatch(m,b.details,3*24,ribs)
     }
   }
   function statChk(){const sc=++statN%15===0;for(const b of STAT){if(b.fixed||!b.mesh)continue;let ch=false;const ms=sc?new Map():null;
@@ -6645,7 +6749,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
           const dz=Math.max(0,z+.4,-3.4-z),dx=Math.max(0,AW-ax,ax-AW-RD);
           const contact=Math.exp(-5*Math.hypot(dx,dz));
           const strip=Math.exp(-3*dz-5*ax*ax);
-          const level=.81-.52*contact+.28*strip;
+          const toe=Math.exp(-18*dx-12*dz);
+          const level=.81-.47*contact-.16*toe+.27*strip;
           out[0]*=level*.97;out[1]*=level;out[2]*=level*1.035
         }
         for(let k=0;k<3;k++){const ck=['r','g','b'][k],alb=tint?tint[i*3+k]:dfc[ck];
@@ -6681,6 +6786,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   if(dark)bakeDark();
   // The back-wall shift and light bake must finish before sampling bounds.
   // Only single-material, fixed objects with private buffers belong here.
+  for(const mesh of scene.children)if(mesh.userData.floorPanel&&!mesh.userData.__m)
+    detailBatch(mesh,guideBatches,6*4);
   for(const mesh of overhead)if(!mesh.userData.__m&&mesh.geometry.index)
     detailBatch(mesh,guideBatches,mesh.isInstancedMesh?1:3*16);
   for(const r of RACKS){

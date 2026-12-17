@@ -556,8 +556,8 @@ html.gated #rec{z-index:260}
 #gate #netview .gsel[aria-hidden=true],#gate #netview [data-rel],#gate #netview .map-caption{pointer-events:none}
 #gate #netview.instant *{transition:none!important;animation:none!important}
 #gate #netview svg.zooming{transition:transform .22s ease-out}
-#gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:7 37;stroke-linecap:round;animation:nflow 1.4s linear infinite}
-@keyframes nflow{to{stroke-dashoffset:-44}}
+#gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:3 97;stroke-linecap:round;animation:nflow 1.9s linear infinite}
+@keyframes nflow{to{stroke-dashoffset:-100}}
 @keyframes nblink{50%{opacity:.34}}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 #gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
@@ -701,16 +701,47 @@ html:has(#archive[open]){overflow:hidden}
 #gate .gfeat .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
 #gate .gfeat p{word-break:keep-all}
-#gate .gtry{height:620px;margin-top:16px;border-radius:10px;overflow:hidden;background:#fff}
-#gate .gtry.gdiary{height:540px}
-@media(max-width:420px){#gate .gtry.gdiary{height:560px}}
-@media(max-width:350px){#gate .gtry.gdiary{height:590px}}
+#gate .gtry{height:294px;margin-top:12px;border-radius:10px;overflow:hidden;background:#fff}
+#gate .gtry.gdiary{height:264px}
+
 #gate .gtry iframe{display:block;width:100%;height:100%;border:0}
 #gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
 #gate .gtry-actions .gcmore{margin:0;min-height:44px;text-decoration:none}
 #gate .gtry-actions a.gcmore{background:var(--ink);color:white}
 #gate #gfh{scroll-margin-top:20px}
-@media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:640px}}
+@media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:272px}}
+</style>
+<style>
+#gate .changed:not(.cur) .bx{stroke:#6edcff;stroke-width:2}
+#gate .log-title{grid-column:1/-1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;overflow-wrap:anywhere;color:inherit}
+#gate .gtraf:not(.in-view) .pled{animation:none}
+#gate .gcard{transition:transform .19s ease-out,box-shadow .19s ease-out}
+#gate .gcard.lift{transform:perspective(1300px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) translateY(-2px);box-shadow:0 9px 20px #142b451a}
+#gate .gcard.pressed{transform:scale(.995)}
+#gate #ndate{height:40px;touch-action:pan-y}
+#gate .netbar button,#gate .gtx,#gate .gibtn{min-height:42px;touch-action:manipulation}
+#gate #ncaption{display:block;min-height:3em;font-size:12px;line-height:1.5}
+@media(max-width:440px){#gate #ginfo .gst{grid-template-columns:repeat(2,1fr)}#gate #ginfo .gibtn{min-height:44px}}
+@media(max-width:600px){#gate .netbar{flex-wrap:wrap}#gate .timebar{flex-wrap:nowrap}#gate .gport{min-height:46px}#gate .gcard button{touch-action:manipulation}}
+@media(prefers-reduced-motion:reduce){#gate .gcard{transition:none}}
+</style>
+<style>
+#gate .hero-actions{display:flex;gap:10px;margin-top:22px}
+#gate .hero-actions .gbtn{margin:0;justify-content:center}
+#gate #gfeatured{border:1px solid #697987;color:#182432;background:#ffffffa6}
+#gate #gfeatured:hover{background:white}
+#gate #gfh:focus{outline:none}
+#gate .fold-note{display:none}
+#gate .gfeat .gtags{margin-top:8px}
+@media(max-width:600px){
+ #gate .hero-actions{gap:7px}
+ #gate .hero-actions .gbtn{flex:1;padding:0 4px;font-size:14px;gap:6px;min-height:46px}
+ #gate .fold-note{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:#254da9;font:600 13px system-ui;cursor:pointer}
+ #gate .fold-note[aria-expanded=false]+.fold-body{display:none}
+ #gate .gfeat .gcard{padding:13px 12px}
+ #gate .gtry-actions{padding-top:10px}
+ #gate .gfeat .gtry{margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -725,7 +756,7 @@ html:has(#archive[open]){overflow:hidden}
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
       <div class="gdim" id="gdim" aria-hidden="true"><i></i><i></i><span class="dw">A-01 · NAME</span></div>
       <p class="gline">AI 팀과 함께 만든 프로젝트를 한 장비실에 모았습니다.</p>
-      <button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i><span>장비실 가기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      <div class="hero-actions"><button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i><span>장비실 가기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><button type="button" class="gbtn" id="gfeatured">대표 프로젝트 <span aria-hidden="true">↓</span></button></div>
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
@@ -739,13 +770,13 @@ html:has(#archive[open]){overflow:hidden}
           </div>
           <div id="netview"></div>
           <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span></div>
-          <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="첫 개발일지 순서"><output id="nwhen">현재</output></div>
-          <small id="ncaption">첫 개발일지 순서로 재생해요. 날짜가 없는 앱은 ‘현재’에만 보여요.</small>
+          <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
+          <small id="ncaption">기록이 있는 날마다 구성이 바뀌어요. 날짜가 없는 앱은 현재에만 보여요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
     </section>
-    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
+    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh" tabindex="-1">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
     <section class="gsec" aria-labelledby="gtrh">
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
@@ -954,8 +985,7 @@ html:has(#archive[open]){overflow:hidden}
   <button id="chkreset">점검 다시 하기</button>
 </aside>
 
-<script src="./models.js?v=2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
 {
 const P=[
@@ -1462,7 +1492,7 @@ function syncActivity(logs){
     const dates=logs[p.id].map(a=>a.date?.slice(0,10)).filter(d=>d&&d<=today);
     const counts=new Map();
     for(const day of dates)counts.set(day,(counts.get(day)||0)+1);
-    activity[p.id]={fortnight:fortnight.map(day=>counts.get(day)||0),first:dates[dates.length-1],dates,week:dates.filter(d=>d>=week).length,month:dates.filter(d=>d>=month).length,last:dates[0]}
+    activity[p.id]={history:logs[p.id],fortnight:fortnight.map(day=>counts.get(day)||0),first:dates[dates.length-1],dates,week:dates.filter(d=>d>=week).length,month:dates.filter(d=>d>=month).length,last:dates[0]}
     if(ARC[p.id]){
       p.rn=logs[p.id].length;p.rh=activity[p.id].month;
       logCells.get(p.id).textContent=p.rn+'건';
@@ -6865,7 +6895,16 @@ if(SITE && location.protocol!=='file:'){
     label.hidden=false;
   }).catch(()=>{}); // Keep the header usable when release metadata is unavailable.
 }
-function boot3D(){G=init3D();if(!G){$('#load').hidden=true;$('#nogl').hidden=false;$('.hud').hidden=true}setView(location.hash.slice(1))}
+// The portfolio needs neither WebGL nor the rack models. Reuse the bundled r128.
+let roomFiles;
+function loadRoomFiles(){
+  return roomFiles??=Promise.all(['../idc/three.min.js','./models.js?v=2'].map(src=>new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.src=src;script.onload=script.onerror=resolve;
+    document.head.append(script)
+  })))
+}
+function boot3D(){G=typeof minLabModels==='function'?init3D():null;if(!G){$('#load').hidden=true;$('#nogl').hidden=false;$('.hud').hidden=true}setView(location.hash.slice(1))}
 const GTR={"2026-10-23":{"choicepilot":1},"2026-10-26":{"nutrifit":5,"valumin":7,"excuse":2},"2026-10-28":{"valumin":4,"excuse":2,"minially":3},"2026-10-29":{"minova":2},"2026-10-30":{"minially":5,"minova":9,"musclemap":1},"2026-11-02":{"musclemap":1},"2026-11-03":{"minially":5,"minova":4},"2026-11-04":{"minsnakey":2,"minially":7},"2026-11-10":{"minially":9},"2026-11-11":{"minially":7,"minsnakey":4,"minova":5,"excuse":3,"valumin":1,"minoom":13,"minoffia":4},"2026-11-17":{"minoffia":217},"2026-11-26":{"minially":29,"minilog":38,"minihub":17},"2026-11-27":{"minially":5,"minilog":10,"minihub":6},"2026-11-28":{"minfolder":1,"minihub":1,"minilog":7,"minially":3},"2026-11-29":{"minfolder":1},"2026-11-30":{"minilog":16,"minially":2,"minoffia":88},"2026-12-06":{"minihub":7,"minilog":18,"minially":13,"minoffia":5},"2026-12-08":{"minilog":3,"minially":7,"minihub":1,"minoffia":8},"2026-12-10":{"minoffia":8},"2026-12-12":{"minilog":10,"minihub":6,"minially":5,"minoffia":23},"2026-12-13":{"minoffia":3},"2026-12-14":{"minihub":3,"minilog":3,"minially":4}};
 const RM_=matchMedia('(prefers-reduced-motion: reduce)');
 const lowMo=()=>still||RM_.matches;
@@ -6925,10 +6964,11 @@ const FIB=(()=>{
       cx.save();PATHS.forEach((g,i)=>{const ne=NE[i];if(!ne||ne.d>3.4)return;seg(g,ne.s-3.4,ne.s+3.4);cx.strokeStyle=gr;cx.lineWidth=U*0.3;cx.stroke()});cx.restore()}
     cx.globalCompositeOperation='source-over'}
   function loop(t){raf=0;const dt=Math.min(0.05,(t-last)/1000||0);last=t;draw(dt);if(run())raf=requestAnimationFrame(loop)}
-  const run=()=>gateShown&&!$('#archive').open&&vis&&!document.hidden&&!lowMo();
+  const run=()=>gateShown&&!$('#archive').open&&$('#rec').hidden&&vis&&!document.hidden&&!lowMo();
   function kick(){if(!raf&&run()){last=performance.now();raf=requestAnimationFrame(loop)}else if(!run())draw(0)}
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()},{root:gateEl});io.observe(cv)}
   document.addEventListener('visibilitychange',kick);
+  new MutationObserver(kick).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
   const mv=e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mOn=true;NE=PATHS.map(near);if(lowMo())draw(0.2);else kick()};
   cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
   cv.addEventListener('pointerleave',()=>{mOn=false;if(lowMo()){mk=0;draw(0)}});
@@ -6972,7 +7012,7 @@ const NET=(()=>{
   const appeared=k=>!day()||!!(activity[k]?.first&&activity[k].first<=day());
   const dateCaption=$('#ncaption').textContent;
   function readDates(){
-    dates=[...new Set(P.map(p=>activity[p.id]?.first).filter(Boolean))].sort();
+    dates=[...new Set(P.flatMap(p=>activity[p.id]?.dates||[]))].sort();
     range.max=String(dates.length);range.value=range.max;play.disabled=range.disabled=!dates.length;
     $('#ncaption').textContent=dates.length?dateCaption:activityFailed
       ?'개발일지를 불러오지 못해 현재 구성만 표시해요.'
@@ -7016,7 +7056,7 @@ const NET=(()=>{
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type},links);
       sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
-      sv('path',{d,class:'pulse',stroke:colors[type],fill:'none','stroke-width':2.5},g);
+      sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
       edges.push({a,b,g,type})
     }
     for(const [k,n] of Object.entries(nodes)){
@@ -7068,7 +7108,12 @@ const NET=(()=>{
     }
     toolsLabel.style.opacity=date?0:1;
     otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
-    if(selectNew)cur=date?P.find(p=>activity[p.id]?.first===date&&nodes[p.id]?.visible)?.id||cur:'minoffia';
+    const changed=date?P.filter(p=>nodes[p.id]?.visible&&activity[p.id]?.dates.includes(date)):[];
+    if(selectNew)cur=date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
+    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',changed.some(p=>p.id===k));
+    if(dates.length)$('#ncaption').textContent=date
+      ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')
+      :dateCaption;
     if(!nodes[cur]?.visible)cur=Object.keys(nodes).find(k=>nodes[k].visible)||'minoffia';
     $('#nwhen').textContent=day()||'현재';
     range.setAttribute('aria-valuetext',day()||'현재');
@@ -7081,10 +7126,11 @@ const NET=(()=>{
     for(const [k,n] of Object.entries(nodes)){
       n.g.classList.toggle('cur',id===k);n.g.style.opacity=!n.visible?0:active.has(k)?1:.46
     }
+    let packets=0;
     for(const e of edges){
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=e.a===id||e.b===id;
       e.g.style.opacity=!available?0:on?1:e.type===3?0:.23;
-      e.g.lastChild.style.display=available&&on&&!(e.type===3&&p.kit)&&!lowMo()?'':'none'
+      e.g.lastChild.style.display=available&&on&&!lowMo()&&packets++<5?'':'none'
     }
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
     if(info.dataset.selection===infoKey)return;
@@ -7093,9 +7139,14 @@ const NET=(()=>{
     const role=html('p','gir',(deviceRole(id)+' · '+p.c)+' · '+pos[id]);
     const tags=html('div','gtags');for(const t of p.t){const el=html('span','',t);const [bg,fg]=techC(t);el.style.background=bg;el.style.color=fg;tags.append(el)}
     const st=html('div','gst'),a=activity[id];
-    for(const [key,val] of [['버전',p.rv?'v'+p.rv:'미확인'],['최근 개발일지',a?.last||p.rl||'없음'],['최근 7일',a?a.week+'건':'—'],['최근 30일',a?a.month+'건':'—']]){
+    const cutoff=day();
+    const latest=cutoff?a?.history?.find(r=>r.date&&r.date.slice(0,10)<=cutoff):null;
+    const version=cutoff?a?.history.find(r=>r.version&&r.date&&r.date.slice(0,10)<=cutoff)?.version:p.rv;
+    const count=days=>cutoff?a.dates.filter(d=>d<=cutoff&&Date.parse(cutoff)-Date.parse(d)<days*86400000).length:a?.[days===7?'week':'month'];
+    for(const [key,val] of [['버전',version?'v'+String(version).replace(/^v/i,''):'미확인'],['최근 개발일지',cutoff?latest?.date?.slice(0,10)||'없음':a?.last||p.rl||'없음'],['최근 7일',a?count(7)+'건':'—'],['최근 30일',a?count(30)+'건':'—']]){
       const el=html('div','',key);el.append(html('b','',val));st.append(el)
     }
+    if(latest?.title)st.append(html('small','log-title',latest.title));
     const repo=p.kit?html('p','gir',kitSummary(id)):html('a','repo','↗ '+repos[id].replace('/tree/main','/'));
     if(!p.kit){repo.href='https://github.com/minho-nim/'+repos[id];repo.target='_blank';repo.rel='noopener'}
     const actions=html('div','gibtns'),intro=html('button','gibtn','소개·기록 보기'),jump=html('button','gibtn','서버로 이동 →');
@@ -7238,7 +7289,7 @@ const TRF=(()=>{
   const dayAt=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW;return Math.max(0,Math.min(DAYS.length-1,Math.round((x-X0)/(X1-X0)*(DAYS.length-1))))};
   let drag=null;
   svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.isPrimary)return;const d=dayAt(e);drag={sx:e.clientX,sy:e.clientY,d,on:e.pointerType!=='touch'};if(drag.on){a=b=d;upd()}try{svg.setPointerCapture(e.pointerId)}catch(_){}});
-  svg.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on){if(Math.abs(e.clientY-drag.sy)>10){drag=null;return}if(Math.abs(e.clientX-drag.sx)>6){drag.on=true;a=drag.d}else return}b=dayAt(e);upd()});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on){if(Math.abs(e.clientY-drag.sy)>10){drag=null;return}if(Math.abs(e.clientX-drag.sx)>6){drag.on=true;a=drag.d}else return}const next=dayAt(e);if(next!==b){b=next;upd()}});
   const end=e=>{if(!drag)return;if(!drag.on&&e.type==='pointerup'){a=b=drag.d;upd()}drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null});
   svg.addEventListener('keydown',e=>{const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;e.preventDefault();const s=k==='ArrowLeft'?-1:1,l=Math.min(a,b),r=Math.max(a,b);
     if(e.shiftKey){b=Math.max(l,Math.min(DAYS.length-1,r+s));a=l}else{const w=r-l;let nl=l+s;nl=Math.max(0,Math.min(DAYS.length-1-w,nl));a=nl;b=nl+w}upd()});
@@ -7254,6 +7305,7 @@ const TRF=(()=>{
     const tg=document.createElement('div');tg.className='gtags';(p.t||[]).slice(0,5).forEach(t=>{const s=document.createElement('span');const[bg,fg]=techC(t);s.style.background=bg;s.style.color=fg;s.textContent=t;tg.append(s)});
     const mb=document.createElement('button');mb.type='button';mb.className='gcmore';mb.textContent='소개·기록 보기';mb.onclick=()=>openRecAny(id,'i');
     const slot=document.createElement('div');
+    c.dataset.feature=id;
     slot.className=id==='minoffia'?'gtry':'gtry gdiary';
     const actions=document.createElement('div');
     actions.className='gtry-actions';
@@ -7267,11 +7319,39 @@ const TRF=(()=>{
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=auto6':'../try/schedule.html?v=short1';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=compact3':'../try/schedule.html?v=three1';
       slot.append(frame);
     },{root:gateEl,rootMargin:'180px 0px'});
     observer.observe(slot);
   })}
+{
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      target.classList.toggle('in-view',isIntersecting);
+      if(!isIntersecting||target.dataset.entered)continue;
+      target.dataset.entered='1';
+      if(!lowMo())target.animate([{opacity:.4,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:340,easing:'ease-out'});
+      if(!target.matches('.gtraf'))observer.unobserve(target)
+    }
+  },{root:gateEl});
+  gateEl.querySelectorAll('.ghero,.gsec>h3,.gmap,.gcard,.gtraf').forEach(el=>observer.observe(el));
+  for(const card of gateEl.querySelectorAll('.gcard')){
+    let raf=0;
+    const reset=()=>{cancelAnimationFrame(raf);raf=0;card.classList.remove('lift','pressed')};
+    card.onpointermove=e=>{
+      if(e.pointerType!=='mouse'||lowMo()||raf)return;
+      raf=requestAnimationFrame(()=>{
+        raf=0;
+        const r=card.getBoundingClientRect();
+        card.style.setProperty('--yaw',((e.clientX-r.left)/r.width-.5)*2+'deg');
+        card.style.setProperty('--pitch',(.5-(e.clientY-r.top)/r.height)*1.6+'deg');
+        card.classList.add('lift')
+      })
+    };
+    card.onpointerdown=e=>{if(!lowMo()&&e.pointerType!=='mouse')card.classList.add('pressed')};
+    card.onpointerup=card.onpointercancel=card.onpointerleave=reset
+  }
+}
 {const m=$('#gme'),r=$('#grec');if(m)m.onclick=()=>openRecAny('@me');if(r)r.onclick=()=>openRecAny('')}
 
 /* ---------- door: open (장비실 가기) and close (메인으로) ---------- */
@@ -7282,6 +7362,31 @@ function whoosh(rev){if(still)return;try{const ac=new(window.AudioContext||windo
   s.connect(f);f.connect(g);g.connect(ac.destination);o.connect(og);og.connect(ac.destination);s.start(t);o.start(t);s.stop(t+1.1);o.stop(t+1.1);setTimeout(()=>{try{ac.close()}catch(e){}},1400)}catch(e){}}
 let opening=false;
 const btn=$('#genter');
+$('#gfeatured').onclick=()=>{
+  const target=$('#gfh');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({behavior:lowMo()?'instant':'smooth',block:'start'})
+};
+function foldNote(body,label){
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.className='fold-note';
+  body.classList.add('fold-body');
+  body.before(toggle);
+  const set=open=>{
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent=label+(open?' 접기 −':' 보기 +')
+  };
+  toggle.onclick=()=>set(toggle.getAttribute('aria-expanded')!=='true');
+  set(false)
+}
+foldNote($('#gneth').nextElementSibling,'구성도 안내');
+foldNote($('#gfh').nextElementSibling,'체험 안내');
+for(const card of gateEl.querySelectorAll('.gcard')){
+  const desc=card.querySelector('p'),tags=card.querySelector('.gtags');
+  const body=document.createElement('div');
+  desc.before(body);body.append(desc,tags);
+  foldNote(body,'소개와 기술')
+}
 // Keep the archive's own router, project editor and data store. Only mount it
 // on demand, without reloading the room or losing the current camera.
 const archiveDialog=$('#archive'),archiveLoader=$('#archive-loader');
@@ -7386,8 +7491,10 @@ function go(focusId){
     const title=label.textContent;
     label.textContent='장비실 준비 중…';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      boot3D();btn.disabled=false;label.textContent=title;
-      revealRoom(focusId)
+      loadRoomFiles().then(()=>{
+        boot3D();btn.disabled=false;label.textContent=title;
+        revealRoom(focusId)
+      })
     }));
     return
   }
@@ -7432,9 +7539,11 @@ const requestedPanel=entry.get('panel');
 const validPanel=requestedPanel && /^#\/(?:about|development-log|projects\/[^/?]+)?(?:\?.*)?$/.test(requestedPanel);
 const server=roomServer(entry.get('server'));
 if(server||validPanel||entry.has('room')||['#elevation','#topology'].includes(location.hash)){
-  hideGate();boot3D();
-  enterRoom(server);
-  if(validPanel)openArchive(requestedPanel)
+  hideGate();
+  loadRoomFiles().then(()=>{
+    boot3D();enterRoom(server);
+    if(validPanel)openArchive(requestedPanel)
+  })
 }else showGate();
 }
 </script>

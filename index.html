@@ -27,7 +27,7 @@
       const editing = path === '#/admin' || /^#\/projects\/[^/]+\/manage$/.test(path) ||
         (path === '#/development-log' && new URLSearchParams(query).get('edit') === '1');
       if (!embedded && !editing && !new URLSearchParams(location.search).has('archive')) {
-        const room = new URL('%BASE_URL%server-room/index.html?flow=auto6', location.href);
+        const room = new URL('%BASE_URL%server-room/index.html?flow=compact3', location.href);
         if (path === '#/about' || path === '#/development-log' || /^#\/projects\/[^/]+$/.test(path) ||
             (path === '#/' && query)) room.searchParams.set('panel', location.hash);
         document.documentElement.dataset.enteringRoom = 'true';

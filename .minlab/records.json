@@ -19329,7 +19329,7 @@
         "아래 대시보드·결과물·밝게·로그아웃 버튼이 글자 중간에서 꺾이지 않게 한 줄로 맞춤."
       ],
       "reason": "소유자가 목록이 두 줄이라 불편하니 왼쪽 목록을 열고 닫고, 세로선으로 넓이를 조절하고, 일반 채팅도 만들 수 있게 클로드 탭 같은 느낌으로 바꿔 달라고 함.",
-      "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음. 목록 동작 단위 테스트(LeftNav.test.ts)가 이 PR에 함께 추가됨.",
+      "testResult": "타입 검사·테스트 950개·빌드·화면 시험(1400·400px)과 PR CI(verify·ui-check)를 통과했음. 목록 동작 단위 테스트(LeftNav.test.ts)가 함께 추가됨. 2026-12-14 10:16 운영 배포(release 6dd6df8)로 반영됨.",
       "nextSteps": "로그인한 실제 앱·어두운 테마·아이폰 실기기 확인이 필요함.",
       "urls": [
         "https://github.com/minho-nim/minoffia/pull/641"
@@ -19357,7 +19357,7 @@
         "담당 AI 이름 뒤 괄호는 빼서 휴대폰에서 한 줄을 넘지 않게 함."
       ],
       "reason": "v0.8.62에서 업무 대화 안 카드 머리 줄을 숨기며 담당 AI도 같이 빠진 것을 옛 화면과 비교해 찾았고, 소유자가 다시 넣자고 함.",
-      "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음.",
+      "testResult": "타입 검사·테스트 950개·빌드·화면 시험(1400·400px)과 PR CI(verify·ui-check)를 통과했음. 2026-12-14 13:11 운영 배포(release 3d6b38f)로 반영됨.",
       "nextSteps": "없음.",
       "urls": [
         "https://github.com/minho-nim/minoffia/pull/642"
@@ -19386,7 +19386,7 @@
         "'저장소'·'채팅 대화' 같은 일반 말에는 게임 저장·대화 스킬이 붙지 않게 함."
       ],
       "reason": "소유자가 게임 스킬 4개(game-feel·create-game-assets·dialogue-systems·save-systems)를 스킬 모음에 넣자고 함.",
-      "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음. 추천 규칙 단위 테스트(skillPick.test.ts)가 이 PR에 함께 추가됨.",
+      "testResult": "타입 검사·테스트 952개·빌드·화면 시험과 PR CI(verify·ui-check)를 통과했음. 추천 규칙 단위 테스트(skillPick.test.ts)가 함께 추가됨. 2026-12-14 22:56 운영 배포(release f51527c)로 반영되고 운영 화면 0.8.66을 확인함.",
       "nextSteps": "없음.",
       "urls": [
         "https://github.com/minho-nim/minoffia/pull/643"
@@ -21437,6 +21437,62 @@
         }
       ],
       "nextSteps": "실제 아이폰에서 터치와 필기를 확인하고 저장 실패 시 손글씨를 보존하는 방법을 안내할 필요가 있음."
+    },
+    {
+      "id": "2026-12-15-minoffia-pr-645",
+      "projectId": "proj-minlab-ai-office",
+      "date": "2026-12-15",
+      "recordedAt": "2026-12-17T10:00:00+09:00",
+      "version": "0.8.67",
+      "title": "미니허브 카드에 미노클로 하위 앱 등록",
+      "summary": "미니허브 프로젝트 카드에서 하위 앱 미노클로를 GitHub Pages 주소로 바로 열 수 있게 함.",
+      "changes": [
+        "minho-nim/minihub 프로젝트 카드에만 미노클로 링크를 보여 줌. 기존 운영·데모 주소는 바꾸지 않음.",
+        "미노클로 게임은 소유자 전용이며 GitHub Pages 입구는 미니허브 저장소(#202)에서 배포함.",
+        "프로젝트 카드 시험(ProjectPanel.test.tsx)에 미노클로 링크 확인을 더함."
+      ],
+      "reason": "미노클로를 미니허브 하위 앱으로 두고 미노피아에서 바로 열 수 있게 해 달라는 요청.",
+      "testResult": "타입 검사·단위 시험 952건·빌드·화면 시험(400·1400px)과 PR CI(verify·ui-check)를 통과했음. 2026-12-15 21:34 운영 배포(release 366b11e)로 반영됨.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/645"
+      ],
+      "prompts": [
+        {
+          "id": "2026-12-15-minoffia-pr-645-prompt",
+          "title": "미니허브 카드에 미노클로 하위 앱 등록",
+          "prompt": "미노피아는 여러 AI에게 개발 업무를 나눠 맡기고 사람은 요청·승인·검토만 하는 AI 오피스 앱입니다. 미니허브 아래에 새로 만든 하위 앱 미노클로를 미노피아 미니허브 프로젝트 카드에 등록해 GitHub Pages 주소로 바로 열 수 있게 하세요. 다른 프로젝트 카드와 운영·데모 주소는 바꾸지 마세요.",
+          "outcome": "원본 PR 설명·변경 기록·변경 파일에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음."
+        }
+      ],
+      "sourceNotes": "원본 PR 설명·변경 기록(CHANGELOG)·변경 파일과 GitHub CI·운영 배포 기록을 대조함. 작업 날짜는 병합 시각의 한국 날짜이며 실제 작성 시각은 recordedAt에 보관함. 비공개 노트의 민감정보·원문 대화는 게시하지 않음."
+    },
+    {
+      "id": "2026-12-15-minoffia-pr-646",
+      "projectId": "proj-minlab-ai-office",
+      "date": "2026-12-15",
+      "recordedAt": "2026-12-17T10:00:00+09:00",
+      "version": "0.8.68",
+      "title": "미노클로 링크를 운영 주소로",
+      "summary": "미니허브 카드의 미노클로 링크가 운영 중인 미노클로를 바로 열게 함.",
+      "changes": [
+        "미니허브 카드의 미노클로 링크 주소를 운영 주소로 바꾸고 시험 기대값을 맞춤."
+      ],
+      "reason": "미니허브 카드에서 운영 중인 미노클로를 바로 열기 위함.",
+      "testResult": "타입 검사·시험·빌드와 400·1400px 데모 링크 확인, PR CI(verify·ui-check)를 통과했음. 2026-12-15 23:41 운영 배포(release 108ecc5)로 반영되고 운영 화면 0.8.68을 확인함.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/646"
+      ],
+      "prompts": [
+        {
+          "id": "2026-12-15-minoffia-pr-646-prompt",
+          "title": "미노클로 링크를 운영 주소로",
+          "prompt": "미노피아는 여러 AI에게 개발 업무를 나눠 맡기고 사람은 요청·승인·검토만 하는 AI 오피스 앱입니다. 미니허브 카드의 미노클로 링크가 시험 주소가 아니라 운영 중인 미노클로를 열도록 바꾸세요. 다른 링크는 그대로 두세요.",
+          "outcome": "원본 PR 설명·변경 기록·변경 파일에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음."
+        }
+      ],
+      "sourceNotes": "원본 PR 설명·변경 기록(CHANGELOG)·변경 파일과 GitHub CI·운영 배포 기록을 대조함. 작업 날짜는 병합 시각의 한국 날짜이며 실제 작성 시각은 recordedAt에 보관함. 비공개 노트의 민감정보·원문 대화는 게시하지 않음."
     }
   ]
 }

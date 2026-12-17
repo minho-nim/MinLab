@@ -429,7 +429,6 @@ function init3D(){
   }
   const plugMaterial=SOFT?new T.MeshLambertMaterial({vertexColors:true}):hardware;
   function syncFront(){
-    clearTrace();
     frontBatches.length=0;
     for(const mesh of [...frontLoom.children]){
       frontLoom.remove(mesh);mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()
@@ -1338,7 +1337,7 @@ function init3D(){
   /* picking */
   const ray=new T.Raycaster(),ndc=new T.Vector2();ray.layers.enable(1);
   // Only test detailed cable surfaces on a tap, never in the frame or hover loops.
-// @include tracing
+// @include cableInfo
   function pick(cx,cy,inspect=false){const rc=cvs.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
     if(FV&&Math.abs(cam.position.x)>rearEdge){
       const hit=ray.intersectObjects(rearHits,false).find(h=>h.object.userData.rear.side*cam.position.x>rearEdge);
@@ -1346,7 +1345,8 @@ function init3D(){
       // Give a visible power cord priority over that target, but not over the door.
       if(inspect&&doorsOpen&&hit?.object.userData.opening&&rearOpen===hit.object.userData.rear&&rearOpen.doorK>.8&&rearOpen.power.visible&&rearOpen.looms){
         const lead=ray.intersectObject(rearOpen.looms,false)[0];
-        if(lead){const info=traceHit(lead);if(info)return info}
+        const info=lead&&rearOpen.looms.userData.leads.find(l=>lead.face.a>=l.first&&lead.face.a<l.end)?.text;
+        if(info)return {info}
       }
       if(hit)return doorsOpen?{rear:hit.object.userData.rear}:{locked:1}
     }
@@ -1369,7 +1369,6 @@ function init3D(){
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
 // @include navigation
   function tap(x,y){if(ex&&ex.tk){exTap(x,y);return}const h=pick(x,y,true);
-    clearTrace();if(h?.path)showTrace(h);
     if(cartView&&h&&!h.cart)selectCart(false);
     if(cartView&&!h){
       const target=cartPlane(x,y,0);
@@ -1377,7 +1376,7 @@ function init3D(){
       else cartNotice('비어 있는 바닥을 선택하세요');
       return
     }
-    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,h.path?6500:3200);return}
+    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
     if(h.o&&h.o.k==='kvm'){openTerm();return}
     if(h.o&&h.o.k==='mess'){openContact();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
@@ -1548,8 +1547,7 @@ function init3D(){
   const s2m=(px,py)=>[MX0+px/MW*(MX1-MX0),py/MH<aisleShare?MZ0*(1-py/MH/aisleShare):MZ1*(py/MH-aisleShare)/(1-aisleShare)];
   const rackBox=r=>{const x0=r.side*AW,x1=r.side*(AW+RD),z=zc(r.i);return[Math.min(x0,x1),Math.max(x0,x1),z-0.29,z+0.29]};
   function drawMini(force){const w=mini.clientWidth,h=mini.clientHeight;if(!w||!h)return;
-    const trace=scene.userData.trace;
-    const key=[trace?.id,w,h,cs.x.toFixed(2),cs.z.toFixed(2),cs.yaw.toFixed(2),F?F.r.c:'',(doorL.userData.k||0).toFixed(1),(farL.userData.k||0).toFixed(1),dark?1:0].join();if(!force&&key===mmKey)return;mmKey=key;
+    const key=[w,h,cs.x.toFixed(2),cs.z.toFixed(2),cs.yaw.toFixed(2),F?F.r.c:'',(doorL.userData.k||0).toFixed(1),(farL.userData.k||0).toFixed(1),dark?1:0].join();if(!force&&key===mmKey)return;mmKey=key;
     const dpr=Math.min(2,window.devicePixelRatio||1);if(mini.width!==Math.round(w*dpr)){mini.width=Math.round(w*dpr);mini.height=Math.round(h*dpr)}MW=w;MH=h;
     const x=mx;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
     const sm=w<110;x.font=`700 ${sm?9:11}px ${MONO}`;x.textAlign='center';x.textBaseline='middle';

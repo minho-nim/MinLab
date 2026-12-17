@@ -65,6 +65,7 @@ const recordNode = (page, width, id) =>
         other = project.workLogs.find((l) => l.id === ids[1]);
       let node = recordNode(page, width, current.id);
       const picker = node.getByRole("combobox", { name: "개발 기록 비교" });
+      await picker.focus();
       await picker.selectOption(other.id);
       const panel = node.locator(".version-comparison");
       await panel.waitFor();
@@ -236,9 +237,10 @@ const recordNode = (page, width, id) =>
     await source.evaluate((el) => {
       el.open = true;
     });
-    await source
-      .getByRole("combobox", { name: "개발 기록 비교" })
-      .selectOption("journey-equal-b");
+    // Focus loads the options even when the picker is below the viewport.
+    const comparison = source.getByRole("combobox", { name: "개발 기록 비교" });
+    await comparison.focus();
+    await comparison.selectOption("journey-equal-b");
     const panel = source.locator(".version-comparison");
     await panel
       .getByRole("button", { name: "다른 항목만 보기", exact: true })

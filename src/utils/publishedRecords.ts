@@ -1,4 +1,3 @@
-import { packLedger, readLedger } from './publishedLedger';
 import published from '../../public/data/github-drafts.json';
 import type { Project } from '../types';
 import { parseDraftFeed, projectForDraft, type GitHubDraft } from './githubDrafts';
@@ -8,23 +7,14 @@ const LEDGER_KEY = 'minlab_published_records_v1';
 const entryKey = (entry: GitHubDraft) => entry.kind + ':' + entry.record.id;
 
 /** Published records are finalized by an explicit Codex update request; no inbox or polling. */
-export function connectPublishedRecords(projects: Project[], storage: Pick<Storage, 'getItem' | 'setItem'>, dataKey: string): Project[] {
+export function connectPublishedRecords(projects: Project[], storage: Pick<Storage, 'getItem' | 'setItem'> | null, dataKey: string): Project[] {
   try {
     projects = connectPromptPresentation(projects, storage, dataKey);
     const feed = parseDraftFeed(published);
     let previous: GitHubDraft[] = [];
     try {
-      const raw = storage.getItem(LEDGER_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        previous = readLedger(saved);
-        // Make room before adding new logs. If the next write fails,
-        // keep the old comparison set, so a reload can retry the import.
-        if (saved.version === 1) {
-          const packed = packLedger(previous);
-          if (packed.length < raw.length) storage.setItem(LEDGER_KEY, packed);
-        }
-      }
+      const raw = storage?.getItem(LEDGER_KEY);
+      if (raw) previous = parseDraftFeed(JSON.parse(raw)).drafts;
     } catch { /* A broken ledger must not prevent reading the archive. */ }
     const ledger = new Map(previous.filter(entry => entry.kind !== 'prompt' || !retiredPromptKeys.has(entry.projectId + ':' + entry.record.id)).map(entry => [entryKey(entry), entry]));
     let result = projects;
@@ -54,8 +44,8 @@ export function connectPublishedRecords(projects: Project[], storage: Pick<Stora
       ledger.set(key, entry);
     }
     try {
-      if (result !== projects) storage.setItem(dataKey, JSON.stringify(result));
-      storage.setItem(LEDGER_KEY, packLedger([...ledger.values()]));
+      if (result !== projects) storage?.setItem(dataKey, JSON.stringify(result));
+      storage?.setItem(LEDGER_KEY, JSON.stringify({ version: 1, drafts: [...ledger.values()] }));
     } catch { /* Display published records even if the browser cannot persist them. */ }
     return result;
   } catch {

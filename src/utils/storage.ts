@@ -37,7 +37,9 @@ export function loadProjects(): Project[] {
   const nutrition = connectNutriFitOnce(linked, memory, key);
   const catalog = connectCatalogOnce(dropRemovedProjects(nutrition), memory, key);
   const revised = connectPublishedRecordCopy(catalog, memory, key);
-  return connectPublishedRecords(revised, memory, key);
+  // No persistent ledger in the public edition. Avoid creating duplicate
+  // JSON strings for every log and prompt just to discard them.
+  return connectPublishedRecords(revised, null, key);
 }
 
 export const exportToJson = (projects: Project[]): void => {

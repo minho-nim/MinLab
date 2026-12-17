@@ -166,7 +166,7 @@ async function verifyAiWork(page, evidence) {
       : {}),
     args: ["--no-sandbox"],
   });
-  const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3013/",
+  const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3013/") + "?archive",
     evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/capabilities";
   await fs.mkdir(evidence, { recursive: true });
   const errors = [];

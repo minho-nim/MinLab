@@ -17,7 +17,8 @@ function originalFields(actual, original) {
     );
   return actual;
 }
-const base = process.env.MINLAB_TEST_URL || "http://localhost:3000/";
+const site = process.env.MINLAB_TEST_URL || "http://localhost:3000/";
+const base = site + "?archive";
 const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
 (async () => {
   await fs.mkdir(evidence, { recursive: true });
@@ -34,7 +35,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       acceptDownloads: true,
     });
     const room = await context.newPage();
-    await room.goto(base);
+    await room.goto(site);
     await room.waitForURL(/\/server-room\/index\.html$/);
     // The project records now open in a drawer inside the server room.
     const toarc = room.locator("#toarc");
@@ -44,6 +45,15 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       "the server room opens project records in place",
     );
     assert.equal((await toarc.textContent()).trim(), "프로젝트 기록 보기");
+    assert.ok(await room.locator("#gate").isHidden());
+    await room.goto(site + "#/");
+    await room.waitForURL(/\/server-room\/index\.html$/);
+    await room.goto(site + "#/projects/proj-musclemap");
+    const panel = room.frameLocator("#archive iframe");
+    await panel.locator('.project-story[data-project-id="proj-musclemap"]').waitFor();
+    await panel.locator(".smart-header .room-link").click();
+    await room.locator("#archive").waitFor({state:"hidden"});
+    await room.waitForURL((url) => url.search === "");
     await room.close();
     const page = await context.newPage();
     const errors = [];

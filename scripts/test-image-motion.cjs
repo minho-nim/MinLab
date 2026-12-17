@@ -7,7 +7,7 @@ const digest = (value) =>
   createHash("sha256")
     .update(value || "")
     .digest("hex");
-const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/";
+const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/") + "?archive";
 const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/image-motion";
 (async () => {
   const browser = await chromium.launch({

@@ -1,3 +1,4 @@
+import { packLedger, readLedger } from './publishedLedger';
 import published from '../../public/data/github-drafts.json';
 import type { Project } from '../types';
 import { parseDraftFeed, projectForDraft, type GitHubDraft } from './githubDrafts';
@@ -14,7 +15,16 @@ export function connectPublishedRecords(projects: Project[], storage: Pick<Stora
     let previous: GitHubDraft[] = [];
     try {
       const raw = storage.getItem(LEDGER_KEY);
-      if (raw) previous = parseDraftFeed(JSON.parse(raw)).drafts;
+      if (raw) {
+        const saved = JSON.parse(raw);
+        previous = readLedger(saved);
+        // Make room before adding new logs. If the next write fails,
+        // keep the old comparison set, so a reload can retry the import.
+        if (saved.version === 1) {
+          const packed = packLedger(previous);
+          if (packed.length < raw.length) storage.setItem(LEDGER_KEY, packed);
+        }
+      }
     } catch { /* A broken ledger must not prevent reading the archive. */ }
     const ledger = new Map(previous.filter(entry => entry.kind !== 'prompt' || !retiredPromptKeys.has(entry.projectId + ':' + entry.record.id)).map(entry => [entryKey(entry), entry]));
     let result = projects;
@@ -45,7 +55,7 @@ export function connectPublishedRecords(projects: Project[], storage: Pick<Stora
     }
     try {
       if (result !== projects) storage.setItem(dataKey, JSON.stringify(result));
-      storage.setItem(LEDGER_KEY, JSON.stringify({ version: 1, drafts: [...ledger.values()] }));
+      storage.setItem(LEDGER_KEY, packLedger([...ledger.values()]));
     } catch { /* Display published records even if the browser cannot persist them. */ }
     return result;
   } catch {

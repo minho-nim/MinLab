@@ -6,7 +6,6 @@ import { useState, useEffect, useRef } from "react";
 import type { Project } from "../types";
 import { routeHash } from "../utils/navigation";
 import { ProjectMedia, mediaFor } from "./ProjectMedia";
-import { safeRead, safeWrite } from "../utils/archiveQuery";
 import { capabilities, capabilityEvidence } from "../utils/capabilityEvidence";
 import { CapabilityScreen } from "./CapabilityScreen";
 import { primaryProjectIds } from "../utils/homeProjects";
@@ -36,29 +35,23 @@ const aiWork = [
     action: "검증과 개선 기록 보기",
   },
 ] as const;
-const introKey = "minlab_about_intro_v1";
 const defaultIntro =
   "통신·데이터센터 구축 프로젝트에서 사업 일정과 공정, 품질을 관리해 왔습니다. 미노피아와 미니어리는 AI와 대화하며 만듭니다. 직접 써 보고 필요한 기능을 더하거나 불편한 부분을 고칩니다.";
 export function AboutPage({
   projects,
   editing = false,
   introOverride,
+  baseline,
   onDraft,
 }: {
   projects: Project[];
   editing?: boolean;
   introOverride?: string | null;
-  onDraft?: (value: string) => void;
+  baseline?: string | null;
+  onDraft?: (value: string, approve?: boolean) => Promise<boolean>;
 }) {
-  const [intro, setIntro] = useState(() =>
-    safeRead(
-      editing ? introKey + "_draft" : introKey,
-      safeRead(introKey, defaultIntro),
-    ),
-  );
-  useEffect(() => {
-    if (introOverride != null) setIntro(introOverride);
-  }, [introOverride]);
+  const [intro, setIntro] = useState(introOverride ?? defaultIntro);
+  useEffect(() => { setIntro(introOverride ?? defaultIntro); }, [introOverride]);
   const [capability, setCapability] = useState(() =>
     Math.max(
       0,
@@ -160,10 +153,8 @@ export function AboutPage({
             />
             <button
               className="primary-link"
-              onClick={() => {
-                safeWrite(introKey + "_draft", intro);
-                setSaved(safeRead(introKey + "_draft") === intro);
-                if (safeRead(introKey + "_draft") === intro) onDraft?.(intro);
+              onClick={async () => {
+                setSaved(!!(await onDraft?.(intro)));
               }}
             >
               소개 초안 저장 ↗
@@ -214,22 +205,23 @@ export function AboutPage({
             </button>
             {introReview && (
               <div>
-                <p>현재: {safeRead(introKey, defaultIntro)}</p>
+                <p>현재: {baseline ?? defaultIntro}</p>
                 <p>초안: {intro}</p>
                 <button
                   className="primary-link"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
                       confirm(
-                        "소개 초안을 이 브라우저의 방문자 화면에 적용할까요?",
+                        "이 브라우저의 소개 기준본으로 저장할까요? 공개 페이지는 유지됩니다.",
                       )
                     ) {
-                      safeWrite(introKey, intro);
+                      if (!await onDraft?.(intro, true)) return;
+                      setSaved(true);
                       setIntroReview(false);
                     }
                   }}
                 >
-                  소개 승인하고 적용
+                  소개 기준본으로 확정
                 </button>
               </div>
             )}

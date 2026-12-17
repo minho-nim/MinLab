@@ -47,6 +47,14 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
+      - name: Check public app, portfolio and repository links
+        run: node scripts/check-public-links.mjs
+
+      - name: Verify main page loading and size budgets
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          node scripts/check-main-performance.mjs
+
       - name: Create 404 fallback for SPA
         run: cp dist/index.html dist/404.html
 

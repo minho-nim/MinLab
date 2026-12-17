@@ -20,7 +20,7 @@ export function RoomLink({ project }: { project?: string }) {
     return () => window.removeEventListener("keydown", onEscape);
   }, [project]);
   const room = import.meta.env.BASE_URL + "server-room/index.html";
-  const url = project ? room + "?server=" + encodeURIComponent(project) : room;
+  const url = project ? room + "?server=" + encodeURIComponent(project) : room + "?room";
   return (
     <a className="room-link" href={url} onClick={(e) => {
       if (!embedded || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

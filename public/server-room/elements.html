@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>요소 미리보기 · MinLab 장비실</title>
+<link rel="icon" href="../favicon.ico?v=cube2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/png" sizes="16x16" href="../brand/minlab-icon-16.png?v=cube2">
+<link rel="icon" type="image/png" sizes="32x32" href="../brand/minlab-icon-32.png?v=cube2">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/minlab-tab.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../brand/minlab-icon-180.png?v=cube2">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#17222c;background:#edf1f4;font:15px/1.5 system-ui,sans-serif;word-break:keep-all}
+header,nav,aside,footer,.tools{display:flex;align-items:center}
+header{height:64px;padding:0 4vw;background:#111a22;color:white;gap:10px}
+header strong{font-size:20px;letter-spacing:-.6px}
+header span{border-left:1px solid #4a535d;padding-left:16px;margin-left:8px;color:#cfdae2}
+a{color:inherit;text-decoration:none;margin-left:auto;font-size:14px}
+a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,400px);min-height:calc(100dvh - 64px)}
+section{display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(#aabac880 .85px,transparent 1px) 0 0/19px 19px,radial-gradient(ellipse,#fff,#e5ecf2);padding:24px 3vw}
+nav,footer{justify-content:space-between;gap:8px;color:#475c6b;font-size:14px}
+.tools{gap:5px}
+button{cursor:pointer;border:1px solid #cdd6dc;color:inherit;background:#ffffffed;font:inherit;border-radius:9px;padding:9px 14px}
+button:hover{border-color:#788c9c}
+button[aria-pressed=true]{color:white;background:#1a2734;border-color:#1a2734}
+.tools button{min-width:42px;height:42px;font-weight:650}
+#stage{position:relative;min-height:420px}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab;outline-offset:-3px}
+canvas:active{cursor:grabbing}
+aside{align-items:stretch;flex-direction:column;background:white;border-left:1px solid #d6dde3;padding:clamp(24px,3vw,50px) clamp(22px,2.6vw,40px)}
+small,em{font:600 13px monospace;letter-spacing:1px}
+small{color:#556674}
+small:before{content:'';display:inline-block;background:#ffb724;width:10px;height:10px;margin-right:8px}
+h1{font-size:clamp(23px,2vw,33px);letter-spacing:-1.2px;margin:10px 0}
+p{margin:0;color:#576775;font-size:14px}
+h2{font-size:14px;margin:32px 0 12px;padding-top:22px;border-top:1px solid #e0e6ea}
+#views{display:grid;gap:8px}
+#views button{display:flex;align-items:center;gap:14px;text-align:left;font-weight:600;padding:13px}
+em{color:#607281}
+[aria-pressed=true] em{color:#ffcb53}
+[aria-pressed=true]:after{content:'●';margin-left:auto;color:#ffcb53;font-size:10px}
+#info{margin:14px 0 28px;line-height:1.7;min-height:3.4em}
+#save{margin-top:auto;background:#ffca41;border-color:transparent;color:#182430;font-weight:700;padding:13px}
+#save:hover{background:#ffbb18}
+#fail{position:absolute;inset:30% 0;text-align:center}
+@media(max-width:760px){
+header{height:54px}header span,a{font-size:12px}header span{padding-left:8px;margin:0}
+main{display:block}section{padding:12px 14px}#stage{height:49dvh;min-height:290px}
+nav,footer{font-size:12px}.tools button{height:36px;min-width:36px;padding:6px 9px}
+aside{padding:20px;border:0}h1{margin:4px 0}h2{margin:14px 0 8px;padding-top:12px}
+#views{grid-template-columns:1fr 1fr}#views button{gap:6px;padding:9px;font-size:14px}
+#info{margin:12px 0;min-height:0}
+}
+</style>
+<header><img width="30" height="30" src="../brand/minlab-icon-32.png" alt=""><strong>MinLab</strong><span>요소 미리보기</span><a href="./index.html?room">← 장비실</a></header>
+<main>
+<section aria-label="3D 미리보기">
+<nav><strong>장비실 &nbsp; / &nbsp; MC-01</strong><div class="tools">
+<button id="out" aria-label="축소">−</button><button id="reset">원위치</button><button id="in" aria-label="확대">＋</button>
+</div></nav>
+<div id="stage"><canvas tabindex="0" aria-label="콘솔 카트. 드래그 또는 방향키로 회전하고 더하기와 빼기로 확대하거나 축소하세요."></canvas>
+<p id="fail" hidden>3D 화면을 열지 못했어요. 네트워크와 WebGL 지원 여부를 확인해 주세요.</p></div>
+<footer><span>드래그로 회전 · 휠로 확대</span><output>100%</output></footer>
+</section>
+<aside>
+<small>MC-01</small><h1>이동식 콘솔 카트</h1><p>장비실 입구 왼쪽, A랙 앞</p>
+<h2>살펴볼 부분</h2>
+<div id="views">
+<button aria-pressed="true"><em>01</em>전체 모습</button>
+<button><em>02</em>노트북과 상판</button>
+<button><em>03</em>수납 공간</button>
+<button><em>04</em>이동 바퀴</button>
+</div>
+<p id="info" aria-live="polite"></p>
+<button id="save">현재 시점 PNG 저장 ↓</button>
+</aside>
+</main>
+<script src="./models.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+try{start(window.THREE)}catch(err){
+  console.error(err);$('#fail').hidden=false;
+  document.querySelectorAll('button').forEach(b=>b.disabled=true)
+}
+function start(T){
+  const canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.outputEncoding=T.sRGBEncoding;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.01,20);
+  const cart=new T.Group();
+  scene.add(cart,new T.HemisphereLight(0xffffff,0xd5deea,.85));
+  for(const [x,y,z,power] of [[4,6,3,1.12],[-4,2,-3,1.28]]){
+    const light=new T.DirectionalLight(0xffffff,power);
+    light.position.set(x,y,z);scene.add(light)
+  }
+  minLabModels(T).buildCart({cart,anisotropy:Math.min(4,renderer.capabilities.getMaxAnisotropy()),hardware:new T.MeshStandardMaterial({vertexColors:true,metalness:.14,roughness:.65})});
+  // Target height, depth, framing, yaw and elevation for each component.
+  const views=[
+    [.568,0,1.49,.57,.28,'장비실에서 손잡이를 끌어 카트를 옮기고 노트북을 누르면 가까운 랙에 연결됩니다.'],
+    [1.032,.02,.66,-.38,.54,'노트북 오른쪽에 마우스를 두고, 상판 앞쪽에는 카트 번호와 손잡이를 배치했습니다.'],
+    [.57,.075,.49,.42,.43,'선반 왼쪽에는 공구 파우치가 있고 오른쪽에는 예비 케이블이 두 곳에서 묶여 있습니다.'],
+    [.116,0,.64,-.67,.35,'카트를 옮기면 네 바퀴가 이동 방향에 맞춰 돌아갑니다.']
+  ];
+  const buttons=[...document.querySelectorAll('#views button')];
+  let view=0,yaw,pitch,zoom,drag,frame;
+  function draw(){
+    frame=0;
+    const [y,z,h]=views[view],a=camera.aspect;
+    const distance=Math.max(h,(view===0?1.02:h*1.38)/a)/(2*Math.tan(Math.PI*camera.fov/360)*zoom);
+    const r=distance*Math.cos(pitch);
+    camera.position.set(r*Math.sin(yaw),y+distance*Math.sin(pitch),z+r*Math.cos(yaw));
+    camera.lookAt(0,y,z);renderer.render(scene,camera)
+  }
+  function update(){
+    pitch=Math.max(.04,Math.min(1.48,pitch));
+    zoom=Math.max(.6,Math.min(2.6,zoom));
+    $('output').textContent=Math.round(zoom*100)+'%';
+    if(!frame)frame=requestAnimationFrame(draw)
+  }
+  function select(i){
+    view=i;yaw=views[i][3];pitch=views[i][4];zoom=1;
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    $('#info').textContent=views[i][5];update()
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>select(i));
+  $('#reset').onclick=()=>select(view);
+  $('#out').onclick=()=>{zoom/=1.2;update()};
+  $('#in').onclick=()=>{zoom*=1.2;update()};
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    canvas.setPointerCapture(e.pointerId);drag=e
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
+  canvas.onpointermove=e=>{
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    yaw-=(e.clientX-drag.clientX)*.009;pitch+=(e.clientY-drag.clientY)*.006;
+    drag=e;update()
+  };
+  canvas.onwheel=e=>{e.preventDefault();zoom*=Math.exp(-e.deltaY*.001);update()};
+  canvas.onkeydown=e=>{
+    const actions={ArrowRight:()=>yaw+=.15,ArrowLeft:()=>yaw-=.15,ArrowUp:()=>pitch+=.1,ArrowDown:()=>pitch-=.1,'+':()=>zoom*=1.2,'-':()=>zoom/=1.2};
+    if(actions[e.key]){e.preventDefault();actions[e.key]();update()}
+  };
+  $('#save').onclick=()=>{
+    cancelAnimationFrame(frame);draw();
+    const a=document.createElement('a');
+    a.href=canvas.toDataURL();a.download='MinLab-MC01-0'+(view+1)+'.png';a.click()
+  };
+  new ResizeObserver(()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2200000/(w*h))));
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();update()
+  }).observe($('#stage'));
+  select(0)
+}
+</script>
+</html>

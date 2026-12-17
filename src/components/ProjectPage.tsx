@@ -111,6 +111,21 @@ export function ProjectPage({
             </p>
           )}
           <div className="project-actions">
+            {project.id === "proj-minihub" && (
+              <a className="text-link" href={routeHash({ view: "project", projectId: "proj-minoclaw" })}>
+                하위 게임 · 미노클로 ↗
+              </a>
+            )}
+            {project.id === "proj-minoclaw" && (
+              <>
+                <a className="text-link" href={routeHash({ view: "project", projectId: "proj-minihub" })}>
+                  미니허브로 돌아가기
+                </a>
+                <a className="text-link" href="https://minoclaw.pages.dev/preview" target="_blank" rel="noreferrer">
+                  인형 시안 · 로그인 필요 <ArrowUpRight size={17} />
+                </a>
+              </>
+            )}
             {story && (
               <a className="primary-link" {...projectDestination(project.id)}>
                 {projectLinkLabel(project.id)} <ArrowUpRight size={17} />

@@ -5,8 +5,6 @@ import { flushSync } from "react-dom";
 import { publicProject } from "./utils/publicProjects";
 import {
   orderPortfolioProjects,
-  parsePortfolioOrder,
-  portfolioOrderKey,
   isPortfolioProject,
   minLabProjectId,
 } from "./utils/homeProjects";
@@ -21,10 +19,9 @@ import {
 import { revealLinkedRecord } from "./utils/linkedRecord";
 import { remoteConfigured, readRemoteSnapshot } from "./utils/remoteContent";
 import { Project, WorkLog, NavigationTab } from "./types";
-import { loadProjects, saveProjects } from "./utils/storage";
+import { loadProjects, exportToJson } from "./utils/storage";
 import { SmartHeader } from "./components/SmartHeader";
-import { EntryLanding } from "./components/EntryLanding";
-import { HomePage } from "./components/HomePage";
+
 import { ArchiveView } from "./components/ArchiveView";
 import { AboutPage } from "./components/AboutPage";
 import { VersionJournal } from "./components/VersionJournal";
@@ -32,13 +29,16 @@ import { ProjectPage } from "./components/ProjectPage";
 import { PromptHistoryView } from "./components/PromptHistoryView";
 import { parseRoute, routeHash, type ArchiveRoute } from "./utils/navigation";
 import { Toast, ToastMessage } from "./components/Toast";
-import { contentChanges, draftKey, storeDraft } from "./utils/contentDraft";
-import { parseImportJson } from "./utils/storage";
-import { safeRead, safeWrite } from "./utils/archiveQuery";
+import { contentChanges } from "./utils/contentDraft";
+import { openEditor, saveEditor, editingProjects, withDraft, type EditorState } from "./utils/editorStore";
+import { safeRead } from "./utils/archiveQuery";
 import { Info, X, Download } from "lucide-react";
 
 import { DeferredEditor } from "./components/DeferredEditor";
 
+// Only standalone preview uses the legacy landing and home screens.
+const EntryLanding = lazy(() => import("./components/EntryLanding").then(m => ({default:m.EntryLanding})));
+const HomePage = lazy(() => import("./components/HomePage").then(m => ({default:m.HomePage})));
 const RemoteStudio = lazy(() =>
   import("./components/RemoteStudio").then((module) => ({
     default: module.RemoteStudio,
@@ -81,11 +81,14 @@ const DeleteConfirmModal = lazy(() =>
 );
 
 export default function App() {
-  const [projects, setProjects] = useState<Project[]>(() => loadProjects());
-  const [published, setPublished] = useState<Project[]>(() => projects);
-  const [portfolioOrder, setPortfolioOrder] = useState(() =>
-    parsePortfolioOrder(safeRead(portfolioOrderKey)),
-  );
+  const [published, setPublished] = useState<Project[]>(loadProjects);
+  const [portfolioOrder, setPortfolioOrder] = useState<string[]>();
+  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [storageError, setStorageError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const busy = React.useRef(false);
+  const baseline = editor?.base ?? published;
+  const projects = useMemo(() => editor ? editingProjects(editor, published) : published, [editor, published]);
   const visitorProjects = useMemo(
     () =>
       orderPortfolioProjects(
@@ -99,12 +102,11 @@ export default function App() {
     [visitorProjects],
   );
   const [review, setReview] = useState(false);
-  const [recovery, setRecovery] = useState<Project[] | null>(null);
+
   const [remoteAdmin, setRemoteAdmin] = useState(false);
   const [remoteAbout, setRemoteAbout] = useState<string | null>(null);
-  const [aboutDraft, setAboutDraft] = useState<string | null>(
-    () => safeRead("minlab_about_intro_v1_draft") || null,
-  );
+  const localAbout = editor?.about === undefined ? remoteAbout : editor.about;
+  const aboutDraft = editor?.aboutDraft === undefined ? localAbout : editor.aboutDraft;
   useEffect(() => {
     if (!remoteConfigured) return;
     let live = true;
@@ -114,9 +116,6 @@ export default function App() {
         setPublished(value.content);
         setPortfolioOrder(value.content.map((p) => p.id));
         setRemoteAbout(value.about);
-        if (!safeRead(draftKey)) setProjects(value.content);
-        if (!safeRead("minlab_about_intro_v1_draft"))
-          setAboutDraft(value.about);
       })
       .catch(() => {
         /* Static data remains readable during a backend outage. */
@@ -126,14 +125,7 @@ export default function App() {
     };
   }, []);
   const dragIndex = React.useRef<number | null>(null);
-  useEffect(() => {
-    const saved = safeRead(draftKey);
-    if (saved) {
-      const parsed = parseImportJson(saved);
-      if (parsed.success && parsed.projects) setProjects(JSON.parse(saved));
-    }
-  }, []);
-  const changes = contentChanges(published, projects);
+  const changes = useMemo(() => contentChanges(baseline, projects), [baseline, projects]);
   const hasDraft =
     changes.added.length > 0 ||
     changes.removed.length > 0 ||
@@ -167,6 +159,17 @@ export default function App() {
       navigate({ view: "admin" });
   }, [remoteAdmin, route]);
   const manageRecords = route.view === "records" && !!route.editing;
+  const editing = route.view === "admin" || route.view === "manage" || manageRecords;
+  const allowed = !remoteConfigured || remoteAdmin;
+  const editorReady = editing && allowed && !!editor;
+  useEffect(() => {
+    if (!editing || !allowed || editor) return;
+    let active = true;
+    openEditor(published).then(value => {
+      if (active) { setEditor(value); setStorageError(false); }
+    }).catch(() => { if (active) setStorageError(true); });
+    return () => { active = false; };
+  }, [editing, allowed, editor, published]);
   const setManageRecords = (editing: boolean) => {
     if (route.view === "records")
       navigate({ ...route, editing: editing || undefined });
@@ -369,30 +372,36 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Sync to localStorage
-  const updateProjectsState = (newProjects: Project[]): boolean => {
-    if (!storeDraft(newProjects)) {
-      showToast(
-        "브라우저 저장 공간에 기록하지 못했습니다. JSON 백업 후 저장 공간을 확인해 주세요.",
-        "error",
-      );
+  const commit = async (next: EditorState) => {
+    if (!editorReady || busy.current) return false;
+    busy.current = true;
+    setSaving(true);
+    try {
+      setEditor(await saveEditor(next));
+      return true;
+    } catch (err) {
+      showToast(err instanceof Error && err.message.startsWith("다른 탭")
+        ? err.message : "저장하지 못했습니다. 기존 기록은 유지됩니다. 입력 내용을 보관하고 저장 공간을 확인하세요.", "error");
       return false;
+    } finally {
+      busy.current = false;
+      setSaving(false);
     }
-    setProjects(newProjects);
-    return true;
   };
+  const updateProjectsState = async (next: Project[], extra: Partial<EditorState> = {}) =>
+    !!editor && commit(withDraft({ ...editor, ...extra }, baseline, next));
 
   // Currently selected project for Detail view
   const selectedProject = useMemo(() => {
     if (!selectedProjectId) return null;
     return (
-      (route.view === "project" ? published : projects).find(
+      (route.view === "project" ? visitorProjects : projects).find(
         (p) =>
           p.id === selectedProjectId &&
           (route.view !== "project" || p.visible !== false),
       ) || null
     );
-  }, [projects, published, route.view, selectedProjectId]);
+  }, [projects, visitorProjects, route.view, selectedProjectId]);
 
   // Aggregate metrics
   const totalLogsCount = useMemo(() => {
@@ -400,7 +409,7 @@ export default function App() {
   }, [projects]);
 
   // Handlers for Project Add / Edit
-  const handleSaveProject = (projectToSave: Project): boolean => {
+  const handleSaveProject = async (projectToSave: Project): Promise<boolean> => {
     const exists = projects.some((p) => p.id === projectToSave.id);
     let updatedList: Project[];
 
@@ -412,7 +421,7 @@ export default function App() {
       updatedList = [projectToSave, ...projects];
     }
 
-    if (updateProjectsState(updatedList)) {
+    if (await updateProjectsState(updatedList)) {
       showToast(
         exists
           ? `'${projectToSave.name}' 프로젝트 초안을 저장했습니다.`
@@ -424,7 +433,7 @@ export default function App() {
     return false;
   };
 
-  const handleUpdateProject = (updated: Project): boolean => {
+  const handleUpdateProject = async (updated: Project): Promise<boolean> => {
     const updatedList = projects.map((p) =>
       p.id === updated.id ? updated : p,
     );
@@ -436,18 +445,11 @@ export default function App() {
     setProjectToDelete(project);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!projectToDelete) return;
     const deletedName = projectToDelete.name;
-    if (!storeDraft(projects)) return;
-    try {
-      localStorage.setItem("minlab_before_delete_v2", JSON.stringify(projects));
-    } catch {
-      return;
-    }
-    setRecovery(projects);
     const updatedList = projects.filter((p) => p.id !== projectToDelete.id);
-    if (!updateProjectsState(updatedList)) return;
+    if (!await updateProjectsState(updatedList, { recovery: projects })) return;
     if (selectedProjectId === projectToDelete.id) {
       setSelectedProjectId(null);
     }
@@ -467,10 +469,10 @@ export default function App() {
     setIsWorkLogModalOpen(true);
   };
 
-  const handleSaveWorkLog = (
+  const handleSaveWorkLog = async (
     logToSave: WorkLog,
     targetProjectId: string,
-  ): boolean => {
+  ): Promise<boolean> => {
     const targetProject = projects.find((p) => p.id === targetProjectId);
     if (!targetProject) {
       showToast("대상 프로젝트를 찾을 수 없습니다.", "error");
@@ -498,7 +500,7 @@ export default function App() {
     const updatedList = projects.map((p) =>
       p.id === updatedProject.id ? updatedProject : p,
     );
-    if (updateProjectsState(updatedList)) {
+    if (await updateProjectsState(updatedList)) {
       showToast(
         logExists
           ? "개발 기록이 수정되었습니다."
@@ -514,7 +516,7 @@ export default function App() {
     setLogToDeleteInfo({ log, projectId: targetProjectId });
   };
 
-  const handleConfirmDeleteLog = () => {
+  const handleConfirmDeleteLog = async () => {
     if (!logToDeleteInfo) return;
     const { log, projectId } = logToDeleteInfo;
     const targetProj = projects.find((p) => p.id === projectId);
@@ -530,7 +532,7 @@ export default function App() {
       const updatedList = projects.map((p) =>
         p.id === updatedProj.id ? updatedProj : p,
       );
-      if (updateProjectsState(updatedList)) {
+      if (await updateProjectsState(updatedList, { recovery: projects })) {
         showToast(
           `'${log.title || log.task || "개발 기록"}'이 삭제되었습니다.`,
           "info",
@@ -578,7 +580,7 @@ export default function App() {
         </div>
       )}
       {/* Storage & Data Preservation Notice Banner */}
-      {showStorageNotice &&
+      {showStorageNotice && editorReady &&
         (route.view === "admin" ||
           route.view === "manage" ||
           manageRecords) && (
@@ -590,7 +592,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-accent shrink-0" />
                 <p className="leading-snug">
-                  기록은 이 브라우저에 저장됩니다. 보관하려면{" "}
+                  편집본은 이 브라우저의 IndexedDB에 저장됩니다. 따로 보관하려면{" "}
                   <button
                     onClick={() => setIsBackupModalOpen(true)}
                     className="text-accent underline font-medium hover:text-accent inline-flex items-center gap-0.5"
@@ -622,13 +624,12 @@ export default function App() {
             : "flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9"
         }
       >
-        {selectedProject && route.view === "project" ? (
+        {editing && !editorReady && route.view !== "admin" ? (
+          <p role="status">{storageError ? "편집 데이터를 열지 못했습니다. 기존 기록은 유지됩니다." : "편집 기록을 확인하고 있습니다."} <a href="#/admin">관리자</a></p>
+        ) : selectedProject && route.view === "project" ? (
           <ProjectPage
             key={selectedProject.id}
-            project={
-              visitorProjects.find((p) => p.id === selectedProject.id) ||
-              selectedProject
-            }
+            project={selectedProject}
             projects={portfolioProjects}
             linkedLogId={route.view === "project" ? route.logId : undefined}
           />
@@ -658,17 +659,16 @@ export default function App() {
         ) : selectedProjectId ? (
           <div className="py-16 text-center text-sm text-muted">
             <p>
-              프로젝트를 찾을 수 없습니다. 이 브라우저에 데이터가 없다면 JSON
-              백업을 가져오세요.
+              해당 프로젝트를 찾을 수 없습니다.
             </p>
             <a href="#/" className="mt-4 inline-block text-accent">
               아카이브로 돌아가기
             </a>
           </div>
         ) : route.view === "landing" ? (
-          <EntryLanding />
+          <DeferredEditor><EntryLanding /></DeferredEditor>
         ) : route.view === "home" ? (
-          <HomePage projects={portfolioProjects} />
+          <DeferredEditor><HomePage projects={portfolioProjects} /></DeferredEditor>
         ) : route.view === "about" ? (
           <AboutPage projects={portfolioProjects} introOverride={remoteAbout} />
         ) : route.view === "archive" ? (
@@ -690,11 +690,7 @@ export default function App() {
                   projects={projects}
                   onAuth={setRemoteAdmin}
                   about={aboutDraft}
-                  onLoad={(value, about) => {
-                    if (!updateProjectsState(value)) return false;
-                    setAboutDraft(about);
-                    return true;
-                  }}
+                  onLoad={(value, about) => updateProjectsState(value, { aboutDraft: about })}
                   onPublish={(value, about) => {
                     setPublished(value);
                     setPortfolioOrder(value.map((p) => p.id));
@@ -703,14 +699,17 @@ export default function App() {
                 />
               </DeferredEditor>
             )}
-            {(!remoteConfigured || remoteAdmin) && (
+            {allowed && !editor && (
+              <p role="status">{storageError
+                ? "편집 저장소를 열지 못했습니다. 기존 데이터는 그대로입니다. 브라우저 저장 권한과 공간을 확인한 뒤 새로고침하세요."
+                : "기존 편집본과 백업을 확인하고 있습니다."}</p>
+            )}
+            {editor && allowed && (
               <>
                 <section className="draft-review" aria-label="초안 관리">
-                  <p>
-                    편집 내용은 초안으로만 저장됩니다. 적용하면 이 브라우저의
-                    방문자 화면이 바뀝니다. 운영 사이트 배포는 승인된 파일
-                    반영으로 별도 진행합니다.
-                  </p>
+                  <p role="status">{saving ? "저장 중…" : "초안과 확정본은 이 브라우저에만 저장됩니다. 방문자에게는 배포한 기록이 보입니다."}</p>
+                  {editor.base && <button className="text-link" onClick={() => exportToJson(baseline)}>편집 기준본 JSON 백업</button>}
+                  <button className="text-link" onClick={() => exportToJson(published)}>배포본 JSON 백업</button>
                   <button
                     className="primary-link"
                     disabled={!hasDraft}
@@ -734,7 +733,7 @@ export default function App() {
                           <div className="draft-diff">
                             <pre>
                               {JSON.stringify(
-                                published.find((b) => b.id === p.id) || {},
+                                baseline.find((b) => b.id === p.id) || {},
                                 null,
                                 2,
                               )}
@@ -748,86 +747,37 @@ export default function App() {
                       ))}
                       <button
                         className="primary-link"
-                        onClick={() => {
-                          if (
-                            !window.confirm(
-                              "검토한 초안을 이 브라우저의 방문자 화면에 적용할까요?",
-                            )
-                          )
-                            return;
-                          if (!saveProjects(projects)) {
-                            showToast(
-                              "적용하지 못했습니다. 초안은 유지됩니다.",
-                              "error",
-                            );
-                            return;
+                        disabled={saving}
+                        onClick={async () => {
+                          if (!confirm("초안을 이 브라우저의 편집 기준본으로 확정할까요? 공개 페이지는 유지됩니다.")) return;
+                          if (await commit({ ...editor, base: projects, draft: null })) {
+                            setReview(false);
+                            showToast("편집 기준본을 저장했습니다.", "success");
                           }
-                          setPublished(projects);
-                          const order = projects.map((p) => p.id);
-                          setPortfolioOrder(order);
-                          safeWrite(portfolioOrderKey, JSON.stringify(order));
-                          setReview(false);
-                          try {
-                            localStorage.removeItem(draftKey);
-                          } catch {}
-                          showToast(
-                            "이 브라우저에 적용했습니다. 운영 사이트에는 배포되지 않았습니다.",
-                            "success",
-                          );
                         }}
                       >
-                        승인하고 이 브라우저에 적용
+                        편집 기준본으로 확정
                       </button>
                     </div>
                   )}
-                  {hasDraft && (
-                    <button
-                      className="text-link"
-                      onClick={() => {
-                        if (
-                          confirm(
-                            "저장한 초안을 버리고 현재 적용된 데이터로 돌아갈까요?",
-                          )
-                        ) {
-                          setProjects(published);
-                          setReview(false);
-                          try {
-                            localStorage.removeItem(draftKey);
-                          } catch {}
-                        }
-                      }}
-                    >
-                      초안 버리기
-                    </button>
+                  {editor.draft && (
+                    <button className="text-link" disabled={saving} onClick={async () => {
+                      if (confirm("초안을 버리고 편집 기준본으로 돌아갈까요?") &&
+                          await commit({ ...editor, draft: null })) setReview(false);
+                    }}>초안 버리기</button>
                   )}
-                  {recovery && (
-                    <button
-                      className="text-link"
-                      onClick={() => {
-                        updateProjectsState(recovery);
-                        setRecovery(null);
-                      }}
-                    >
-                      마지막 삭제 되돌리기
-                    </button>
+                  {editor.recovery && (
+                    <button className="text-link" disabled={saving} onClick={() => {
+                      if (editor.recovery && confirm("삭제 전 상태를 초안으로 복구할까요?"))
+                        void updateProjectsState(editor.recovery);
+                    }}>삭제 전 백업 복구</button>
                   )}
-                  <button
-                    className="text-link"
-                    onClick={() => {
-                      const saved = safeRead("minlab_before_delete_v2");
-                      if (saved) {
-                        const result = parseImportJson(saved);
-                        if (
-                          result.success &&
-                          result.projects &&
-                          confirm("삭제 전 상태를 초안으로 복구할까요?")
-                        )
-                          updateProjectsState(result.projects);
-                      }
-                    }}
-                  >
-                    삭제 전 백업 복구
-                  </button>
+                  {editor.base && <button className="text-link" disabled={saving} onClick={() => {
+                    if (confirm("현재 편집본을 JSON으로 내려받고 초안을 배포본으로 교체할까요? 편집 기준본은 유지됩니다.")) {
+                      exportToJson(projects);
+                      void updateProjectsState(published);
+                    }
+                  }}>배포본을 초안으로 불러오기</button>}
                 </section>
                 <div className="admin-metrics">
                   <div>
@@ -877,7 +827,10 @@ export default function App() {
                     editing
                     projects={projects}
                     introOverride={aboutDraft}
-                    onDraft={setAboutDraft}
+                    baseline={localAbout}
+                    onDraft={(value, approve) => commit(approve
+                      ? { ...editor, about: value, aboutDraft: undefined }
+                      : { ...editor, aboutDraft: value })}
                   />
                 ) : adminSection === "media" ? (
                   <DeferredEditor>
@@ -1071,7 +1024,7 @@ export default function App() {
                   className="max-w-full rounded-md border border-line bg-canvas px-2 py-2 text-xs text-ink"
                 >
                   <option value="">전체 프로젝트</option>
-                  {projects.map((project) => (
+                  {(manageRecords ? projects : visitorProjects).map((project) => (
                     <option key={project.id} value={project.id}>
                       {project.name}
                     </option>
@@ -1152,9 +1105,7 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-3 text-[11px] text-muted">
-              {(route.view === "admin" ||
-                route.view === "manage" ||
-                manageRecords) && (
+              {editorReady && (
                 <button
                   onClick={() => setIsBackupModalOpen(true)}
                   className="hover:text-accent transition-colors"
@@ -1204,8 +1155,8 @@ export default function App() {
           itemName={projectToDelete ? projectToDelete.name : ""}
           warningText={
             projectToDelete
-              ? `삭제 후 초안 검토에서 반영하며, 관리자에서 삭제 전 백업을 복구할 수 있습니다. 등록된 기능(${projectToDelete.keyFeatures?.length || 0}개), 개발 기록(${projectToDelete.workLogs?.length || 0}건), 프롬프트 기록이 함께 삭제됩니다.`
-              : "삭제 후 초안 검토에서 반영하며, 관리자에서 삭제 전 백업을 복구할 수 있습니다."
+              ? `삭제 내용은 초안에 저장됩니다. 관리자에서 삭제 전 백업을 복구할 수 있습니다. 등록된 기능(${projectToDelete.keyFeatures?.length || 0}개), 개발 기록(${projectToDelete.workLogs?.length || 0}건), 프롬프트 기록이 함께 삭제됩니다.`
+              : "삭제 내용은 초안에 저장됩니다. 관리자에서 삭제 전 백업을 복구할 수 있습니다."
           }
           confirmText="삭제"
           onClose={() => setProjectToDelete(null)}
@@ -1268,8 +1219,8 @@ export default function App() {
           isOpen={isBackupModalOpen}
           onClose={() => setIsBackupModalOpen(false)}
           projects={projects}
-          onRestore={(restoredProjects) => {
-            const saved = updateProjectsState(restoredProjects);
+          onRestore={async (restoredProjects) => {
+            const saved = await updateProjectsState(restoredProjects);
             if (
               saved &&
               selectedProjectId &&

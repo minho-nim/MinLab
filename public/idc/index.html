@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="rack.svg"><link rel="apple-touch-icon" sizes="180x180" href="rack.png"><link rel="stylesheet" href="ui.css?v=7">
+<body><main id="track"><div id="scene" class="scene"><canvas id="gl"></canvas>
+<div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><img src="rack.svg" width="30" height="30" alt=""><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button><button id="tour">자동 투어</button></div>
+<div id="tour-bar" hidden><b id="tour-label" aria-live="polite"></b><button id="tour-pause">일시정지</button><button id="tour-end">종료</button></div>
+<canvas id="mini" title="랙 선택"></canvas><div id="tip" hidden></div><div id="toast" hidden></div><div hidden><span id="urm"></span><span id="urt"></span></div><button id="back2" hidden>← 돌아가기</button>
+<nav><button id="entry">입구</button><button id="home">통로</button><button id="tray">배선</button><button id="cart">카트</button><button id="find-btn">장비 찾기</button><button id="therm">열화상</button><button id="dim">소등</button></nav>
+        <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
+        <button id="vr" type="button" hidden aria-label="정면 보기"><img src="rack.svg" width="30" height="30" alt=""><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="310" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
+      <div id="walk-pad" hidden aria-hidden="true"><i></i></div>
+      <div id="thl" hidden role="status"><b>열화상 · 모의 표시</b><small style="color:#73e9ff">↑ 냉기 공급</small><small style="color:#ffc683">↑ 열기 회수</small><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
+      <div id="cart-tools" role="group" aria-label="콘솔 카트 이동" hidden>
+        <span id="cart-msg" role="status" hidden></span>
+        <button id="cart-left" aria-label="왼쪽으로 90도 회전">↶ 90°</button>
+        <button id="cart-right" aria-label="오른쪽으로 90도 회전">↷ 90°</button>
+        <button id="cart-reset">원위치</button>
+        <button id="cart-console">콘솔</button>
+        <button id="cart-done">완료</button>
+      </div>
+<aside hidden id="panel"><header><b id="unit"></b><button id="put">닫기</button></header><section id="summary"><p id="detail"></p><button id="rear">후면 보기</button> <button id="flip">분해 보기</button></section>
+  <section id="xbench" aria-label="서버 분해도">
+    <div><strong id="xname"></strong><button id="xclose">다시 조립</button></div>
+    <label>조립<input id="xrange" type="range" min="0" max="100" value="100" aria-label="분해 정도">분해</label>
+    <select id="xparts" aria-label="부품 선택"></select>
+    <div><button id="xflow">데이터 흐름</button><button id="xsolo">단독 보기</button><button id="xreset">위치 초기화</button></div>
+    <div id="xbays" role="group" aria-label="NAS 드라이브 인출" hidden></div>
+    <p id="xnote" aria-live="polite"></p><small id="xcase"></small>
+  </section>
+</aside>
+<dialog hidden id="term"><header><b>랙별 장비</b><button id="ct">닫기</button></header><select id="rack"></select><div id="items"></div></dialog>
+<dialog id="help"><header><b>장비실 둘러보기</b><button id="ch">닫기</button></header><p>화면을 드래그해 둘러보세요. WASD나 방향키로 이동하고 오른쪽 막대로 눈높이를 조절할 수 있습니다.</p><p>휴대폰에서는 왼쪽 아래 조이스틱으로 이동하세요. 장비를 누르면 꺼내서 뒷면과 내부를 볼 수 있습니다.</p><p>카트 손잡이를 끌어 이동하고 노트북을 눌러 랙별 장비를 확인하세요.</p><small>자동 투어 중 화면을 누르거나 이동하면 직접 둘러볼 수 있습니다. 장비 구성과 열화상은 시연용입니다.</small></dialog>
+</div></main><script src="three.min.js"></script><script src="tour.js?v=4d47477465f3"></script></body></html>

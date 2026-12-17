@@ -2,7 +2,7 @@
 
 ![미노피아](https://img.shields.io/badge/중심-미노피아-e07a3a?style=flat-square)
 ![프로젝트](https://img.shields.io/badge/프로젝트-16개-3b2a1e?style=flat-square)
-![Three.js](https://img.shields.io/badge/첫_화면-Three.js-222222?style=flat-square&logo=threedotjs)
+![Three.js](https://img.shields.io/badge/장비실-Three.js-222222?style=flat-square&logo=threedotjs)
 ![React](https://img.shields.io/badge/아카이브-React_·_Vite-4a7bd0?style=flat-square&logo=react)
 ![GitHub Pages](https://img.shields.io/badge/배포-GitHub_Pages-6e5a48?style=flat-square&logo=github)
 
@@ -11,9 +11,11 @@ AI와 함께 만든 프로젝트를 한곳에 모은 포트폴리오입니다. �
 > 미노피아 = 규칙(토큰 0) + 역할을 나눈 AI 팀 + 사람의 승인 3번.
 > 사람은 승인 세 번, 나머지는 AI 팀.
 
-**[장비실 열기](https://minho-nim.github.io/MinLab/)** · [아카이브](https://minho-nim.github.io/MinLab/#/start) · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
+**[MinLab 열기](https://minho-nim.github.io/MinLab/)** · [개발일지](https://minho-nim.github.io/MinLab/#/development-log)
 
 ## 새 소식
+
+- **v2.10.1** — 장비실의 미노팩 소개를 0.9.6 기준으로 고치고, 사진·PDF·엑셀 같은 간편 도구 9개를 소개 안에 목록으로 넣었어요.
 
 - **v2.9.0** — A랙 앞 콘솔 카트를 끌어 옮길 수 있어요. 서버를 다시 넣으면 설명도 함께 닫힙니다. 메인 구성도에서 개발 순서를 연속 재생하고 프로젝트 소개에서 포트폴리오를 열 수 있어요.
 
@@ -66,7 +68,19 @@ CoolZone 컨테인먼트 양쪽에 랙이 마주 서 있고, 프로젝트는 서
 - **KVM 콘솔**: `ls`, `ping`, `traceroute`, `status` 같은 명령으로 장비실을 둘러봅니다.
 - **더보기**: 불 끄기, 열화상, 팬 소리, 절전 모드. A 랙의 연락처 판을 누르면 연락처가 열립니다.
 
-소스는 [`public/server-room/index.html`](./public/server-room/index.html) 한 파일이며 Three.js를 cdnjs에서 불러옵니다. `#` 경로 없이 열면 장비실로 이동하고, `#/start`나 `?archive`로 열면 기존 아카이브가 열립니다.
+[민랩 장비실](./public/server-room/index.html)은 Three.js를 cdnjs에서 불러옵니다. [사무실용 IDC](./public/idc/)는 Three.js와 익명 장비 목록을 자체 포함합니다. 기본 주소와 `#/`, `#/start`, `#/home`에서는 소개와 프로젝트 구성도를 먼저 보여줍니다. **장비실 가기**를 누르면 3D 장비실이 열립니다. 사무실용 IDC는 바로 입장합니다. 포트폴리오와 개발일지 링크는 장비실 안에서 해당 기록을 엽니다. 관리와 백업은 `#/admin`, 편집용 독립 미리보기는 `?archive`에서 사용할 수 있습니다.
+
+MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행됩니다. 예전 `apps/crossroads/` 주소에 접속하면 이 브라우저에 저장된 게임 기록을 내려받거나 새 주소로 이동할 수 있습니다.
+
+### 장비실 배선 확인
+
+랙 앞에서 UTP나 광케이블을 누르면 연결 정보가 잠시 표시됩니다. 전원선은 자유 시점으로 랙 뒤에 가서 후면 문을 열고 선택합니다. 파란색은 A 계통, 주황색은 B 계통입니다.
+
+### 두 장비실을 함께 수정하는 방법
+
+- 민랩 HTML의 `// @shared 이름`과 `// @endshared` 사이에서 랙·배선·조명·렌더링을 수정합니다. 카트 모델은 [models.js](./public/server-room/models.js)에서 관리합니다.
+- [IDC 템플릿](./apps/idc/tour.template)은 같은 이름의 `// @include` 지점에 공통 코드를 가져옵니다. 사무실 전용 조작과 익명 장비 표기는 이 파일에 둡니다.
+- 수정 후 `npm run rooms:build`로 IDC의 `tour.js`와 캐시 버전을 갱신합니다. 개발 서버를 시작하거나 배포용 빌드를 만들 때도 자동으로 실행됩니다. `node scripts/build-idc.mjs --check`로 생성 파일과 원본이 일치하는지 확인할 수 있습니다.
 
 ## 프로젝트 지도
 
@@ -117,5 +131,4 @@ GitHub에는 소스, 명시적으로 선택한 기본 백업, 공개용 Codex �
 
 - 저장소: https://github.com/minho-nim/MinLab
 - 첫 화면(장비실): https://minho-nim.github.io/MinLab/
-- 아카이브: https://minho-nim.github.io/MinLab/#/start
 - 개발일지: https://minho-nim.github.io/MinLab/#/development-log

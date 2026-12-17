@@ -1,9 +1,10 @@
+const { edition, fixturePage } = require("./portfolio-fixtures.cjs");
 /* Real records remain immutable; only the final equality case uses local fixtures. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const { createHash } = require("node:crypto");
-const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/";
+const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/") + "?archive";
 const evidence =
   process.env.MINLAB_EVIDENCE_DIR || "test-results/record-exploration";
 const digest = (s) =>
@@ -20,6 +21,9 @@ const recordNode = (page, width, id) =>
       "]",
   );
 (async () => {
+  // The release feed is generated during prebuild, after the unit tests.
+  const claw = edition().find(project => project.id === "proj-minoclaw");
+  assert.equal(claw.workLogs.filter(log => log.version === "0.29.2").length, 1);
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROMIUM_PATH
@@ -39,12 +43,8 @@ const recordNode = (page, width, id) =>
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(base + "#/home");
       await page.locator(".home-hero").waitFor();
-      const project = await page.evaluate(
-        () =>
-          JSON.parse(localStorage.getItem("minlab_projects_data_v2"))
-            .filter((p) => p.visible !== false && p.workLogs.length >= 3)
-            .sort((a, b) => b.workLogs.length - a.workLogs.length)[0],
-      );
+      const project = edition().filter(p => p.visible !== false && p.workLogs.length >= 3)
+        .sort((a,b) => b.workLogs.length - a.workLogs.length)[0];
       await page.goto(base + "#/projects/" + encodeURIComponent(project.id));
       await page.locator(".project-records-disclosure > summary").click();
       const search = page.getByRole("searchbox", { name: "개발일지 검색" });
@@ -68,6 +68,7 @@ const recordNode = (page, width, id) =>
         other = project.workLogs.find((l) => l.id === ids[1]);
       let node = recordNode(page, width, current.id);
       const picker = node.getByRole("combobox", { name: "개발 기록 비교" });
+      await picker.focus();
       await picker.selectOption(other.id);
       const panel = node.locator(".version-comparison");
       await panel.waitFor();
@@ -204,10 +205,8 @@ const recordNode = (page, width, id) =>
     page.setDefaultTimeout(10000);
     await page.goto(base + "#/home");
     await page.locator(".home-hero").waitFor();
-    const id = await page.evaluate(() => {
-      const projects = JSON.parse(
-        localStorage.getItem("minlab_projects_data_v2"),
-      );
+    {
+      const projects = edition();
       const p = projects.find((p) => p.workLogs.length > 1);
       const template = p.workLogs[0];
       p.workLogs.unshift(
@@ -232,11 +231,8 @@ const recordNode = (page, width, id) =>
           nextSteps: "",
         },
       );
-      localStorage.setItem("minlab_projects_data_v2", JSON.stringify(projects));
-      return p.id;
-    });
-    await page.goto(base + "#/projects/" + encodeURIComponent(id));
-    await page.reload();
+      await fixturePage(page, projects, "#/projects/" + encodeURIComponent(p.id));
+    }
     await page.locator(".project-records-disclosure > summary").click();
     const source = page.locator(
       '.journey-mobile>details[data-log="journey-equal-a"]',
@@ -244,9 +240,10 @@ const recordNode = (page, width, id) =>
     await source.evaluate((el) => {
       el.open = true;
     });
-    await source
-      .getByRole("combobox", { name: "개발 기록 비교" })
-      .selectOption("journey-equal-b");
+    // Focus loads the options even when the picker is below the viewport.
+    const comparison = source.getByRole("combobox", { name: "개발 기록 비교" });
+    await comparison.focus();
+    await comparison.selectOption("journey-equal-b");
     const panel = source.locator(".version-comparison");
     await panel
       .getByRole("button", { name: "다른 항목만 보기", exact: true })

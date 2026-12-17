@@ -2,7 +2,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
-const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/";
+const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/") + "?archive";
 const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
 (async () => {
   const browser = await chromium.launch({
@@ -193,6 +193,8 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
     const original = await p.evaluate(() =>
       localStorage.getItem("minlab_projects_data_v2"),
     );
+    const links = p.locator(".archive-project");
+    const nextLink = await links.nth(1).getAttribute("href");
     await p.evaluate(() =>
       localStorage.setItem(
         "minlab_portfolio_order_v1",
@@ -201,13 +203,13 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
     );
     await p.reload();
     assert.equal(
-      await p.locator(".archive-project").first().getAttribute("href"),
-      "#/projects/proj-musclemap",
+      await links.first().getAttribute("data-collection-key"),
+      "proj-minlab-ai-office",
     );
-    await p.locator(".archive-project").first().click();
+    await p.goto(base + "#/projects/proj-minlab-ai-office");
     assert.equal(
       await p.locator(".next-project").getAttribute("href"),
-      "#/projects/proj-crossroads-ai-verdict",
+      nextLink,
     );
     await p.reload();
     assert.equal(
@@ -216,7 +218,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/case-studies";
     );
     await p.close();
     console.log(
-      "PASS: entry preserved, two representatives, five distinct MINOVA scenes, scroll/click sync, viewer Escape/focus, single scene controls omitted, Valumin naming, About evidence, explicit order and unchanged raw data at 320/390/768/1024/1440px.",
+      "PASS: entry preserved, two representatives, five distinct MINOVA scenes, scroll/click sync, viewer Escape/focus, single scene controls omitted, Valumin naming, About evidence, release order and unchanged raw data at 320/390/768/1024/1440px.",
     );
   } finally {
     await browser.close();

@@ -1,0 +1,27 @@
+html[data-look=dark]{
+ color-scheme:dark;
+ --color-app-canvas:#1c1922;--color-app-soft:#412e3a;--color-app-line:#493b48;
+ --color-app-outline:#80586a;--color-app-ink:#f6eaf1;--color-app-muted:#d1bccc;
+ --color-app-accent-ink:#f3aacc
+}
+html[data-look=dark] body{background-color:#121922;color:#ecf2fa}
+html[data-look=dark] body.embedded{background:transparent}
+html[data-look=dark] main section{background:#1b2633;border-color:#38495a}
+html[data-look=dark] :is(p,header){color:#c4d0de;border-color:#39485a}
+html[data-look=dark] a{color:#9dc4ff}
+html[data-look=dark] #root{--ink:#ffead2;--line:#c8a68c;--accent:#ffab61}
+html[data-look=dark] #root>form :is(button,input),html[data-look=dark] #root>nav button{background:#243244;color:#edf4fd;border-color:#475971}
+html[data-look=dark] #root>form button,html[data-look=dark] #root>nav button:is(:hover,[aria-pressed=true]){background:#54371f;border-color:#eea868;color:#ffeddb}
+html[data-look=dark] .stage{background:#33291f}
+html[data-look=dark] .person>span:first-child{background:#423529;color:#fcebd8}
+html[data-look=dark] .person[data-state=active]>span:first-child{background:#ffd097;color:#35200f}
+html[data-look=dark] .person[data-state=done]>span:first-child{background:#204239;color:#b5f6d7}
+html[data-look=dark] button.person:is(:hover,:focus-visible){background:#ffffff16}
+html[data-look=dark] .foot{color:#d5c6b8}
+html[data-look=dark] :is(.demo-day section,.demo-day form,.bg-white){background:#251f29;color:#f6ecf2;border-color:#594452}
+html[data-look=dark] .demo-day .quick-dock{background:#2d232d}
+html[data-look=dark] .demo-day .empty{color:#d2bfce}
+html[data-look=dark] [data-composer-presets] button{background:#493442;color:#ffe2ef}
+html[data-look=dark] .demo-day form button[type=submit]{background:#ed9fc1;color:#311326}
+html[data-look=dark] input::placeholder{color:#bdadbc}
+html[data-economy] :is(.person,.flow-arrow i,[data-swipe-row]){animation:none!important;transition:none!important}

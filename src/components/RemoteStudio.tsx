@@ -19,7 +19,7 @@ export function RemoteStudio({
   onAuth,
 }: {
   projects: Project[];
-  onLoad: (projects: Project[], about: string | null) => boolean;
+  onLoad: (projects: Project[], about: string | null) => Promise<boolean>;
   about: string | null;
   onPublish: (projects: Project[], about: string | null) => void;
   onAuth: (allowed: boolean) => void;
@@ -155,7 +155,7 @@ export function RemoteStudio({
                     )
                   )
                     return;
-                  if (!onLoad(value.content, value.about))
+                  if (!await onLoad(value.content, value.about))
                     throw new Error(
                       "브라우저 저장 공간이 부족합니다. JSON 백업 후 다시 시도해 주세요.",
                     );
@@ -242,14 +242,14 @@ export function RemoteStudio({
                 </span>
                 <button
                   disabled={busy}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
                       !confirm(
                         "현재 편집 내용을 이 백업으로 교체할까요? 저장하지 않은 내용은 먼저 JSON으로 백업해 주세요.",
                       )
                     )
                       return;
-                    if (onLoad(item.content, item.about)) {
+                    if (await onLoad(item.content, item.about)) {
                       setReview(false);
                       setMessage(
                         "백업을 편집기에 불러왔습니다. 서버 초안 저장 후 변경 사항을 검토해 주세요.",

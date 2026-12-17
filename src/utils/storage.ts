@@ -7,11 +7,10 @@ import { connectChoicePilotOnce } from './projectLinkMigration';
 import { connectNutriFitOnce } from '../data/nutriFitProject';
 import { connectCatalogOnce } from '../data/projectCatalog';
 import { dropRemovedProjects } from '../data/removedProjects';
-import { connectBackupSnapshotOnce } from './backupSnapshot';
 import { connectPublishedRecordCopy } from './recordCopy';
 import { connectPublishedRecords } from './publishedRecords';
 
-const STORAGE_KEY = 'minlab_projects_data_v2';
+
 
 // 상태 정규화: 구상 중, 개발 중, 완성, 보류 4가지 기준
 export const normalizeProjectStatus = (status: string | undefined): '구상 중' | '개발 중' | '완성' | '보류' => {
@@ -27,49 +26,21 @@ export const normalizeProjectStatus = (status: string | undefined): '구상 중'
   return '개발 중';
 };
 
-export const loadProjects = (): Project[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null) {
-      // 최초 실행 시 기본 프로젝트 데이터 로드 및 저장
-      const normalizedInitial: Project[] = INITIAL_PROJECTS.map((p) => ({
-        ...p,
-        status: normalizeProjectStatus(p.status),
-      }));
-      saveProjects(normalizedInitial);
-      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(dropRemovedProjects(connectNutriFitOnce(connectBackupSnapshotOnce(normalizedInitial, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY)), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
-    }
-    const result = parseImportJson(raw);
-    if (result.success && result.projects?.length) {
-      const normalizedProjects = result.projects.map((project) => ({
-        ...project,
-        isSample: project.isSample,
-        archived: Boolean(project.archived),
-        thumbnailUrl: project.thumbnailUrl || '',
-        workLogs: project.workLogs.map((log) => ({
-          ...log,
-          projectId: log.projectId || project.id,
-          projectName: log.projectName || project.name,
-        })),
-      }));
-      return connectPublishedRecords(connectPublishedRecordCopy(connectCatalogOnce(dropRemovedProjects(connectNutriFitOnce(connectChoicePilotOnce(connectBackupSnapshotOnce(normalizedProjects, localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY)), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY), localStorage, STORAGE_KEY);
-    }
-    return INITIAL_PROJECTS;
-  } catch (err) {
-    console.error('Failed to load projects from localStorage:', err);
-    return INITIAL_PROJECTS;
-  }
-};
-
-export const saveProjects = (projects: Project[]): boolean => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-    return true;
-  } catch (err) {
-    console.error('Failed to save projects to localStorage:', err);
-    return false;
-  }
-};
+// Build the static edition without consulting this browser's editing history.
+// The migration helpers also serve older imports. Their storage adapter here
+// deliberately has no persistent state, even when browser storage is blocked.
+export function loadProjects(): Project[] {
+  const memory = { getItem: () => null, setItem: () => {} };
+  const key = 'edition';
+  const initial = INITIAL_PROJECTS.map(p => ({ ...p, status: normalizeProjectStatus(p.status) }));
+  const linked = connectChoicePilotOnce(initial, memory, key);
+  const nutrition = connectNutriFitOnce(linked, memory, key);
+  const catalog = connectCatalogOnce(dropRemovedProjects(nutrition), memory, key);
+  const revised = connectPublishedRecordCopy(catalog, memory, key);
+  // No persistent ledger in the public edition. Avoid creating duplicate
+  // JSON strings for every log and prompt just to discard them.
+  return connectPublishedRecords(revised, null, key);
+}
 
 export const exportToJson = (projects: Project[]): void => {
   const blob = new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json;charset=utf-8' });

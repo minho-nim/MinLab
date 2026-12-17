@@ -3,24 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#EDE5D2" />
-    <link rel="icon" href="%BASE_URL%favicon.ico?v=290" sizes="32x32">
-    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%brand/minlab-icon-32.png?v=290">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%brand/minlab-icon.svg?v=290">
-    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%brand/minlab-icon-180.png?v=290">
-    <link rel="manifest" href="%BASE_URL%site.webmanifest">
-    <meta property="og:image" content="https://minho-nim.github.io/MinLab/brand/minlab-icon-512.png">
+    <link rel="icon" href="%BASE_URL%favicon.ico?v=cube2" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%brand/minlab-icon-16.png?v=cube2">
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%brand/minlab-icon-32.png?v=cube2">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%brand/minlab-tab.svg">
+    <meta name="apple-mobile-web-app-title" content="MinLab">
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%brand/minlab-icon-180.png?v=cube2">
+    <link rel="manifest" href="%BASE_URL%site.webmanifest?v=intro1">
+    <meta property="og:image" content="https://minho-nim.github.io/MinLab/brand/minlab-icon-512.png?v=cube2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MinLab — 아이디어를 현실로</title>
-    <meta name="description" content="직접 기획하고 만든 웹앱·게임과 그 과정을 탐색하는 인터랙티브 프로젝트 아카이브" />
+    <meta name="description" content="직접 기획하고 만든 웹앱·게임과 그 과정을 탐색하는 인터랙티브 프로젝트 장비실" />
     <meta property="og:title" content="MinLab — 아이디어를 현실로" />
-    <meta property="og:description" content="직접 기획하고 만든 웹앱·게임과 그 과정을 탐색하는 인터랙티브 프로젝트 아카이브" />
+    <meta property="og:description" content="직접 기획하고 만든 웹앱·게임과 그 과정을 탐색하는 인터랙티브 프로젝트 장비실" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <script>
-      // 첫 화면은 장비실(server-room)입니다. # 경로가 있거나 ?archive로 열면 기존 아카이브를 그대로 엽니다.
-      if (!location.hash && !/[?&]archive(=|&|$)/.test(location.search)) location.replace(location.pathname.replace(/[^/]*$/, '') + 'server-room/index.html');
+      // Public bookmarks open inside the room. Keep editing and standalone preview independent.
+      const embedded = window.parent !== window && window.name === 'minlab-archive';
+      const [path, query] = location.hash.split('?');
+      const editing = path === '#/admin' || /^#\/projects\/[^/]+\/manage$/.test(path) ||
+        (path === '#/development-log' && new URLSearchParams(query).get('edit') === '1');
+      if (!embedded && !editing && !new URLSearchParams(location.search).has('archive')) {
+        const room = new URL('%BASE_URL%server-room/index.html?flow=explore1', location.href);
+        if (path === '#/about' || path === '#/development-log' || /^#\/projects\/[^/]+$/.test(path) ||
+            (path === '#/' && query)) room.searchParams.set('panel', location.hash);
+        document.documentElement.dataset.enteringRoom = 'true';
+        location.replace(room.href);
+      }
     </script>
   </head>
   <body>

@@ -1,3 +1,4 @@
+import { FlowComparison } from "./FlowComparison";
 import { useDeferredValue, useMemo, useState } from "react";
 import { embedded } from "./RoomLink";
 import type { Project, WorkLog } from "../types";
@@ -158,6 +159,7 @@ export function VersionJournal({
           프로젝트별로 추가한 기능과 수정한 내용, 테스트 결과를 볼 수 있습니다.
         </p>
       </header>}
+      {(!projectId || ["proj-1792485558773","proj-minlab-ai-office"].includes(projectId)) && <FlowComparison />}
       <div className="journal-filters" onChangeCapture={()=>setDay("")}>
         <label>
           프로젝트

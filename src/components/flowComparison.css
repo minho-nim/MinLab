@@ -1,0 +1,10 @@
+.flow-compare{margin:14px 0;border:1px solid var(--line,#ccd5df);border-radius:10px;background:var(--surface,#fff);font-size:14px}
+.flow-compare summary{cursor:pointer;padding:14px;font-weight:700}
+.flow-compare>div{max-width:512px;margin:auto;padding:0 16px}
+.flow-compare p{line-height:1.6;margin-bottom:12px}
+.flow-pair{position:relative}
+.flow-pair img{width:100%;height:auto;display:block}
+.flow-pair img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split,50%)) 0 0)}
+.flow-pair i{position:absolute;inset:0 auto 0 var(--split,50%);width:2px;background:#215bd4}
+.flow-compare label{display:flex;align-items:center;gap:12px;font-weight:600}
+.flow-compare input{min-width:0;flex:1;height:46px;cursor:ew-resize;accent-color:#215bd4;touch-action:pan-y}

@@ -1,8 +1,9 @@
+const { edition } = require("./portfolio-fixtures.cjs");
 /* Native links follow the main-first visitor order without rewriting source data. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
-const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/";
+const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/") + "?archive";
 const evidence =
   process.env.MINLAB_EVIDENCE_DIR || "test-results/project-navigator";
 (async () => {
@@ -27,7 +28,7 @@ const evidence =
       const saved = await page.evaluate(() =>
         localStorage.getItem("minlab_projects_data_v2"),
       );
-      const source = JSON.parse(saved).filter(
+      const source = edition().filter(
         (p) => p.visible !== false && p.id !== "proj-1792485558773",
       );
       const mainIds = [

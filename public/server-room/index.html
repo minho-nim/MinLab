@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinLab</title>
+<script src="../appearance.js"></script>
 <link rel="icon" href="../favicon.ico?v=cube2" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="16x16" href="../brand/minlab-icon-16.png?v=cube2">
 <link rel="icon" type="image/png" sizes="32x32" href="../brand/minlab-icon-32.png?v=cube2">
@@ -485,7 +486,7 @@ html.recon #gate{overflow:hidden}
 #gate .gsec>.gsub{color:var(--mut)}
 /* aluminium panels with four screws */
 #gate .gmap,#gate .ginfo,#gate .gtraf,#gate .gcard{position:relative;border:1px solid var(--ln);border-radius:4px;
-  background:radial-gradient(circle at 9px 9px,#aeb6bd 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 9px) 9px,#aeb6bd 0 2px,transparent 2.5px),radial-gradient(circle at 9px calc(100% - 9px),#aeb6bd 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#aeb6bd 0 2px,transparent 2.5px),linear-gradient(180deg,var(--al2),#eceef1);
+  background:radial-gradient(circle at 9px 9px,var(--screw,#aeb6bd) 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 9px) 9px,var(--screw,#aeb6bd) 0 2px,transparent 2.5px),radial-gradient(circle at 9px calc(100% - 9px),var(--screw,#aeb6bd) 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),var(--screw,#aeb6bd) 0 2px,transparent 2.5px),linear-gradient(180deg,var(--al2),var(--panel-end,#eceef1));
   box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(20,24,28,.05)}
 #gate .gmap{padding:22px 14px 14px}
 #gate .ginfo{padding:24px 20px 20px}
@@ -779,6 +780,39 @@ html:has(#archive[open]){overflow:hidden}
  #work-list{font-size:12px;padding-inline:9px}
 }
 </style>
+<style>
+#appearance{min-height:36px;padding:0 6px;font:600 13px system-ui;color:var(--ink);background:var(--al2);border:1px solid var(--ln);border-radius:7px;cursor:pointer}
+#gate{color-scheme:light}
+@media(max-width:820px){
+ #gate .gbar{height:auto;min-height:64px;flex-wrap:wrap;padding:6px 0;gap:3px}
+ #gate .gbar .gbl .dw{display:none}
+}
+@media(max-width:600px){
+ #gate .gbar .gbl{width:100%}
+ #appearance{margin-left:auto}
+ #gate .gbar .gbr{width:100%;justify-content:space-between}
+}
+html[data-look=dark] #gate{
+ color-scheme:dark;--al:#101720;--al2:#1d2836;--ink:#edf4ff;--mut:#b8c6d7;--ln:#3b4a5b;
+ --co:#8dbaff;--grid:#80a6df10;--panel-end:#19232f;--screw:#637487
+}
+html[data-look=dark] #gate :is(.ginfo,.gtraf,.gcard){box-shadow:inset 0 1px 0 #ffffff08}
+html[data-look=dark] #gate :is(.gline,.gbar a,.gtx,.gst b,.gibtn,.gfoot a,.gcmore){color:var(--ink)}
+html[data-look=dark] #gate :is(.ginfo>p,.gcard p,.gst div,.gtt span,#release){color:var(--mut)}
+html[data-look=dark] #gate :is(#garchive,.fold-note,#ginfo .repo,#work-list b){color:var(--co)}
+html[data-look=dark] #gate :is(#section-nav,#gfeatured,#work-day button,.gcmore,.gtry){background:#1b2633;color:var(--ink);border-color:#506278}
+html[data-look=dark] #gate :is(#genter,a.gcmore,#section-nav button[aria-current]){background:#a5cbff;color:#11243b}
+html[data-look=dark] #gate #section-nav button:not([aria-current]){color:#c8d6e7}
+html[data-look=dark] #gate :is(.gcmore,.gbtn,.gtx,.gbar a,.gibtn):hover{background:#344a64;color:white}
+html[data-look=dark] #gate #work-list{background:#23334a;border-color:var(--co)}
+html[data-look=dark] #gate .gchart text{fill:#c2cede}
+html[data-look=dark] #gate .gchart .gr{stroke:var(--ln)}
+html[data-look=dark] #gate .gchart :is(.ap,.ar,line:not(.gr)){stroke:var(--co)}
+html[data-look=dark] #gate .gchart circle{fill:var(--co)}
+html[data-economy] #gate :is(.pled,.pulse,.recent){animation:none!important}
+html[data-economy] #gate .pulse{display:none}
+html[data-economy] #gate #netview *{transition:none!important}
+</style>
 </head>
 <body>
 <dialog id="color-key" aria-labelledby="color-title">
@@ -786,7 +820,7 @@ html:has(#archive[open]){overflow:hidden}
 </dialog>
 <div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
-    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">개발일지</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
+    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span><select id="appearance" aria-label="화면 테마"><option value="system">시스템</option><option value="light">밝게</option><option value="dark">어둡게</option></select></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">개발일지</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
     <nav id="section-nav" aria-label="메인 섹션">
       <button aria-current="location">처음</button><button>구성도</button><button>대표 프로젝트</button><button>개발 트래픽</button>
     </nav>
@@ -6980,6 +7014,30 @@ function boot3D(){G=typeof minLabModels==='function'?init3D():null;if(!G){$('#lo
 
 const RM_=matchMedia('(prefers-reduced-motion: reduce)');
 const lowMo=()=>still||RM_.matches;
+// Hardware hints are optional. Sample existing visible frames without a second render loop.
+const screenRoot=document.documentElement;
+const cores=navigator.hardwareConcurrency||Infinity,ram=navigator.deviceMemory||Infinity;
+let economy=cores<=2||ram<=2||(cores<=4&&ram<=4);
+screenRoot.toggleAttribute('data-economy',economy);
+function samplePace(){
+  let previous=0,count=0,slow=0;
+  return now=>{
+    if(economy||document.hidden||lowMo())return;
+    const elapsed=now-previous;previous=now;
+    if(elapsed<=0||elapsed>200)return;
+    if(elapsed>31)slow++;
+    if(++count<72)return;
+    if(slow>=24){
+      economy=true;
+      screenRoot.toggleAttribute('data-economy',true);
+      for(const frame of gateEl.querySelectorAll('.gtry iframe'))
+        frame.contentDocument?.documentElement.toggleAttribute('data-economy',true);
+      FIB?.size()
+    }
+    count=slow=0
+  }
+}
+const heroPace=samplePace(),mapPace=samplePace();
 let roomStarted=false,gateShown=false;
 const SVGN='http://www.w3.org/2000/svg',sv=(t,at,par)=>{const e=document.createElementNS(SVGN,t);for(const k in at)e.setAttribute(k,at[k]);if(par)par.append(e);return e};
 
@@ -7012,11 +7070,11 @@ const FIB=(()=>{
   const TW=PATHS.reduce((m,g)=>Math.max(m,...g.s.map(p=>p[0])),0);
   const PUL=[];PATHS.forEach((g,pi)=>{const n=Math.max(1,Math.round(g.L/9));for(let k=0;k<n;k++)PUL.push({pi,s:g.L*(k+Math.random()*0.6)/n,v:2.6+Math.random()*1.4})});
   let U=16,PAD=1,dpr=1,W=0,H=0,jk=null,mx=-1e9,my=-1e9,mOn=false,mk=0,raf=0,last=0,vis=true;
-  function size(){const w=cv.clientWidth||cv.parentNode.clientWidth;dpr=Math.min(2,devicePixelRatio||1);U=Math.min(19,w/(TW+2*PAD+0.6));W=w;H=Math.ceil(U*(10+2*PAD));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';{const dm=$('#gdim');if(dm){dm.style.setProperty('--nx',(PAD*U-6)+'px');dm.style.setProperty('--nw',(TW*U)+'px')}}
+  function size(){const w=cv.clientWidth||cv.parentNode.clientWidth;dpr=Math.min(economy?1:2,devicePixelRatio||1);U=Math.min(19,w/(TW+2*PAD+0.6));W=w;H=Math.ceil(U*(10+2*PAD));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';{const dm=$('#gdim');if(dm){dm.style.setProperty('--nx',(PAD*U-6)+'px');dm.style.setProperty('--nw',(TW*U)+'px')}}
     jk=document.createElement('canvas');jk.width=cv.width;jk.height=cv.height;const j=jk.getContext('2d');j.setTransform(dpr*U,0,0,dpr*U,dpr*U*PAD,dpr*U*PAD);j.lineCap='round';j.lineJoin='round';
     const line=(g)=>{j.beginPath();g.s.forEach((p,i)=>i?j.lineTo(p[0],p[1]):j.moveTo(p[0],p[1]));if(g.closed)j.closePath()};
-    PATHS.forEach(g=>{line(g);j.strokeStyle='#1d2227';j.lineWidth=0.95;j.stroke()});
-    PATHS.forEach(g=>{line(g);j.strokeStyle='#4b555d';j.lineWidth=0.24;j.stroke()});
+    PATHS.forEach(g=>{line(g);j.strokeStyle=screenRoot.dataset.look==='dark'?'#dfebfd':'#1d2227';j.lineWidth=0.95;j.stroke()});
+    PATHS.forEach(g=>{line(g);j.strokeStyle=screenRoot.dataset.look==='dark'?'#90b0d5':'#4b555d';j.lineWidth=0.24;j.stroke()});
     draw(0)}
   const X=p=>(p[0]+PAD)*U,Y=p=>(p[1]+PAD)*U;
   function seg(g,a,b){const S=g.s,c=g.cum;cx.beginPath();let st=false;
@@ -7026,7 +7084,7 @@ const FIB=(()=>{
   let NE=[];
   function draw(dt){if(!jk)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.drawImage(jk,0,0,W,H);
     const lm=lowMo();mk+=((mOn?1:0)-mk)*Math.min(1,dt*5);
-    cx.globalCompositeOperation='lighter';cx.lineCap='round';cx.lineJoin='round';
+    cx.globalCompositeOperation=screenRoot.dataset.look==='dark'?'source-over':'lighter';cx.lineCap='round';cx.lineJoin='round';
     for(const q of PUL){const g=PATHS[q.pi];if(!lm&&dt){const ne=NE[q.pi];
         if(mOn&&ne&&ne.d<4.5){let d=ne.s-q.s;if(g.closed){if(d>g.L/2)d-=g.L;if(d<-g.L/2)d+=g.L}const sp=Math.min(9,0.8+Math.abs(d)*2.2);q.s+=Math.sign(d)*Math.min(Math.abs(d),sp*dt)+Math.sin(performance.now()/260+q.v)*0.012}
         else q.s+=q.v*dt;
@@ -7035,13 +7093,18 @@ const FIB=(()=>{
     if(mk>0.02&&mx>-1e8){const r=U*3.2,gr=cx.createRadialGradient(mx,my,0,mx,my,r);gr.addColorStop(0,`rgba(120,165,255,${0.55*mk})`);gr.addColorStop(1,'rgba(120,165,255,0)');
       cx.save();PATHS.forEach((g,i)=>{const ne=NE[i];if(!ne||ne.d>3.4)return;seg(g,ne.s-3.4,ne.s+3.4);cx.strokeStyle=gr;cx.lineWidth=U*0.3;cx.stroke()});cx.restore()}
     cx.globalCompositeOperation='source-over'}
-  function loop(t){raf=0;const dt=Math.min(0.05,(t-last)/1000||0);last=t;draw(dt);if(run())raf=requestAnimationFrame(loop)}
+  new MutationObserver(()=>{if(gateShown)size()}).observe(screenRoot,{attributes:true,attributeFilter:['data-look']});
+  function loop(t){raf=0;
+    if(!run())return;
+    heroPace(t);
+    if(economy&&t-last<32){raf=requestAnimationFrame(loop);return}
+    const dt=Math.min(0.05,(t-last)/1000||0);last=t;draw(dt);if(run())raf=requestAnimationFrame(loop)}
   const run=()=>gateShown&&!$('#archive').open&&$('#rec').hidden&&vis&&!document.hidden&&!lowMo();
   function kick(){if(!raf&&run()){last=performance.now();raf=requestAnimationFrame(loop)}else if(!run())draw(0)}
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()},{root:gateEl});io.observe(cv)}
   document.addEventListener('visibilitychange',kick);
   new MutationObserver(kick).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
-  const mv=e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mOn=true;NE=PATHS.map(near);if(lowMo())draw(0.2);else kick()};
+  const mv=e=>{if(economy||lowMo())return;const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mOn=true;NE=PATHS.map(near);if(lowMo())draw(0.2);else kick()};
   cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
   cv.addEventListener('pointerleave',()=>{mOn=false;if(lowMo()){mk=0;draw(0)}});
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(gateShown)size()},120)});
@@ -7099,7 +7162,11 @@ const NET=(()=>{
   }
   function runTimeline(){
     const start=range.valueAsNumber,origin=performance.now();
+    let painted=0;
     function frame(now){
+      mapPace(now);
+      if(economy&&now-painted<32){playFrame=requestAnimationFrame(frame);return}
+      painted=now;
       const previous=dateIndex();
       const position=Math.min(dates.length,start+Math.max(0,now-origin)/intervalMs);
       range.valueAsNumber=position;
@@ -7261,7 +7328,7 @@ const NET=(()=>{
       const b=html('button','',byId[tool].n);b.onclick=()=>pick(tool);shortcuts.append(b)
     }
     infoMotion?.cancel();
-    if(!lowMo()&&visible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
+    if(!economy&&!lowMo()&&visible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),repo,shortcuts,actions)
   }
   function pick(id){
@@ -7475,7 +7542,7 @@ trafficObserver.observe($('#gtrh'));
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=compact3':'../try/schedule.html?v=three1';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=look1':'../try/schedule.html?v=look1';
       slot.append(frame);
     },{root:gateEl,rootMargin:'180px 0px'});
     observer.observe(slot);
@@ -7486,7 +7553,7 @@ trafficObserver.observe($('#gtrh'));
       target.classList.toggle('in-view',isIntersecting);
       if(!isIntersecting||target.dataset.entered)continue;
       target.dataset.entered='1';
-      if(!lowMo())target.animate([{opacity:.4,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:340,easing:'ease-out'});
+      if(!economy&&!lowMo())target.animate([{opacity:.4,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:340,easing:'ease-out'});
       if(!target.matches('.gtraf'))observer.unobserve(target)
     }
   },{root:gateEl});
@@ -7495,7 +7562,7 @@ trafficObserver.observe($('#gtrh'));
     let raf=0;
     const reset=()=>{cancelAnimationFrame(raf);raf=0;card.classList.remove('lift','pressed')};
     card.onpointermove=e=>{
-      if(e.pointerType!=='mouse'||lowMo()||raf)return;
+      if(economy||e.pointerType!=='mouse'||lowMo()||raf)return;
       raf=requestAnimationFrame(()=>{
         raf=0;
         const r=card.getBoundingClientRect();
@@ -7504,7 +7571,7 @@ trafficObserver.observe($('#gtrh'));
         card.classList.add('lift')
       })
     };
-    card.onpointerdown=e=>{if(!lowMo()&&e.pointerType!=='mouse')card.classList.add('pressed')};
+    card.onpointerdown=e=>{if(!economy&&!lowMo()&&e.pointerType!=='mouse')card.classList.add('pressed')};
     card.onpointerup=card.onpointercancel=card.onpointerleave=reset
   }
 }

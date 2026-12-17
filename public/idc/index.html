@@ -1,7 +1,8 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title>
-<link rel="icon" type="image/svg+xml" sizes="any" href="rack.svg"><link rel="apple-touch-icon" sizes="180x180" href="rack.png"><link rel="stylesheet" href="ui.css?v=6">
+<link rel="icon" type="image/svg+xml" sizes="any" href="rack.svg"><link rel="apple-touch-icon" sizes="180x180" href="rack.png"><link rel="stylesheet" href="ui.css?v=7">
 <body><main id="track"><div id="scene" class="scene"><canvas id="gl"></canvas>
-<div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><img src="rack.svg" width="30" height="30" alt=""><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button></div>
+<div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><img src="rack.svg" width="30" height="30" alt=""><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button><button id="tour">자동 투어</button></div>
+<div id="tour-bar" hidden><b id="tour-label" aria-live="polite"></b><button id="tour-pause">일시정지</button><button id="tour-end">종료</button></div>
 <canvas id="mini" title="랙 선택"></canvas><div id="tip" hidden></div><div id="toast" hidden></div><div hidden><span id="urm"></span><span id="urt"></span></div><button id="back2" hidden>← 돌아가기</button>
 <nav><button id="entry">입구</button><button id="home">통로</button><button id="tray">배선</button><button id="cart">카트</button><button id="find-btn">장비 찾기</button><button id="therm">열화상</button><button id="dim">소등</button></nav>
         <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
@@ -27,5 +28,5 @@
   </section>
 </aside>
 <dialog hidden id="term"><header><b>랙별 장비</b><button id="ct">닫기</button></header><select id="rack"></select><div id="items"></div></dialog>
-<dialog id="help"><header><b>장비실 둘러보기</b><button id="ch">닫기</button></header><p>화면을 드래그해 둘러보세요. WASD나 방향키로 이동하고 오른쪽 막대로 눈높이를 조절할 수 있습니다.</p><p>휴대폰에서는 왼쪽 아래 조이스틱으로 이동하세요. 장비를 누르면 꺼내서 뒷면과 내부를 볼 수 있습니다.</p><p>카트 손잡이를 끌어 이동하고 노트북을 눌러 랙별 장비를 확인하세요.</p><small>장비 구성과 열화상은 시연용입니다.</small></dialog>
-</div></main><script src="three.min.js"></script><script src="tour.js?v=861841aa74a8"></script></body></html>
+<dialog id="help"><header><b>장비실 둘러보기</b><button id="ch">닫기</button></header><p>화면을 드래그해 둘러보세요. WASD나 방향키로 이동하고 오른쪽 막대로 눈높이를 조절할 수 있습니다.</p><p>휴대폰에서는 왼쪽 아래 조이스틱으로 이동하세요. 장비를 누르면 꺼내서 뒷면과 내부를 볼 수 있습니다.</p><p>카트 손잡이를 끌어 이동하고 노트북을 눌러 랙별 장비를 확인하세요.</p><small>자동 투어 중 화면을 누르거나 이동하면 직접 둘러볼 수 있습니다. 장비 구성과 열화상은 시연용입니다.</small></dialog>
+</div></main><script src="three.min.js"></script><script src="tour.js?v=877da33ced5e"></script></body></html>

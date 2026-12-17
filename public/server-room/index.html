@@ -701,15 +701,15 @@ html:has(#archive[open]){overflow:hidden}
 #gate .gfeat .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
 #gate .gfeat p{word-break:keep-all}
-#gate .gtry{height:620px;margin-top:16px;border-radius:10px;overflow:hidden;background:#fff}
+#gate .gtry{height:294px;margin-top:12px;border-radius:10px;overflow:hidden;background:#fff}
 #gate .gtry.gdiary{height:264px}
-#gate .gfeat .gcard[data-feature=minially]{align-self:start}
+
 #gate .gtry iframe{display:block;width:100%;height:100%;border:0}
 #gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
 #gate .gtry-actions .gcmore{margin:0;min-height:44px;text-decoration:none}
 #gate .gtry-actions a.gcmore{background:var(--ink);color:white}
 #gate #gfh{scroll-margin-top:20px}
-@media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:640px}}
+@media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:272px}}
 </style>
 <style>
 #gate .changed:not(.cur) .bx{stroke:#6edcff;stroke-width:2}
@@ -725,6 +725,24 @@ html:has(#archive[open]){overflow:hidden}
 @media(max-width:600px){#gate .netbar{flex-wrap:wrap}#gate .timebar{flex-wrap:nowrap}#gate .gport{min-height:46px}#gate .gcard button{touch-action:manipulation}}
 @media(prefers-reduced-motion:reduce){#gate .gcard{transition:none}}
 </style>
+<style>
+#gate .hero-actions{display:flex;gap:10px;margin-top:22px}
+#gate .hero-actions .gbtn{margin:0;justify-content:center}
+#gate #gfeatured{border:1px solid #697987;color:#182432;background:#ffffffa6}
+#gate #gfeatured:hover{background:white}
+#gate #gfh:focus{outline:none}
+#gate .fold-note{display:none}
+#gate .gfeat .gtags{margin-top:8px}
+@media(max-width:600px){
+ #gate .hero-actions{gap:7px}
+ #gate .hero-actions .gbtn{flex:1;padding:0 4px;font-size:14px;gap:6px;min-height:46px}
+ #gate .fold-note{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:#254da9;font:600 13px system-ui;cursor:pointer}
+ #gate .fold-note[aria-expanded=false]+.fold-body{display:none}
+ #gate .gfeat .gcard{padding:13px 12px}
+ #gate .gtry-actions{padding-top:10px}
+ #gate .gfeat .gtry{margin-top:4px}
+}
+</style>
 </head>
 <body>
 <dialog id="color-key" aria-labelledby="color-title">
@@ -738,7 +756,7 @@ html:has(#archive[open]){overflow:hidden}
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
       <div class="gdim" id="gdim" aria-hidden="true"><i></i><i></i><span class="dw">A-01 · NAME</span></div>
       <p class="gline">AI 팀과 함께 만든 프로젝트를 한 장비실에 모았습니다.</p>
-      <button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i><span>장비실 가기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      <div class="hero-actions"><button type="button" class="gbtn" id="genter"><i class="led" aria-hidden="true"></i><span>장비실 가기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><button type="button" class="gbtn" id="gfeatured">대표 프로젝트 <span aria-hidden="true">↓</span></button></div>
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
@@ -758,7 +776,7 @@ html:has(#archive[open]){overflow:hidden}
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
     </section>
-    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
+    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh" tabindex="-1">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
     <section class="gsec" aria-labelledby="gtrh">
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
@@ -7301,7 +7319,7 @@ const TRF=(()=>{
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=motion1':'../try/schedule.html?v=three1';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=compact3':'../try/schedule.html?v=three1';
       slot.append(frame);
     },{root:gateEl,rootMargin:'180px 0px'});
     observer.observe(slot);
@@ -7344,6 +7362,31 @@ function whoosh(rev){if(still)return;try{const ac=new(window.AudioContext||windo
   s.connect(f);f.connect(g);g.connect(ac.destination);o.connect(og);og.connect(ac.destination);s.start(t);o.start(t);s.stop(t+1.1);o.stop(t+1.1);setTimeout(()=>{try{ac.close()}catch(e){}},1400)}catch(e){}}
 let opening=false;
 const btn=$('#genter');
+$('#gfeatured').onclick=()=>{
+  const target=$('#gfh');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({behavior:lowMo()?'instant':'smooth',block:'start'})
+};
+function foldNote(body,label){
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.className='fold-note';
+  body.classList.add('fold-body');
+  body.before(toggle);
+  const set=open=>{
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent=label+(open?' 접기 −':' 보기 +')
+  };
+  toggle.onclick=()=>set(toggle.getAttribute('aria-expanded')!=='true');
+  set(false)
+}
+foldNote($('#gneth').nextElementSibling,'구성도 안내');
+foldNote($('#gfh').nextElementSibling,'체험 안내');
+for(const card of gateEl.querySelectorAll('.gcard')){
+  const desc=card.querySelector('p'),tags=card.querySelector('.gtags');
+  const body=document.createElement('div');
+  desc.before(body);body.append(desc,tags);
+  foldNote(body,'소개와 기술')
+}
 // Keep the archive's own router, project editor and data store. Only mount it
 // on demand, without reloading the room or losing the current camera.
 const archiveDialog=$('#archive'),archiveLoader=$('#archive-loader');

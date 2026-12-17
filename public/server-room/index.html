@@ -697,6 +697,18 @@ html:has(#archive[open]){overflow:hidden}
  #dock{bottom:max(10px,env(safe-area-inset-bottom))}
 }
 </style>
+<style>
+#gate .gfeat .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
+#gate .gfeat p{word-break:keep-all}
+#gate .gtry{height:620px;margin-top:16px;border-radius:10px;overflow:hidden;background:#fff}
+#gate .gtry iframe{display:block;width:100%;height:100%;border:0}
+#gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+#gate .gtry-actions .gcmore{margin:0;min-height:44px;text-decoration:none}
+#gate .gtry-actions a.gcmore{background:var(--ink);color:white}
+#gate #gfh{scroll-margin-top:20px}
+@media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:640px}}
+</style>
 </head>
 <body>
 <dialog id="color-key" aria-labelledby="color-title">
@@ -730,6 +742,7 @@ html:has(#archive[open]){overflow:hidden}
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
     </section>
+    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
     <section class="gsec" aria-labelledby="gtrh">
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
@@ -739,7 +752,6 @@ html:has(#archive[open]){overflow:hidden}
         <div class="gface" id="gface" role="group" aria-label="앱별 포트"></div>
       </div>
     </section>
-    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh">대표 프로젝트</h3><p class="gsub">지금 가장 공들이는 두 앱이에요.</p><div class="gcards" id="gcards"></div></section>
     <footer class="gfoot"><a href="mailto:lmh000603@naver.com">lmh000603@naver.com</a><a href="https://github.com/minho-nim" target="_blank" rel="noopener">github.com/minho-nim</a><span class="dw" aria-hidden="true">MINHO LEE · 2026</span></footer>
   </div>
   <i class="gray" aria-hidden="true"></i><i class="gair" aria-hidden="true"></i>
@@ -7238,7 +7250,25 @@ const TRF=(()=>{
     const q=document.createElement('p');q.textContent=(String(p.d||'').match(/^[^.!?。]*[.!?。]?/)||[''])[0];
     const tg=document.createElement('div');tg.className='gtags';(p.t||[]).slice(0,5).forEach(t=>{const s=document.createElement('span');const[bg,fg]=techC(t);s.style.background=bg;s.style.color=fg;s.textContent=t;tg.append(s)});
     const mb=document.createElement('button');mb.type='button';mb.className='gcmore';mb.textContent='소개·기록 보기';mb.onclick=()=>openRecAny(id,'i');
-    c.append(h,q,tg,mb);cards.append(c)})}
+    const slot=document.createElement('div');
+    slot.className='gtry';
+    const actions=document.createElement('div');
+    actions.className='gtry-actions';
+    const link=document.createElement('a');
+    link.className='gcmore';link.href=APP[id];link.target='_blank';link.rel='noopener';link.textContent='앱 열기 ↗';
+    actions.append(link,mb);
+    c.append(h,q,tg,slot,actions);cards.append(c);
+    // Reserve layout before loading. Each project mounts once and keeps its draft.
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      const frame=document.createElement('iframe');
+      frame.title=p.n+' 체험';
+      frame.src='../try/'+(id==='minoffia'?'handoff':'schedule')+'.html';
+      slot.append(frame);
+    },{root:gateEl,rootMargin:'180px 0px'});
+    observer.observe(slot);
+  })}
 {const m=$('#gme'),r=$('#grec');if(m)m.onclick=()=>openRecAny('@me');if(r)r.onclick=()=>openRecAny('')}
 
 /* ---------- door: open (장비실 가기) and close (메인으로) ---------- */
@@ -7311,6 +7341,8 @@ function halves(){
     c.style.cssText='left:'+rect.left+'px;width:'+rect.width+'px;right:auto;margin:0';
     for(const [el,r] of visible){
       const copy=el.cloneNode(true);
+      // Door animation snapshots must never start another copy of either app.
+      copy.querySelectorAll('.gtry iframe').forEach(frame=>frame.remove());
       Object.assign(copy.style,{position:'absolute',top:r.top+'px',left:(r.left-rect.left)+'px',width:r.width+'px',height:r.height+'px',margin:'0'});
       const originals=el.querySelectorAll('canvas');
       copy.querySelectorAll('canvas').forEach((cv,i)=>cv.getContext('2d').drawImage(originals[i],0,0));

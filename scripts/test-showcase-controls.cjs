@@ -1,3 +1,4 @@
+const { edition, fixturePage } = require("./portfolio-fixtures.cjs");
 /* Feature navigation uses real project content and isolated browser storage. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -232,11 +233,9 @@ async function swipe(page, box, vertical = false) {
         ),
         saved,
       );
-      const plainId = await page.evaluate(() => {
-        // Isolated fixture: an administrator can still add a feature without a screenshot.
-        const projects = JSON.parse(
-          localStorage.getItem("minlab_projects_data_v2"),
-        );
+      const plainId = "proj-musclemap";
+      {
+        const projects = edition();
         const project = projects.find((p) => p.id === "proj-musclemap");
         project.keyFeatures.push({
           id: "fixture-no-screen",
@@ -245,14 +244,8 @@ async function swipe(page, box, vertical = false) {
             "미등록 화면의 높이와 탐색을 확인하는 시험용 항목입니다.",
           status: "대기",
         });
-        localStorage.setItem(
-          "minlab_projects_data_v2",
-          JSON.stringify(projects),
-        );
-        return project.id;
-      });
-      await page.goto(base + "#/projects/" + plainId);
-      await page.reload();
+        await fixturePage(page, projects, "#/projects/" + plainId);
+      }
       const plain = page.getByRole("combobox", { name: "미리보기 기능 선택" });
       const total = await plain.locator("option").count();
       assert.ok(total > 2);

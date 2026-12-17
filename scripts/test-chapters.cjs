@@ -1,3 +1,4 @@
+const { edition, fixturePage } = require("./portfolio-fixtures.cjs");
 /* Isolated browser contexts; chapter controls never write project records or route hashes. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -124,38 +125,27 @@ const fs = require("node:fs/promises");
       if (width === 390) await m.screenshot({ path: evidence + "/mobile.png" });
       await context.close();
     }
-    const sample = await p.evaluate(
-      () => JSON.parse(localStorage.getItem("minlab_projects_data_v2"))[0],
-    );
+    const sample = edition()[0];
     const emptyContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
       reducedMotion: "reduce",
     });
-    await emptyContext.addInitScript(
-      (project) =>
-        localStorage.setItem(
-          "minlab_projects_data_v2",
-          JSON.stringify([
-            {
-              ...project,
-              id: "chapter-empty-fixture",
-              name: "기록 없는 테스트",
-              screenshots: [],
-              thumbnailUrl: "",
-              coverImageId: "",
-              keyFeatures: [],
-              workLogs: [],
-              changelog: [],
-              promptHistory: [],
-            },
-          ]),
-        ),
-      sample,
-    );
+    const fixture = [{
+      ...sample,
+      id: "chapter-empty-fixture",
+      name: "기록 없는 테스트",
+      screenshots: [],
+      thumbnailUrl: "",
+      coverImageId: "",
+      keyFeatures: [],
+      workLogs: [],
+      changelog: [],
+      promptHistory: [],
+    }];
     const empty = await emptyContext.newPage();
     empty.on("pageerror", (e) => errors.push(e.message));
-    await empty.goto(base + "#/projects/chapter-empty-fixture");
+    await fixturePage(empty, fixture, "#/projects/chapter-empty-fixture");
     await empty.locator(".chapter-toggle").click();
     await empty
       .getByRole("navigation", { name: "프로젝트 목차", exact: true })

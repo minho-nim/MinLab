@@ -26,7 +26,7 @@ import {
 interface ProjectDetailProps {
   project: Project;
   onBack: () => void;
-  onUpdateProject: (updated: Project) => void;
+  onUpdateProject: (updated: Project) => Promise<boolean>;
   onOpenEditProjectModal: (project: Project) => void;
   onRequestDelete: () => void;
   onOpenAddWorkLogModal: (project: Project, existingLog?: WorkLog | null) => void;
@@ -118,7 +118,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   };
 
   // 1. Feature Handlers
-  const handleAddFeature = () => {
+  const handleAddFeature = async () => {
     if (!newFeatureName.trim()) {
       showToast('기능명을 입력해 주세요.', 'error');
       return;
@@ -135,7 +135,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       keyFeatures: updatedFeatures,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setNewFeatureName('');
     setNewFeatureDesc('');
     setNewFeatureStatus('진행 중');
@@ -150,7 +150,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
     setEditFeatureStatus(feat.status || '진행 중');
   };
 
-  const handleSaveFeatureEdit = (index: number) => {
+  const handleSaveFeatureEdit = async (index: number) => {
     if (!editFeatureName.trim()) {
       showToast('기능명을 입력해 주세요.', 'error');
       return;
@@ -167,12 +167,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       keyFeatures: updatedFeatures,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setEditingFeatureIndex(null);
     showToast('기능 정보가 수정되었습니다.', 'success');
   };
 
-  const handleConfirmDeleteFeature = () => {
+  const handleConfirmDeleteFeature = async () => {
     if (!featureToDelete) return;
     const deletedName = featureToDelete.name;
     const updatedFeatures = normalizedFeatures.filter((_, i) => i !== featureToDelete.index);
@@ -181,13 +181,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       keyFeatures: updatedFeatures,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setFeatureToDelete(null);
     showToast(`'${deletedName}' 기능이 삭제되었습니다.`, 'info');
   };
 
   // 2. Tech Stack Handlers
-  const handleAddTech = () => {
+  const handleAddTech = async () => {
     if (!newTechText.trim()) return;
     const trimmed = newTechText.trim();
     if (project.techStack.includes(trimmed)) {
@@ -200,36 +200,36 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       techStack: updatedTech,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setNewTechText('');
     setIsAddingTech(false);
     showToast(`기술 '${trimmed}'이(가) 추가되었습니다.`, 'success');
   };
 
-  const handleDeleteTech = (tech: string) => {
+  const handleDeleteTech = async (tech: string) => {
     const updatedTech = project.techStack.filter((t) => t !== tech);
     const updated: Project = {
       ...project,
       techStack: updatedTech,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     showToast(`기술 '${tech}'이(가) 삭제되었습니다.`, 'info');
   };
 
   // 3. Status Change Handler
-  const handleStatusChange = (newStatus: '구상 중' | '개발 중' | '완성' | '보류') => {
+  const handleStatusChange = async (newStatus: '구상 중' | '개발 중' | '완성' | '보류') => {
     const updated: Project = {
       ...project,
       status: newStatus,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     showToast(`상태가 '${newStatus}'(으)로 변경되었습니다.`, 'success');
   };
 
   // 4. Prompt History Handlers
-  const handleAddPrompt = () => {
+  const handleAddPrompt = async () => {
     if (!newPromptTitle.trim() || !newPromptText.trim()) {
       showToast('작업 제목과 프롬프트를 입력해 주세요.', 'error');
       return;
@@ -246,7 +246,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       promptHistory: [newItem, ...(project.promptHistory || [])],
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setNewPromptTitle('');
     setNewPromptText('');
     setNewPromptOutcome('');
@@ -255,19 +255,19 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
     showToast('프롬프트 기록을 저장했습니다.', 'success');
   };
 
-  const handleDeletePrompt = (id: string) => {
+  const handleDeletePrompt = async (id: string) => {
     const updatedPromptHistory = (project.promptHistory || []).filter((item) => item.id !== id);
     const updated: Project = {
       ...project,
       promptHistory: updatedPromptHistory,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     showToast('프롬프트 기록을 삭제했습니다.', 'info');
   };
 
   // 5. Work Log Delete Handler with Confirmation Modal
-  const handleConfirmDeleteLog = () => {
+  const handleConfirmDeleteLog = async () => {
     if (!logToDelete) return;
     const logName = logToDelete.title || logToDelete.task || `${logToDelete.date} 기록`;
     const updatedLogs = project.workLogs.filter((log) => log.id !== logToDelete.id);
@@ -276,7 +276,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       workLogs: updatedLogs,
       updatedAt: new Date().toISOString(),
     };
-    onUpdateProject(updated);
+    if (!await onUpdateProject(updated)) return;
     setLogToDelete(null);
     showToast(`'${logName}' 개발 기록이 삭제되었습니다.`, 'info');
   };

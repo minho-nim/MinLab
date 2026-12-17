@@ -1,3 +1,4 @@
+const { edition, fixturePage, editorProjects } = require("./portfolio-fixtures.cjs");
 /* Uses isolated browser contexts: never edits the user's saved browser data. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -65,9 +66,8 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await page.locator(".home-hero img").first().waitFor();
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${evidence}/home-desktop.png` });
-    const before = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("minlab_projects_data_v2")),
-    );
+    const before = edition();
+    assert.equal(await page.evaluate(() => localStorage.getItem("minlab_projects_data_v2")), null);
     assert.ok(before.length > 0);
     assert.equal(await page.locator("iframe").count(), 0);
     await page.locator(".explorer-index button").nth(0).click();
@@ -247,12 +247,8 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       .getByRole("textbox", { name: "이미지 2 주소" })
       .fill("/media/missing-regression.webp");
     await page.getByRole("button", { name: "초안 저장", exact: true }).click();
-    const temporaryId = await page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem("minlab_content_draft_v2")).find(
-          (p) => p.name === "브라우저 회귀 검증 수정",
-        ).id,
-    );
+    await page.locator("dialog[open]").waitFor({state:"hidden"});
+    const temporaryId = (await editorProjects(page)).find(p => p.name === "브라우저 회귀 검증 수정").id;
     await page
       .getByRole("button", {
         name: "브라우저 회귀 검증 수정 표시순 내리기",
@@ -298,9 +294,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       .fill("테스트 컨텍스트에만 임시 요청을 보관하세요.");
     await page.getByRole("button", { name: "저장", exact: true }).click();
     await page.goto(base + "#/admin");
-    const edited = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("minlab_content_draft_v2")),
-    );
+    const edited = await editorProjects(page);
     assert.equal(edited.length, before.length + 1);
     assert.equal(edited[0].id, temporaryId);
     assert.equal(edited[0].workLogs.length, 1);
@@ -311,37 +305,39 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
         original,
         "existing records remain byte-for-byte equivalent",
       );
-    assert.deepEqual(
-      await page.evaluate(() =>
-        JSON.parse(localStorage.getItem("minlab_projects_data_v2")),
-      ),
-      before,
-      "drafts do not change visitor data",
-    );
+    assert.deepEqual(await page.evaluate(() => [
+      localStorage.getItem("minlab_projects_data_v2"), localStorage.getItem("minlab_content_draft_v2")
+    ]), [null,null]);
     await page.getByRole("button", { name: /변경 사항 검토/ }).click();
     page.once("dialog", (d) => d.accept());
     await page
-      .getByRole("button", { name: "승인하고 이 브라우저에 적용", exact: true })
+      .getByRole("button", { name: "편집 기준본으로 확정", exact: true })
       .click();
+    await page.getByText("편집 기준본을 저장했습니다.", {exact:true}).waitFor();
     await page.goto(base + "#/projects/" + temporaryId);
-    await page
+    await page.getByText("해당 프로젝트를 찾을 수 없습니다.", {exact:true}).waitFor();
+    // Verify the image experience only after a simulated release.
+    const released = await context.newPage();
+    await fixturePage(released, edited, "#/projects/" + temporaryId);
+    await released
       .locator(".scene-tabs")
       .getByRole("button", { name: "로딩 실패 검증", exact: true })
       .click();
-    await page
+    await released
       .locator(".browser-showcase .media-empty")
       .getByText("이미지를 불러오지 못했습니다.", { exact: true })
       .waitFor();
-    await page
+    await released
       .locator(".scene-tabs")
       .getByRole("button", { name: "회귀 검증용 실제 화면", exact: true })
       .click();
     assert.equal(
-      await page
+      await released
         .locator(".browser-showcase img.media-current")
         .evaluate((el) => getComputedStyle(el).objectFit),
       "contain",
     );
+    await released.close();
     await page.goto(base + "#/admin");
     await page
       .getByRole("navigation", { name: "관리자 메뉴" })
@@ -357,10 +353,11 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await page
       .getByRole("button", { name: "복원 (Import)", exact: true })
       .click();
-    // 게시된 개발일지가 늘수록 넣는 글이 길어져 기본 시간(30초)을 넘길 수 있어 이 단계만 넉넉히 둔다
-    await page
-      .getByRole("textbox", { name: "JSON 텍스트" })
-      .fill(JSON.stringify(before), { timeout: 180000 });
+    await page.locator('input[type="file"][accept*="json"]').setInputFiles({
+      name: "baseline.json", mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(before)),
+    });
+    await page.getByText(/프로젝트 데이터 확인/).waitFor();
     page.once("dialog", (dialog) => dialog.accept());
     await page
       .getByRole("button", {
@@ -374,23 +371,10 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await page.getByRole("button", { name: /변경 사항 검토/ }).click();
     page.once("dialog", (d) => d.accept());
     await page
-      .getByRole("button", { name: "승인하고 이 브라우저에 적용", exact: true })
+      .getByRole("button", { name: "편집 기준본으로 확정", exact: true })
       .click();
-    await page.waitForFunction(
-      (n) =>
-        JSON.parse(localStorage.getItem("minlab_projects_data_v2")).length ===
-        n,
-      before.length,
-    );
-    assert.deepEqual(
-      originalFields(
-        await page.evaluate(() =>
-          JSON.parse(localStorage.getItem("minlab_projects_data_v2")),
-        ),
-        before,
-      ),
-      before,
-    );
+    await page.getByRole("button", { name: "편집 기준본으로 확정" }).waitFor({state:"hidden"});
+    assert.deepEqual(originalFields(await editorProjects(page), before), before);
     // Delete only the explicitly created test record, then restore original snapshot.
     await page.getByRole("button", { name: "+ 프로젝트 등록" }).click();
     await page
@@ -406,15 +390,8 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       .getByRole("dialog", { name: "삭제 확인" })
       .getByRole("button", { name: "삭제", exact: true })
       .click();
-    assert.deepEqual(
-      originalFields(
-        await page.evaluate(() =>
-          JSON.parse(localStorage.getItem("minlab_projects_data_v2")),
-        ),
-        before,
-      ),
-      before,
-    );
+    await page.getByRole("button", { name: "삭제 전 백업 복구" }).waitFor();
+    assert.deepEqual(originalFields(await editorProjects(page), before), before);
     const floatingMenu = page.getByRole("button", {
       name: "플로팅 전체 메뉴 열기",
       exact: true,

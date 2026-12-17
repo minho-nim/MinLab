@@ -1,3 +1,4 @@
+const { edition, fixturePage } = require("./portfolio-fixtures.cjs");
 /* Production image requests and real interactions in isolated browser contexts. */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -278,35 +279,27 @@ const sameSize = (a, b) => {
     page.setDefaultTimeout(10000);
     await page.goto(base + "#/home");
     await page.getByRole("heading", { name: /필요한 걸 만들고/ }).waitFor();
-    await page.evaluate(() => {
-      const projects = JSON.parse(
-        localStorage.getItem("minlab_projects_data_v2"),
-      );
-      const fixtures = Array.from({ length: 12 }, (_, i) => ({
-        ...projects[0],
-        id: "media-check-" + i,
-        name: "이미지 검사 " + i,
-        thumbnailUrl: "",
-        screenshots: [
-          {
-            id: "fixture",
-            url: "/MinLab/image-check/" + i + ".png",
-            label: "격리된 이미지 검사",
-            fit: "contain",
-          },
-        ],
-        coverImageId: "fixture",
-        workLogs: [],
-        promptHistory: [],
-        changelog: [],
-        visible: true,
-        archived: false,
-      }));
-      localStorage.setItem(
-        "minlab_projects_data_v2",
-        JSON.stringify([...fixtures, ...projects]),
-      );
-    });
+    const projects = edition();
+    const fixtures = Array.from({ length: 12 }, (_, i) => ({
+      ...projects[0],
+      id: "media-check-" + i,
+      name: "이미지 검사 " + i,
+      thumbnailUrl: "",
+      screenshots: [
+        {
+          id: "fixture",
+          url: "/MinLab/image-check/" + i + ".png",
+          label: "격리된 이미지 검사",
+          fit: "contain",
+        },
+      ],
+      coverImageId: "fixture",
+      workLogs: [],
+      promptHistory: [],
+      changelog: [],
+      visible: true,
+      archived: false,
+    }));
     const requested = [];
     let release;
     const gate = new Promise((resolve) => {
@@ -330,8 +323,7 @@ const sameSize = (a, b) => {
         ),
       });
     });
-    await page.goto(base + "#/?layout=grid", { waitUntil: "domcontentloaded" });
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await fixturePage(page, [...fixtures, ...projects], "#/?layout=grid");
     const first = page.locator(
       '.archive-project[href$="/media-check-0"] .project-media',
     );

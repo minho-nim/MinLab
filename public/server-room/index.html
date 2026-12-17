@@ -7264,7 +7264,7 @@ const TRF=(()=>{
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src='../try/'+(id==='minoffia'?'handoff':'schedule')+'.html?v=row2';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=auto6':'../try/schedule.html?v=row2';
       slot.append(frame);
     },{root:gateEl,rootMargin:'180px 0px'});
     observer.observe(slot);

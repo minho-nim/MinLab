@@ -2228,6 +2228,7 @@ function slotTap(h){if(!h.r||!h.o){toast('랙의 빈 칸을 눌러 주세요.',2
   const n={k:'nx',u:o.u,h:2,n:++nxSeq};nxN++;r.items[i]=n;railSnd(false);if(G){G.redraw();G.slot(r,n,true)}
   toast(`${r.c}랙 U${pad(n.u)}에 다음 앱 서버를 꽂았어요.`,2600)}
 /* ---------- 3D ---------- */
+// @shared faceplates
 const UP=40,CW=512,CH=UP*rackU,X0=39,X1=473,PXM=900,FW=CW/PXM,FH=CH/PXM,UM=FH/rackU,RD=2*tilePitch,sideFront=4.50-RD,PLH=0.058,AW=tilePitch,RH=PLH+FH+.075,ROOF=2.55,OUTER=AW+RD+.13,WALK=AW-.17;
 const EX=X0-8,EW=X1-X0+16;
 // Share the socket centres between the front artwork and 3D cable endpoints.
@@ -2248,7 +2249,26 @@ function led(c,x,y,kind,o,extra){
   c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(x-1,y-1,1.4,0,7);c.fill();
   if(CUR.collect)CUR.r.leds.push(Object.assign({x,y,kind,o,grp:o.grp||1,plan:!!(o.id&&byId[o.id].p),ph:rnd()*6.28,sp:2+rnd()*5},extra||{}));
 }
-function slots(c,x,y,w,h){c.fillStyle='#060708';const sw=(w-40)/3;for(let j=0;j<3;j++){rr(c,x+14+j*(sw+6),y+h/2-5,sw,10,5);c.fill()}}
+function fastener(c,x,y){
+  c.fillStyle='#101419';c.beginPath();c.arc(x,y,4.1,0,7);c.fill();
+  c.fillStyle=grad(c,y-3,6,'#a4adb5','#475159');c.beginPath();c.arc(x,y,3.2,0,7);c.fill();
+  c.fillStyle='#222931';c.fillRect(x-2,y-.65,4,1.3);c.fillRect(x-.65,y-2,1.3,4)
+}
+function blankPlate(c,x,y,w,h){
+  c.fillStyle=grad(c,y,h,'#292f35','#171c21');
+  rr(c,x,y+1,w,h-2,2);c.fill();
+  c.fillStyle='#3a4147';c.fillRect(x+3,y+2,w-6,1);
+  c.fillStyle='#101418';c.fillRect(x+3,y+h-3,w-6,2);
+  for(const sign of [-1,1]){
+    const edge=x+(sign<0?0:w);
+    c.fillStyle='#11161b';c.fillRect(edge-sign*21,y+4,1,h-8);
+    const pin=edge-sign*10;
+    if(h>UP){fastener(c,pin,y+10);fastener(c,pin,y+h-10)}
+    else fastener(c,pin,y+h/2);
+    c.fillStyle='#31383e';c.fillRect(edge-sign*36-5,y+h/2-3,10,6);
+    c.fillStyle='#0d1115';c.fillRect(edge-sign*36-5,y+h/2-3,10,4)
+  }
+}
 function drawIco(c,id,x,y,s){const im=ICI[id];c.save();rr(c,x,y,s,s,s*0.22);c.fillStyle='#1a1d21';c.fill();c.clip();
   if(im&&im.complete&&im.naturalWidth)c.drawImage(im,x,y,s,s);c.restore();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;rr(c,x+.5,y+.5,s-1,s-1,s*0.22);c.stroke()}
 function drawItem(c,r,o){
@@ -2256,8 +2276,8 @@ function drawItem(c,r,o){
   const T=(rackU+1-o.u-o.h)*UP,H=o.h*UP,x=EX,w=EW,lit=(o.grp||1)<=stage;
   switch(o.k){
   case'blank':
-    for(let j=0;j<o.h;j++){const y=T+j*UP;c.fillStyle=grad(c,y,UP,'#24282c','#16191c');rr(c,x,y+1,w,UP-2,3);c.fill();c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x+4,y+2,w-8,1.5);slots(c,x+4,y,w-8,UP)}
-    c.fillStyle='#3a3f44';for(const sx of[x+4,x+w-4]){c.beginPath();c.arc(sx,T+H/2,2.5,0,7);c.fill()}
+    // The distant row may request an entire rack as a single blank.
+    for(let j=0;j<o.h;j+=2)blankPlate(c,x,T+j*UP,w,Math.min(2,o.h-j)*UP);
     break;
   case'pp':{
     c.fillStyle=grad(c,T,H,'#2c3135','#1f2327');rr(c,x,T+1,w,H-2,3);c.fill();
@@ -2281,11 +2301,16 @@ function drawItem(c,r,o){
     c.fillStyle=grad(c,T,H,'#353b41','#24292d');rr(c,x,T+2,w,H-4,3);c.fill();
     c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x+2,T+3,w-4,1.5);
     for(const ex of[x,x+w-EAR]){c.fillStyle=grad(c,T,H,'#41484e','#2c3237');c.fillRect(ex,T+3,EAR,H-6);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(ex+(ex===x?EAR-1:0),T+3,1,H-6);
-      c.fillStyle='#14171a';if(one){c.beginPath();c.arc(ex+EAR/2,T+H/2,3,0,7);c.fill()}else{c.beginPath();c.arc(ex+EAR/2,T+10,3,0,7);c.fill();c.beginPath();c.arc(ex+EAR/2,T+H-10,3,0,7);c.fill()}}
-    if(!one){c.fillStyle='#1b1f22';rr(c,x+w-EAR+6,T+20,EAR-12,H-40,3);c.fill()}
+      if(one)fastener(c,ex+EAR/2,T+H/2);
+      else{fastener(c,ex+EAR/2,T+10);fastener(c,ex+EAR/2,T+H-10)}
+    }
+    const grip=x+w-EAR+5;
+    c.fillStyle='#11161a';rr(c,grip,T+H*.28,5,H*.44,2);c.fill();
+    c.fillStyle='#596169';c.fillRect(grip+1,T+H*.28,1,H*.44);
     if(one){led(c,x+EAR/2-1,T+H/2-8,'pwr',o);led(c,x+EAR/2-1,T+H/2+8,'act',o)}else{led(c,x+EAR/2,T+H/2-9,'pwr',o);led(c,x+EAR/2,T+H/2+9,'act',o)}
     const vx0=x+EAR+8,vx1=bx0-10;c.fillStyle='#1d2124';c.fillRect(vx0,T+(one?5:8),vx1-vx0,H-(one?10:16));
     c.fillStyle='#0c0e10';for(let yy=T+(one?9:13),row=0;yy<T+H-(one?7:10);yy+=6,row++)for(let xx=vx0+5+(row%2)*3;xx<vx1-3;xx+=6){c.fillRect(xx,yy,2.4,2.4)}
+// @endshared
     const isz=big?28:one?16:20,ix=vx0+(one?6:10),iy=one?T+(H-isz)/2:T+(big?16:12);c.fillStyle='#1d2124';c.fillRect(ix-4,iy-3,isz+8,isz+6);drawIco(c,o.id,ix,iy,isz);
     c.textBaseline='middle';const tx=ix+isz+(one?8:12);const fmax=big?22:one?13:17,th=big?32:one?20:24,ty=one?T+(H-th)/2:iy-1;
     const fs=fit(c,p.n,vx1-tx-(one?70:26),fmax,700,SANS);c.font=`700 ${fs}px ${SANS}`;const tw=c.measureText(p.n).width;
@@ -2386,13 +2411,25 @@ function overlay(c,o,p,x,T,w,H,lx){
   else if(false&&heat&&p.p){c.fillStyle='rgba(40,60,120,.45)';rr(c,x,T+2,w,H-4,4);c.fill()}
   if(inc&&inc.id===o.id&&!down){c.strokeStyle='#ff3326';c.lineWidth=6;rr(c,x+3,T+5,w-6,H-10,5);c.stroke()}
 }
+// @shared rackFinish
 function drawRack(r){
   const c=r.ctx;CUR={r,collect:!r.leds};if(CUR.collect){r.leds=[];seed=r.c.charCodeAt(0)*97}
   c.fillStyle='#08090a';c.fillRect(0,0,CW,CH);
   /* finger cable managers on both edges */
   for(const fx of [0,CW-24]){c.fillStyle='#111315';c.fillRect(fx,0,24,CH);c.fillStyle='#1d2124';for(let y=6;y<CH;y+=UP){c.fillRect(fx+4,y,20,10);c.fillRect(fx+4,y+20,20,10)}}
   /* square-hole rails with U numbers */
-  for(const rx of[26,X1]){c.fillStyle='#2a2e32';c.fillRect(rx,0,13,CH);if(rx!==26){c.fillStyle='#050607';for(let k=0;k<rackU;k++)for(const dy of[5,17,29])c.fillRect(rx+3,k*UP+dy,7,6)}}
+  for(const rx of[26,X1]){
+    c.fillStyle='#373d43';c.fillRect(rx,0,13,CH);
+    c.fillStyle='#687079';c.fillRect(rx,0,1,CH);
+    for(let k=0;k<rackU;k++){
+      c.fillStyle='#838e96';c.fillRect(rx,k*UP,4,1);
+      if(rx===26)continue;
+      for(const dy of[5,17,29]){
+        c.fillStyle='#535c64';c.fillRect(rx+3,k*UP+dy,7,7);
+        c.fillStyle='#06080b';c.fillRect(rx+3,k*UP+dy,7,6)
+      }
+    }
+  }
   c.fillStyle='#7f8890';c.font=`500 10px ${MONO}`;c.textBaseline='middle';c.textAlign='center';
   for(let k=1;k<=rackU;k+=1)c.fillText(String(k),32.5,(rackU-k)*UP+UP/2);c.textAlign='left';
   for(const o of r.items)drawItem(c,r,o);
@@ -2400,6 +2437,7 @@ function drawRack(r){
     for(let i=0;i<18;i++){c.strokeStyle='rgba(255,255,255,.045)';c.lineWidth=1;const x0=rnd()*CW,y0=rnd()*CH;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+20+rnd()*60,y0+(rnd()-0.5)*8);c.stroke()}seed=sd}
   if(r.tex)r.tex.needsUpdate=true;
 }
+// @endshared
 function drawHead(r,c){
   c.fillStyle='#111315';c.fillRect(0,0,512,64);c.fillStyle=ACC[r.svc];c.fillRect(0,56,512,8);
   c.strokeStyle=ACC[r.svc];c.lineWidth=3;rr(c,11,8,48,42,21);c.stroke();c.fillStyle='#f4f6f7';c.font=`700 32px ${MONO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(r.c,35,30);
@@ -2421,6 +2459,7 @@ function init3D(){
   /* render at most ~2.1M pixels (about 1920x1080) however big the screen; the browser scales the picture up */
   const pcap=()=>Math.max(PFLOOR,Math.min(SOFT ? .75 : PMAX,Math.sqrt(PBUD/Math.max(1,(scn.clientWidth||innerWidth)*(scn.clientHeight||innerHeight)))));
   let PRc=pcap();window.__q=()=>({pr:PRc,weak:WEAK,aa:!SOFT,gpu:GPUN,soft:SOFT});
+// @shared roomShell
   R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(PRc);
   try{R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12}catch(e){}
   /* glowing things (screens, LEDs, labels) keep their own colours */
@@ -2720,10 +2759,17 @@ function init3D(){
   let cullRevision=0;
   const lastCullVP=new T.Matrix4(),lastCullEye=new T.Vector3(Infinity,0,0);
   let eyeRevision=0;
+  // Both versions use the same bounds and exactly one visibility decision.
+  // The near batch always precedes its far partner in the render list.
+  function pairDetails(near,far,limit){
+    near.limit=limit;
+    far.source=near.ranges;
+    far.ranges.forEach((part,i)=>near.ranges[i].bounds.union(part.bounds))
+  }
   function selectDetails(list,all,rack){
     if(list.revision===(all?-1:cullRevision))return;
     list.revision=all?-1:cullRevision;
-    for(const {mesh,buffer,ranges,instanced,facing,lod} of list){
+    for(const {mesh,buffer,ranges,instanced,facing,source,limit} of list){
       let first=-1,offset=0;
       if(facing){
         // CCTV uses a different viewpoint and must receive the full indices.
@@ -2738,14 +2784,23 @@ function init3D(){
       for(let i=0;i<ranges.length;i++){
         const part=ranges[i];
         // Turning changes the frustum but not occlusion by fixed cabinets.
-        let visible=all?lod!==2:rackView.intersectsBox(part.bounds);
-        if(visible&&!all){
-          if(part.eyeRevision!==eyeRevision){
-            part.eyeRevision=eyeRevision;
-            part.exposed=(!lod||lod===(part.bounds.distanceToPoint(cam.position)<1.25?1:2))&&
-              !behindCabinets(part.bounds)&&!(rack&&behindSide(part.bounds,rack))
+        let visible;
+        if(source)visible=!all&&source[i].useFar;
+        else if(all)visible=true;
+        else{
+          visible=rackView.intersectsBox(part.bounds);
+          if(visible){
+            if(part.eyeRevision!==eyeRevision){
+              part.eyeRevision=eyeRevision;
+              part.exposed=!behindCabinets(part.bounds)&&!(rack&&behindSide(part.bounds,rack));
+              if(limit)part.distant=part.bounds.distanceToPoint(cam.position)>=limit
+            }
+            visible=part.exposed
           }
-          visible=part.exposed
+          if(limit){
+            part.useFar=visible&&part.distant;
+            visible=visible&&!part.distant
+          }
         }
         if(part.visible!==visible){if(first<0)first=i;part.visible=visible}
         if(first<0&&visible)offset+=part.kept??part.data.length
@@ -3392,10 +3447,19 @@ function init3D(){
   }
 
   /* containment */
-  const smudge=(()=>{const[c,x]=mkc(256,512);x.fillStyle='rgba(255,255,255,.72)';x.fillRect(0,0,256,512);seed=61;
-    for(let i=0;i<14;i++){const g=x.createLinearGradient(0,0,256,0),y=rnd()*512;g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.save();x.translate(0,y);x.rotate((rnd()-0.5)*0.5);x.fillRect(-40,0,340,4+rnd()*10);x.restore()}
-    for(let i=0;i<5;i++){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(40+rnd()*170,200+rnd()*120,7,10,rnd(),0,7);x.fill()}
-    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();
+  function glassMap(w,h){
+    const[c,x]=mkc(w,h),g=x.createLinearGradient(0,0,w,h*.17);
+    for(const [u,a] of [[0,.86],[.15,.51],[.44,.48],[.46,.82],[.49,.91],[.51,.5],[.56,.5],[.57,.73],[.59,.46],[.88,.4],[1,.83]])
+      g.addColorStop(u,'rgba(235,248,255,'+a+')');
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    const edge=x.createLinearGradient(0,0,0,h);
+    edge.addColorStop(0,'rgba(210,236,255,.45)');
+    edge.addColorStop(.35,'rgba(210,236,255,0)');
+    edge.addColorStop(1,'rgba(78,111,127,.2)');
+    x.fillStyle=edge;x.fillRect(0,0,w,h);
+    const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;return tex
+  }
+  const smudge=glassMap(256,512);
   const glass=SOFT?new T.MeshBasicMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:0.2,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
   const leaves=[];
   function leaf(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
@@ -3410,6 +3474,7 @@ function init3D(){
     const[c,x]=mkc(512,128);x.fillStyle='#15171a';x.fillRect(0,0,512,128);x.fillStyle='#f4f6f7';x.textAlign='center';x.textBaseline='middle';
     fit(x,inside,470,30,600,SANS);x.fillText(inside,256,64);plane(1.2,.15,M({map:ctex(c),roughness:0.6}),0,(ROOF+2.1)/2,z+face*0.021).rotation.y=face>0?0:Math.PI;
   }
+// @endshared
   endWall(-0.38,1,'MinLab · Containment No. 01');endWall(-3.42,1,'POD-01 · CoolZone');
   {const[c,x]=mkc(256,256);x.fillStyle='#15171a';x.fillRect(0,0,256,256);x.fillStyle='#f4f6f7';x.font=`700 150px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('01',128,118);
     x.font=`600 22px ${MONO}`;x.fillStyle='#9aa2a8';x.fillText('POD-01',128,222);plane(0.42,0.42,M({map:ctex(c),roughness:0.6}),-(AW+.84),1.35,-0.357)}
@@ -3421,6 +3486,7 @@ function init3D(){
     rows.forEach(([k,v,f],i)=>{const y=52+i*38;x.fillStyle='#c6ced4';x.font=`600 17px ${SANS}`;x.fillText(k,14,y);x.fillStyle='#fff';x.font=`600 17px ${MONO}`;x.textAlign='right';x.fillText(v,306,y);x.textAlign='left';
       x.fillStyle='#1b2a20';x.fillRect(64,y+11,242,6);x.fillStyle=down&&i<2?'#ff5a4e':'#35e07a';x.fillRect(64,y+11,242*f,6)});
     bmt.needsUpdate=true}
+// @shared facilities
   drawBms();
   box(0.3,0.16,0.03,blk,1.59,1.45,-0.35);plane(0.28,0.14,M({map:bmt,emissive:'#ffffff',emissiveMap:bmt,emissiveIntensity:0.75}),1.59,1.45,-0.334);
   const readerLed=M({color:'#3a0d0a',emissive:'#ff2a1a',emissiveIntensity:1.2});
@@ -3454,7 +3520,7 @@ function init3D(){
   const EMG=[],CCTV=[],_co=new T.Object3D();
   {const mul=M({color:'#2a2e32',roughness:0.5,metalness:0.6}),kick=M({color:'#3a4045',roughness:0.7,metalness:0.2});
     const pgl=SOFT?new T.MeshBasicMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:0.17,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
-    function smudgeP(){const[c,x]=mkc(128,256);x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,128,256);seed=77;for(let i=0;i<8;i++){x.fillStyle='rgba(255,255,255,.95)';x.fillRect(rnd()*128,rnd()*256,40+rnd()*60,3)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,1);return t}
+    function smudgeP(){const t=glassMap(128,256);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,1);return t}
     const info=(m,s)=>{m.userData.info=s;PICK.push(m);return m};
     for(const s of[-1,1]){const x0=s*4.6;
       const g=plane(10.2,2.62,pgl,x0,1.61,-0.5);g.rotation.y=s>0?-Math.PI/2:Math.PI/2;
@@ -3624,6 +3690,7 @@ function init3D(){
       const[c,g]=mkc(512,144),tx=ctex(c);tx.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshBasicMaterial({map:tx,toneMapped:false}));m.position.set(x,y,wz);scene.add(m);
       m.userData={wall:i};PICK.push(m);WALL.push(m);WCV.push({c,g,tx,x})}
   }
+// @endshared
   const WDAYS=(()=>{const out=[],e=new Date(TL_END+'T00:00:00Z');for(let i=29;i>=0;i--){const d=new Date(e-i*864e5).toISOString().slice(0,10);const o=TLD[d]||{};out.push([d,Object.values(o).reduce((a,b)=>a+b,0),o])}return out})();
   const WMAX=Math.max(1,...WDAYS.map(d=>d[1]));
   const WLOG=(()=>{const L=[];for(const[d,n,o]of WDAYS.slice().reverse())for(const id in o)L.push(`${d.slice(5)}  ${byId[id]?byId[id].n:id}  개발 기록 ${o[id]}건`);
@@ -3690,6 +3757,7 @@ function init3D(){
       toast(`${+d.slice(5,7)}월 ${+d.slice(8)}일 · 개발 기록 ${n}건`+(top?` · ${top}`:''),3800);wDraw(2,performance.now()/1000);kick();return}
     toast(WROLE[i],3000)}
 
+// @shared trays
   /* trays: wire mesh baskets on top, cables inside */
   const slotZ=r=>zc(r.i)+r.side*.15;
   // Each cross wire is a single bent rod. Both sides share the floor's
@@ -3839,6 +3907,7 @@ function init3D(){
     const h=(R.domElement&&R.domElement.height)||H;gMat.uniforms.uS.value=h/(2*Math.tan(cam.fov*Math.PI/360))}
   function mkSprite(col,sz){const s={isGlow:true,parent:null,position:new T.Vector3(),scale:new T.Vector3(sz||0.06,sz||0.06,1),visible:true,dead:false,
       material:{color:new T.Color(col),opacity:1,map:glowTex,dispose(){s.dead=true}},geometry:null,dispatchEvent(){},removeFromParent(){s.dead=true}};GLOW.push(s);return s}
+// @endshared
   // Decorative racks inside the partition, containment beyond it. Both sides share one drawing and a contact-shadow map.
   const backdropMat=(()=>{
     const [sheet,ctx]=mkc(3664,512);
@@ -4031,6 +4100,7 @@ function init3D(){
     const windows=add(new T.Mesh(mergeG(panes),glass));windows.raycast=NORAY;
     return mat
   })();
+// @shared cableGuides
   const zC=zc(2);
   const POOLS=[];
   function pool(w,d,col,op,x,z){const m=plane(w,d,new T.MeshBasicMaterial({map:glowTex,color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}),x,0.007,z);m.rotation.x=-Math.PI/2;m.renderOrder=1;POOLS.push(m);return m}
@@ -4063,27 +4133,33 @@ function init3D(){
     const far=new T.InstancedMesh(simple,flat,k);
     far.instanceMatrix.copy(fi.instanceMatrix);
     scene.add(far);detailBatch(far,guideBatches,1);
-    guideBatches[guideBatches.length-2].lod=1;guideBatches[guideBatches.length-1].lod=2}
+    pairDetails(guideBatches[guideBatches.length-2],guideBatches[guideBatches.length-1],1.25)}
   const BUCK=Object.fromEntries([wire.fiber,wire.service,wire.management].map(c=>[c,[]])),TIES=[],TAGS=[];
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group()),trunks=[];
   const frontMaterials=Object.fromEntries(Object.keys(BUCK).map(color=>[color,
     SOFT?new T.MeshLambertMaterial({color:new T.Color(color).convertSRGBToLinear()}):M({color:new T.Color(color).convertSRGBToLinear(),roughness:color===wire.fiber?.35:.6})]));
   const tieMat=M({roughness:.94,map:xtex(128,32,c=>{
-    c.fillStyle='#141619';c.fillRect(0,0,128,32);
-    c.fillStyle='#323539';
+    c.fillStyle='#1a2025';c.fillRect(0,0,128,32);
+    c.fillStyle='#41484e';
     for(let y=2;y<30;y+=3)for(let x=y%2*2;x<128;x+=4)c.fillRect(x,y,2,2);
-    for(const y of [0,30])c.fillRect(0,y,128,2)
+    for(const y of [2,29]){
+      c.fillStyle='#11171b';c.fillRect(0,y-1,128,3);
+      c.fillStyle='#77818a';for(let x=1;x<128;x+=6)c.fillRect(x,y,4,1)
+    }
   })});
   const printSheet=mkc(1024,1024),ink=printSheet[1];
   const tagMat=M({map:ctex(printSheet[0]),side:T.DoubleSide});
   let tagCount=0;
   function labelLine(curve,upper,lower,white=false){
     const cell=tagCount++,col=cell%16,row=Math.floor(cell/16),panel=upper.startsWith('PP-');
-    ink.fillStyle=white?'#fffdf4':'#ffda31';ink.fillRect(col*64,row*64,64,64);
-    ink.fillStyle='#121515';ink.font='bold 23px monospace';ink.textAlign='center';
-    ink.fillText(upper,col*64+32,row*64+(panel?24:31),58);
-    ink.fillText(lower,col*64+32,row*64+(panel?44:53),58);
+    const x=col*64,y=row*64;
+    const stripe=white?(upper.endsWith('-2')?'#586976':'#edbb18'):'#128ba9';
+    ink.fillStyle='#fffef5';ink.fillRect(x,y,64,64);
+    ink.fillStyle=stripe;ink.fillRect(x,y,64,7);ink.fillRect(x+3,y+32,58,2);
+    ink.fillStyle='#101721';ink.font='bold 21px monospace';ink.textAlign='center';
+    ink.fillText(upper,x+32,y+28,58);
+    ink.fillText(lower,x+32,y+54,58);
     const length=curve.getLength();
     for(const end of [false,true]){
       const fibre=panel&&!end;
@@ -4268,6 +4344,7 @@ function init3D(){
       const geometry=cableTube(rt.c,Math.max(144,Math.ceil(rt.len*55)),fibreRadius,6);
       if(!trunks[i])trunks[i]=add(new T.Mesh(geometry,frontMaterials[wire.fiber]));
       else{trunks[i].geometry.dispose();trunks[i].geometry=geometry}
+// @endshared
       trunks[i].userData.cableText=
         `광케이블 · 미노피아 ↔ ${byId[rt.id].n}\nPP-C ${num}번 ↔ PP-${target.c} ${num}번`;
       labelLine(rt.c,'C-'+num,target.c+'-'+num)
@@ -4290,13 +4367,20 @@ function init3D(){
       pt.y+=(o.h*UP/2-(core?128+Math.floor(j/12)*12:jackY(j)))/PXM;
       return pt
     }
+// @shared plugs
     const spans=[],saddles=new Set(),strapRuns=new Map(),plugs=[[],[]],optical=[];
     // One instanced group per connector type. Local +X points into the aisle.
-    function mountPlugs(ports,m){
+    function mountPlugs(ports,m,color){
       if(!ports.length)return;
       const mesh=new T.InstancedMesh(m.finish(),plugMaterial,ports.length);mesh.userData.portBlock=true;
       ports.forEach((pt,i)=>mesh.setMatrixAt(i,new T.Matrix4().makeRotationY(pt.x>0?Math.PI:0).setPosition(pt)));
-      frontLoom.add(mesh)
+      const stub=parts();
+      stub.block(.005,0,0,.011,.009,.010,'#82919c');
+      stub.block(.016,0,0,.012,.008,.008,color);
+      const far=new T.InstancedMesh(stub.finish(),plugMaterial,ports.length);
+      far.instanceMatrix.copy(mesh.instanceMatrix);
+      far.userData.portStub=true;
+      frontLoom.add(mesh,far)
     }
     function fibrePlugs(ports){
       const m=parts();
@@ -4311,7 +4395,7 @@ function init3D(){
         const r=.0043-j*.00023;
         m.put(new T.CylinderGeometry(r,r,.0011,12).rotateZ(-Math.PI/2).translate(.014+j*.0026,0,0),'#38a8bb')
       }
-      mountPlugs(ports,m)
+      mountPlugs(ports,m,'#167f99')
     }
     function plugBank(ports,color){
       const m=parts();
@@ -4324,7 +4408,7 @@ function init3D(){
         const r=.0051-j*.0004;
         m.put(new T.CylinderGeometry(r,r,.0012,10).rotateZ(-Math.PI/2).translate(.014+j*.003,0,0),color)
       }
-      mountPlugs(ports,m)
+      mountPlugs(ports,m,color)
     }
     function sideRun(r,pt,bundle,peer){
       const s=r.side,x=s*managerX,z=mgr(zc(r.i)+.3*s);
@@ -4342,8 +4426,13 @@ function init3D(){
       // Preserve the order of the concentric bends through the brush.
       point(slotX-row*.0068,RH-.055);
       point(slotX-row*.0068,RH+.044);
-      point(copperX-radius+.012,2.62);
-      point(copperX-radius,2.75);
+      // A shallow service bow below the shoe. Each strand keeps its lane
+      // and rejoins the vertical tangent before the quarter-circle bend.
+      const neck=copperX-radius;
+      point(neck-.010,2.55);
+      point(neck-.033,2.61);
+      point(neck-.033,2.66);
+      point(neck,2.735);
       for(let i=0;i<=9;i++){
         const angle=i*Math.PI/18;
         point(copperX-radius*Math.cos(angle),2.8+radius*Math.sin(angle))
@@ -4361,6 +4450,7 @@ function init3D(){
       saddles.add(r);
       return via
     }
+// @endshared
     for(const [index,id] of backbone.entries()){
       const {r}=where[id],name=byId[id].n;
       const panel=r.items.find(o=>o.k==='pp');
@@ -4374,6 +4464,7 @@ function init3D(){
           'PP-'+r.c+pad(rt.port+1),'SFP'+(i+1),
           `광케이블 · ${name} ↔ ${peer}\nPP-${r.c} ${pad(rt.port+1)}번 ↔ ${name} SFP${i+1}`)
       }
+// @shared copper
       const local=clients(id).filter(p=>!isSwitch(p.id));
       // A single tie per bundle, never one per conductor.
       const guides=new Map();
@@ -4426,9 +4517,17 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     plugBank(plugs[0],wire.service);
     plugBank(plugs[1],wire.management);
     const shoes=[],bands=[];
+    // Folded hook-and-loop ends stay in the same draw as the strap.
+    function keeper(c,size,across){
+      const length=Math.min(.016,(across?size.z:size.x)*.75);
+      const fold=new T.BoxGeometry(length,.0018,.012);
+      if(across)fold.rotateY(Math.PI/2);
+      bands.push(fold.translate(c.x,c.y+size.y/2+.0018,c.z))
+    }
     for(const points of strapRuns.values()){
       const bounds=new T.Box3().setFromPoints(points).expandByScalar(.004);
       const c=bounds.getCenter(V()),size=bounds.getSize(V());
+      keeper(c,size,true);
       for(const sign of [-1,1]){
         bands.push(new T.BoxGeometry(.013,.0018,size.z+.002).translate(c.x,c.y+sign*size.y/2,c.z),
           new T.BoxGeometry(.013,size.y,.0018).translate(c.x,c.y,c.z+sign*size.z/2))
@@ -4446,6 +4545,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       if(runs.length<2)continue;
       const bounds=new T.Box3().setFromPoints(runs.map(p=>p.start)).expandByScalar(.004);
       const centre=bounds.getCenter(V()),size=bounds.getSize(V());
+      centre.z=z;keeper(centre,size,false);
       for(const sign of [-1,1]){
         bands.push(new T.BoxGeometry(size.x+.002,.0018,.013).translate(centre.x,centre.y+sign*size.y/2,z),
           new T.BoxGeometry(.0018,size.y,.013).translate(centre.x+sign*size.x/2,centre.y,z))
@@ -4466,8 +4566,14 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       TIES.forEach(([p,d,rad,depth=rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,depth));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
     frontBatches.revision=-1;
-    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?1:3*12);
+    for(const mesh of frontLoom.children){
+      detailBatch(mesh,frontBatches,mesh.isInstancedMesh?1:3*12);
+      if(!mesh.userData.portStub)continue;
+      const far=frontBatches[frontBatches.length-1],near=frontBatches[frontBatches.length-2];
+      pairDetails(near,far,1.05)
+    }
     tagMat.map.needsUpdate=true
+// @endshared
   }
   syncFront();
   /* MinLab tags: graphite plate, service colour notch on the left, the rack letter in a ring, service name */
@@ -4481,6 +4587,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     const pl=plane(0.26,0.0975,M({map:ctex(c),roughness:0.55}),0,RH+.055,-0.012,r.g);pl.userData={r,hd:1};PICK.push(pl);
     box(0.27,0.008,0.03,frameMat,0,RH+.004,-0.02,r.g)}
 
+// @shared lights
   /* LED halos */
   scene.updateMatrixWorld(true);
   const LEDS=[];for(const r of RACKS)for(const L of r.leds){L.r=r;L.index=LEDS.length;LEDS.push(L)}
@@ -4490,7 +4597,8 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const hm2=new T.MeshBasicMaterial({map:glowTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false});const inst2=new T.InstancedMesh(new T.PlaneGeometry(0.045,0.045),hm2,LEDS.length);inst2.frustumCulled=false;inst2.renderOrder=2;inst2.raycast=NORAY;scene.add(inst2);const TMP2=new T.Color();
   {const m=new T.Matrix4(),lp=new T.Matrix4();LEDS.forEach((L,i)=>{lp.makeTranslation((L.x/CW-0.5)*FW,(0.5-L.y/CH)*FH,0.004);m.multiplyMatrices(L.r.face.matrixWorld,lp);inst.setMatrixAt(i,m);inst.setColorAt(i,new T.Color(0,0,0));inst2.setMatrixAt(i,m);inst2.setColorAt(i,new T.Color(0,0,0))})}
   /* soft contact shadows under racks */
-  {const[c,x]=mkc(128,128);x.clearRect(0,0,128,128);x.shadowColor='rgba(0,0,0,1)';x.shadowBlur=22;x.shadowOffsetX=400;x.fillStyle='#000';x.fillRect(30-400,30,68,68);
+  {const[c,x]=mkc(128,128);x.clearRect(0,0,128,128);x.shadowColor='rgba(0,0,0,1)';x.shadowBlur=22;x.shadowOffsetX=400;x.fillStyle='#000';x.globalAlpha=.65;x.fillRect(22-400,27,84,74);
+    x.globalAlpha=1;x.shadowBlur=6;x.fillRect(18-400,27,92,74);
     const st=new T.CanvasTexture(c);const sm=new T.MeshBasicMaterial({map:st,color:'#000000',transparent:true,opacity:0.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     for(const r of RACKS){const x0=r.side*AW,x1=r.side*(AW+RD),z=zc(r.i);const m=new T.Mesh(new T.PlaneGeometry(Math.abs(x1-x0)+0.42,0.6+0.42),sm);m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0.004,z);m.renderOrder=1;m.raycast=NORAY;scene.add(m)}}
   const CG=new T.Color(lamps.on).convertSRGBToLinear(),CA=new T.Color(lamps.check).convertSRGBToLinear(),uidColor=new T.Color(lamps.locate).convertSRGBToLinear(),TMP=new T.Color();
@@ -4506,6 +4614,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const ep=id=>{const w=where[id];return{r:w.r,o:w.o,p:fp(w.r,w.o,w.o.k==='core'?EX+EW*0.75:EX+EW*0.62)}};
   function tube(curve,col,rad,op){const m=new T.Mesh(new T.TubeGeometry(curve,Math.max(24,curve.getLength()*60|0),rad||0.006,6,false),new T.MeshBasicMaterial({color:col,transparent:op<1,opacity:op||1}));scene.add(m);return m}
   function dropObj(m){scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.material){if(m.material.map&&m.material.map!==glowTex)m.material.map.dispose();m.material.dispose()}}
+// @endshared
 
   /* real connections: development, shared login and app launch */
   let realG=null;const realSp=[];
@@ -4682,6 +4791,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     return ctex(c)}
 
 
+// @shared drawer
   /* pulled-out drawer */
   let drawer=null;
   const sideMat=M({color:'#2a2f34',roughness:0.5,metalness:0.4});
@@ -4694,8 +4804,25 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     const fm=M({map:ctex(c),roughness:0.55,metalness:0.2});
     const b=new T.Mesh(new T.BoxGeometry(bw,bh,bd),[sideMat,sideMat,sideMat,sideMat,fm,sideMat]);b.position.set(cx,cy,-bd/2+0.003);g.add(b);b.renderOrder=-2;
     const edge=new T.LineSegments(new T.EdgesGeometry(b.geometry),new T.LineBasicMaterial({color:'#ff6a13'}));b.add(edge);
+    const kit=parts();
+    for(const side of [-1,1]){
+      const sx=side*(bw/2+.0015);
+      kit.block(sx,0,-.004,.003,.022,bd-.026,'#525e68');
+      kit.block(sx+side*.002,0,.006,.002,.012,bd-.064,'#a3aeb5');
+      kit.block(sx+side*.003,0,.006,.001,.004,bd-.074,'#38434d');
+      for(const z of [-.16,0,.16]){
+        kit.put(new T.CylinderGeometry(.003,.003,.002,8).rotateZ(Math.PI/2)
+          .translate(sx+side*.004,0,z),'#c3cbd1')
+      }
+    }
+    // Return the grip to the mounting ear, clear of both LAN sockets.
+    const handleX=bw/2-.017,span=Math.min(.081,bh*.47);
+    for(const sign of [-1,1])kit.block(handleX,sign*span/2,bd/2+.008,.006,.005,.017,'#65717b');
+    kit.block(handleX,0,bd/2+.016,.006,span+.005,.006,'#242b31');
+    b.add(new T.Mesh(kit.finish(),new T.MeshLambertMaterial({vertexColors:true})));
     drawer={r,o,g,b,z0:-bd/2+0.003,k:0,tk:1,f:0,fl:0,bw,bh};PICK.push(b);holoMake(r,o,g,cx,cy,bw,bh);
   }
+// @endshared
   /* weighty drag: grab a pulled server, it trails the finger on a spring; let go and it slides home with a clack */
   let shk=0,grabHint=false,seatHint=false;
   function drawerHit(x,y){if(!drawer||!drawer.tk||drawer.f||drawer.fl>0.05||(ex&&ex.tk)||(drawer.ph&&drawer.ph.seat)||drawer.cy||spr||linkMode||slotMode)return false;const rc=cvs.getBoundingClientRect();ndc.set((x-rc.left)/rc.width*2-1,-((y-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);return ray.intersectObject(drawer.b,false).length>0}
@@ -4771,6 +4898,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function cyStep(dt){const d=drawer,c=d.cy;if(still){c.p.copy(c.tg);c.v.set(0,0,0)}else{const n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;for(let i=0;i<n;i++){for(const a of['x','y','z']){c.v[a]+=(60*(c.tg[a]-c.p[a])-10*c.v[a])*h;c.p[a]+=c.v[a]*h}}}
     d.b.position.copy(c.p);d.b.rotation.set(Math.max(-0.25,Math.min(0.25,c.v.y*0.18)),0,Math.max(-0.3,Math.min(0.3,-c.v.x*0.12)));
     if(c.ret&&c.p.distanceTo(c.home)<0.004&&c.v.length()<0.05){d.cy=null;d.b.rotation.set(0,0,0);d.b.position.copy(c.home)}}
+// @shared indicators
   // Preserve individual blink phases. Repack instances only when the visible rack set changes.
   const activeLED=[],ledMatrix=new T.Matrix4();
   const isSignal=L=>L.kind==='act'||L.kind==='port'||L.kind==='core';
@@ -4831,7 +4959,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       inst.count=inst2.count=activeLED.length;
       inst.instanceMatrix.needsUpdate=inst2.instanceMatrix.needsUpdate=true
     }
-    const gk=dark?1.35:1.05;
+    const gk=dark?1.12:.98;
     const front=drawer?.b.visible?drawer.b:ex?.bez;
     if(front?.visible)front.updateWorldMatrix(true,false);
     let shifted=false;
@@ -4867,11 +4995,12 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       }
       if(!repack&&L.lastV===v&&L.lastCol===col&&L.lastGain===gk)continue;
       L.lastV=v;L.lastCol=col;L.lastGain=gk;changed=true;
-      TMP.copy(col).multiplyScalar(v*gk);inst.setColorAt(i,TMP);TMP2.copy(TMP).multiplyScalar(dark?.25:.10);inst2.setColorAt(i,TMP2)}
+      TMP.copy(col).multiplyScalar(v*gk);inst.setColorAt(i,TMP);TMP2.copy(TMP).multiplyScalar(dark?.16:.074);inst2.setColorAt(i,TMP2)}
     if(shifted)inst.instanceMatrix.needsUpdate=inst2.instanceMatrix.needsUpdate=true;
     if(changed)inst.instanceColor.needsUpdate=inst2.instanceColor.needsUpdate=true;
   }
   function ledPlace(){const m=new T.Matrix4(),lp=new T.Matrix4();LEDS.forEach((L,i)=>{lp.makeTranslation((L.x/CW-0.5)*FW,(0.5-L.y/CH)*FH,0.004);m.multiplyMatrices(L.r.face.matrixWorld,lp);m.toArray(ledTransforms,i*16)});groupLights()}
+// @endshared
   /* empty space is a run of blank units; a server fits where the run around the finger is at least as tall as it is */
   function blankRun(R,U,self){const free=u=>{if(u<1||u>rackU)return false;const it=R.items.find(o=>u>=o.u&&u<o.u+o.h);return !it||it.k==='blank'||it===self};
     if(!free(U))return{n:0};let lo=U,hi=U;while(free(lo-1))lo--;while(free(hi+1))hi++;return{lo,hi,n:hi-lo+1}}
@@ -5475,6 +5604,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   const inBlk=(x,z)=>Math.abs(x)<OUTER&&z<-0.22&&z>-3.57,inSideRack=(x,z)=>Math.abs(x)>sideFront-.14&&Math.abs(z+1.9)<1.64;
   const inCooling=(x,z)=>Math.abs(z-cooler.z)<cooler.depth/2+.15&&Math.abs(Math.abs(x)-cooler.x)<cooler.w/2+.15;
   const nearRear=(x,z)=>RACKS.some(r=>(r===rearOpen||r.doorK>0)&&x*r.side>AW&&x*r.side<rearEdge+.39&&Math.abs(z-zc(r.i))<.38);
+// @shared cart
   const cart=add(new T.Group()),cartHome=V(RK.A.side*(AW+RD/2),0,.26);
   cart.position.copy(cartHome);
   let cartScreen;
@@ -5605,6 +5735,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     }
     Object.assign(cm,cs);frameKick()
   }
+// @endshared
   const off={x:0,y:0};let W=1,H=1;
   const track=$('#track');
   /* Keep the aisle height independent of a temporary rack inspection. */
@@ -5713,6 +5844,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(o.id){const p=byId[o.id];if(heat&&!p.p)return`${p.n} · 약 ${(24+15*heatK(p)).toFixed(1)}°C`;return`${p.n} · ${pos[o.id]}`+(p.p?'':` · 30일 기록 ${p.rh||0}건`)}
     const nm={kvm:'KVM 콘솔 · 눌러서 서버 찾기',mess:'연락처 · 눌러서 열기',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',brush:'케이블 브러시',plate:'증설 예정 자리',nx:'다음 앱 자리 · 서버 꽂기에서 누르면 빠져요'}[o.k];
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
+// @shared navigation
   let pd=null;const ptr={x:0,y:0,has:false,cx:0,cy:0};const tip=$('#tip');let hoverAt=null;
   cvs.addEventListener('pointerdown',e=>{{const rc=cvs.getBoundingClientRect();ptr.x=(e.clientX-rc.left)/rc.width*2-1;ptr.y=-((e.clientY-rc.top)/rc.height)*2+1;ptr.has=true}FP.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pd?.cartDrag&&FP.size>=2){pd.cartDrag=null;pd.moved=true;cartMotion=null}
@@ -5885,6 +6017,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
   function dragCable(a,cx,cy){const A=ep(a),rc=cvs.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
     const n=new T.Vector3();cam.getWorldDirection(n);const pl=new T.Plane().setFromNormalAndCoplanarPoint(n,A.p),P2=new T.Vector3();if(!ray.ray.intersectPlane(pl,P2))return;
     const mid=A.p.clone().lerp(P2,0.5);mid.y-=Math.min(0.3,A.p.distanceTo(P2)*0.3);if(dc)dropObj(dc);dc=tube(new T.QuadraticBezierCurve3(A.p.clone(),mid,P2),'#ff9a3c',0.008,1);tip.hidden=true;frameKick()}
+// @endshared
   function tap(x,y){if(ex&&ex.tk){exTap(x,y);return}const h=pick(x,y,true);
     if(cartView&&h&&!h.cart)selectCart(false);
     if(cartView&&!h){
@@ -5907,6 +6040,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     if(h.o&&h.o.id){focusOn(h.r,h.o,true);openPanel(h.o.id,true)}
     else{closePanel();focusOn(h.r,h.o,false)}}
 
+// @shared thermal
   /* dark */
   function setDark(){backdropMat.color.setScalar(dark?0.035:1);const f=dark?0.06:1;BASE.forEach(([l,v])=>l.intensity=v*f);spot.intensity=dark?3.6:0;spot.visible=!!dark;
     ceilMat.emissiveIntensity=dark?0.02:CEIL_I;stripMat.emissiveIntensity=dark?0.04:STRIP_I;FACEM.forEach(m=>m.emissiveIntensity=dark?0.04:FACE_I);POOLS.forEach(p=>p.visible=!dark);EMG.forEach(m=>m.emissiveIntensity=dark?2.6:0.12);BG.set(dark?'#05070a':NBG);scene.fog.color.copy(BG);scn.classList.toggle('dk',dark);kick();bakeDark()}
@@ -6008,6 +6142,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
  gl_FragColor=vec4(col,1.0);}`})}
   function thHide(){TH.hide.length=0;scene.traverse(o=>{if(o.userData.contactShadow||o.isSprite||o.isPoints||(o.material&&!Array.isArray(o.material)&&o.material.blending===T.AdditiveBlending))TH.hide.push(o)})}
   function setThermal(on){TH.tk=on?1:0;if(on&&!TH.mat){TH.mat=thMat();TH.flow=thermalFlow()}if(on){thSrv();thHide()}const el=$('#thl');if(el)el.hidden=!on;if(still)TH.k=TH.tk;frameKick()}
+// @endshared
+// @shared visibility
   const rackView=new T.Frustum(),rackVP=new T.Matrix4(),hiddenRacks=[];
   // Keep a single draw per material and change only the small cabinet index buffer.
   const shellBatches=[];
@@ -6105,6 +6241,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   function frameKick(){if(!raf&&live())raf=requestAnimationFrame(frame)}
   const dirv=new T.Vector3();
   let bre=0,prevWalk=null;
+// @endshared
   /* v34 walking: speed builds up, holds, then eases to a stop (no sliding); small step bob while moving */
   let wkOn=false,wkz=0,wv=0,wd=0,bobOn=(()=>{try{return localStorage.getItem('minlab-bob')!=='0'}catch(e){return true}})();
   function followView(key,step,ramp=0){
@@ -6300,6 +6437,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   /* Idle on touch devices at ~15 fps. Input and camera motion bypass the limit. */
   let lastIn=0,lastMv=0,wasIdle=false;const pcs={x:0,y:0,z:0,yaw:0,pitch:0};
   for(const ev of['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','scroll'])addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true});
+// @shared frame
   function doorsMoving(){
     return rearMoving||innerDoor.k!==Number(innerDoor.open)||
       doorL.userData.progress!==Number(frontOpen)||farL.userData.progress!==Number(farOpen)
@@ -6308,12 +6446,15 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   function moved(now){let d=0;for(const k in pcs){d+=Math.abs(cs[k]-pcs[k]);pcs[k]=cs[k]}if(d>2e-4)lastMv=now}
   function frame(now){raf=0;
     const idle=!busy()&&now-lastIn>1500&&now-lastMv>800;
-    const idleFrameMs=LITE&&!heat&&!dark&&!inc&&!down?64:31;
+    // Input, camera motion and active mechanisms bypass this idle budget.
+    const quiet=idle&&!dark&&!heat&&!inc&&!down&&now-Math.max(lastIn,lastMv)>3500;
+    const idleFrameMs=quiet?(WEAK||SOFT?120:83):(WEAK?64:31);
     if(idle&&last&&now-last<idleFrameMs){if(!still&&live())raf=requestAnimationFrame(frame);else last=0;return}
     const dt=Math.min(0.1,last?(now-last)/1000:0.016);
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
     wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel||doorsMoving()))frameKick();else last=0}
+// @endshared
   function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;const ratio=pcap();if(PRc!==ratio){PRc=ratio;R.setPixelRatio(PRc)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
   size();
@@ -6338,6 +6479,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     const env=pm.fromScene(es,0.035).texture;scene.environment=env;pm.dispose();
     scene.traverse(o=>{if(!o.material)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial)m.envMapIntensity=m.metalness>0.3?0.85:m.metalness>0.1?0.5:0.28});
     BASE[0][1]*=0.88;if(!dark)hemi.intensity=BASE[0][1];frameKick()}}catch(e){}
+// @shared staticMeshes
   // Only cabinet frames are fixed. Doors, drawers and overlays stay dynamic.
   const fixedMeshes=new WeakSet(),rackOwner=new Map();
   function freezeFrame(root){
@@ -6382,6 +6524,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       const a=o.matrixWorld.elements,c=o.userData.__mw;if(v)for(let i=0;i<16;i++)if(a[i]!==c[i]){v=false;break}
       if(!v){o.userData.__dyn=1;o.layers.enable(0);ch=true}}
     if(ch)statBuild(b)}}
+// @endshared
   /* v44: the back wall and everything on it sit one floor tile (0.6m) further back (user). Things wholly at the back move;
      long things that reach the wall (side walls, glass, rails, pipes) stretch to meet it. Floor and ceiling already reach past it. */
   {const SH=backShift,bb=new T.Box3(),v=new T.Vector3(),inv=new T.Matrix4(),im=new T.Matrix4(),ip=new T.Vector3();
@@ -6438,6 +6581,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
       o.geometry=g;o.material=bk;
       BAKE.push(e)}
     window.__bake=()=>({n:BAKE.length,mats:BM.size});}catch(e){console.warn('bake',e)}
+// @shared batching
   try{const skip=new Set(PICK.concat(OCC,trunks,realG||[],WALL||[])),mov=new Set();for(const g of[doorL,doorR,farL,farR,...rearLeaves,...innerDoor.leaves,...CCTV])g.traverse(o=>mov.add(o));const bk=new Map();scene.updateMatrixWorld(true);const nob=T.Object3D.prototype.onBeforeRender;
     scene.traverse(o=>{if(o.parent===frontLoom||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||mov.has(o)||(skip.has(o)&&!o.userData.info)||o.userData.r||o.userData.wall!=null||o.renderOrder||o.onBeforeRender!==nob||o.layers.mask!==1)return;
       const m=o.material,g=o.geometry;if(!m||Array.isArray(m)||m.transparent||!m.visible||m.isShaderMaterial||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))return;
@@ -6486,6 +6630,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     target(box(.424,.089,.355,hitMat,0,.912,0,cart),'move');
     target(box(.06,.035,.103,hitMat,.222,1.011,.048,cart),'screen');
   }
+// @endshared
   /* v36: the small CCTV picture skips parts smaller than a pixel there */
   try{const _s=new T.Vector3();scene.traverse(o=>{if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite)||o.isInstancedMesh||o.userData.stat||!(o.layers.mask&1)||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.1)FHID.push(o)})}catch(e){FHID=[]}
   return{stageTo(a,b){stageTo(a,b);drawBms()},cartRack,cartScreen,esc:escKey,hold(on){held=!!on;if(held){stopWalk();cancelAnimationFrame(raf);raf=last=0}else frameKick()},bob(on){bobOn=!!on;frameKick()},snap(){if(F||WV)release();if(FV)setFree(false,true);wkOn=false;wv=0;snapNext=true;frameKick()},kick:frameKick,showRack(c){closePanel();focusOn(RK[c],null,false)},redraw(){redraw();drawBms()},setDark,vis:frameKick,flip,blink:blinkId,release(){release()},bms(){drawBms();frameKick()},real:setReal,thermal:setThermal,free:setFree,isFree:()=>!!FV,

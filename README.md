@@ -66,9 +66,15 @@ CoolZone 컨테인먼트 양쪽에 랙이 마주 서 있고, 프로젝트는 서
 - **KVM 콘솔**: `ls`, `ping`, `traceroute`, `status` 같은 명령으로 장비실을 둘러봅니다.
 - **더보기**: 불 끄기, 열화상, 팬 소리, 절전 모드. A 랙의 연락처 판을 누르면 연락처가 열립니다.
 
-소스는 [`public/server-room/index.html`](./public/server-room/index.html) 한 파일이며 Three.js를 cdnjs에서 불러옵니다. 기본 주소와 `#/`, `#/start`, `#/home`은 장비실로 연결됩니다. 구성도는 장비실에서 열 수 있습니다. 포트폴리오와 개발일지 링크는 장비실 안에서 해당 기록을 엽니다. 관리와 백업은 `#/admin`, 편집용 독립 미리보기는 `?archive`에서 사용할 수 있습니다.
+[민랩 장비실](./public/server-room/index.html)은 Three.js를 cdnjs에서 불러옵니다. [사무실용 IDC](./public/idc/)는 Three.js와 익명 장비 목록을 자체 포함합니다. 기본 주소와 `#/`, `#/start`, `#/home`은 장비실로 연결됩니다. 구성도는 장비실에서 열 수 있습니다. 포트폴리오와 개발일지 링크는 장비실 안에서 해당 기록을 엽니다. 관리와 백업은 `#/admin`, 편집용 독립 미리보기는 `?archive`에서 사용할 수 있습니다.
 
 MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행됩니다. 예전 `apps/crossroads/` 주소에 접속하면 이 브라우저에 저장된 게임 기록을 내려받거나 새 주소로 이동할 수 있습니다.
+
+### 두 장비실을 함께 수정하는 방법
+
+- 민랩 HTML의 `// @shared 이름`과 `// @endshared` 사이에서 랙·배선·조명·렌더링을 수정합니다. 카트 모델은 [models.js](./public/server-room/models.js)에서 관리합니다.
+- [IDC 템플릿](./apps/idc/tour.template)은 같은 이름의 `// @include` 지점에 공통 코드를 가져옵니다. 사무실 전용 조작과 익명 장비 표기는 이 파일에 둡니다.
+- 수정 후 `npm run rooms:build`로 IDC의 `tour.js`와 캐시 버전을 갱신합니다. 개발 서버를 시작하거나 배포용 빌드를 만들 때도 자동으로 실행됩니다. `node scripts/build-idc.mjs --check`로 생성 파일과 원본이 일치하는지 확인할 수 있습니다.
 
 ## 프로젝트 지도
 

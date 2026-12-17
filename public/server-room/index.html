@@ -2426,22 +2426,22 @@ function init3D(){
   const {parts,mergeG,buildCart}=minLabModels(T);
   const cvs=$('#gl'),scn=$('#scene');let R;
   const LITE=mq('(pointer: coarse)').matches||Math.min(screen.width||999,screen.height||999)<700;
-  /* v38: a built-in or weak graphics chip gets no edge smoothing and fewer pixels; the room was limited by pixels, not by code */
+  // Keep hardware antialiasing and a stable pixel grid. Only software rasterizers skip MSAA.
   let WEAK=LITE,GPUN='',SOFT=false;try{const pc=document.createElement('canvas'),gl=pc.getContext('webgl');if(gl){const di=gl.getExtension('WEBGL_debug_renderer_info'),rn=String(di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');GPUN=rn;
     try{const pc2=document.createElement('canvas');if(!pc2.getContext('webgl',{failIfMajorPerformanceCaveat:true}))SOFT=true}catch(e){}if(/swiftshader|llvmpipe|basic render|software|microsoft basic/i.test(rn))SOFT=true;if(SOFT)WEAK=true;
     if(/intel|uhd|iris|hd graphics|radeon\(tm\) graphics|radeon graphics|vega|mali|adreno|powervr|swiftshader|llvmpipe|basic render|software/i.test(rn))WEAK=true;const lc=gl.getExtension('WEBGL_lose_context');if(lc)lc.loseContext()}}catch(e){}
-  try{R=new T.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'});if(!R.getContext())throw 0}catch(e){return null}
-  const PMAX=Math.min(window.devicePixelRatio||1,LITE?1.25:1.5),PBUD=LITE?1.3e6:2.1e6,PFLOOR=0.75;if(SOFT)setTimeout(()=>{if(typeof toast==='function')toast('그래픽 가속이 꺼져 있어 느려요. 브라우저 설정에서 그래픽(하드웨어) 가속을 켜 주세요',9000)},2500);
+  try{R=new T.WebGLRenderer({canvas:cvs,antialias:!SOFT,powerPreference:'high-performance'});if(!R.getContext())throw 0}catch(e){return null}
+  const PMAX=Math.min(window.devicePixelRatio||1,LITE?1.25:1.5),PBUD=SOFT?480000:LITE?1.3e6:2.1e6,PFLOOR=SOFT ? .62 : .75;if(SOFT)setTimeout(()=>{if(typeof toast==='function')toast('그래픽 가속이 꺼져 있어 느려요. 브라우저 설정에서 그래픽(하드웨어) 가속을 켜 주세요',9000)},2500);
   /* render at most ~2.1M pixels (about 1920x1080) however big the screen; the browser scales the picture up */
-  const pcap=()=>Math.max(PFLOOR,Math.min(PMAX,Math.sqrt(PBUD/Math.max(1,(scn.clientWidth||innerWidth)*(scn.clientHeight||innerHeight)))));
-  let PR=pcap(),PRc=PR,ema=16,hiN=0,loN=0,drop=false;window.__q=()=>({pr:PRc,weak:WEAK,aa:true,gpu:GPUN,soft:SOFT});
-  R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(PR);
+  const pcap=()=>Math.max(PFLOOR,Math.min(SOFT ? .75 : PMAX,Math.sqrt(PBUD/Math.max(1,(scn.clientWidth||innerWidth)*(scn.clientHeight||innerHeight)))));
+  let PRc=pcap();window.__q=()=>({pr:PRc,weak:WEAK,aa:!SOFT,gpu:GPUN,soft:SOFT});
+  R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(PRc);
   try{R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12}catch(e){}
   /* glowing things (screens, LEDs, labels) keep their own colours */
   try{const B=T.MeshBasicMaterial,SM=T.SpriteMaterial;if(!B.__nt){class NB extends B{constructor(o){super(o);this.toneMapped=false}}class NS extends SM{constructor(o){super(o);this.toneMapped=false}}NB.__nt=1;T.MeshBasicMaterial=NB;T.SpriteMaterial=NS}}catch(e){}
   const FS=LITE?1.25:1.5;
-  const ANI=Math.min(4,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
-  const scene=new T.Scene(),NBG='#d3d8da',BG=new T.Color(NBG);scene.background=BG;scene.fog=new T.Fog(NBG,8,19);
+  const ANI=Math.min(SOFT?1:4,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
+  const scene=new T.Scene(),NBG='#d3d8da',BG=new T.Color(NBG);scene.updateMatrix();scene.matrixAutoUpdate=false;scene.background=BG;scene.fog=new T.Fog(NBG,8,19);
   let FOV0=60,aisleFov=0;const cam=new T.PerspectiveCamera(60,1,0.04,40);cam.rotation.order='YXZ';
   const ctex=(cv,rep)=>{const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
   const M=o=>{delete o.bumpMap;delete o.bumpScale;delete o.roughnessMap;return new T.MeshStandardMaterial(o)};
@@ -2691,8 +2691,27 @@ function init3D(){
   const recess=.030,frontDepth=.034+recess,bodyDepth=frontDepth+.016,serverDepth=.5-recess;
   // Only opaque, contiguous cabinet bodies occlude the opposite face.
   // Test both depth limits of the box. Each projected extreme lies at a corner.
+  // Reject a whole batch only when its projection fits inside one solid
+  // end wall. The glazing, the doorway and the roof remain transparent.
+  function behindEndWall(eye,lo,hi){
+    const front=eye.z>-.18;
+    if(!front&&eye.z>-3.62)return false;
+    const z=front?-.38:-3.42;
+    if(front?hi.z>=z-.005:lo.z<=z+.005)return false;
+    const side=lo.x>0?1:-1;
+    for(let i=0;i<2;i++){
+      const depth=i?lo.z:hi.z;
+      const u=(z-eye.z)/(depth-eye.z);
+      const x0=eye.x+(lo.x-eye.x)*u,x1=eye.x+(hi.x-eye.x)*u;
+      if(x0< -AW-RD+.003||x1>AW+RD-.003||
+         eye.y+(lo.y-eye.y)*u<.003||eye.y+(hi.y-eye.y)*u>ROOF-.003||
+         (side>0?x0<AW+.003:x1> -AW-.003))return false
+    }
+    return true
+  }
   function behindCabinets(bounds){
     const eye=cam.position,lo=bounds.min,hi=bounds.max;
+    if(behindEndWall(eye,lo,hi))return true;
     // The solid roof spans the front cap and body. Keep the service bay
     // and outer seams out of this test. All eight projected corners must fit.
     if(eye.y>RH+cam.near*4&&hi.y<RH-.003){
@@ -2798,7 +2817,7 @@ function init3D(){
   function selectDetails(list,all,rack){
     if(list.revision===(all?-1:cullRevision))return;
     list.revision=all?-1:cullRevision;
-    for(const {mesh,buffer,ranges,instanced,facing} of list){
+    for(const {mesh,buffer,ranges,instanced,facing,lod} of list){
       let first=-1,offset=0;
       if(facing){
         // CCTV uses a different viewpoint and must receive the full indices.
@@ -2812,7 +2831,8 @@ function init3D(){
       }
       for(let i=0;i<ranges.length;i++){
         const part=ranges[i];
-        const visible=all||(rackView.intersectsBox(part.bounds)&&!behindCabinets(part.bounds)&&
+        const visible=all?lod!==2:(rackView.intersectsBox(part.bounds)&&
+          (!lod||lod===(part.bounds.distanceToPoint(cam.position)<1.25?1:2))&&!behindCabinets(part.bounds)&&
           !(rack&&behindSide(part.bounds,rack)));
         if(part.visible!==visible){if(first<0)first=i;part.visible=visible}
         if(first<0&&visible)offset+=part.kept??part.data.length
@@ -3465,15 +3485,16 @@ function init3D(){
     for(let i=0;i<14;i++){const g=x.createLinearGradient(0,0,256,0),y=rnd()*512;g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.save();x.translate(0,y);x.rotate((rnd()-0.5)*0.5);x.fillRect(-40,0,340,4+rnd()*10);x.restore()}
     for(let i=0;i<5;i++){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(40+rnd()*170,200+rnd()*120,7,10,rnd(),0,7);x.fill()}
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();
-  const glass=new T.MeshStandardMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:0.2,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
+  const glass=SOFT?new T.MeshBasicMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:0.2,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
   const leaves=[];
   function leaf(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
     plane(AW-.02,2.03,glass,0,1.045,0,g);
     {const B=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0);g.add(new T.Mesh(mergeG([B(AW+.02,0.035,0.035,0,0.0175),B(AW+.02,0.035,0.035,0,2.08),B(0.035,2.1,0.035,-AW/2+.0075,1.05),B(0.035,2.1,0.035,AW/2-.0075,1.05)]),blk))}
     box(0.02,0.34,0.03,M({color:'#9aa2a8',metalness:0.8,roughness:0.3}),-Math.sign(x)*(AW/2-.06),1.05,0.03,g);return g}
+  // Write the opaque end walls and rack faces to depth before distant room panels.
   function endWall(z,face,inside){
-    for(const s of[-1,1]){const p=box(RD,ROOF,0.04,blk,s*(AW+RD/2),ROOF/2,z,null);OCC.push(p)}
-    const hd=box(AW*2,ROOF-2.1,.04,blk,0,(ROOF+2.1)/2,z);OCC.push(hd);
+    for(const s of[-1,1]){const p=box(RD,ROOF,0.04,blk,s*(AW+RD/2),ROOF/2,z,null);p.renderOrder=-4;OCC.push(p)}
+    const hd=box(AW*2,ROOF-2.1,.04,blk,0,(ROOF+2.1)/2,z);hd.renderOrder=-4;OCC.push(hd);
     box(AW*2,.04,.06,frameMat,0,2.105,z);
     const[c,x]=mkc(512,128);x.fillStyle='#15171a';x.fillRect(0,0,512,128);x.fillStyle='#f4f6f7';x.textAlign='center';x.textBaseline='middle';
     fit(x,inside,470,30,600,SANS);x.fillText(inside,256,64);plane(1.2,.15,M({map:ctex(c),roughness:0.6}),0,(ROOF+2.1)/2,z+face*0.021).rotation.y=face>0?0:Math.PI;
@@ -3521,7 +3542,7 @@ function init3D(){
   const innerDoor={leaves:[],open:false,k:0};
   const EMG=[],CCTV=[],_co=new T.Object3D();
   {const mul=M({color:'#2a2e32',roughness:0.5,metalness:0.6}),kick=M({color:'#3a4045',roughness:0.7,metalness:0.2});
-    const pgl=new T.MeshStandardMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:0.17,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
+    const pgl=SOFT?new T.MeshBasicMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:0.17,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
     function smudgeP(){const[c,x]=mkc(128,256);x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,128,256);seed=77;for(let i=0;i<8;i++){x.fillStyle='rgba(255,255,255,.95)';x.fillRect(rnd()*128,rnd()*256,40+rnd()*60,3)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,1);return t}
     const info=(m,s)=>{m.userData.info=s;PICK.push(m);return m};
     for(const s of[-1,1]){const x0=s*4.6;
@@ -4093,7 +4114,7 @@ function init3D(){
       bank(s<0?1008:1776,768,6.8,-1.9,1.2+2*RD,ROOF,3.04,2672,0);
       bank(s>0?2800:3296,368,cooler.x,cooler.z,cooler.w,cooler.h,cooler.depth,3168,0);
       const row=add(new T.Mesh(mergeG(pieces),mat));
-      row.renderOrder=-1;row.raycast=NORAY;
+      row.renderOrder=1;row.raycast=NORAY;
       const floor=plane(8.55,10.2,shadow,s*4.825,0.009,-1.1);
       floor.rotation.x=-Math.PI/2;floor.scale.x=s;floor.raycast=NORAY;floor.userData.contactShadow=true;
     }
@@ -4114,7 +4135,12 @@ function init3D(){
   const gapY=y=>PLH+Math.round((y-PLH)/UM)*UM;
   {const skipU=4,bottom=PLH+skipU*UM,height=FH-skipU*UM;
     const fm=guideMat,finger=guideFinger(managerDepth);
-    const n=4*MGZ.length*(rackU-skipU),fi=new T.InstancedMesh(finger,fm,n),mm=new T.Matrix4();let k=0;
+    // At a distance the rounded end covers just a few pixels. A flat
+    // T silhouette retains the pitch, tip and open gaps between fingers.
+    const tip=new T.PlaneGeometry(.009,.034).rotateY(-Math.PI/2).translate(-managerDepth/2,0,0);
+    const simple=mergeG([new T.PlaneGeometry(managerDepth,.018),tip]);
+    const flat=new T.MeshBasicMaterial({color:'#161b20',side:T.DoubleSide});
+    const n=4*MGZ.length*(rackU-skipU),fi=new T.InstancedMesh(finger,SOFT?new T.MeshLambertMaterial({color:fm.color}):fm,n),mm=new T.Matrix4();let k=0;
     for(const s of[-1,1])for(const zm of MGZ){
       mm.makeRotationY(s<0?Math.PI:0);
       for(const dz of[-.027,.027])for(let u=skipU;u<rackU;u++){
@@ -4123,12 +4149,16 @@ function init3D(){
       box(.006,height,.062,fm,s*(AW+managerDepth),bottom+height/2,zm);
       for(const y of[bottom+.01,PLH+FH-.01])box(managerDepth,.02,.062,fm,s*managerX,y,zm)
     }
-    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,1)}
+    fi.count=k;scene.add(fi);detailBatch(fi,guideBatches,1);
+    const far=new T.InstancedMesh(simple,flat,k);
+    far.instanceMatrix.copy(fi.instanceMatrix);
+    scene.add(far);detailBatch(far,guideBatches,1);
+    guideBatches[guideBatches.length-2].lod=1;guideBatches[guideBatches.length-1].lod=2}
   const BUCK=Object.fromEntries([wire.fiber,wire.service,wire.management].map(c=>[c,[]])),TIES=[],TAGS=[];
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group()),trunks=[];
   const frontMaterials=Object.fromEntries(Object.keys(BUCK).map(color=>[color,
-    M({color:new T.Color(color).convertSRGBToLinear(),roughness:color===wire.fiber?.35:.6})]));
+    SOFT?new T.MeshLambertMaterial({color:new T.Color(color).convertSRGBToLinear()}):M({color:new T.Color(color).convertSRGBToLinear(),roughness:color===wire.fiber?.35:.6})]));
   const tieMat=M({roughness:.94,map:xtex(128,32,c=>{
     c.fillStyle='#141619';c.fillRect(0,0,128,32);
     c.fillStyle='#323539';
@@ -4329,6 +4359,7 @@ function init3D(){
       labelLine(rt.c,'C-'+num,target.c+'-'+num)
     }
   }
+  const plugMaterial=SOFT?new T.MeshLambertMaterial({vertexColors:true}):hardware;
   function syncFront(){
     frontBatches.length=0;
     for(const mesh of [...frontLoom.children]){
@@ -4349,7 +4380,7 @@ function init3D(){
     // One instanced group per connector type. Local +X points into the aisle.
     function mountPlugs(ports,m){
       if(!ports.length)return;
-      const mesh=new T.InstancedMesh(m.finish(),hardware,ports.length);
+      const mesh=new T.InstancedMesh(m.finish(),plugMaterial,ports.length);mesh.userData.portBlock=true;
       ports.forEach((pt,i)=>mesh.setMatrixAt(i,new T.Matrix4().makeRotationY(pt.x>0?Math.PI:0).setPosition(pt)));
       frontLoom.add(mesh)
     }
@@ -4520,7 +4551,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       TIES.forEach(([p,d,rad,depth=rad],i)=>{q.setFromUnitVectors(axis,d);mm.compose(p,q,V(rad,1,depth));im.setMatrixAt(i,mm)});frontLoom.add(im);
       frontLoom.add(new T.Mesh(mergeG(TAGS),tagMat))}
     frontBatches.revision=-1;
-    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?4:3*16);
+    for(const mesh of frontLoom.children)detailBatch(mesh,frontBatches,mesh.isInstancedMesh?(mesh.userData.portBlock?1:4):3*16);
     tagMat.map.needsUpdate=true
   }
   syncFront();
@@ -6274,7 +6305,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     for(const L of links){const u=still?0.5:((t*0.4)/L.len)%1;packetAt(L.c,u,L.s.position)}
     if(tr&&!tr.done){tr.u=Math.min(1,tr.u+dt*1.1/tr.len);tr.s.position.copy(tr.c.getPointAt(tr.u));while(tr.i<tr.hops.length&&tr.u>=tr.at[tr.i]-1e-3)emitHop();if(tr.u>=1){while(tr.i<tr.hops.length)emitHop();finishTrace()}}
     else if(tr)tr.s.visible=false;
-    if(t-urT>0.2){urT=t;ruler()}
+    if(t-urT>0.2){urT=t;if(urm.getClientRects().length)ruler()}
     if(t-mmT>(LITE ? .12 : .08)){mmT=t;drawMini()}
     /* torch */
     if(dark){spot.position.copy(cam.position);dirv.set(ptr.has?ptr.x:0,ptr.has?ptr.y:0,0.5).unproject(cam).sub(cam.position).normalize();spot.target.position.copy(cam.position).addScaledVector(dirv,3)}
@@ -6350,7 +6381,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
     /* v40: picture quality stays fixed (no automatic softening) */
     if(FV||moveKeys.size)advanceWalk(now);
     wasIdle=idle;last=now;update(now/1000,dt);moved(now);statChk();rndr();LOAD.hidden=true;if(live()&&(!still||moveKeys.size||wheelTravel||doorsMoving()))frameKick();else last=0}
-  function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;PR=Math.min(PR,pcap());if(PRc>PR){PRc=PR;R.setPixelRatio(PR)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
+  function size(){invalidateRear();W=scn.clientWidth||innerWidth;H=scn.clientHeight||innerHeight;const ratio=pcap();if(PRc!==ratio){PRc=ratio;R.setPixelRatio(PRc)}R.setSize(W,H,false);cam.aspect=W/H;cam.fov=FOV0=cam.aspect<0.8?72:cam.aspect<1.2?64:56;cam.updateProjectionMatrix();frameKick()}
   if(window.ResizeObserver)new ResizeObserver(size).observe(scn);else addEventListener('resize',size);
   size();
   if(window.IntersectionObserver)new IntersectionObserver(es=>{inView=es[es.length-1].isIntersecting;frameKick()}).observe(scn);
@@ -6381,7 +6412,7 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
   }
   for(const r of RACKS){
     rackOwner.set(r.g,r);
-    r.face.renderOrder=-1;
+    r.face.renderOrder=-3;
     r.g.updateMatrix();r.g.matrixAutoUpdate=false;
     r.bounds=new T.Box3().setFromObject(r.g).expandByScalar(0.01);
     r.ledBounds=new T.Box3().setFromObject(r.face).expandByScalar(0.04);

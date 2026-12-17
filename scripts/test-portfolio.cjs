@@ -34,10 +34,17 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       viewport: { width: 1440, height: 1000 },
       acceptDownloads: true,
     });
+    // The landing page now versions the room URL. Match the same origin,
+    // exact path and one version parameter for navigation and instrumentation.
+    const roomEntry = new URL("server-room/index.html", site);
+    const isRoom = url => url.origin === roomEntry.origin &&
+      url.pathname === roomEntry.pathname && !url.hash &&
+      /^\?flow=[a-z]+[0-9]+$/.test(url.search);
     const room = await context.newPage();
     await room.goto(site);
-    await room.waitForURL(/\/server-room\/index\.html$/);
+    await room.waitForURL(isRoom);
     // The project records now open in a drawer inside the server room.
+    const startRoom = room.url();
     const toarc = room.locator("#toarc");
     assert.equal(
       await toarc.evaluate((el) => el.tagName),
@@ -50,7 +57,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await room.locator("#genter").click();
     await room.locator("#gate").waitFor({state:"hidden"});
     // Read the initialized model only in this isolated test response.
-    await room.route("**/server-room/index.html", async route => {
+    await room.route(isRoom, async route => {
       const response = await route.fetch();
       const snapshot = () => ({
         racks: RACKS.map(r => ({
@@ -70,7 +77,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       await route.fulfill({response, body});
     }, {times:1});
     await room.goto(site + "#/");
-    await room.waitForURL(/\/server-room\/index\.html$/);
+    await room.waitForURL(isRoom);
     await room.locator("#gate").waitFor({state:"visible"});
     await room.locator("#genter").click();
     await room.locator("#gate").waitFor({state:"hidden"});
@@ -104,7 +111,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     await panel.locator('.project-story[data-project-id="proj-musclemap"]').waitFor();
     await panel.locator(".smart-header .room-link").click();
     await room.locator("#archive").waitFor({state:"hidden"});
-    await room.waitForURL((url) => url.search === "");
+    await room.waitForURL(url => url.href === startRoom);
     await room.close();
     const page = await context.newPage();
     const errors = [];

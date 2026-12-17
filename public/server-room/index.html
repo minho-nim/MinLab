@@ -177,7 +177,7 @@ html.recon{overflow:hidden}
 .ri .rlead img{width:52px;height:52px;border-radius:12px;flex:none}
 .ri .rlead p{margin:0;font-size:16px}
 .ri h3{margin:26px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
-.ri p{margin:0 0 6px}.ri ol{margin:0;padding-left:22px}
+.ri p{margin:0 0 6px}.ri ol{margin:0;padding-left:22px}.ri .rtools{margin:0;padding-left:18px}.ri .rtools li{margin:0 0 6px}.ri .rtools b{font-weight:600}
 .rstat{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .rstat>*{background:var(--soft);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--mut);border:0;text-align:left;font-family:inherit}
 .rstat button{cursor:pointer}
@@ -1086,7 +1086,7 @@ const P=[
 {id:'excuse',m:1,n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서 형식으로 발급하고 도장을 모으는 웹앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"엔터테인먼트",live:1,rn:7,rh:0,rl:"2026-11-10",rv:"1.2.0",rt:"발급 문서를 바로 붙여넣는 이미지 복사",fx:["2026-11-11", "1.1.3", "PNG·PDF 저장 실패와 수동 다운로드 경로 보완"]},
 {id:'minonotes',kit:true,n:'미노피아 노트',s:'core',d:'각 프로젝트의 작업 기록과 문제 해결 방법을 모아 다시 찾아보는 옵시디언 보관함입니다.',t:['Obsidian','Markdown'],c:'문서 보관함',rn:0,rh:0},
 {id:'minoskills',kit:true,n:'미노피아 스킬',s:'core',d:'AI가 작업에 맞는 방법을 찾아 쓸 수 있도록 개발 절차와 점검 기준을 모아 둡니다.',t:['Markdown','SKILL.md'],c:'스킬 모음',rn:0,rh:0},
-{id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실에서 자주 쓰는 앱과 게임을 새 탭으로 여는 개인용 런처입니다.',t:['React','TypeScript','Vite','PWA'],c:'앱 런처',live:1,rn:0,rh:0,rv:'0.5.17'},
+{id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실 화면에서 자주 쓰는 앱과 게임을 열고, 사진·PDF·엑셀 작업을 브라우저 안에서 끝내는 개인용 앱 모음입니다. 고른 파일은 서버로 보내지 않습니다.',t:['React','TypeScript','Vite','PWA','pdf-lib','Tesseract.js','ONNX Runtime Web'],c:'앱 런처·파일 도구',live:1,rn:0,rh:0,rv:'0.9.6'},
 {id:'minlab',n:'MinLab',s:'core',c:'프로젝트 아카이브',d:'지금 보고 있는 3D 장비실입니다. 서버를 선택해 프로젝트 소개, 개발일지와 작업 프롬프트를 살펴볼 수 있습니다.',t:['Three.js','React','TypeScript','Vite','GitHub Pages'],live:1},
 {id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 부분만 읽고 사용자가 승인하면 파일을 정리하는 Windows·웹 앱입니다.',t:["JavaScript", "Tauri", "Rust", "Windows", "File System Access API"],c:"파일 관리",live:1,rn:2,rh:2,rl:"2026-11-29",rv:"0.4.2",rt:"10GB 폴더 목록 검증과 초기 연결 지연 개선"}
 ];
@@ -1350,7 +1350,7 @@ const INTRO={
  "minopack": {
   "a":"아침에 서울 날씨를 확인하고 자주 쓰는 도구와 게임을 한 화면에서 열고 싶은 사람을 위해 만들었어요.",
   "p":"앱마다 주소를 찾아다니는 수고를 줄이고 싶었어요. 평소에는 한강과 시계를 보고 앱을 찾을 때만 대시보드를 펼칠 수 있게 했어요.",
-  "f":["홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
+  "f":["간편 도구에서 사진·PDF·엑셀 파일을 바로 편집하고 변환해요. 고른 파일은 서버로 보내지 않아요.","홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
   "i":"서울의 일출·일몰과 날씨에 맞춰 한강과 작업실 창밖의 빛이 함께 바뀌어요. 미노팩 설정은 이 기기에 저장하고 식단이나 운동 같은 기록은 각 앱에서 관리해요.",
   "v":"미노팩 0.5.17에서 휴대폰과 PC 화면 너비로 홈을 열고 남산서울타워를 눌러 설명이 뜨는지 확인했어요.",
   "r":"날짜별 달 모양과 별똥별, 새해 첫 5분의 불꽃은 아직 시안에서만 볼 수 있어요.",
@@ -1581,6 +1581,7 @@ const panel=$('#panel');
 // LC rows run top to bottom. Switch ports follow the servers from top to bottom.
 // App URLs verified against minho-nim/minopack src/data.ts. Keep launcher logs separate.
 const packApps=['valumin','nutrifit','musclemap','choicepilot','excuse','minfolder','minova','minsnakey','minoom'];
+const packTools=[['이미지 편집·압축','HEIC 변환, 용량 줄이기, 영역 보정과 레이어 편집을 한 화면에서 합니다.'],['배경 제거','인물이나 물건의 배경을 지우고 투명 PNG로 저장합니다.'],['글자 추출 · OCR','사진 속 한글과 영어를 읽어 복사하거나 TXT로 저장합니다.'],['PDF 편집기','쪽 편집, 여러 PDF 합치기, 사진으로 PDF 만들기를 한 편집기에서 합니다. 손글씨 서명과 메모도 넣을 수 있습니다.'],['엑셀을 PDF로','엑셀 표의 인쇄 범위와 제목 행 반복을 정해 A4 문서로 만듭니다.'],['여러 장 스캔','문서 사진의 모서리와 그림자를 보정해 글자를 검색할 수 있는 PDF로 저장합니다.'],['ZIP 압축·해제','파일을 묶거나 ZIP에서 필요한 파일만 골라 받습니다.'],['QR 만들기·읽기','사진이나 카메라로 QR을 읽고 새 코드를 PNG나 SVG로 저장합니다.'],['텍스트 정리','단어 바꾸기, 공백·중복 줄 정리, 글자 수 세기를 합니다.']];
 const coreRows=['C','B','D','H','E','F'];
 const activity=Object.create(null),pushes=new Map(),activityLevel=Object.create(null);
 function refreshLights(){
@@ -2274,7 +2275,11 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
       const link=mk('button','',byId[key].n);
       link.type='button';link.onclick=()=>openRec(key,'i');list.append(link)
     }
-    box.append(list)
+    box.append(list);
+    box.append(mk('h3','','미노팩 간편 도구 '+packTools.length+'개'));
+    const tl=mk('ul','rtools');
+    for(const [name,line] of packTools){const li=mk('li');li.append(mk('b','',name),' '+line);tl.append(li)}
+    box.append(tl)
   }
   if(p.t.length){const ul=mk('ul','rtech');p.t.forEach(t=>{const li=mk('li','',t),[bg,fg]=techC(t);li.style.background=bg;li.style.color=fg;ul.append(li)});box.append(ul)}
   if(c){const sec=(h,v)=>{if(!v)return;box.append(mk('h3','',h),mk('p','',v))};

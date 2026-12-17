@@ -3683,7 +3683,10 @@ function init3D(){
       for(const side of [-1,1])box(.025,1.01,.026,gp,side*.467,.515,-.13,g);
       const[c,x]=mkc(512,200);x.fillStyle='#f2c200';x.fillRect(0,0,512,200);x.fillStyle='#111';for(let i=-1;i<12;i++){x.beginPath();x.moveTo(i*48,0);x.lineTo(i*48+24,0);x.lineTo(i*48-16,24);x.lineTo(i*48-40,24);x.fill();x.beginPath();x.moveTo(i*48,176);x.lineTo(i*48+24,176);x.lineTo(i*48-16,200);x.lineTo(i*48-40,200);x.fill()}
       x.fillStyle='#fff';x.fillRect(12,30,488,140);x.fillStyle='#c4231c';x.font=`700 50px ${SANS}`;x.textAlign='center';x.textBaseline='middle';x.fillText('소화가스 저장용기',256,78);x.fillStyle='#222';x.font=`600 28px ${SANS}`;x.fillText('청정소화약제 · 함부로 만지지 마세요',256,134);
-      plane(0.78,0.3,M({map:ctex(c),roughness:0.6}),0,2.0,-0.29,g)}
+      // Stand the warning plate off the wall, in front of the supply riser.
+      for(const side of [-1,1])box(.023,.036,.336,gp,side*.33,2,-.132,g);
+      box(.79,.31,.012,kick,0,2,.042,g);
+      plane(.78,.3,M({map:ctex(c),roughness:.6}),0,2,.049,g)}
     /* manual release box */
     {const[c,x]=mkc(128,160);x.fillStyle='#c4231c';x.fillRect(0,0,128,160);x.fillStyle='#fff';x.font=`700 22px ${SANS}`;x.textAlign='center';x.fillText('가스',64,40);x.fillText('수동기동',64,68);x.fillStyle='#ffd400';x.beginPath();x.arc(64,112,24,0,7);x.fill();
       const m=box(0.2,0.25,0.06,M({color:'#c4231c',roughness:0.5}),-3.25,1.35,-5.57);info(m,'가스 수동 기동함 · 사람이 직접 소화가스를 터뜨리는 버튼이에요');plane(0.19,0.24,M({map:ctex(c),roughness:0.5}),-3.25,1.35,-5.538)}

@@ -1,5 +1,8 @@
 // Shared by the room and the standalone element viewer.
 function minLabModels(T){
+  return roomModels(T, 'MinLab', 'minlab', rack=>rack.t)
+}
+function roomModels(T,site,promptName,rackName){
   function mergeG(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index.count}
     const hu=gs.every(g=>g.attributes.uv),Pa=new Float32Array(nv*3),Na=new Float32Array(nv*3),Ua=hu?new Float32Array(nv*2):null,Ia=new(nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
     for(const g of gs){Pa.set(g.attributes.position.array,ov*3);Na.set(g.attributes.normal.array,ov*3);if(hu)Ua.set(g.attributes.uv.array,ov*2);const ix=g.index.array;for(let i=0;i<ix.length;i++)Ia[oi+i]=ix[i]+ov;ov+=g.attributes.position.count;oi+=ix.length;g.dispose()}
@@ -142,7 +145,7 @@ function minLabModels(T){
       }
     });
     ink.textAlign='left';ink.fillStyle='#ff9237';ink.fillRect(0,697,14,71);
-    ink.font='bold 43px sans-serif';ink.fillStyle='#ecf3f6';ink.fillText('MinLab   MC-01   ·   손잡이 끌기',32,748,590);
+    ink.font='bold 43px sans-serif';ink.fillStyle='#ecf3f6';ink.fillText(site+'   MC-01   ·   손잡이 끌기',32,748,590);
     for(let i=0;i<20;i++)ink.fillRect(651+i*5,710,1+i%3,44);
     function decal(w,h,x,y,z,angle,top,height){
       const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;
@@ -156,7 +159,7 @@ function minLabModels(T){
       const c=display.image.getContext('2d');
       c.fillStyle='#081319';c.fillRect(0,0,768,444);
       c.fillStyle='#1f333d';c.fillRect(0,0,768,65);
-      c.font='bold 28px monospace';c.fillStyle='#d8ebf2';c.fillText('MinLab   /   POD-01',30,42);
+      c.font='bold 28px monospace';c.fillStyle='#d8ebf2';c.fillText(site+'   /   POD-01',30,42);
       c.fillStyle='#52eab0';c.font='bold 54px monospace';
       c.fillText(rack?'RACK '+rack.c+'   /   LINKED':'>_ Console',42,149);
       if(rack){
@@ -170,10 +173,10 @@ function minLabModels(T){
         if(!bays.length)c.fillText('예비 랙',42,232)
       }else{
         c.font='32px monospace';c.fillStyle='#bed3dc';c.fillText('ls    ping    traceroute    help',42,232);
-        c.fillStyle='#52eab0';c.fillText('minlab $ _',42,293)
+        c.fillStyle='#52eab0';c.fillText(promptName+' $ _',42,293)
       }
       c.font='bold 32px sans-serif';c.fillStyle='#52eab0';
-      c.fillText(rack?rack.t:'랙 연결  /  터미널 열기',42,394);
+      c.fillText(rack?rackName(rack):'랙 연결  /  터미널 열기',42,394);
       display.needsUpdate=true;frameKick()
     };
     cartScreen(null);

@@ -33,3 +33,6 @@ nav,#cart-tools,#toast,#load,#exz{left:50%;transform:translateX(-50%);bottom:20p
 @media(max-width:740px){button{font-size:12px;padding:8px 6px}nav,#cart-tools{gap:0;padding:5px;max-width:98vw;overflow:auto}#mini{width:86px;height:118px}.brand small{display:none}#panel{top:auto;bottom:10px;right:3vw;max-height:40dvh;padding:12px}#exz{bottom:43dvh}#eye{right:12px}#thl{bottom:200px}}
 @media(max-height:600px){nav{padding:5px;bottom:9px}nav button{padding:7px 9px;font-size:12px}#mini{width:80px;height:106px}#eye .eyer{height:72px}#eye{right:14px}.brand{padding:5px 8px;font-size:13px}.brand img{width:24px;height:24px}.brand button{padding:6px 8px}}
 @media(max-width:440px){nav{width:calc(100% - 12px);justify-content:space-between;gap:0;padding:4px}nav button{font-size:clamp(10px,3vw,12px);padding:10px 4px}#eye{right:10px}}
+@media(max-width:740px){
+  body.foc:not(.exm) #toast{bottom:calc(40dvh + 20px);width:max-content;max-width:92vw;white-space:normal;font-size:12px}
+}

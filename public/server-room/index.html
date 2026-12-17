@@ -702,6 +702,9 @@ html:has(#archive[open]){overflow:hidden}
 #gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
 #gate .gfeat p{word-break:keep-all}
 #gate .gtry{height:620px;margin-top:16px;border-radius:10px;overflow:hidden;background:#fff}
+#gate .gtry.gdiary{height:540px}
+@media(max-width:420px){#gate .gtry.gdiary{height:560px}}
+@media(max-width:350px){#gate .gtry.gdiary{height:590px}}
 #gate .gtry iframe{display:block;width:100%;height:100%;border:0}
 #gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
 #gate .gtry-actions .gcmore{margin:0;min-height:44px;text-decoration:none}
@@ -7251,7 +7254,7 @@ const TRF=(()=>{
     const tg=document.createElement('div');tg.className='gtags';(p.t||[]).slice(0,5).forEach(t=>{const s=document.createElement('span');const[bg,fg]=techC(t);s.style.background=bg;s.style.color=fg;s.textContent=t;tg.append(s)});
     const mb=document.createElement('button');mb.type='button';mb.className='gcmore';mb.textContent='소개·기록 보기';mb.onclick=()=>openRecAny(id,'i');
     const slot=document.createElement('div');
-    slot.className='gtry';
+    slot.className=id==='minoffia'?'gtry':'gtry gdiary';
     const actions=document.createElement('div');
     actions.className='gtry-actions';
     const link=document.createElement('a');
@@ -7264,7 +7267,7 @@ const TRF=(()=>{
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=auto6':'../try/schedule.html?v=row2';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=auto6':'../try/schedule.html?v=short1';
       slot.append(frame);
     },{root:gateEl,rootMargin:'180px 0px'});
     observer.observe(slot);

@@ -21,9 +21,10 @@ try{
     for(let trial=0;trial<3;trial++){
       const page=await browser.newPage({viewport:{width,height:820}});
       page.setDefaultTimeout(12000);
-      const errors=[],eager=[];
+      const errors=[],eager=[],feeds=[];
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',req=>{
+        if(req.url().includes('/data/'))feeds.push(new URL(req.url()).pathname);
         if(/\/(three\.min\.js|models\.js|handoff\.html|schedule\.html)(?:\?|$)/.test(req.url()))eager.push(req.url());
       });
       await page.goto('http://127.0.0.1:4179/MinLab/',{waitUntil:'domcontentloaded'});
@@ -35,6 +36,7 @@ try{
       if(!trial){
         await page.locator('#netview').evaluate(el=>el.scrollIntoView({block:'center'}));
         await page.waitForFunction(()=>document.querySelector('#ndate').max>0);
+        assert.deepEqual(feeds,['/MinLab/data/activity.json'],'The diagram needs only one summary request');
         const frames=await page.evaluate(async()=>{
           const deltas=[];
           let last;

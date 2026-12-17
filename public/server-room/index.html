@@ -374,7 +374,7 @@ html.recon #gate{overflow:hidden}
 #gate .gname{display:block;width:100%;max-width:980px;height:auto;margin-left:-6px;touch-action:pan-y}
 #gate .gline{margin:14px 0 0;max-width:34em;font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:#3f474e}
 #gate .gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:28px;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:#16191c;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}
-#gate .gbtn:hover{background:#000;transform:translateY(-1px)}#gate .gbtn:focus-visible,#gate .gsel:focus-visible,#gate .gport:focus-visible,#gate .gchart:focus-visible{outline:3px solid #6ea8ff;outline-offset:3px}
+#gate .gbtn:hover{background:#000;transform:translateY(-1px)}
 #gate .gbtn svg{transition:transform .15s}#gate .gbtn:hover svg{transform:translateX(3px)}
 #gate .gsec{margin:72px 0 0}
 #gate .gsec>h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
@@ -382,22 +382,8 @@ html.recon #gate{overflow:hidden}
 #gate .gnet{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 #gate .gmap{background:#fff;border:1px solid #dde1e4;border-radius:14px;padding:10px}
 #gate .gmap svg{display:block;width:100%;height:auto;overflow:visible}
-#gate .lk{fill:none;stroke:#c3cad0;stroke-width:2;stroke-linejoin:round}
-#gate .lk.on{stroke:#8fd6e6}
-#gate .sg{fill:none;stroke:#0fa3c2;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 100000;pointer-events:none}
 #gate .gsel{cursor:pointer;outline:none}
-#gate .gsel .bx{fill:#fff;stroke:#cfd5da;stroke-width:1.2;transition:stroke .15s,fill .15s}
-#gate .gsel:hover .bx{stroke:#7d878f}
-#gate .gsel.cur .bx{stroke:#0fa3c2;stroke-width:2;fill:#f2fbfd}
-#gate .gsel .nm{font-size:13px;font-weight:700;fill:#16191c}
-#gate .gsel .led{fill:#c9cfd4;transition:fill .2s}
-#gate .gsel.hit .led{fill:#19c463}
-#gate .dev .bx{fill:#1d2227;stroke:#1d2227}
-#gate .dev:hover .bx{stroke:#5d666e}
-#gate .dev.cur .bx{fill:#1d2227;stroke:#0fa3c2}
-#gate .dev .nm{fill:#fff;font-size:15px}
-#gate .dev .rl{font-size:11px;fill:#9aa3aa}
-#gate .dev .pl{fill:#3b444c}#gate .dev.hit .pl{fill:#19c463}
+#gate .gsel .bx{transition:stroke .15s,fill .15s}
 #gate .ginfo{background:#fff;border:1px solid #dde1e4;border-radius:14px;padding:18px 18px 16px;min-height:100%}
 #gate .gih{display:flex;align-items:center;gap:10px}
 #gate .gih img{width:28px;height:28px;border-radius:7px}
@@ -480,7 +466,6 @@ html.recon #gate{overflow:hidden}
 #gate .gline{margin:22px 0 0;color:#30383f;font-weight:600;letter-spacing:-.01em}
 #gate .gbtn{border-radius:6px;background:var(--ink);gap:12px;padding:0 22px 0 18px}
 #gate .gbtn .led{box-shadow:0 0 6px rgba(23,180,90,.9)}
-#gate .gbtn:hover{background:#000}
 #gate .gbtn:focus-visible,#gate .gsel:focus-visible,#gate .gport:focus-visible,#gate .gchart:focus-visible,#gate .gibtn:focus-visible{outline:2px solid var(--co);outline-offset:3px}
 #gate .gsec>h3{display:flex;align-items:baseline;gap:12px;font-weight:700;letter-spacing:-.01em}
 #gate .gsec>.gsub{color:var(--mut)}
@@ -493,16 +478,6 @@ html.recon #gate{overflow:hidden}
 #gate .gtraf{padding:22px 18px 18px}
 #gate .gcard{padding:24px 22px 20px}
 #gate .ptag{position:absolute;left:22px;top:-7px;padding:0 6px;background:var(--al);line-height:14px}
-#gate .lk{stroke:#bfc6cc}
-#gate .lk.on{stroke:var(--co2)}
-#gate .sg{stroke:var(--co)}
-#gate .gsel .bx{fill:#fbfbfc;stroke:#c4cbd1}
-#gate .gsel.cur .bx{stroke:var(--co);fill:#eef2fd}
-#gate .gsel .led{fill:#c3c9ce}#gate .gsel.hit .led{fill:var(--gn)}
-#gate .dev .bx{fill:#1b2025;stroke:#1b2025}
-#gate .dev.cur .bx{stroke:var(--co)}
-#gate .dev .pl{fill:#38414a}#gate .dev.hit .pl{fill:var(--gn)}
-#gate .dev .un{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:600;font-size:9.5px;letter-spacing:.12em;fill:#8fa6e8}
 #gate .gih{flex-wrap:wrap}
 #gate .gih .dw{margin-left:auto}
 #gate .gst{border-color:var(--ln)}
@@ -555,6 +530,19 @@ html.gated #rec{z-index:260}
 #gate #netview:not(.instant) :is(.gsel,[data-rel],.map-caption){transition:opacity .32s ease-in-out}
 #gate #netview:not(.instant) circle{transition:fill .26s}
 #gate #netview .gsel[aria-hidden=true],#gate #netview [data-rel],#gate #netview .map-caption{pointer-events:none}
+#gate #netview :not(.route)[data-rel] .hit-line{display:none}
+#gate #netview .route .hit-line{pointer-events:stroke;cursor:pointer}
+#gate #relation{position:absolute;left:8px;right:8px;z-index:3;background:#222932;border:1px solid #677382;border-radius:8px;padding:10px;box-shadow:0 4px 18px #0006;font-size:14px}
+#gate #relation select,#gate #relation button,#gate #why{background:#303945;border:1px solid #657487;color:#fff;min-height:36px;border-radius:6px;cursor:pointer;font:inherit}
+#gate #why:disabled{opacity:.5;cursor:default}
+#gate #relation select{width:calc(100% - 42px)}
+#gate #relation button{float:right;width:36px;font-size:20px}
+#gate #relation p{margin:8px 0 0;line-height:1.5;color:#f4f6f8}
+@media(max-width:600px){
+ #gate :is(#netview,[data-snapshot="netview"]) .nm{font-size:16px}
+ #gate :is(#netview,[data-snapshot="netview"]) .rl,#gate .map-caption{font-size:13px}
+ #gate .netbar:not(.timebar) button{padding-inline:4px}
+}
 #gate #netview.instant *{transition:none!important;animation:none!important}
 #gate #netview svg.zooming{transition:transform .22s ease-out}
 #gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:3 97;stroke-linecap:round;animation:nflow 1.9s linear infinite}
@@ -583,6 +571,7 @@ html.gated #rec{z-index:260}
 #gate .gnet{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #gate :is(#gmap,[data-snapshot="gmap"]){padding:10px}
 #gate .netbar{gap:4px}
+#gate .netkey{gap:6px 9px}
 #gate .netbar button{padding:6px;font-size:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"]){padding:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"])>p:not(.gir){display:none}
@@ -843,7 +832,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">프로젝트를 누르면 연결 경로가 밝아져요. 기술 이름을 누르면 같은 기술을 쓰는 프로젝트가 표시돼요.</p>
+      <p class="gsub">프로젝트를 눌러 연결을 살펴보세요. 선을 누르면 연결 이유를, 기술 이름을 누르면 그 기술을 쓰는 프로젝트를 볼 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -853,19 +842,23 @@ html[data-economy] #gate #netview *{transition:none!important}
           </div>
           <div id="tech-state" hidden><span role="status"></span><button id="tech-clear">해제 ×</button></div>
           <div id="netview"></div>
-          <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span></div>
+          <div id="relation" hidden>
+            <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
+            <p role="status"></p>
+          </div>
+          <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
-          <small id="ncaption">기록이 있는 날마다 구성이 바뀌어요. 날짜가 없는 앱은 현재에만 보여요.</small>
+          <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 기록이 없는 앱은 현재 화면에서만 보여요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
     </section>
-    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh" tabindex="-1">대표 프로젝트</h3><p class="gsub">업무를 배정하거나 프리셋으로 일정을 등록해 보세요. 실제 AI 작업은 실행되지 않고, 체험 내용은 새로고침하면 사라져요.</p><div class="gcards" id="gcards"></div></section>
+    <section class="gsec gfeat" aria-labelledby="gfh"><h3 id="gfh" tabindex="-1">대표 프로젝트</h3><p class="gsub">미노피아에서 업무를 배정하고 미니어리에서 프리셋으로 일정을 등록해 보세요. 체험 중에는 AI가 실제로 작업하지 않아요. 새로고침하면 체험 내용이 사라져요.</p><div class="gcards" id="gcards"></div></section>
     <section class="gsec" aria-labelledby="gtrh">
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
       <div class="gtraf"><span class="dw ptag" aria-hidden="true">DWG-03 · TRAFFIC</span>
-        <div class="gtt"><b id="gtrr"></b><span>날짜에 마우스를 올리거나 눌러 보세요. 드래그하면 기간을 선택해요.</span></div>
+        <div class="gtt"><b id="gtrr"></b><span>날짜를 누르면 그날의 기록을 볼 수 있어요. 여러 날을 보려면 드래그하세요.</span></div>
         <div id="gchart"></div>
         <div id="work-day"><button aria-label="이전 날">‹</button><b id="work-date" role="status"></b><button aria-label="다음 날">›</button></div>
         <ul id="work-list" aria-label="이날의 개발일지"></ul>
@@ -1600,7 +1593,7 @@ function refreshLights(){
   if(panelId)renderMeta(panelId);
   kick()
 }
-let activityReady=false,activityFailed=false,loadActivity;
+let activityReady=false,activityFailed=false,loadActivity,roomActivity;
 function historySummary(id,cutoff){
   const a=activity[id];
   if(!a?.first)return '';
@@ -1776,7 +1769,7 @@ function setView(v,push){
   if(!VIEWS.includes(v))v='rack';view=v;
   if(v!=='rack'&&!term.hidden)closeTerm();
   for(const x of VIEWS){$('#v-'+x).hidden=x!==v;const t=$('#t-'+x);t.setAttribute('aria-selected',String(x===v));t.tabIndex=x===v?0:-1}
-  if(push){try{history.replaceState(null,'','#'+v)}catch(e){}}
+  if(push){try{history.replaceState(history.state,'','#'+v)}catch(e){}}
   if(G)G.vis();
 }
 $$('.seg [role=tab]').forEach((t,i,all)=>{t.onclick=()=>setView(t.dataset.v,true);
@@ -2123,12 +2116,18 @@ async function checkPushes(){
   }catch{/* Retain the last known activity. */}
   finally{clearTimeout(timer);refreshLights()}
 }
+roomActivity=checkPushes;
 function pollActivity(){
-  if(document.hidden||!RD||Date.now()<nextCheck)return;
-  recLoad(true).catch(()=>{})
+  if(document.hidden||Date.now()<nextCheck)return;
+  if(RD)recLoad(true).catch(()=>{});
+  else if(gateEl.hidden)checkPushes()
 }
 document.addEventListener('visibilitychange',pollActivity);
 setInterval(pollActivity,60000);
+  // A batch can share its timestamp. Resolve those ties by version, e.g. 2.10 before 2.9.
+  const latestFirst=(x,y)=>(y.date||'').localeCompare(x.date||'')||
+    (y.createdAt||'').localeCompare(x.createdAt||'')||
+    String(y.version||'').localeCompare(String(x.version||''),'en',{numeric:true});
 function recLoad(refresh=false){
   checkPushes();
   if(RD&&!refresh)return Promise.resolve(RD);if(recLoading)return recLoading;
@@ -2145,15 +2144,22 @@ function recLoad(refresh=false){
       }
       (e.kind==='log'?L:Q)[k].push(e.record)
     }
-    // A batch can share its timestamp. Resolve those ties by version, e.g. 2.10 before 2.9.
-    const by=(x,y)=>(y.date||'').localeCompare(x.date||'')||
-      (y.createdAt||'').localeCompare(x.createdAt||'')||
-      String(y.version||'').localeCompare(String(x.version||''),'en',{numeric:true});
-    for(const k in L){L[k].sort(by);Q[k].sort(by)}
+    for(const k in L){L[k].sort(latestFirst);Q[k].sort(latestFirst)}
     RD={L,P:Q};recCounts();syncActivity(L);recLoading=null;return RD}).catch(e=>{recLoading=null;throw e});
   return recLoading}
 const cnt=(k,id)=>RD?(id&&id!=='@me'?(RD[k][id]||[]).length:RP.reduce((n,p)=>n+RD[k][p.id].length,0)):null;
-loadActivity=()=>recLoad().catch(()=>{activityFailed=true;if(panelId)renderMeta(panelId);updStat()});
+const activityURL='';
+let activityRequest;
+loadActivity=()=>{
+  if(activityReady)return Promise.resolve();
+  if(!activityURL||recLoading)return fullActivity();
+  return activityRequest??=fetch(activityURL).then(async response=>{
+    if(!response.ok)throw Error(response.status);
+    const logs=await response.json();
+    if(!RD)syncActivity(Object.fromEntries(P.map(({id})=>[id,(logs[ARC[id]]||[]).sort(latestFirst)])))
+  }).catch(fullActivity).finally(()=>{activityRequest=null})
+};
+const fullActivity=()=>recLoad().catch(()=>{activityFailed=true;if(panelId)renderMeta(panelId);updStat()});
 function recCounts(){const a=cnt('L',recProj),b=cnt('P',recProj);$('#rt-l span').textContent=a==null?'':a;$('#rt-p span').textContent=b==null?'':b}
 function openRec(id,tab){resetFilters();if(!recEl.hidden){recProj=id||'';recTab=tab||'i';rproj.value=recProj;recRender();return}
   recRet=document.activeElement;recProj=id&&(byId[id]||id==='@me')?id:'';recTab=tab||'i';recQ='';rq.value='';
@@ -2161,7 +2167,9 @@ function openRec(id,tab){resetFilters();if(!recEl.hidden){recProj=id||'';recTab=
   rproj.value=recProj;closeMore();closeFind();recEl.hidden=false;document.documentElement.classList.add('recon');if(G&&G.hold)G.hold(true);
   recRender();recLoad().then(()=>{if(!recEl.hidden&&recTab==='i')recRender()},()=>{});
   try{$('#rclose').focus({preventScroll:true})}catch(e){}}
-closeRec=function(){if(recEl.hidden)return;recEl.hidden=true;document.documentElement.classList.remove('recon');if(G&&G.hold)G.hold(!$('#gate').hidden);if(recIO){recIO.disconnect();recIO=null}
+closeRec=function(){if(recEl.hidden)return;
+  if(landing()?.kind==='records')history.back();
+  recEl.hidden=true;document.documentElement.classList.remove('recon');if(G&&G.hold)G.hold(!$('#gate').hidden);if(recIO){recIO.disconnect();recIO=null}
   const r=recRet;recRet=null;if(r&&document.contains(r)&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 function recRender(){clearTimeout(recQT);recQ=rq.value;const id=recProj,me=id==='@me',p=id&&!me?byId[id]:null;
   if(id&&!me&&!p){
@@ -2358,7 +2366,10 @@ readRack=async rack=>{
     return row
   }))
 };
-openRecAny=openRec;
+openRecAny=(id,tab)=>{
+  if(gateShown&&recEl.hidden&&landing()?.kind==='main')visit('records',{id,tab});
+  openRec(id,tab)
+};
 $('#rclose').onclick=closeRec;
 recEl.addEventListener('pointerdown',e=>{if(e.target===recEl)closeRec()});
 rproj.onchange=()=>{resetFilters();recProj=rproj.value;recQ=rq.value;recRender()};
@@ -7029,7 +7040,48 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
 const gateEl=$('#gate');
 const navItems=Array.from(document.querySelectorAll('#section-nav button'));
 const sections=[$('.ghero'),$('#gneth'),$('#gfh'),$('#gtrh')];
+// The landing page scrolls inside #gate. Store its position on the current
+// history entry, so another tab or a new visit still starts at the top.
+let saveTimer=0;
+const landing=()=>history.state?.minlab;
+function position(){
+  const section=sections.findLastIndex(el=>el.getBoundingClientRect().top<=90);
+  return {section,offset:section>0?sections[section].getBoundingClientRect().top:0,top:gateEl.scrollTop}
+}
+function savePosition(){
+  clearTimeout(saveTimer);
+  if(!gateShown||opening||!recEl.hidden||gateEl.classList.contains('split')||landing()?.kind!=='main')return;
+  history.replaceState({...history.state,minlab:{kind:'main',...position()}},'')
+}
+function visit(kind,extra={}){
+  savePosition();
+  history.pushState({...history.state,minlab:{kind,...position(),...extra}},'')
+}
+function restore(state){
+  const top=state.section>0?gateEl.scrollTop+sections[state.section].getBoundingClientRect().top-state.offset:state.top;
+  gateEl.scrollTo({top,behavior:'instant'})
+}
+gateEl.addEventListener('scroll',()=>{
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(savePosition,220)
+},{passive:true});
+addEventListener('pagehide',savePosition);
+addEventListener('popstate',async event=>{
+  const state=event.state?.minlab;
+  if(!state)return;
+  const request=++navRequest;
+  clearTimeout(saveTimer);
+  if(!recEl.hidden)closeRec();
+  if(state.kind==='room'){if(gateShown)go(state.id);return}
+  if(opening)hideGate();
+  if(!gateShown)toMain();
+  if(state.section===3)await ensureTraffic();
+  if(request!==navRequest)return;
+  restore(state);
+  if(state.kind==='records')openRecAny(state.id,state.tab)
+});
 function jumpTo(target){
+  ++navRequest;visit('main');
   target.tabIndex=-1;target.focus({preventScroll:true});
   target.scrollIntoView({block:'start',behavior:lowMo()?'instant':'smooth'})
 }
@@ -7039,7 +7091,7 @@ navItems.forEach((button,i)=>button.onclick=async()=>{
   if(i===3)await ensureTraffic();
   if(request!==navRequest)return;
   if(i)jumpTo(sections[i]);
-  else gateEl.scrollTo({top:0,behavior:lowMo()?'instant':'smooth'})
+  else{visit('main');gateEl.scrollTo({top:0,behavior:lowMo()?'instant':'smooth'})}
 });
 let navFrame=0,navIndex=0;
 function trackSection(){
@@ -7188,12 +7240,40 @@ const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
   const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
-  const roles={minoffia:equipment.minoffia,minihub:'L3 · 공용 로그인',minopack:'L2 · 앱 런처'};
+  const roles={minoffia:equipment.minoffia,minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
   const html=(tag,cl,t)=>{const el=document.createElement(tag);el.className=cl;if(t!=null)el.textContent=t;return el};
   let toolsLabel,otherLabel,infoMotion,tech='',wasPaused=false;
   const state=$('#tech-state');
+  const relation=$('#relation'),choices=relation.querySelector('select'),why=$('#why');
+  function explain(edge,anchor){
+    const routes=edges.filter(e=>e.g.classList.contains('route'));
+    if(!routes.length)return;
+    paused=true;sync();
+    choices.replaceChildren(...routes.map(({a,b},i)=>new Option(byId[a].n+' → '+byId[b].n,i)));
+    choices.selectedIndex=Math.max(0,routes.indexOf(edge));
+    choices.onchange=()=>{
+      const {a,b,type}=routes[choices.selectedIndex];
+      const from=byId[a].n,to=byId[b].n;
+      relation.querySelector('p').textContent=[
+        from+'에서 '+to+' 개발 업무를 배정하고 진행 상황을 관리해요.',
+        to+'에 로그인할 때 '+from+' 계정을 사용해요.',
+        from+'에서 '+to+' 앱을 바로 실행할 수 있어요.',
+        a==='minoffia'?'미노피아를 개발하면서 만든 공통 도구예요. '+byId[b].d:
+        a==='minonotes'?to+' 개발 기록과 문제 해결 방법을 미노피아 노트에 모아 둬요.':
+        to+' 개발에 미노피아 스킬의 작업 절차와 점검 기준을 활용해요.'
+      ][type]
+    };
+    choices.onchange();relation.hidden=false;
+    const box=relation.parentElement.getBoundingClientRect(),h=relation.offsetHeight;
+    const y=anchor-box.top;
+    relation.style.top=Math.max(6,Math.min(box.height-h-6,anchor+h+20<innerHeight?y+10:y-h-10))+'px';
+    choices.focus({preventScroll:true})
+  }
+  why.onclick=()=>explain(null,why.getBoundingClientRect().top);
+  relation.querySelector('button').onclick=()=>{relation.hidden=true;why.focus({preventScroll:true})};
+  relation.onkeydown=e=>{if(e.key==='Escape')relation.querySelector('button').click()};
   function filterTech(value){
     if(value===tech)value='';
     if(!tech&&value)wasPaused=paused;
@@ -7251,13 +7331,14 @@ const NET=(()=>{
     build();sync()
   }
   function build(){
-    const narrow=view.clientWidth<550,w=narrow?374:690,extra=78,h=(narrow?568:430+Math.max(0,other.length-2)*48)+extra+Math.max(0,hub.length-3)*(narrow?45:48);
-    const width=narrow?148:174,step=narrow?45:48;
+    const narrow=view.clientWidth<550,w=narrow?370:690,width=narrow?148:174,step=narrow?50:48;
+    const rows=Math.max(hub.length+other.length+1,narrow?packApps.length:Math.min(5,packApps.length));
+    const h=172+(rows-1)*step+120;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
     const links=sv('g',{},svg),cards=sv('g',{},svg);
     nodes={};edges=[];
     function node(k,x,y){
-      const p=byId[k],role=roles[k],height=role?50:36;
+      const p=byId[k],role=roles[k],height=role?50:narrow?40:36;
       const g=sv('g',{class:'gsel'+(role?' dev':''),tabindex:0,role:'button','aria-label':p.n+' 상세 정보','data-app':k,transform:'translate('+(x-width/2)+' '+(y-height/2)+')'},cards);
       nodes[k]={x,y,g,height};
       sv('rect',{class:'bx',width,height,rx:7},g);
@@ -7266,18 +7347,18 @@ const NET=(()=>{
       label.textContent=k==='b2048'?'2048 Billiards':p.n;
       if(role)sv('text',{class:'rl',x:36,y:height/2+14},g).textContent=role;
       nodes[k].led=sv('circle',{cx:width-12,cy:height/2,r:3.7},g);
-      g.onpointermove=e=>{if(!tech&&e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
+      g.onpointermove=e=>{if(relation.hidden&&!tech&&e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
       g.onpointerleave=e=>{if(hover===k){hover=null;show(cur);sync()}};
       g.onfocus=()=>{if(g.matches(":focus-visible")){hold();show(k)}};
       g.onclick=()=>{if(!drag)pick(k)};
       g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}}
     }
-    const left=narrow?91:111,packX=narrow?283:463,top=108,toolY=h-28;
+    const left=narrow?91:111,packX=narrow?279:463,top=108,toolY=h-28;
     node('minoffia',w/2,36);node('minihub',left,top);node('minopack',packX,top);
     if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+i*step));
     if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+(narrow?i:i%5)*step));
-    const base=(folded.has('minihub')?186:172+hub.length*step+32);
-    otherLabel=sv('text',{class:'map-caption',x:left,y:base-27,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards);otherLabel.textContent='독립 프로젝트';
+    const base=folded.has('minihub')?198:172+hub.length*step+32;
+    otherLabel=sv('text',{class:'map-caption',x:left,y:base-31,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards);otherLabel.textContent='독립 프로젝트';
     other.forEach((k,i)=>node(k,left,base+i*step));
     {
       toolsLabel=sv('text',{class:'map-caption',x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards);toolsLabel.textContent='미노피아 개발 중 만든 공통 도구';
@@ -7287,8 +7368,11 @@ const NET=(()=>{
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type},links);
       sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
+      const hit=sv('path',{d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
+      const edge={a,b,g,type};
+      hit.onclick=e=>{if(!drag)explain(edge,e.clientY)};
       sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
-      edges.push({a,b,g,type})
+      edges.push(edge)
     }
     for(const [k,n] of Object.entries(nodes)){
       const {x,y}=n;
@@ -7319,7 +7403,8 @@ const NET=(()=>{
       }
     }
     view.replaceChildren(svg);
-    for(const g of cards.querySelectorAll('.nm'))if(g.getComputedTextLength()>width-55){g.setAttribute('textLength',width-55);g.setAttribute('lengthAdjust','spacingAndGlyphs')}
+    const labels=Array.from(cards.querySelectorAll('.nm')).filter(g=>g.getComputedTextLength()>width-55);
+    for(const g of labels){g.setAttribute('textLength',width-55);g.setAttribute('lengthAdjust','spacingAndGlyphs')}
     apply();updateDate(false)
   }
   // Keep SVG identity, layout and animation clocks intact across timeline ticks.
@@ -7352,6 +7437,7 @@ const NET=(()=>{
   }
   function show(id){
     const p=byId[id];if(!p)return;
+    relation.hidden=true;
     const active=new Set([id]);
     for(const e of edges)if(nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
     for(const [k,n] of Object.entries(nodes)){
@@ -7361,6 +7447,7 @@ const NET=(()=>{
       n.g.classList.toggle('cur',!tech&&id===k);
       n.g.style.opacity=!n.visible?0:tech?(match?1:.23):active.has(k)?1:.36
     }
+    why.disabled=!!tech||active.size<2;
     let packets=0;
     for(const e of edges){
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
@@ -7561,7 +7648,7 @@ function drawTraffic(){
     bt.innerHTML='<span class="pled"></span><span class="jack"></span><span class="pn"></span><span class="pt"></span><span class="pc"></span>';
     bt.querySelector('.pn').textContent=i+1;bt.querySelector('.pt').textContent=p.n;bt.title=p.n;
     bt.addEventListener('pointerenter',()=>show(id));bt.addEventListener('pointerleave',()=>show(null));bt.addEventListener('focus',()=>show(id));bt.addEventListener('blur',()=>show(null));
-    bt.onclick=()=>{if(NET){NET.pick(id);const m=$('#gmap');if(m&&m.getBoundingClientRect().bottom<0)m.scrollIntoView({behavior:lowMo()?'auto':'smooth',block:'center'})}};
+    bt.onclick=()=>{if(NET){NET.pick(id);const m=$('#gmap');if(m&&m.getBoundingClientRect().bottom<0)jumpTo(m)}};
     face.append(bt);PORTS[id]=bt});
   function show(id){if(!id){ap.setAttribute('opacity',0);return}const v=DAYS.map(k=>(GTR[k]||{})[id]||0);ap.setAttribute('points',v.map((n,i)=>`${xs(i).toFixed(1)},${ys(n).toFixed(1)}`).join(' '));ap.setAttribute('opacity',1);if(NET)NET.pulse(id)}
   function upd(){preview(b);const l=Math.min(a,b),r=Math.max(a,b),xa=xs(l)-3,xb=xs(r)+3;br.setAttribute('x',xa);br.setAttribute('width',xb-xa);h1.setAttribute('x',xa-1.5);h2.setAttribute('x',xb-1.5);
@@ -7656,11 +7743,7 @@ function whoosh(rev){if(still)return;try{const ac=new(window.AudioContext||windo
   s.connect(f);f.connect(g);g.connect(ac.destination);o.connect(og);og.connect(ac.destination);s.start(t);o.start(t);s.stop(t+1.1);o.stop(t+1.1);setTimeout(()=>{try{ac.close()}catch(e){}},1400)}catch(e){}}
 let opening=false;
 const btn=$('#genter');
-$('#gfeatured').onclick=()=>{
-  const target=$('#gfh');
-  target.focus({preventScroll:true});
-  target.scrollIntoView({behavior:lowMo()?'instant':'smooth',block:'start'})
-};
+$('#gfeatured').onclick=()=>jumpTo($('#gfh'));
 function foldNote(body,label){
   const toggle=document.createElement('button');
   toggle.type='button';toggle.className='fold-note';
@@ -7706,7 +7789,10 @@ function openArchive(hash='#/development-log'){
 function returnToRoom(project){
   const id=roomServer(project);
   if(!id)return;
-  if(!recEl.hidden)closeRec();
+  if(!recEl.hidden){
+    if(landing()?.kind==='records')history.replaceState({...history.state,minlab:{kind:'main',...position()}},'');
+    closeRec()
+  }
   closePanel();
   if(gateShown)go(id);
   else{toRack();roomFocus(id)}
@@ -7757,7 +7843,7 @@ function halves(){
 }
 function hideGate(){if(opening&&G)G.hold(false);gateShown=false;if(FIB)FIB.stop();if(NET)NET.stop();gateEl.hidden=true;gateEl.classList.remove('split','open','closing');gateEl.querySelectorAll('.gh').forEach(h=>h.remove());document.documentElement.classList.remove('gated');opening=false}
 function showGate(){gateShown=true;gateEl.hidden=false;document.documentElement.classList.add('gated');if(FIB){FIB.size();FIB.kick()}if(NET){NET.build();NET.idle()}}
-function enterRoom(focusId){if(G)G.hold(false);window.scrollTo(0,0);if(G&&G.snap)G.snap();
+function enterRoom(focusId){roomActivity();if(G)G.hold(false);window.scrollTo(0,0);if(G&&G.snap)G.snap();
   if(!roomStarted){roomStarted=true;bootFast=true;afterBoot=()=>{bootFast=false;if(focusId)roomFocus(focusId)};start()}
   else if(focusId)setTimeout(()=>roomFocus(focusId),120)}
 function roomFocus(id){if(G&&!doorsOpen)cardNudge(id);else if(G)G.focusItem(id,true);else openPanel(id,false)}
@@ -7777,7 +7863,7 @@ function slideGate(open,finish){
 }
 function go(focusId){
   if(opening||!gateShown)return;
-  opening=true;if(NET)NET.stop();
+  savePosition();opening=true;if(NET)NET.stop();
   if(!roomStarted){
     // Paint the loading state before the first WebGL scene is built.
     btn.disabled=true;
@@ -7795,6 +7881,8 @@ function go(focusId){
   revealRoom(focusId)
 }
 function revealRoom(focusId){
+  if(!opening)return;
+  if(landing()?.kind!=='room')visit('room',{id:focusId});
   if(lowMo()||!G){enterRoom(focusId);hideGate();return}
   halves();gateEl.classList.add('split');gateEl.scrollTop=0;if(FIB)FIB.stop();
   // Reuse the pre-rendered entrance. Refresh once if returning from a different viewpoint.
@@ -7808,7 +7896,12 @@ function toMain(){
   if(!term.hidden)closeTerm();
   if(gateShown||!gateEl)return;
   try{closeMore();closePanel();if(typeof closeFind==='function')closeFind()}catch(e){}if(G)G.release();
-  showGate();gateEl.scrollTop=0;
+  showGate();
+  if(landing()?.kind==='main')restore(landing());
+  else{
+    gateEl.scrollTop=0;
+    history.replaceState({...history.state,minlab:{kind:'main',...position()}},'')
+  }
   if(lowMo()){if(G)G.hold(true);btn.focus({preventScroll:true});return}
   if(G)G.hold(true);
   halves();gateEl.classList.add('split','open','closing');
@@ -7818,7 +7911,7 @@ function toMain(){
   })
 }
 window.toMain=toMain;
-['#tomain','#tomain2'].forEach(s=>{const b=$(s);if(b)b.onclick=toMain});
+['#tomain','#tomain2'].forEach(s=>{const b=$(s);if(b)b.onclick=()=>landing()?.kind==='room'?history.back():toMain()});
 {const b=$('#bob');if(b){const on=store.get('minlab-bob')!=='0';b.setAttribute('aria-pressed',String(on));b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));store.set('minlab-bob',v?'1':'0');if(G&&G.bob)G.bob(v);toast(v?'걸을 때 살짝 흔들려요.':'걸음 흔들림을 껐어요.',2000)}}}
 if(btn)btn.onclick=()=>go('');
 /* tap anywhere while it opens: finish at once */
@@ -7838,7 +7931,14 @@ if(server||validPanel||entry.has('room')||['#elevation','#topology'].includes(lo
     boot3D();enterRoom(server);
     if(validPanel)openArchive(requestedPanel)
   })
-}else showGate();
+}else{
+  showGate();
+  const saved=landing();
+  if(saved?.kind==='main'){
+    if(saved.section===3)ensureTraffic().then(()=>{if(!navRequest)restore(saved)});
+    else restore(saved)
+  }else history.replaceState({...history.state,minlab:{kind:'main',...position()}},'')
+}
 }
 </script>
 </body>

@@ -1,6 +1,7 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title><link rel="stylesheet" href="ui.css?v=3">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="rack.svg"><link rel="apple-touch-icon" sizes="180x180" href="rack.png"><link rel="stylesheet" href="ui.css?v=4">
 <body><main id="track"><div id="scene" class="scene"><canvas id="gl"></canvas>
-<div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" stroke="#75f7d0" fill="none" stroke-width="2"><path d="M2 3h22v24H2zM2 11h22M2 19h22M6 7h4M6 15h4M6 23h4"/></svg><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button></div>
+<div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><img src="rack.svg" width="30" height="30" alt=""><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button></div>
 <canvas id="mini" title="랙 선택"></canvas><div id="tip" hidden></div><div id="toast" hidden></div><div hidden><span id="urm"></span><span id="urt"></span></div><button id="back2" hidden>← 돌아가기</button>
 <nav><button id="entry">입구</button><button id="home">통로</button><button id="tray">배선</button><button id="cart">카트</button><button id="find-btn">장비 찾기</button><button id="therm">열화상</button><button id="watts">전력</button><button id="dim">소등</button></nav>
 <dialog id="power-panel" aria-labelledby="power-title" lang="ko">
@@ -11,7 +12,7 @@
   <small>서버 크기와 가상 부하으로 계산한 모의값입니다. 전원 4개가 균등 분담하며 인출 시 0 W, 장애 시 정상 전력의 약 20%로 표시합니다. 한 번에 한 대만 테스트하며 닫으면 복구됩니다.</small>
 </dialog>
         <div id="exz" role="group" aria-label="열린 서버 확대·축소"><button type="button" id="exzi" aria-label="확대">+</button><button type="button" id="exz1" aria-label="원래 크기"><span id="exzv" class="mono">100%</span></button><button type="button" id="exzo" aria-label="축소">−</button></div>
-        <button id="vr" type="button" hidden aria-label="정면 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="310" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
+        <button id="vr" type="button" hidden aria-label="정면 보기"><img src="rack.svg" width="30" height="30" alt=""><span>정면</span></button><div id="eye" role="slider" aria-label="눈높이" aria-valuemin="80" aria-valuemax="310" aria-valuenow="160" tabindex="0"><span class="eyet">눈높이</span><div class="eyer"><i class="eyek"></i></div><span class="eyev mono">1.6m</span></div>
       <div id="walk-pad" hidden aria-hidden="true"><i></i></div>
       <div id="thl" hidden role="status"><b>열화상 · 모의 표시</b><small style="color:#73e9ff">↑ 냉기 공급</small><small style="color:#ffc683">↑ 열기 회수</small><i></i><span class="mono">18°C</span><span class="mono">45°C</span></div>
       <div id="cart-tools" role="group" aria-label="콘솔 카트 이동" hidden>

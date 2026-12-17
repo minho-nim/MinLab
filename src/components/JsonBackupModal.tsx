@@ -1,10 +1,63 @@
 import { useModalFocus } from "../utils/useModalFocus";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Project } from "../types";
 import { exportToJson, parseImportJson } from "../utils/storage";
 import { contentChanges } from "../utils/contentDraft";
 import { INITIAL_PROJECTS } from "../data/initialData";
 import { X, Download, Upload, RefreshCw } from "lucide-react";
+
+const receiptKey = "minlab_editor_export_v1";
+async function fingerprint(bytes: Uint8Array<ArrayBuffer>) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+const sizeLabel = (bytes: number) => bytes >= 1_000_000_000
+  ? (bytes / 1_000_000_000).toFixed(2) + " GB"
+  : (bytes / 1_000_000).toFixed(2) + " MB";
+
+function BackupStatus({projects, requested}: {projects: Project[]; requested: number}) {
+  const [space, setSpace] = useState<StorageEstimate>();
+  const [status, setStatus] = useState("백업 요청 이력을 확인하고 있어요.");
+  const bytes = React.useMemo(() => new TextEncoder().encode(JSON.stringify(projects, null, 2)), [projects]);
+  useEffect(() => {
+    let active = true;
+    navigator.storage?.estimate?.().then(value => {
+      if (active) setSpace(value);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    async function check() {
+      try {
+        const receipt = JSON.parse(localStorage.getItem(receiptKey) || "null");
+        const hash = await fingerprint(bytes);
+        if (!active) return;
+        setStatus(!receipt ? "이 브라우저에 편집본 백업 요청 이력이 없어요." :
+          new Date(receipt.time).toLocaleString("ko-KR") + " 백업 요청 · " +
+          (hash === receipt.hash ? "현재 편집본과 일치" : "편집본이 달라졌어요. 다시 백업하세요."));
+      } catch {
+        if (active) setStatus("백업 이력을 확인할 수 없어요. 파일을 직접 확인하세요.");
+      }
+    }
+    void check();
+    return () => { active = false; };
+  }, [bytes, requested]);
+  const usage = space?.usage, quota = space?.quota;
+  return (
+    <section className="rounded-lg border border-line p-3 space-y-1 leading-relaxed" aria-label="저장 공간과 백업 상태">
+      <strong>편집본 JSON {sizeLabel(bytes.byteLength)}</strong>
+      {usage != null && quota ? <>
+        <p>이 사이트와 같은 출처의 브라우저 저장 공간 추정치 {sizeLabel(usage)} / {sizeLabel(quota)}</p>
+        <meter className="w-full" value={usage} max={quota} aria-label="브라우저 저장 공간 사용량" />
+        {usage >= quota * 0.8 && <p role="alert">저장 공간이 부족해지고 있어요. 편집본을 파일로 보관하세요.</p>}
+      </> : <p>브라우저 저장 공간 추정치를 확인할 수 없어요.</p>}
+      <p role="status">{status}</p>
+      <p className="text-muted">다운로드 완료 여부는 브라우저에서 확인하세요. 소개 글은 별도로 백업하세요.</p>
+    </section>
+  );
+}
 
 interface JsonBackupModalProps {
   isOpen: boolean;
@@ -34,12 +87,33 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [requested, setRequested] = useState(0);
   const dialogRef = useModalFocus(isOpen, onClose);
   if (!isOpen) return null;
 
+  const requestBackup = () => {
+    try {
+      exportToJson(projects);
+    } catch {
+      showToast("백업 파일을 만들지 못했습니다. 편집본을 유지합니다.", "error");
+      return false;
+    }
+    // Persist only a fingerprint and request time, never a second copy of the draft.
+    const time = Date.now();
+    void (async () => {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(projects, null, 2));
+        const hash = await fingerprint(bytes);
+        if (JSON.parse(localStorage.getItem(receiptKey) || "null")?.time > time) return;
+        localStorage.setItem(receiptKey, JSON.stringify({time, hash}));
+        setRequested(time);
+      } catch { /* A restricted storage area must not block the download. */ }
+    })();
+    return true;
+  };
+
   const handleDownloadBackup = () => {
-    exportToJson(projects);
-    showToast("백업 파일(.json)이 다운로드되었습니다.", "success");
+    if (requestBackup()) showToast("백업 파일 다운로드를 요청했습니다.", "success");
   };
 
   const handleCopyJson = async () => {
@@ -120,7 +194,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
         `가져온 ${res.projects.length}개 프로젝트로 현재 ${projects.length}개 프로젝트를 모두 교체합니다.\n현재 데이터의 JSON 백업 파일을 먼저 만들고 초안으로 복원합니다. 계속할까요?`,
       );
       if (!confirmed) return;
-      exportToJson(projects);
+      if (!requestBackup()) return;
       if (!await onRestore(res.projects)) {
         setImportStatus({
           message: "저장하지 못했습니다. 현재 데이터는 유지됩니다.",
@@ -144,7 +218,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
         "초기 프로젝트 데이터로 되돌리시겠습니까? 현재 작성된 데이터는 덮어씌워집니다.",
       )
     ) {
-      exportToJson(projects);
+      if (!requestBackup()) return;
       if (!await onRestore(INITIAL_PROJECTS)) {
         showToast("저장하지 못했습니다. 현재 데이터는 유지됩니다.", "error");
         return;
@@ -162,7 +236,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
       aria-label="데이터 백업 및 복원"
       className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs overflow-y-auto"
     >
-      <div className="relative w-full max-w-lg bg-surface border border-line-strong rounded-xl shadow-2xl overflow-hidden my-8">
+      <div className="relative w-full max-w-lg bg-surface border border-line-strong rounded-xl shadow-2xl max-h-[88dvh] overflow-y-auto my-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line">
           <h3 className="text-sm font-semibold text-ink">
@@ -215,6 +289,7 @@ export const JsonBackupModal: React.FC<JsonBackupModalProps> = ({
         <div className="p-5 text-xs space-y-4">
           {activeTab === "export" && (
             <div className="space-y-4">
+              <BackupStatus projects={projects} requested={requested} />
               <p className="text-muted leading-relaxed">
                 현재 등록된{" "}
                 <span className="text-ink font-medium">

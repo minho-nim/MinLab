@@ -46,8 +46,43 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     );
     assert.equal((await toarc.textContent()).trim(), "프로젝트 기록 보기");
     assert.ok(await room.locator("#gate").isHidden());
+    // Read the initialized model only in this isolated test response.
+    await room.route("**/server-room/index.html", async route => {
+      const response = await route.fetch();
+      const snapshot = () => ({
+        racks: RACKS.map(r => ({
+          id: r.c,
+          units: r.items.flatMap(o => Array.from({ length: o.h }, (_, i) => o.u + i)),
+        })),
+        height: rackU,
+        servers: P.map(p => p.id),
+        installed: Object.keys(where),
+        projects: ARC,
+        apps: APP,
+        concept: concept.id.slice(8),
+      });
+      const body = (await response.text()).replace(
+        "const archiveNames={};", "$& window.auditRoom = " + snapshot.toString() + ";",
+      );
+      await route.fulfill({response, body});
+    }, {times:1});
     await room.goto(site + "#/");
     await room.waitForURL(/\/server-room\/index\.html$/);
+    const audit = await room.evaluate(() => window.auditRoom());
+    assert.equal(new Set(audit.racks.map(r=>r.id)).size, audit.racks.length);
+    for (const rack of audit.racks) {
+      assert.deepEqual(rack.units.sort((a,b)=>a-b),Array.from({length:audit.height},(_,i)=>i+1),rack.id);
+    }
+    assert.deepEqual(audit.installed.sort(), audit.servers.sort());
+    for (const project of edition()) {
+      const server = Object.keys(audit.projects).find(id=>audit.projects[id]===project.id);
+      if (project.id === audit.concept) {
+        assert.ok(!project.liveUrl);
+        continue;
+      }
+      assert.ok(audit.installed.includes(server),project.id);
+      if (project.liveUrl) assert.equal(audit.apps[server],project.liveUrl,project.id);
+    }
     await room.goto(site + "#/projects/proj-musclemap");
     const panel = room.frameLocator("#archive iframe");
     await panel.locator('.project-story[data-project-id="proj-musclemap"]').waitFor();
@@ -360,6 +395,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     const download = await downloadPromise;
     const backup = JSON.parse(await fs.readFile(await download.path(), "utf8"));
     assert.deepEqual(backup, edited);
+    await page.getByText(/백업 요청 · 현재 편집본과 일치/).waitFor();
     await page
       .getByRole("button", { name: "복원 (Import)", exact: true })
       .click();

@@ -140,6 +140,12 @@
     display: inline;
   }
 }
+/* At the sticky breakpoint leave breathing room below the project controls. */
+@media (min-width: 900px) and (min-height: 860px) and (max-height: 900px) {
+  .featured-editorial .featured-sticky {
+    padding-block: 10px 12px;
+  }
+}
 @media (min-width: 900px) and (max-height: 859px) {
   .featured-scroll.featured-editorial {
     height: auto;

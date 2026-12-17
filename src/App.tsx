@@ -21,8 +21,7 @@ import { remoteConfigured, readRemoteSnapshot } from "./utils/remoteContent";
 import { Project, WorkLog, NavigationTab } from "./types";
 import { loadProjects, exportToJson } from "./utils/storage";
 import { SmartHeader } from "./components/SmartHeader";
-import { EntryLanding } from "./components/EntryLanding";
-import { HomePage } from "./components/HomePage";
+
 import { ArchiveView } from "./components/ArchiveView";
 import { AboutPage } from "./components/AboutPage";
 import { VersionJournal } from "./components/VersionJournal";
@@ -37,6 +36,9 @@ import { Info, X, Download } from "lucide-react";
 
 import { DeferredEditor } from "./components/DeferredEditor";
 
+// Only standalone preview uses the legacy landing and home screens.
+const EntryLanding = lazy(() => import("./components/EntryLanding").then(m => ({default:m.EntryLanding})));
+const HomePage = lazy(() => import("./components/HomePage").then(m => ({default:m.HomePage})));
 const RemoteStudio = lazy(() =>
   import("./components/RemoteStudio").then((module) => ({
     default: module.RemoteStudio,
@@ -664,9 +666,9 @@ export default function App() {
             </a>
           </div>
         ) : route.view === "landing" ? (
-          <EntryLanding />
+          <DeferredEditor><EntryLanding /></DeferredEditor>
         ) : route.view === "home" ? (
-          <HomePage projects={portfolioProjects} />
+          <DeferredEditor><HomePage projects={portfolioProjects} /></DeferredEditor>
         ) : route.view === "about" ? (
           <AboutPage projects={portfolioProjects} introOverride={remoteAbout} />
         ) : route.view === "archive" ? (

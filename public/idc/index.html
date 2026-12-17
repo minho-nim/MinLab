@@ -1,8 +1,8 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title><link rel="stylesheet" href="ui.css">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장비실 · 3D 투어</title><link rel="stylesheet" href="ui.css?v=3">
 <body><main id="track"><div id="scene" class="scene"><canvas id="gl"></canvas>
 <div id="load">장비실을 준비하고 있습니다…</div><div class="brand"><svg width="26" height="30" viewBox="0 0 26 30" stroke="#75f7d0" fill="none" stroke-width="2"><path d="M2 3h22v24H2zM2 11h22M2 19h22M6 7h4M6 15h4M6 23h4"/></svg><b>장비실 <small>3D TOUR</small></b><button id="guide">조작법</button></div>
 <canvas id="mini" title="랙 선택"></canvas><div id="tip" hidden></div><div id="toast" hidden></div><div hidden><span id="urm"></span><span id="urt"></span></div><button id="back2" hidden>← 돌아가기</button>
-<nav><button id="home">통로</button><button id="tray">배선</button><button id="cart">카트</button><button id="find-btn">장비 찾기</button><button id="therm">열화상</button><button id="watts">전력</button><button id="dim">소등</button></nav>
+<nav><button id="entry">입구</button><button id="home">통로</button><button id="tray">배선</button><button id="cart">카트</button><button id="find-btn">장비 찾기</button><button id="therm">열화상</button><button id="watts">전력</button><button id="dim">소등</button></nav>
 <dialog id="power-panel" aria-labelledby="power-title" lang="ko">
   <header><b id="power-title">서버 전력 · 모의</b><button id="power-close">닫기</button></header>
   <section><div><small>전체 서버</small><strong id="power-total"></strong></div>
@@ -34,4 +34,4 @@
 </aside>
 <dialog hidden id="term"><header><b>랙별 장비</b><button id="ct">닫기</button></header><select id="rack"></select><div id="items"></div></dialog>
 <dialog id="help"><header><b>장비실 둘러보기</b><button id="ch">닫기</button></header><p>화면을 드래그해 둘러보세요. WASD나 방향키로 이동하고 오른쪽 막대로 눈높이를 조절할 수 있습니다.</p><p>휴대폰에서는 왼쪽 아래 조이스틱으로 이동하세요. 장비를 누르면 꺼내서 뒷면과 내부를 볼 수 있습니다.</p><p>카트 손잡이를 끌어 이동하고 노트북을 눌러 랙별 장비를 확인하세요.</p><small>장비 구성과 전력, 열화상은 시연용입니다.</small></dialog>
-</div></main><script src="three.min.js"></script><script src="tour.js?v=2"></script></body></html>
+</div></main><script src="three.min.js"></script><script src="tour.js?v=3"></script></body></html>

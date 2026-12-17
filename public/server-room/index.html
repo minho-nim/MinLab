@@ -743,6 +743,42 @@ html:has(#archive[open]){overflow:hidden}
  #gate .gfeat .gtry{margin-top:4px}
 }
 </style>
+<style>
+#gate #section-nav{position:sticky;top:0;z-index:8;align-self:center;display:flex;justify-content:center;padding:4px;gap:2px;border-radius:0 0 12px 12px;background:#f8fafc;border:1px solid #ccd4de;border-top:0;box-shadow:0 3px 10px #1122370a}
+#section-nav button,#gate .tech-chip,#tech-clear,#work-day button{border:0;cursor:pointer;touch-action:manipulation}
+#section-nav button{padding:0 16px;min-height:39px;font:600 13px system-ui;white-space:nowrap;color:#495566;border-radius:8px;background:transparent}
+#section-nav button[aria-current]{background:#19232e;color:white}
+#gate.split #section-nav,#gate [data-snapshot="section-nav"]{visibility:hidden}
+#gate .gsec>h3,#gate #gfh,#gate #gmap{scroll-margin-top:60px}
+#gate .tech-chip{padding:6px 9px;border-radius:5px;font:600 12px/1.3 monospace}
+#gate .tech-chip:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #305bcb;outline-offset:2px}
+#tech-state{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 13px system-ui;color:#f0d46b}
+#tech-state[hidden]{display:none}
+#tech-clear{margin-left:auto;background:#39424f;color:white;border-radius:6px;padding:8px 12px}
+#gate #netview .tech-match .bx{fill:#103c40;stroke:#64edd9;stroke-width:2.2}
+#gate #netview .connected .bx{stroke:#70cfff;stroke-width:1.6}
+#gate #netview .route>path:first-child{stroke-width:2.3;stroke-opacity:.93}
+#gate #netview .gsel.cur .bx{stroke:#ffd333;stroke-width:2.5}
+#work-day{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
+#work-day button{width:42px;min-height:40px;border:1px solid #cad4de;background:#fff;border-radius:8px;font-size:19px;flex:none}
+#work-day button:disabled{opacity:.4;cursor:default}
+#work-date{font-size:14px}
+#work-list{list-style:none;margin:0 0 14px;padding:10px 14px;border-left:3px solid #2453d6;background:#e8eef8;min-height:84px;font-size:13px;line-height:1.65}
+#work-list li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#work-list b{color:#1c4f9d;margin-right:10px}
+@media(max-width:600px){
+ #gate #section-nav{width:100%}
+ #section-nav button{font-size:12px;padding:0 5px;flex:1 0 auto}
+ #gate .tech-chip{min-height:36px}
+ #gate .gchart{min-height:110px}
+ #gate .gchart text{font-size:15px}
+ #gate .gchart .gr{stroke-width:2}
+ #gate .gchart .ar{stroke-width:3}
+ #gate .gchart circle{r:6px}
+ #gate #work-list li{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #work-list{font-size:12px;padding-inline:9px}
+}
+</style>
 </head>
 <body>
 <dialog id="color-key" aria-labelledby="color-title">
@@ -751,6 +787,9 @@ html:has(#archive[open]){overflow:hidden}
 <div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
     <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">개발일지</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
+    <nav id="section-nav" aria-label="메인 섹션">
+      <button aria-current="location">처음</button><button>구성도</button><button>대표 프로젝트</button><button>개발 트래픽</button>
+    </nav>
     <section class="ghero">
       <h2 class="vh">Minho Lee</h2>
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
@@ -760,7 +799,7 @@ html:has(#archive[open]){overflow:hidden}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">프로젝트를 누르면 사용한 기술과 개발 기록을 볼 수 있어요. 노트와 스킬은 모든 프로젝트에서 함께 써요.</p>
+      <p class="gsub">프로젝트를 누르면 연결 경로가 밝아져요. 기술 이름을 누르면 같은 기술을 쓰는 프로젝트가 표시돼요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -768,6 +807,7 @@ html:has(#archive[open]){overflow:hidden}
             <button data-fold="minopack" aria-expanded="true">미노팩 −</button>
             <button id="nminus" aria-label="구성도 축소">−</button><button id="nreset" aria-label="배율과 위치 초기화">100%</button><button id="nplus" aria-label="구성도 확대">+</button>
           </div>
+          <div id="tech-state" hidden><span role="status"></span><button id="tech-clear">해제 ×</button></div>
           <div id="netview"></div>
           <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
@@ -781,8 +821,10 @@ html:has(#archive[open]){overflow:hidden}
       <h3 id="gtrh">개발 트래픽</h3>
       <p class="gsub" id="gtrs"></p>
       <div class="gtraf"><span class="dw ptag" aria-hidden="true">DWG-03 · TRAFFIC</span>
-        <div class="gtt"><b id="gtrr"></b><span>그래프를 드래그해 기간을 선택하세요</span></div>
+        <div class="gtt"><b id="gtrr"></b><span>날짜에 마우스를 올리거나 눌러 보세요. 드래그하면 기간을 선택해요.</span></div>
         <div id="gchart"></div>
+        <div id="work-day"><button aria-label="이전 날">‹</button><b id="work-date" role="status"></b><button aria-label="다음 날">›</button></div>
+        <ul id="work-list" aria-label="이날의 개발일지"></ul>
         <div class="gface" id="gface" role="group" aria-label="앱별 포트"></div>
       </div>
     </section>
@@ -6887,6 +6929,36 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
    The page is 2D only (canvas name, SVG map and chart); the 3D room is held (no frames) while it shows.
    장비실 가기 splits the page like the containment door; 구성도 closes it back. */
 const gateEl=$('#gate');
+const navItems=Array.from(document.querySelectorAll('#section-nav button'));
+const sections=[$('.ghero'),$('#gneth'),$('#gfh'),$('#gtrh')];
+function jumpTo(target){
+  target.tabIndex=-1;target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:lowMo()?'instant':'smooth'})
+}
+let navRequest=0;
+navItems.forEach((button,i)=>button.onclick=async()=>{
+  const request=++navRequest;
+  if(i===3)await ensureTraffic();
+  if(request!==navRequest)return;
+  if(i)jumpTo(sections[i]);
+  else gateEl.scrollTo({top:0,behavior:lowMo()?'instant':'smooth'})
+});
+let navFrame=0,navIndex=0;
+function trackSection(){
+  if(navFrame)return;
+  navFrame=requestAnimationFrame(()=>{
+    navFrame=0;if(gateEl.hidden)return;
+    const h=gateEl.clientHeight;
+    let index=0;
+    for(let i=1;i<sections.length;i++)if(sections[i].getBoundingClientRect().top<=Math.max(90,h*.25))index=i;
+    if(gateEl.scrollTop+h>=gateEl.scrollHeight-2)index=3;
+    if(index===navIndex)return;
+    navItems[navIndex].removeAttribute('aria-current');
+    navItems[index].setAttribute('aria-current','location');navIndex=index
+  })
+}
+gateEl.addEventListener('scroll',trackSection,{passive:true});
+new ResizeObserver(trackSection).observe(gateEl.querySelector('.gpage'));
 if(SITE && location.protocol!=='file:'){
   fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
     if(!/^\d+\.\d+\.\d+$/.test(data?.version))return;
@@ -6905,7 +6977,7 @@ function loadRoomFiles(){
   })))
 }
 function boot3D(){G=typeof minLabModels==='function'?init3D():null;if(!G){$('#load').hidden=true;$('#nogl').hidden=false;$('.hud').hidden=true}setView(location.hash.slice(1))}
-const GTR={"2026-10-23":{"choicepilot":1},"2026-10-26":{"nutrifit":5,"valumin":7,"excuse":2},"2026-10-28":{"valumin":4,"excuse":2,"minially":3},"2026-10-29":{"minova":2},"2026-10-30":{"minially":5,"minova":9,"musclemap":1},"2026-11-02":{"musclemap":1},"2026-11-03":{"minially":5,"minova":4},"2026-11-04":{"minsnakey":2,"minially":7},"2026-11-10":{"minially":9},"2026-11-11":{"minially":7,"minsnakey":4,"minova":5,"excuse":3,"valumin":1,"minoom":13,"minoffia":4},"2026-11-17":{"minoffia":217},"2026-11-26":{"minially":29,"minilog":38,"minihub":17},"2026-11-27":{"minially":5,"minilog":10,"minihub":6},"2026-11-28":{"minfolder":1,"minihub":1,"minilog":7,"minially":3},"2026-11-29":{"minfolder":1},"2026-11-30":{"minilog":16,"minially":2,"minoffia":88},"2026-12-06":{"minihub":7,"minilog":18,"minially":13,"minoffia":5},"2026-12-08":{"minilog":3,"minially":7,"minihub":1,"minoffia":8},"2026-12-10":{"minoffia":8},"2026-12-12":{"minilog":10,"minihub":6,"minially":5,"minoffia":23},"2026-12-13":{"minoffia":3},"2026-12-14":{"minihub":3,"minilog":3,"minially":4}};
+
 const RM_=matchMedia('(prefers-reduced-motion: reduce)');
 const lowMo=()=>still||RM_.matches;
 let roomStarted=false,gateShown=false;
@@ -6978,6 +7050,13 @@ const FIB=(()=>{
 
 const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':['minially','minilog','mimoticon','minoclaw'].includes(id)?'U-02 · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
+function techChip(t){
+  const chip=document.createElement('button');
+  chip.type='button';chip.className='tech-chip';chip.dataset.tech=t;chip.textContent=t;
+  chip.title=t+' 사용 프로젝트 강조';chip.setAttribute('aria-pressed','false');
+  const [bg,fg]=techC(t);chip.style.background=bg;chip.style.color=fg;
+  return chip
+}
 const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
   const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
@@ -6986,7 +7065,28 @@ const NET=(()=>{
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
   const html=(tag,cl,t)=>{const el=document.createElement(tag);el.className=cl;if(t!=null)el.textContent=t;return el};
-  let toolsLabel,otherLabel,infoMotion;
+  let toolsLabel,otherLabel,infoMotion,tech='',wasPaused=false;
+  const state=$('#tech-state');
+  function filterTech(value){
+    if(value===tech)value='';
+    if(!tech&&value)wasPaused=paused;
+    paused=value?true:wasPaused;
+    tech=value;hover=null;
+    state.hidden=!tech;
+    if(tech){
+      range.value=range.max;folded.clear();foldButtons();reset();build();
+      state.firstElementChild.textContent=tech+' 사용 · '+P.filter(p=>p.t?.includes(tech)&&nodes[p.id]).length+'개';
+    }else show(cur);
+    gateEl.querySelectorAll('[data-tech]').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.tech===tech)));
+    sync()
+  }
+  gateEl.addEventListener('click',e=>{
+    const chip=e.target.closest('[data-tech]');
+    if(!chip)return;
+    filterTech(chip.dataset.tech);
+    if(tech&& (chip.closest('.gcard')||matchMedia('(max-width:860px)').matches))jumpTo($('#gmap'))
+  });
+  $('#tech-clear').onclick=()=>filterTech('');
   // Move continuously. Only refresh cards when the playhead crosses a date.
   const intervalMs=1150;
   range.step='any';
@@ -7035,7 +7135,7 @@ const NET=(()=>{
       label.textContent=k==='b2048'?'2048 Billiards':p.n;
       if(role)sv('text',{class:'rl',x:36,y:height/2+14},g).textContent=role;
       nodes[k].led=sv('circle',{cx:width-12,cy:height/2,r:3.7},g);
-      g.onpointermove=e=>{if(e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
+      g.onpointermove=e=>{if(!tech&&e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
       g.onpointerleave=e=>{if(hover===k){hover=null;show(cur);sync()}};
       g.onfocus=()=>{if(g.matches(":focus-visible")){hold();show(k)}};
       g.onclick=()=>{if(!drag)pick(k)};
@@ -7124,12 +7224,17 @@ const NET=(()=>{
     const active=new Set([id]);
     for(const e of edges)if(nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
     for(const [k,n] of Object.entries(nodes)){
-      n.g.classList.toggle('cur',id===k);n.g.style.opacity=!n.visible?0:active.has(k)?1:.46
+      const match=!!tech&&byId[k].t?.includes(tech);
+      n.g.classList.toggle('tech-match',!!match);
+      n.g.classList.toggle('connected',!tech&&id!==k&&active.has(k));
+      n.g.classList.toggle('cur',!tech&&id===k);
+      n.g.style.opacity=!n.visible?0:tech?(match?1:.23):active.has(k)?1:.36
     }
     let packets=0;
     for(const e of edges){
-      const available=nodes[e.a].visible&&nodes[e.b].visible,on=e.a===id||e.b===id;
-      e.g.style.opacity=!available?0:on?1:e.type===3?0:.23;
+      const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
+      e.g.classList.toggle('route',available&&on);
+      e.g.style.opacity=available&&on?1:0;
       e.g.lastChild.style.display=available&&on&&!lowMo()&&packets++<5?'':'none'
     }
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
@@ -7137,7 +7242,7 @@ const NET=(()=>{
     info.dataset.selection=infoKey;
     const h=html('div','gih'),ic=icoEl(id);h.append(ic,html('b','',p.n),html('span','dw',GUN(id)));
     const role=html('p','gir',(deviceRole(id)+' · '+p.c)+' · '+pos[id]);
-    const tags=html('div','gtags');for(const t of p.t){const el=html('span','',t);const [bg,fg]=techC(t);el.style.background=bg;el.style.color=fg;tags.append(el)}
+    const tags=html('div','gtags');for(const t of p.t){const el=techChip(t);el.setAttribute('aria-pressed',String(t===tech));tags.append(el)}
     const st=html('div','gst'),a=activity[id];
     const cutoff=day();
     const latest=cutoff?a?.history?.find(r=>r.date&&r.date.slice(0,10)<=cutoff):null;
@@ -7160,7 +7265,8 @@ const NET=(()=>{
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),repo,shortcuts,actions)
   }
   function pick(id){
-    hold();cur=id;
+    if(tech)filterTech('');
+    paused=true;hold();cur=id;
     if(!nodes[id]?.visible){
       folded.delete(hub.includes(id)?'minihub':'minopack');range.value=range.max;reset();build();foldButtons()
     }else show(id)
@@ -7172,6 +7278,7 @@ const NET=(()=>{
     }
   }
   for(const b of document.querySelectorAll('[data-fold]'))b.onclick=()=>{
+    if(tech)filterTech('');
     hold();const k=b.dataset.fold;if(folded.has(k))folded.delete(k);else folded.add(k);
     cur=k;foldButtons();reset();build()
   };
@@ -7218,7 +7325,7 @@ const NET=(()=>{
       range.value=0;updateDate();sync()
     },intervalMs)
   }
-  range.oninput=()=>{paused=true;sync();updateDate()};
+  range.oninput=()=>{if(tech)filterTech('');paused=true;sync();updateDate()};
   // Handle date keys before the landing screen blocks room shortcuts.
   window.addEventListener('keydown',e=>{
     if(e.target!==range)return;
@@ -7228,6 +7335,7 @@ const NET=(()=>{
     e.preventDefault();range.value=next;range.oninput()
   },true);
   play.onclick=()=>{
+    if(tech){filterTech('');paused=true}
     paused=!paused;clearTimeout(resume);resume=0;hover=null;
     if(!paused&&!day()){range.value=0;updateDate()}
     sync()
@@ -7255,18 +7363,34 @@ const NET=(()=>{
 })();
 
 /* ---------- 3. dev traffic: records per day, drag to pick days, ports light up ---------- */
-const TRF=(()=>{
+// Build the chart and its day preview from the same public records.
+function drawTraffic(){
+  const GTR={},daily=new Map();
+  const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  for(const {id,n} of P)for(const record of activity[id]?.history||[]){
+    const date=record.date?.slice(0,10);
+    if(!date||date>today||!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+    const counts=GTR[date]??={};counts[id]=(counts[id]||0)+1;
+    if(!daily.has(date))daily.set(date,[]);
+    daily.get(date).push({name:n,title:record.title||'제목 없음',time:record.createdAt||''})
+  }
+  if(!daily.size){
+    $('#gtrs').textContent=activityFailed?'기록을 불러오지 못했어요.':'표시할 개발일지가 없어요.';
+    $('.gtraf').hidden=true;return
+  }
+  $('.gtraf').hidden=false;
+  $('#gchart').replaceChildren();$('#gface').replaceChildren();
   const box=$('#gchart'),face=$('#gface');if(!box)return null;
   const ks=Object.keys(GTR).sort(),D0=new Date(ks[0]+'T00:00:00'),D1=new Date(ks[ks.length-1]+'T00:00:00');
   const DAYS=[];for(let d=new Date(D0);d<=D1;d.setDate(d.getDate()+1))DAYS.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
   const TOT=DAYS.map(k=>{let s=0;for(const i in GTR[k]||{})s+=GTR[k][i];return s}),ALL=TOT.reduce((a,b)=>a+b,0),MAX=Math.max(...TOT);
-  const ORD=['minoffia','minlab',...P.filter(p=>p.s==='hub').map(p=>p.id).sort((a,b)=>a==='minihub'?-1:b==='minihub'?1:0),...P.filter(p=>p.s==='game').map(p=>p.id),...P.filter(p=>p.s==='app').map(p=>p.id)].filter(id=>byId[id]);
+  const ORD=P.filter(p=>!p.kit||activity[p.id]?.dates.length).map(p=>p.id);
   const fd=k=>{const[,m,d]=k.split('-');return `${+m}월 ${+d}일`};
-  $('#gtrs').textContent=`앱 개발일지 ${ALL}개를 하루 단위로 그렸어요. ${fd(DAYS[0])}부터 ${fd(DAYS[DAYS.length-1])}까지예요.`;
-  const VW=960,VH=190,X0=34,X1=950,Y0=14,Y1=160,xs=i=>X0+(X1-X0)*i/(DAYS.length-1),ys=v=>Y1-(Y1-Y0)*v/MAX;
-  const svg=sv('svg',{class:'gchart',viewBox:`0 0 ${VW} ${VH}`,tabindex:'0',role:'img','aria-label':'날짜별 개발일지 수 그래프. 화살표 키로 기간을 옮겨요.'},box);
+  $('#gtrs').textContent=`${fd(DAYS[0])} ~ ${fd(DAYS[DAYS.length-1])} · 개발일지 ${ALL}건`;
+  const VW=Math.max(390,box.clientWidth),VH=190,X0=34,X1=VW-12,Y0=14,Y1=160,xs=i=>X0+(X1-X0)*i/Math.max(1,DAYS.length-1),ys=v=>Y1-(Y1-Y0)*v/MAX;
+  const svg=sv('svg',{class:'gchart',preserveAspectRatio:'none',viewBox:`0 0 ${VW} ${VH}`,tabindex:'0',role:'img','aria-label':'날짜별 개발일지 수 그래프. 화살표 키로 기간을 옮겨요.'},box);
   [0,0.5,1].forEach(f=>{const y=ys(MAX*f);sv('line',{class:'gr',x1:X0,x2:X1,y1:y,y2:y},svg);const t=sv('text',{x:X0-6,y:y+4,'text-anchor':'end'},svg);t.textContent=Math.round(MAX*f)});
-  DAYS.forEach((k,i)=>{if(k.endsWith('-01')||i===0){const t=sv('text',{x:xs(i),y:VH-10,'text-anchor':i?'middle':'start'},svg);t.textContent=i?`${+k.slice(5,7)}월`:fd(k);sv('line',{class:'gr',x1:xs(i),x2:xs(i),y1:Y1,y2:Y1+5},svg)}});
+  DAYS.forEach((k,i)=>{if(i===0||(k.endsWith('-01')&&xs(i)>X0+78&&xs(i)<X1-78)){const t=sv('text',{x:xs(i),y:VH-10,'text-anchor':i?'middle':'start'},svg);t.textContent=i?`${+k.slice(5,7)}월`:fd(k);sv('line',{class:'gr',x1:xs(i),x2:xs(i),y1:Y1,y2:Y1+5},svg)}});
   const lastT=sv('text',{x:X1,y:VH-10,'text-anchor':'end'},svg);lastT.textContent=fd(DAYS[DAYS.length-1]);
   const br=sv('rect',{class:'br',y:Y0-6,height:Y1-Y0+6},svg);
   const pts=TOT.map((v,i)=>`${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ');
@@ -7274,6 +7398,28 @@ const TRF=(()=>{
   const ap=sv('polyline',{class:'ap',points:'',opacity:0},svg);
   const h1=sv('rect',{class:'bh',y:Y1+1,width:3,height:6},svg),h2=sv('rect',{class:'bh',y:Y1+1,width:3,height:6},svg);
   let a=Math.max(0,DAYS.length-14),b=DAYS.length-1;
+  const cursor=sv('line',{y1:Y0,y2:Y1,stroke:'#2053c5','stroke-dasharray':'5 4','stroke-width':2},svg);
+  const marker=sv('circle',{r:6,fill:'#2453d6',stroke:'white','stroke-width':2},svg);
+  const [prev,nextDay]=$('#work-day').querySelectorAll('button');
+  let previewIndex=-1;
+  function preview(i){
+    if(i===previewIndex)return;
+    previewIndex=i;
+    const date=DAYS[i],rows=daily.get(date)||[],x=xs(i);
+    cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+    marker.setAttribute('cx',x);marker.setAttribute('cy',ys(TOT[i]));
+    prev.disabled=i===0;nextDay.disabled=i===DAYS.length-1;
+    $('#work-date').textContent=fd(date)+' · '+rows.length+'건'+(rows.length>3?' 중 최근 3건':'');
+    const list=$('#work-list');list.replaceChildren();
+    if(!rows.length){const li=document.createElement('li');li.textContent='이날은 개발일지가 없어요.';list.append(li);return}
+    for(const row of rows.slice(0,3)){
+      const li=document.createElement('li'),name=document.createElement('b');
+      name.textContent=row.name;li.append(name,row.title);li.title=row.title;list.append(li)
+    }
+  }
+  for(const rows of daily.values())rows.sort((a,b)=>b.time.localeCompare(a.time));
+  prev.onclick=()=>{a=b=Math.max(0,previewIndex-1);upd()};
+  nextDay.onclick=()=>{a=b=Math.min(DAYS.length-1,previewIndex+1);upd()};
   const PORTS={};
   ORD.forEach((id,i)=>{const p=byId[id];const bt=document.createElement('button');bt.type='button';bt.className='gport';
     bt.innerHTML='<span class="pled"></span><span class="jack"></span><span class="pn"></span><span class="pt"></span><span class="pc"></span>';
@@ -7282,19 +7428,29 @@ const TRF=(()=>{
     bt.onclick=()=>{if(NET){NET.pick(id);const m=$('#gmap');if(m&&m.getBoundingClientRect().bottom<0)m.scrollIntoView({behavior:lowMo()?'auto':'smooth',block:'center'})}};
     face.append(bt);PORTS[id]=bt});
   function show(id){if(!id){ap.setAttribute('opacity',0);return}const v=DAYS.map(k=>(GTR[k]||{})[id]||0);ap.setAttribute('points',v.map((n,i)=>`${xs(i).toFixed(1)},${ys(n).toFixed(1)}`).join(' '));ap.setAttribute('opacity',1);if(NET)NET.pulse(id)}
-  function upd(){const l=Math.min(a,b),r=Math.max(a,b),xa=xs(l)-3,xb=xs(r)+3;br.setAttribute('x',xa);br.setAttribute('width',xb-xa);h1.setAttribute('x',xa-1.5);h2.setAttribute('x',xb-1.5);
+  function upd(){preview(b);const l=Math.min(a,b),r=Math.max(a,b),xa=xs(l)-3,xb=xs(r)+3;br.setAttribute('x',xa);br.setAttribute('width',xb-xa);h1.setAttribute('x',xa-1.5);h2.setAttribute('x',xb-1.5);
     let n=0;const per={};for(let i=l;i<=r;i++){const o=GTR[DAYS[i]]||{};for(const k in o){per[k]=(per[k]||0)+o[k];n+=o[k]}}
     $('#gtrr').textContent=(l===r?fd(DAYS[l]):`${fd(DAYS[l])} ~ ${fd(DAYS[r])}`)+` · 개발일지 ${n}개`;
     for(const id in PORTS){const c=per[id]||0,bt=PORTS[id];bt.classList.toggle('on',c>0);bt.querySelector('.pc').textContent=c;bt.style.setProperty('--d',Math.max(0.22,1.8-Math.log2(c+1)*0.32).toFixed(2)+'s');bt.setAttribute('aria-label',`${byId[id].n}, 이 기간 개발일지 ${c}개`)}}
   const dayAt=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW;return Math.max(0,Math.min(DAYS.length-1,Math.round((x-X0)/(X1-X0)*(DAYS.length-1))))};
   let drag=null;
   svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.isPrimary)return;const d=dayAt(e);drag={sx:e.clientX,sy:e.clientY,d,on:e.pointerType!=='touch'};if(drag.on){a=b=d;upd()}try{svg.setPointerCapture(e.pointerId)}catch(_){}});
-  svg.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on){if(Math.abs(e.clientY-drag.sy)>10){drag=null;return}if(Math.abs(e.clientX-drag.sx)>6){drag.on=true;a=drag.d}else return}const next=dayAt(e);if(next!==b){b=next;upd()}});
+  svg.addEventListener('pointermove',e=>{if(!drag){if(e.pointerType==='mouse')preview(dayAt(e));return}if(!drag.on){if(Math.abs(e.clientY-drag.sy)>10){drag=null;return}if(Math.abs(e.clientX-drag.sx)>6){drag.on=true;a=drag.d}else return}const next=dayAt(e);if(next!==b){b=next;upd()}});
   const end=e=>{if(!drag)return;if(!drag.on&&e.type==='pointerup'){a=b=drag.d;upd()}drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null});
   svg.addEventListener('keydown',e=>{const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;e.preventDefault();const s=k==='ArrowLeft'?-1:1,l=Math.min(a,b),r=Math.max(a,b);
     if(e.shiftKey){b=Math.max(l,Math.min(DAYS.length-1,r+s));a=l}else{const w=r-l;let nl=l+s;nl=Math.max(0,Math.min(DAYS.length-1-w,nl));a=nl;b=nl+w}upd()});
-  upd();return{};
-})();
+  upd()
+}
+let trafficReady;
+function ensureTraffic(){
+  return trafficReady??=loadActivity().then(drawTraffic)
+}
+const trafficObserver=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)return;
+  trafficObserver.disconnect();
+  ensureTraffic()
+},{root:gateEl,rootMargin:'160px 0px'});
+trafficObserver.observe($('#gtrh'));
 
 /* ---------- featured ---------- */
 {const cards=$('#gcards');const GATE_FEAT=['minoffia','minially'];
@@ -7302,7 +7458,7 @@ const TRF=(()=>{
     const h=document.createElement('div');h.className='gch';if(ICO[id]){const im=document.createElement('img');im.src=ICO[id];im.alt='';h.append(im)}
     const b=document.createElement('b');b.textContent=p.n;h.append(b);const sm=document.createElement('span');sm.className='dw';sm.setAttribute('aria-hidden','true');sm.textContent=GUN(id);h.append(sm);
     const q=document.createElement('p');q.textContent=(String(p.d||'').match(/^[^.!?。]*[.!?。]?/)||[''])[0];
-    const tg=document.createElement('div');tg.className='gtags';(p.t||[]).slice(0,5).forEach(t=>{const s=document.createElement('span');const[bg,fg]=techC(t);s.style.background=bg;s.style.color=fg;s.textContent=t;tg.append(s)});
+    const tg=document.createElement('div');tg.className='gtags';(p.t||[]).slice(0,5).forEach(t=>{tg.append(techChip(t))});
     const mb=document.createElement('button');mb.type='button';mb.className='gcmore';mb.textContent='소개·기록 보기';mb.onclick=()=>openRecAny(id,'i');
     const slot=document.createElement('div');
     c.dataset.feature=id;

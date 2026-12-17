@@ -18,7 +18,9 @@ test('별도 사본을 만들지 않아도 공개 글과 프롬프트의 본문,
   const edition = connectPublishedRecords(projects, null, 'edition');
   assert.deepEqual(edition, expected);
   const claw = edition.find(p => p.id === 'proj-minoclaw')!;
-  assert.ok(claw.workLogs.some(log => log.version === '0.29.2'));
+  const ids = records.filter(e => e.kind === 'log' && e.projectId === claw.id).map(e => e.record.id);
+  assert.ok(ids.length > 0);
+  assert.deepEqual(claw.workLogs.filter(log => ids.includes(log.id)).map(log => log.id).sort(), ids.sort());
 });
 
 test('기존 사본을 다시 읽어도 삭제한 항목을 되살리거나 개인 기록과 백업을 덮어쓰지 않는다', () => {

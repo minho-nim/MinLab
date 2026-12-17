@@ -21,6 +21,9 @@ const recordNode = (page, width, id) =>
       "]",
   );
 (async () => {
+  // The release feed is generated during prebuild, after the unit tests.
+  const claw = edition().find(project => project.id === "proj-minoclaw");
+  assert.equal(claw.workLogs.filter(log => log.version === "0.29.2").length, 1);
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROMIUM_PATH

@@ -3,7 +3,7 @@ const { edition } = require("./portfolio-fixtures.cjs");
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
-const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/";
+const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3018/MinLab/") + "?archive";
 const evidence =
   process.env.MINLAB_EVIDENCE_DIR || "test-results/project-navigator";
 (async () => {

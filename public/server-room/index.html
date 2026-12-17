@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="gated" lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -701,9 +701,9 @@ html:has(#archive[open]){overflow:hidden}
 <dialog id="color-key" aria-labelledby="color-title">
   <header><b id="color-title">LED와 케이블 색상</b><button type="button" autofocus>닫기</button></header>
 </dialog>
-<div id="gate" role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
+<div id="gate" hidden role="dialog" aria-modal="true" aria-label="Minho Lee 포트폴리오">
   <div class="gpage">
-    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">아카이브</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
+    <div class="gbar"><span class="gbl"><i class="led" aria-hidden="true"></i><img src="../brand/minlab-icon.svg?v=cube2" width="26" height="26" alt=""><b>MINLAB</b><small id="release" hidden></small><span class="dw" aria-hidden="true">DWG-01 · CORE</span></span><span class="gbr"><button type="button" class="gtx" id="garchive" aria-haspopup="dialog">개발일지</button><button type="button" class="gtx" id="gme">만든 사람</button><button type="button" class="gtx" id="grec">소개·기록</button><a href="https://github.com/minho-nim" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></span></div>
     <section class="ghero">
       <h2 class="vh">Minho Lee</h2>
       <canvas class="gname" id="gname" role="img" aria-label="Minho Lee"></canvas>
@@ -751,7 +751,7 @@ html:has(#archive[open]){overflow:hidden}
     <button type="button" class="toarc" id="toarc">프로젝트 기록 보기</button>
   </div>
   <div class="bar">
-    <button type="button" class="tomain" id="tomain">메인으로</button>
+    <button type="button" class="tomain" id="tomain">구성도</button>
     <div class="seg" role="tablist" aria-label="보기">
       <button role="tab" id="t-rack" data-v="rack" aria-controls="v-rack" aria-selected="true">랙</button>
       <button role="tab" id="t-elevation" data-v="elevation" aria-controls="v-elevation" aria-selected="false" tabindex="-1">실장도</button>
@@ -806,8 +806,9 @@ html:has(#archive[open]){overflow:hidden}
       </div>
       <div class="dock" id="dock">
         <div class="more" id="more" hidden>
-          <button id="tomain2">메인으로</button>
-          <button id="archive-btn" aria-haspopup="dialog">아카이브</button>
+          <button id="tomain2">구성도</button>
+          <button id="archive-btn" aria-haspopup="dialog">개발일지</button>
+          <button id="admin-btn">관리·백업</button>
           <button id="free" aria-pressed="false">자유 시점</button>
           <button id="link" aria-pressed="false" hidden style="display:none">서버 잇기</button>
           <button id="term-btn" aria-expanded="false" aria-controls="term">카트 콘솔</button>
@@ -894,7 +895,7 @@ html:has(#archive[open]){overflow:hidden}
     <header class="rhd">
       <div class="rled" aria-hidden="true"><i></i><i></i></div>
       <div class="rti"><p class="mono" id="rloc">MinLab · 기록 서랍</p><h2 id="rech">MinLab 전체 기록</h2></div>
-      <button id="rarchive" aria-haspopup="dialog">아카이브</button>
+      <button id="rarchive" aria-haspopup="dialog">프로젝트 검색</button>
       <button id="rclose">닫기</button>
     </header>
     <div class="rnav">
@@ -1989,7 +1990,7 @@ function recRender(){clearTimeout(recQT);recQ=rq.value;const id=recProj,me=id===
   $('.rtabs').hidden=me;if(me)recTab='i';
   for(const [k,b] of [['i','#rt-i'],['l','#rt-l'],['p','#rt-p']]){const e=$(b);e.setAttribute('aria-selected',String(recTab===k));e.tabIndex=recTab===k?0:-1}
   recCounts();$('#rqw').hidden=recTab==='i';
-  $('#rarchive').textContent=recTab==='i'?'아카이브':'전체 기록';
+  $('#rarchive').textContent=recTab==='i'?(recProj==='@me'?'소개 보기':ARC[recProj]||recProj.startsWith('archive:')?'포트폴리오':'프로젝트 검색'):'전체 기록';
   if(recIO){recIO.disconnect();recIO=null}
   rbody.replaceChildren();rbody.scrollTop=0;
   if(recTab==='i'&&id&&!me&&!p){
@@ -2093,7 +2094,12 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
   };
   if(APP[id])addLink('앱 열기',APP[id]);
   if(['minoffia','minially','minfolder'].includes(id))addLink('포트폴리오 열기',APP[id]+'portfolio/');
-  else if(has&&id!=='minlab')addLink('포트폴리오 열기','../#/projects/'+encodeURIComponent(ARC[id]));
+  else if(has&&id!=='minlab'){
+    const portfolio=mk('button','','포트폴리오 열기');
+    portfolio.type='button';
+    portfolio.onclick=()=>openArchive('#/projects/'+encodeURIComponent(ARC[id]));
+    ac.append(portfolio)
+  }
   if(has){const lb=mk('button','','개발일지 보기');lb.type='button';lb.onclick=()=>{recTab='l';recRender();$('#rt-l').focus({preventScroll:true})};ac.append(lb)}
   else box.append(mk('p','rsoon','이 프로젝트는 아직 MinLab에 개발일지를 올리기 전이에요. 지금은 소개만 볼 수 있어요.'));
   if(G&&!document.documentElement.classList.contains('gated')){const sb=mk('button','','장비실에서 보기');sb.type='button';sb.onclick=()=>{closeRec();closePanel();toRack();G.focusItem(id);G.blink(id)};ac.append(sb)}
@@ -6474,8 +6480,8 @@ void main(){float ed=uCut*uH-gl_FragCoord.y;if(ed<0.0)discard;vec3 p=vW;float ax
 }
 /* v34: main page first, room loads behind it and waits.
    The page is 2D only (canvas name, SVG map and chart); the 3D room is held (no frames) while it shows.
-   장비실 가기 splits the page like the containment door; 메인으로 closes it back. */
-const gateEl=$('#gate'),GATE_SKIP=/[?&]room\b/.test(location.search)||/^(x\.test|)$/.test(location.hostname);
+   장비실 가기 splits the page like the containment door; 구성도 closes it back. */
+const gateEl=$('#gate');
 if(SITE && location.protocol!=='file:'){
   fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
     if(!/^\d+\.\d+\.\d+$/.test(data?.version))return;
@@ -6915,10 +6921,16 @@ function returnToRoom(project){
 }
 archiveDialog.addEventListener('close',()=>{
   archiveDialog.querySelector('iframe')?.remove();
+  const url=new URL(location.href);
+  if(url.searchParams.has('panel')){
+    url.searchParams.delete('panel');
+    history.replaceState(history.state,'',url)
+  }
   if(gateShown){FIB?.kick();NET?.idle()}
   else if(recEl.hidden)G?.hold(false)
 });
 $('#archive-cancel').onclick=()=>archiveDialog.close();
+$('#admin-btn').onclick=()=>window.open('../#/admin','_blank','noopener');
 $('#garchive').onclick=$('#archive-btn').onclick=()=>openArchive();
 window.addEventListener('message',e=>{
   if(e.origin!==location.origin||!archiveDialog.open||
@@ -7005,14 +7017,13 @@ gateEl.addEventListener('pointerdown',e=>{if(opening&&gateEl.classList.contains(
 gateEl.addEventListener('keydown',e=>e.stopPropagation());
 window.addEventListener('keydown',e=>{if(!gateShown||recEl.contains(e.target))return;if(!gateEl.contains(e.target))e.stopPropagation();if(opening&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();hideGate()}},true);
 
-if(GATE_SKIP){hideGate();roomStarted=true;ready=true;boot3D();start()}
-else{
-  showGate();
-  const requestedServer=roomServer(new URLSearchParams(location.search).get('server'));
-  if(requestedServer)want=requestedServer;
-  setTimeout(()=>{boot3D();ready=true;if(G){let n=0;const w=()=>{if(++n<4)requestAnimationFrame(w);else setTimeout(()=>{if(gateShown&&!opening)G.hold(true)},60)};requestAnimationFrame(w)}if(want!==null){btn.textContent='장비실 가기';btn.disabled=false;const f=want;want=null;go(f)}},60);
-  btn.focus({preventScroll:true});
-}
+hideGate();
+ready=true;
+boot3D();
+const entry=new URLSearchParams(location.search);
+const requestedPanel=entry.get('panel');
+enterRoom(roomServer(entry.get('server')));
+if(requestedPanel && /^#\/(?:about|development-log|projects\/[^/?]+)?(?:\?.*)?$/.test(requestedPanel))openArchive(requestedPanel);
 }
 </script>
 </body>

@@ -11,7 +11,7 @@ const fs = require("node:fs/promises");
       : {}),
     args: ["--no-sandbox"],
   });
-  const base = process.env.MINLAB_TEST_URL || "http://127.0.0.1:3013/";
+  const base = (process.env.MINLAB_TEST_URL || "http://127.0.0.1:3013/") + "?archive";
   const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results/chapters";
   await fs.mkdir(evidence, { recursive: true });
   const errors = [];

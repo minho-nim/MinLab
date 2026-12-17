@@ -13,7 +13,7 @@ async function fixturePage(page, projects, hash) {
     await route.fulfill({ response, body: code.replace(header, match =>
       match + "return " + JSON.stringify(projects) + ";") });
   });
-  await page.goto(dev + hash, { waitUntil: "domcontentloaded" });
+  await page.goto(dev + "?archive" + hash, { waitUntil: "domcontentloaded" });
   await page.reload({ waitUntil: "domcontentloaded" });
 }
 

@@ -29,7 +29,7 @@ export function SmartHeader({ view }: { view: string }) {
     menu.current?.close();
   }, [open]);
   const links = [
-    ["home", "홈", "#/home"],
+    ...(!embedded ? [["home", "홈", "#/home"]] : []),
     ["archive", "프로젝트", "#/"],
     ["records", "개발일지", "#/development-log"],
     ["about", "소개", "#/about"],
@@ -45,7 +45,7 @@ export function SmartHeader({ view }: { view: string }) {
         className={"smart-header " + (compact && !embedded ? "compact" : "")}
       >
         <div>
-          <a href="#/start" className="brand" aria-label="MinLab 메인">
+          <a href={embedded ? "#/" : "#/start"} className="brand" aria-label="MinLab 메인">
             <MinLabIcon />
             MinLab<span>.</span>
           </a>
@@ -91,7 +91,7 @@ export function SmartHeader({ view }: { view: string }) {
         onClose={() => setOpen(false)}
       >
         <div className="menu-top">
-          <a className="brand" href="#/start" onClick={() => setOpen(false)}>
+          <a className="brand" href={embedded ? "#/" : "#/start"} onClick={() => setOpen(false)}>
             <MinLabIcon />MinLab.
           </a>
           <button aria-label="전체 메뉴 닫기" onClick={() => setOpen(false)}>

@@ -82,7 +82,7 @@ const assert = require("node:assert/strict");
         headers: { "access-control-allow-origin": "*" },
       });
     });
-    const base = process.env.MINLAB_REMOTE_TEST_URL || "http://127.0.0.1:3014/";
+    const base = (process.env.MINLAB_REMOTE_TEST_URL || "http://127.0.0.1:3014/") + "?archive";
     await p.goto(base + "#/admin");
     await p
       .getByRole("button", { name: "관리자 로그인", exact: true })

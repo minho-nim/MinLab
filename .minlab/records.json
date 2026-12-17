@@ -32,6 +32,240 @@
       ]
     },
     {
+      "id": "minopack-0-6-2",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.068986+09:00",
+      "date": "2026-12-17",
+      "version": "0.6.2",
+      "title": "PDF 순서와 엑셀 인쇄 범위를 직접 편집",
+      "summary": "사진 편집기와 같은 흐름으로 다른 여섯 도구에서도 편집 결과를 확인하고 저장하게 함.",
+      "changes": [
+        "PDF 쪽 역순·홀짝 선택과 파일별 범위 유지, 사진별 회전, 엑셀 셀 선택을 지원함. QR 색상 네 가지와 텍스트 줄 정렬, 결과 이어서 편집을 추가함."
+      ],
+      "reason": "도구를 바꿔도 같은 위치에서 작업 결과를 확인하고 실수를 되돌릴 수 있도록 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함. Chromium 400px와 1400px에서 가로 넘침과 콘솔 오류가 없었음. PDF 순서와 회전, 엑셀 범위, QR 네 색 재판독, 텍스트 되돌리기를 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/67288dde0eaeb77009fa213c06db7bba3e3bc5d5",
+        "https://github.com/minho-nim/minopack/actions/runs/49996420851"
+      ],
+      "nextSteps": "실제 아이폰 Safari에서 파일 끌기와 다운로드 확인이 남아 있음.",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "PDF 순서와 엑셀 인쇄 범위를 직접 편집",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 파일을 끌어 순서를 바꾸고 각 사진을 따로 돌릴 수 있게 하세요. 엑셀은 두 셀로 범위를 정하고 QR 색과 텍스트 순서를 바꾼 뒤 결과를 바로 확인하게 하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-6-1",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.061914+09:00",
+      "date": "2026-12-17",
+      "version": "0.6.1",
+      "title": "사진 아래에서 편집과 저장",
+      "summary": "사진 바로 아래에 편집 도구와 다운로드를 모음.",
+      "changes": [
+        "편집 영역 이동과 크기 조절을 지원하고 오류가 난 자리에서 파일을 교체하도록 함."
+      ],
+      "reason": "작은 화면에서 편집 결과와 저장 버튼을 오가는 거리를 줄이려 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/aee1594c2566a044d15bc8ec837b740b32ce04e3",
+        "https://github.com/minho-nim/minopack/actions/runs/49992200462"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "사진 아래에서 편집과 저장",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 사진을 보면서 영역을 옮기고 크기를 바꾸게 하세요. 저장 버튼과 파일 오류 안내를 미리보기 가까이에 두세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-6-0",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.050611+09:00",
+      "date": "2026-12-17",
+      "version": "0.6.0",
+      "title": "문서 스캔과 사진 영역 편집",
+      "summary": "사진에서 자를 부분과 가릴 부분을 고르고 문서 모서리를 보정할 수 있게 함.",
+      "changes": [
+        "HEIC 변환, EXIF 제거, PDF 쪽별 이미지 저장, 변환 취소와 재시도를 추가함."
+      ],
+      "reason": "사진이나 문서를 제출하기 전에 필요한 부분만 다듬을 수 있도록 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/9d89fb1404ddaf7afd1d846e0594abe89c5ce5b9",
+        "https://github.com/minho-nim/minopack/actions/runs/49972166088"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "문서 스캔과 사진 영역 편집",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 사진의 일부를 가리고 문서 모서리를 보정할 수 있게 하세요. PDF 쪽을 끌어 순서를 바꾸고 PNG나 JPG로 저장하게 하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-44",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.044573+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.44",
+      "title": "파일 선택과 예제 중심의 도구 홈",
+      "summary": "도구 홈을 파일 선택과 작업별 목록 중심으로 정리함.",
+      "changes": [
+        "원본과 결과를 나란히 볼 수 있게 하고 자주 쓰지 않는 설정은 접어 둠."
+      ],
+      "reason": "첫 화면에서 설정이 작업할 내용보다 먼저 눈에 띄는 문제를 줄이려 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/85f50819ec5efb9f53aaf3cfbfb22e99ea59368c",
+        "https://github.com/minho-nim/minopack/actions/runs/49966505706"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "파일 선택과 예제 중심의 도구 홈",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 먼저 파일을 고르거나 예제를 살펴볼 수 있게 하세요. 사진을 비교할 공간을 넓히고 상세 설정은 필요할 때 펼치게 하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-43",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.038258+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.43",
+      "title": "파일로 도구 찾기와 QR 읽기",
+      "summary": "홈에 놓거나 붙여넣은 자료에 맞춰 사용할 도구를 추천함.",
+      "changes": [
+        "사진과 PDF 함께 묶기, PDF 압축과 이미지 추출, 사진과 카메라로 QR 읽기를 지원함."
+      ],
+      "reason": "사용자가 파일에 맞는 도구를 빨리 찾도록 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/c1c5162f3c8d718d3aea56afb4557797a2c4aa05",
+        "https://github.com/minho-nim/minopack/actions/runs/49963754622"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "파일로 도구 찾기와 QR 읽기",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 파일을 놓으면 알맞은 도구를 보여 주고 작업실 모니터에서도 열 수 있게 하세요. QR 사진과 카메라 영상은 기기에서 판독하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-42",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.031446+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.42",
+      "title": "도구별 예제와 공통 작업 화면",
+      "summary": "도구 홈에서 예제로 결과를 확인하고 편집을 최대 12단계까지 되돌리도록 함.",
+      "changes": [
+        "확대 보기와 테마 선택을 추가하고 파일이나 원문을 제외한 출력 설정만 기억하게 함."
+      ],
+      "reason": "도구마다 다른 화면 구성을 익히는 부담을 줄이려 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/45126ee12b84b0ca32952b6f5d9acde4f8972486",
+        "https://github.com/minho-nim/minopack/actions/runs/49957132161"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "도구별 예제와 공통 작업 화면",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 도구별 작업 화면을 같은 구조로 정리하고 예제와 확대 보기, 되돌리기를 제공하세요. 입력한 자료는 저장하지 마세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-41",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.020374+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.41",
+      "title": "저장 용량과 인쇄 조건 설정",
+      "summary": "이미지 목표 용량과 파일별 PDF 병합 범위를 지정할 수 있게 함.",
+      "changes": [
+        "엑셀 제목 행 반복, QR 크기와 복원 수준, SVG 저장, 텍스트 찾아 바꾸기를 추가함."
+      ],
+      "reason": "파일을 제출하거나 출력할 때 필요한 조건을 직접 정하도록 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/0fba4fd9573f509f39b1fa1f3afbb69fc117b3f4",
+        "https://github.com/minho-nim/minopack/actions/runs/49928996917"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "저장 용량과 인쇄 조건 설정",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 사진 용량과 PDF에 넣을 쪽을 고르게 하세요. 인쇄물의 제목 행과 QR 크기를 맞추고 정리한 글을 TXT로 내려받게 하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-40",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.009470+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.40",
+      "title": "변환 결과 미리보기와 이어서 작업",
+      "summary": "같은 탭에서 결과를 다음 도구로 넘길 수 있게 함.",
+      "changes": [
+        "사진 전후 비교와 ZIP 저장, PDF 쪽 정리, 엑셀 인쇄 영역과 여백 조정을 지원함."
+      ],
+      "reason": "변환한 파일을 매번 저장하고 다시 여는 과정을 줄이려 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/17ac1bea76faaa8165cf6b1794b03c7a9879bd6b",
+        "https://github.com/minho-nim/minopack/actions/runs/49927288359"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "변환 결과 미리보기와 이어서 작업",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 결과를 확대해 보고 다른 도구로 바로 넘길 수 있게 하세요. 사진 여러 장은 한 번에 저장하고 PDF는 필요한 쪽을 골라 편집하게 하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
+      "id": "minopack-0-5-39",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-17T15:58:58.002358+09:00",
+      "date": "2026-12-17",
+      "version": "0.5.39",
+      "title": "홈 빠른 실행과 간편 도구 7종",
+      "summary": "홈에서 최근 앱을 다시 열고 초성이나 용도로 검색할 수 있게 함.",
+      "changes": [
+        "이미지, PDF, 엑셀, QR, 텍스트 작업을 기기 안에서 처리하는 도구 7개를 추가함."
+      ],
+      "reason": "간단한 파일 작업을 위해 자료를 외부 사이트에 올리는 부담을 줄이려 함.",
+      "testResult": "GitHub Actions에서 해당 버전의 검사와 Pages 배포 성공을 확인함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/77413b1bff504ae8ca3662c08117fda64367f9a7",
+        "https://github.com/minho-nim/minopack/actions/runs/49925014652"
+      ],
+      "nextSteps": "",
+      "prompts": [
+        {
+          "id": "request",
+          "title": "홈 빠른 실행과 간편 도구 7종",
+          "prompt": "미노팩은 한강 배경에서 앱과 간편 도구를 여는 개인 작업 공간입니다. 홈에서 최근 앱을 다시 열고 용도로 검색할 수 있게 하세요. 파일 변환과 QR 생성, 텍스트 정리는 브라우저에서 처리하세요. 파일과 입력 내용은 외부 서버에 전송하지 마세요."
+        }
+      ]
+    },
+    {
       "id": "2026-12-17-minoclaw-history-0-29-6",
       "projectId": "proj-minoclaw",
       "recordedAt": "2026-12-17T15:36:55+09:00",

@@ -24,22 +24,6 @@ body.foc #eye{right:auto;left:10px}
  .scene:has(#cart-tools:not([hidden]),#more:not([hidden]),#find:not([hidden])) #walk-pad{visibility:hidden}
 }#tip{position:absolute;z-index:3;left:0;top:0;pointer-events:none;padding:6px 10px;border-radius:8px;background:rgba(12,14,16,.88);color:#f1f4f6;font-size:13px;white-space:nowrap}
 #mini{position:absolute;z-index:3;right:12px;top:12px;width:128px;height:168px;border-radius:12px;background:rgba(10,13,16,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}
-#power-panel{width:min(440px,94vw);max-height:90dvh;overscroll-behavior:contain;margin:auto;padding:18px;background:#10181f;color:#edf6ff;border:1px solid #394953;border-radius:18px;font:14px/1.5 system-ui;box-sizing:border-box;font-variant-numeric:tabular-nums}
-#power-panel::backdrop{background:#03080d99}
-#power-panel :is(header,section,.unit){display:flex;align-items:center;gap:8px;justify-content:space-between}
-#power-panel :is(button,select){cursor:pointer;background:#23343f;color:inherit;border:0;border-radius:8px;min-height:40px;padding:0 10px;font:inherit}
-#power-panel header{font-size:17px}
-#power-panel section{margin:16px 0 10px}
-#power-panel strong{font-size:21px;color:#80f1c0}
-#power-panel small{display:block;color:#b1c4d1;font-size:12px}
-#power-panel .unit{padding:9px 0;border-top:1px solid #30414b}
-#power-panel .unit b{margin-left:auto;white-space:nowrap}
-#power-panel button:disabled{opacity:.5;cursor:default}
-#power-panel [aria-pressed=true]{color:#ffca76}
-#power-feeds{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:14px}
-#power-feeds b{background:#192831;text-align:center;border-radius:8px;padding:9px 0;color:#80f1c0}
-#power-feeds[data-alarm=true] b{color:#ffca76}
-#power-units{margin-bottom:12px}
 *{box-sizing:border-box}body{margin:0;font:14px/1.6 system-ui,sans-serif;background:#162029;color:white}html{scrollbar-width:none;overscroll-behavior:none}#track{height:600vh}#scene{position:sticky;top:0;height:100dvh;overflow:hidden}#gl{width:100%;height:100%;touch-action:none;cursor:grab}#gl.drag{cursor:grabbing}
 button,select{color:inherit;font:inherit;font-weight:600;cursor:pointer;border:0;background:#293944;padding:9px 14px;border-radius:9px}button:hover,button[aria-pressed=true],#find-btn,#flip{background:#78ebc8;color:#082d29}
 nav,.brand,#panel,#cart-tools,#toast,#load,#thl,#back2,#exz,#vr,dialog{position:absolute;z-index:5;background:#0d1923f5;padding:8px;border:1px solid #ffffff30;border-radius:15px;color:white;box-shadow:0 6px 26px #0003}

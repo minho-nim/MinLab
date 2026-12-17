@@ -57,7 +57,7 @@ for(const r of RACKS){
 for (const p of P){const {r,o}=where[p.id];p.n=r.c+'-'+pad(o.u)+' '+deviceRole(p.id);p.d=o.h+'U · '+deviceRole(p.id);p.c=p.n}
 function specs(id){
  const {o}=where[id],kind=deviceRole(id);
- return [kind,o.h+'U',o.k==='core'?'6 × 24 포트 · 이중 제어부':isSwitch(id)?'24 × RJ45 · 2 × SFP':byId[id].kit?'8 베이 · 이중 네트워크':o.h===1?'10 베이 · 2 × RJ45':'8 베이 · 2 × RJ45',o.k==='core'?'A/B 이중 전원':'A/B 이중 전원']
+ return [kind,o.h+'U',o.k==='core'?'6 × 24 포트 · 이중 제어부':isSwitch(id)?'24 × RJ45 · 2 × SFP':byId[id].kit?'8 베이 · 이중 네트워크':chassis(o).bays+' 베이 · 2 × RJ45',o.k==='core'?'A/B 이중 전원':'A/B 이중 전원']
 }
 // @include faceplates
     const tx=vx0+7;
@@ -80,23 +80,7 @@ function specs(id){
         if(j<peers.length*2||j===24)led(c,xx,yy-13,'port',o,{peer:j===24?'unit01':peers[j>>1].id})
       }
       c.fillStyle='#d6e6ee';c.font='600 12px '+MONO;c.fillText('SFP · UPLINK',x+w-165,T+132);
-    }else for(let rI=0;rI<rows;rI++){const top=T+8+rI*((H-16)/rows),hh=(H-16)/rows-(rows>1?3:0);
-      for(let j=0;j<cols;j++){const bx=bx0+j*(bw+bg);
-        if(p.p){c.fillStyle='#16191c';c.fillRect(bx,top,bw,hh);c.fillStyle='#0c0e10';for(let yy=top+6;yy<top+hh-4;yy+=5)c.fillRect(bx+4,yy,bw-8,2);continue}
-        c.fillStyle=grad(c,top,hh,'#2f353a','#202428');c.fillRect(bx,top,bw,hh);c.strokeStyle='#4b535a';c.lineWidth=1;c.strokeRect(bx+.5,top+.5,bw-1,hh-1);
-        if(big){c.fillStyle='#0c0e10';for(let xx=bx+6;xx<bx+bw-12;xx+=4)c.fillRect(xx,top+8,1.6,hh-22);c.fillStyle='#9aa3aa';c.fillRect(bx+bw-11,top+6,6,hh-12);c.fillStyle='#5b636a';c.fillRect(bx+bw-6,top+6,1.5,hh-12);c.fillStyle='#e8ecee';c.fillRect(bx+5,top+hh-11,bw-20,5);led(c,bx+8,top+5,'drive',o)}
-        else{c.fillStyle='#0c0e10';for(let yy=top+(one?8:16);yy<top+hh-(one?8:16);yy+=4)c.fillRect(bx+3,yy,bw-6,1.6);c.fillStyle='#9aa3aa';c.fillRect(bx+3,top+hh-(one?7:12),bw-6,one?4:8);if(!one){c.fillStyle='#5b636a';c.fillRect(bx+3,top+hh-6,bw-6,2)}
-          led(c,bx+bw/2,top+(one?3:7),'drive',o)}}}
-    if(!big){
-      const y=T+H/2;
-      c.fillStyle='#11171c';c.fillRect(x+lanX(0)-10,y-11,36,22);
-      for(let lan=0;lan<2;lan++){
-        const px=x+lanX(lan);
-        c.fillStyle='#8496a0';c.fillRect(px-7,y-7,14,14);
-        c.fillStyle='#080c10';c.fillRect(px-6,y-5,12,10);
-        c.fillStyle=lan?wire.management:wire.service;c.fillRect(px-5,y+6,10,2)
-      }
-    }
+// @include bayFace
     overlay(c,o,p,x,T,w,H,tx);
     break}
   case'core':{
@@ -445,6 +429,7 @@ function init3D(){
   }
   const plugMaterial=SOFT?new T.MeshLambertMaterial({vertexColors:true}):hardware;
   function syncFront(){
+    clearTrace();
     frontBatches.length=0;
     for(const mesh of [...frontLoom.children]){
       frontLoom.remove(mesh);mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()
@@ -967,17 +952,14 @@ function init3D(){
       for(let i=0;i<46;i++){const a=(i*97)%480+16,b=(i*53)%480+16;x.beginPath();x.moveTo(a,b);x.lineTo(a+((i%3)-1)*120,b);x.lineTo(a+((i%3)-1)*120,b+((i%2)?90:-90));x.stroke()}
       x.fillStyle='#e9eef0';x.font=`700 26px ${MONO}`;x.fillText('SYS-MB · '+p.id.toUpperCase().slice(0,12),20,494,470)}),roughness:0.55,metalness:0.15}));
     add(pcb,[0,yb,0],[0,-0.08,0]).userData.hardware='메인보드';
-    const nF=big?4:6,fwd=big?0.118:0.078,fst=big?0.122:0.084;for(let i=0;i<nF;i++){const f=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(fwd,fh,0.026),dark);f.add(fr);
-      const hd=new T.Mesh(new T.BoxGeometry(0.03,0.005,0.012),xm('#c8102e',0.5,0.1));hd.position.set(0,fh/2+0.002,0);f.add(hd);
-      for(const zz of[0.0135,-0.0135]){const bl=new T.Object3D();bl.position.z=zz;if(zz<0)bl.rotation.y=Math.PI;f.add(bl);fans.push(bl)}
-      add(f,[-(nF-1)/2*fst+i*fst,yb+fh/2,0.13],[0,.09,.09]).userData.hardware='냉각 팬'}
+// @include fanBank
     /* front drive cage with its backplane */
     if(big){
     {const tt=M({map:xtex(512,96,(x)=>{x.fillStyle='#3a4046';x.fillRect(0,0,512,96);x.fillStyle='#1d2125';if(big){for(let r=0;r<3;r++)for(let i=0;i<4;i++){x.fillRect(10+i*125,6+r*30,115,24);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(10+i*125,6+r*30,115,3);x.fillStyle='#1d2125'}}else{for(let i=0;i<24;i++){x.fillRect(8+i*21,10,15,76)}x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<24;i++)x.fillRect(8+i*21,10,15,3)}}),roughness:0.5,metalness:0.45});
       add(new T.Mesh(new T.BoxGeometry(bw*0.94,fh,0.07),[dark,dark,tt,dark,dark,dark]),[0,yb+fh/2,0.205],[0,0,0]);
       const bp=new T.Mesh(new T.PlaneGeometry(bw*0.9,fh*0.92),M({map:xtex(512,96,(x)=>{x.fillStyle='#0d4f2f';x.fillRect(0,0,512,96);x.fillStyle='#16181a';for(let i=0;i<12;i++)x.fillRect(12+i*41,30,28,18);x.fillStyle='#d9b24a';x.fillRect(0,88,512,8);x.fillStyle='#e9eef0';x.font=`700 14px ${MONO}`;x.fillText(big?'BACKPLANE · 12 x 3.5"':'BACKPLANE · 24 x 2.5"',14,78)}),roughness:0.6,side:T.DoubleSide}));bp.rotation.y=Math.PI;add(bp,[0,yb+fh*0.48,0.169],[0,0,0])}
     }else{
-    const bays=o.h===1?10:8;
+    const bays=chassis(o).bays;
     if(nas){
       for(let i=0;i<bays;i++){
         const sled=new T.Group(),x=(i-3.5)*.058;
@@ -1057,7 +1039,7 @@ function init3D(){
     const ring=new T.Mesh(new T.PlaneGeometry(0.62,0.62),new T.MeshBasicMaterial({map:ctex(rc2),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=yb-0.09;X.add(ring);
     // One spinning blade mesh. The anchors still follow their own sliding fan trays.
     const blades=new T.InstancedMesh(
-      new T.CircleGeometry(core?0.052:Math.min(big?0.054:0.032,fh*0.44),core?24:22),
+      new T.CircleGeometry(core?0.052:Math.min((bw*.965/chassis(o).fans-.004)*.44,fh*.44),core?24:22),
       new T.MeshBasicMaterial({map:fanTex,side:T.DoubleSide}),fans.length);
     blades.instanceMatrix.setUsage(T.DynamicDrawUsage);X.add(blades);
     // Draw opaque foreground parts first so depth testing can reject the room behind them.
@@ -1356,19 +1338,7 @@ function init3D(){
   /* picking */
   const ray=new T.Raycaster(),ndc=new T.Vector2();ray.layers.enable(1);
   // Only test detailed cable surfaces on a tap, never in the frame or hover loops.
-  function cableHit(limit){
-    const targets=trunks.slice();
-    for(const m of frontLoom.children)if(m.visible&&m.userData.leads)targets.push(m);
-    if(kitCables.visible)targets.push(kitCables);
-    if(realOn&&!spr)for(const q of REAL)if(q.mesh.visible)targets.push(q.mesh);
-
-    const hit=ray.intersectObjects(targets,false)[0];
-    if(!hit||hit.distance>limit)return null;
-    const data=hit.object.userData;
-    if(data.cab!=null)return {cab:data.cab};
-    const info=data.cableText||data.leads?.find(l=>hit.face.a>=l.first&&hit.face.a<l.end)?.text;
-    return info?{info}:null
-  }
+// @include tracing
   function pick(cx,cy,inspect=false){const rc=cvs.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);cam.updateMatrixWorld();ray.setFromCamera(ndc,cam);
     if(FV&&Math.abs(cam.position.x)>rearEdge){
       const hit=ray.intersectObjects(rearHits,false).find(h=>h.object.userData.rear.side*cam.position.x>rearEdge);
@@ -1376,8 +1346,7 @@ function init3D(){
       // Give a visible power cord priority over that target, but not over the door.
       if(inspect&&doorsOpen&&hit?.object.userData.opening&&rearOpen===hit.object.userData.rear&&rearOpen.doorK>.8&&rearOpen.power.visible&&rearOpen.looms){
         const lead=ray.intersectObject(rearOpen.looms,false)[0];
-        const info=lead&&rearOpen.looms.userData.leads.find(l=>lead.face.a>=l.first&&lead.face.a<l.end)?.text;
-        if(info)return {info}
+        if(lead){const info=traceHit(lead);if(info)return info}
       }
       if(hit)return doorsOpen?{rear:hit.object.userData.rear}:{locked:1}
     }
@@ -1400,6 +1369,7 @@ function init3D(){
     return o.k==='blank'?`${r.c} · ${nm}`:`${r.c} · ${nm}`}
 // @include navigation
   function tap(x,y){if(ex&&ex.tk){exTap(x,y);return}const h=pick(x,y,true);
+    clearTrace();if(h?.path)showTrace(h);
     if(cartView&&h&&!h.cart)selectCart(false);
     if(cartView&&!h){
       const target=cartPlane(x,y,0);
@@ -1407,7 +1377,7 @@ function init3D(){
       else cartNotice('비어 있는 바닥을 선택하세요');
       return
     }
-    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
+    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,h.path?6500:3200);return}
     if(h.o&&h.o.k==='kvm'){openTerm();return}
     if(h.o&&h.o.k==='mess'){openContact();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
@@ -1578,7 +1548,8 @@ function init3D(){
   const s2m=(px,py)=>[MX0+px/MW*(MX1-MX0),py/MH<aisleShare?MZ0*(1-py/MH/aisleShare):MZ1*(py/MH-aisleShare)/(1-aisleShare)];
   const rackBox=r=>{const x0=r.side*AW,x1=r.side*(AW+RD),z=zc(r.i);return[Math.min(x0,x1),Math.max(x0,x1),z-0.29,z+0.29]};
   function drawMini(force){const w=mini.clientWidth,h=mini.clientHeight;if(!w||!h)return;
-    const key=[w,h,cs.x.toFixed(2),cs.z.toFixed(2),cs.yaw.toFixed(2),F?F.r.c:'',(doorL.userData.k||0).toFixed(1),(farL.userData.k||0).toFixed(1),dark?1:0].join();if(!force&&key===mmKey)return;mmKey=key;
+    const trace=scene.userData.trace;
+    const key=[trace?.id,w,h,cs.x.toFixed(2),cs.z.toFixed(2),cs.yaw.toFixed(2),F?F.r.c:'',(doorL.userData.k||0).toFixed(1),(farL.userData.k||0).toFixed(1),dark?1:0].join();if(!force&&key===mmKey)return;mmKey=key;
     const dpr=Math.min(2,window.devicePixelRatio||1);if(mini.width!==Math.round(w*dpr)){mini.width=Math.round(w*dpr);mini.height=Math.round(h*dpr)}MW=w;MH=h;
     const x=mx;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
     const sm=w<110;x.font=`700 ${sm?9:11}px ${MONO}`;x.textAlign='center';x.textBaseline='middle';
@@ -1590,10 +1561,7 @@ function init3D(){
     /* aisle floor */
     let[a0,b0]=m2s(-AW,-0.335),[a1,b1]=m2s(AW,-3.445);x.fillStyle='rgba(79,168,255,.16)';x.fillRect(a0,b1,a1-a0,b0-b1);
     x.strokeStyle='rgba(79,168,255,.35)';x.setLineDash([2,3]);x.strokeRect(a0,b1,a1-a0,b0-b1);x.setLineDash([]);
-    for(const r of RACKS){const[x0,x1,z0,z1]=rackBox(r);const[p0,q0]=m2s(x0,z0),[p1,q1]=m2s(x1,z1);const on=F&&F.r===r;
-      x.fillStyle=on?'#f2c200':r.svc==='spare'?'#2c3339':r.svc==='core'?'#e8ecee':'#3b4650';x.fillRect(p0+0.5,q0+0.5,p1-p0-1,q1-q0-1);
-      if(r.ids&&!on){x.fillStyle=ACC[r.svc];const fx=r.side<0?p1-3:p0+1;x.fillRect(fx,q0+1,2,q1-q0-2)}
-      x.fillStyle=on||r.svc==='core'?'#111':'#e8ecee';x.fillText(r.c,(p0+p1)/2,(q0+q1)/2+0.5)}
+// @include miniRacks
     /* doors */
     const door=(z,k)=>{const[d0,e0]=m2s(-AW,z),[d1]=m2s(AW,z),gap=(d1-d0)*0.5*k;x.strokeStyle='#8fd0ff';x.lineWidth=2;x.beginPath();x.moveTo(d0,e0);x.lineTo((d0+d1)/2-gap,e0);x.moveTo((d0+d1)/2+gap,e0);x.lineTo(d1,e0);x.stroke();x.lineWidth=1};
     door(-0.335,doorL.userData.k||0);door(-3.445,farL.userData.k||0);

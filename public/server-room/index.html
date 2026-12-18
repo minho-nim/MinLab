@@ -832,7 +832,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">미노피아에서 두 프로젝트의 개발을 관리해요. 선을 누르면 개발 관리, 공통 로그인, 앱 실행이 어떻게 연결되는지 볼 수 있어요.</p>
+      <p class="gsub">미노피아를 누르면 관리하는 앱마다 주황색 선이 이어져요. 앱 하나를 누르면 그 앱의 개발 관리와 로그인 또는 실행 경로를 함께 볼 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -1890,7 +1890,7 @@ const devLinked=p=>p.m||p.dev||p.kit;
 const HUBL=['minihub',...hubApps];
 function linkedTo(id){const s=new Set([id]);const p=byId[id];if(!p)return s;
   for(const k of kitPeers(id))s.add(k);
-  if(id==='minoffia')P.forEach(q=>{if(devLinked(q))s.add(q.id)});else if(devLinked(p))s.add('minoffia');
+  if(id==='minoffia')P.forEach(q=>s.add(q.id));else s.add('minoffia');
   if(HUBL.includes(id))HUBL.forEach(x=>s.add(x));
   if(id==='minopack')packApps.forEach(x=>s.add(x));
   else if(packApps.includes(id))s.add('minopack');
@@ -1900,7 +1900,7 @@ function focusNote(id){const p=byId[id],n=focusSet.size-1,hub=HUBL.includes(id);
   if(id==='minopack')return`미노팩에서 여는 앱 ${packApps.length}개 · 미노피아와 노트, 스킬`;
   if(!n)return`${p.n}에 실제로 이어진 서버가 아직 없어요. 다른 서버는 잠시 꺼 뒀어요.`;
   if(id==='minoffia')return`개발·관리 서버와 공통 도구 ${n}대만 켜 뒀어요.`;
-  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':p.m?' · 미노피아 관리':''}${hub?' · 미니허브 로그인':packApps.includes(id)?' · 미노팩 앱 실행':''}.`}
+  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':' · 미노피아 관리'}${hub?' · 미니허브 로그인':packApps.includes(id)?' · 미노팩 앱 실행':''}.`}
 function setFocus(id,quiet){focusSet=id?linkedTo(id):null;const b=$('#pfocus');b.setAttribute('aria-pressed',String(!!focusSet));b.textContent=focusSet?'모두 켜기':'연결만 보기';
   if(G)G.redraw();if(focusSet){if(G)focusSet.forEach(x=>G.blink(x));toast(focusNote(id),4200)}else if(!quiet&&!panel.hidden)toast('모든 서버를 다시 켰어요.',2000)}
 $('#pfocus').onclick=()=>{if(!panelId)return;toRack();setFocus(focusSet?null:panelId)};
@@ -7420,20 +7420,30 @@ const NET=(()=>{
     });
     toolsLabel=divider('공통 개발 도구',toolY-42);
     coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
-    function wire(a,b,type,d){
+    function wire(a,b,type,d,branchPath){
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b},links);
       sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
-      const hit=sv('path',{d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
-      const edge={a,b,g,type};
-      hit.onclick=e=>{if(!drag){pick(a);explain(edge,e.clientY)}};
+      const hit=sv('path',{d:branchPath||d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
+      const edge={a,b,g,type,individual:!!branchPath};
+      hit.onclick=e=>{if(!drag){pick(edge.individual?b:a);explain(edge,e.clientY)}};
       sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
       edges.push(edge)
     }
-    // Other development relationships stay in the details list.
-    for(const k of Object.keys(nodes)){
+    // Each app has its own management edge. Only the final segment is a
+    // hit target, so a shared stretch never selects an unrelated app.
+    for(const [k,{x,y}] of Object.entries(nodes)){
       const p=byId[k];
-      if(!isSwitch(k)&&devLinked(p))edges.push({a:'minoffia',b:k,type:p.kit?3:0});
+      if(p.kit)edges.push({a:'minoffia',b:k,type:3});
+      else if(k!=='minoffia'&&!isSwitch(k)){
+        const right=x>mid+(narrow?0:gap);
+        const lane=narrow?(right?w-7:7):right?w-10:mid-gap;
+        const port=x+Math.sign(lane-x)*width/2;
+        const level=y+(!narrow&&x<lane?-7:0);
+        const start=mid+Math.sign(lane-mid)*width/2;
+        const path='M'+start+' 34 H'+lane+' V'+level+' H'+port;
+        wire('minoffia',k,0,path,'M'+lane+' '+level+' H'+port)
+      }
       if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
     }
     view.replaceChildren(svg);
@@ -7488,8 +7498,9 @@ const NET=(()=>{
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
       e.active=available&&on;
       if(!e.g)continue;
-      e.g.classList.toggle('route',available&&!tech);
-      e.g.style.opacity=available&&!tech?(on?1:.64):0;
+      const visibleEdge=available&&!tech&&(!e.individual||on);
+      e.g.classList.toggle('route',visibleEdge);
+      e.g.style.opacity=visibleEdge?(on?1:.64):0;
       e.g.lastChild.style.display=e.active&&!economy&&!lowMo()&&packets++<4?'':'none'
     }
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
@@ -7527,7 +7538,8 @@ const NET=(()=>{
   function pick(id){
     if(tech)filterTech('');
     paused=true;hold();cur=id;
-    if(!nodes[id]?.visible){
+    if(id==='minoffia'&&folded.size){folded.clear();foldButtons();reset();build()}
+    else if(!nodes[id]?.visible){
       folded.delete(hub.includes(id)?'minihub':'minopack');range.value=range.max;reset();build();foldButtons()
     }else show(id)
   }

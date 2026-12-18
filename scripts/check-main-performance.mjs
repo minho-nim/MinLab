@@ -39,7 +39,9 @@ try{
         assert.deepEqual(feeds,['/MinLab/data/activity.json'],'The diagram needs only one summary request');
         const hubOrder=['minially','minilog','mimoticon','minoclaw'];
         const targets=parent=>page.locator('#netview [data-from="'+parent+'"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.to));
-        assert.deepEqual(await targets('minoffia'),['minihub','minopack']);
+        const apps=await page.locator('#netview [data-app]').evaluateAll(nodes=>nodes.map(node=>node.dataset.app)
+          .filter(id=>!['minoffia','minonotes','minoskills'].includes(id)));
+        assert.deepEqual((await targets('minoffia')).sort(),apps.sort(),'Every app must have a direct management link');
         assert.deepEqual(await targets('minihub'),hubOrder);
         assert.deepEqual(await page.locator('#c-B [data-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),hubOrder);
         const frames=await page.evaluate(async()=>{

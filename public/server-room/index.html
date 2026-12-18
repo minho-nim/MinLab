@@ -551,6 +551,8 @@ html.gated #rec{z-index:260}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 #gate .netkey{flex-wrap:wrap;gap:5px;justify-content:center;font-size:12px;color:#d7e1eb}
 #gate .netkey [data-wire]{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 8px;background:#232c35;border:1px solid #485665;border-radius:6px;color:#edf4fd;cursor:pointer;font:inherit;touch-action:manipulation}
+#gate .netkey [data-wire] small{display:block;font-size:11px;line-height:1.3;color:#b9c7d5;white-space:nowrap}
+#gate .netkey [aria-pressed=false] small{color:inherit}
 #gate .netkey [aria-pressed=false]{background:transparent;border-color:#353f49;color:#a2afbb}
 #gate .netkey [aria-pressed=false]:before{opacity:.35}
 #gate .netkey [data-wire]:focus-visible{outline:2px solid var(--line);outline-offset:1px}
@@ -861,7 +863,7 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey" role="group" aria-label="케이블 표시"><button type="button" aria-pressed="true" data-wire="fiber">광케이블</button><button type="button" aria-pressed="true" data-wire="service">LAN1 서비스</button><button type="button" aria-pressed="true" data-wire="management">LAN2 관리</button><button type="button" aria-pressed="true" data-wire="project">개발 관계</button><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey" role="group" aria-label="케이블 표시"><button type="button" aria-pressed="true" data-wire="fiber"><span>광케이블<small>핵심 장비 간 연결</small></span></button><button type="button" aria-pressed="true" data-wire="service"><span>LAN1 서비스<small>사용자 요청 처리</small></span></button><button type="button" aria-pressed="true" data-wire="management"><span>LAN2 관리<small>장비 점검·설정</small></span></button><button type="button" aria-pressed="true" data-wire="project"><span>개발 관계<small>미노피아로 개발</small></span></button><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
           <small id="ncaption">첫 기록이 있는 날에 장비가 나타나고, 그날 업데이트한 앱은 테두리가 빛나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
         </div>

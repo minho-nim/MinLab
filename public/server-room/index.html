@@ -7305,7 +7305,7 @@ const NET=(()=>{
   });
   $('#tech-clear').onclick=()=>filterTech('');
   // Move continuously. Only refresh cards when the playhead crosses a date.
-  const intervalMs=1150;
+  const intervalMs=950;
   range.step='any';
   const dateIndex=()=>Math.floor(range.valueAsNumber);
   const day=()=>dates[dateIndex()];

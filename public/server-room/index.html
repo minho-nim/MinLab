@@ -549,10 +549,25 @@ html.gated #rec{z-index:260}
 @keyframes nflow{to{stroke-dashoffset:-100}}
 @keyframes nblink{50%{opacity:.34}}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
-#gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
-.netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid #ff9b57;vertical-align:middle;margin-right:5px}
-.netkey span:nth-child(2):before{border-color:#65bcff}
-.netkey span:nth-child(3):before{border-color:#ff84ba}
+#gate .netkey{flex-wrap:wrap;gap:5px;justify-content:center;font-size:12px;color:#d7e1eb}
+#gate .netkey [data-wire]{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 8px;background:#232c35;border:1px solid #485665;border-radius:6px;color:#edf4fd;cursor:pointer;font:inherit;touch-action:manipulation}
+#gate .netkey [data-wire] small{display:block;font-size:11px;line-height:1.3;color:#b9c7d5;white-space:nowrap}
+#gate .netkey [aria-pressed=false] small{color:inherit}
+#gate .netkey [aria-pressed=false]{background:transparent;border-color:#353f49;color:#a2afbb}
+#gate .netkey [aria-pressed=false]:before{opacity:.35}
+#gate .netkey [data-wire]:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+#gate .netkey [data-wire]:hover{border-color:var(--line)}
+#gate #netview .pulse,#gate #netview .plug{pointer-events:none}
+#gate #netview .pulse{display:none}
+#gate #netview .pulse.live{display:inline}
+#gate #netview .changed .bx{stroke:#6edcff;stroke-width:2}
+#gate #netview .changed.cur .bx{stroke:#ffd333}
+#gate #netview .changed .halo{opacity:.36}
+#gate #netview .halo{opacity:0;pointer-events:none}
+#gate #netview .gsel .socket{stroke:#161c23;stroke-width:.8}
+#gate #netview .off{display:none}
+#gate .netkey [data-wire]:before{content:'';display:inline-block;width:16px;border-top:2px solid var(--line);vertical-align:middle;margin-right:5px}
+#gate .netkey [data-wire=project]:before{border-top-style:dashed}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
@@ -571,7 +586,9 @@ html.gated #rec{z-index:260}
 #gate .gnet{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #gate :is(#gmap,[data-snapshot="gmap"]){padding:10px}
 #gate .netbar{gap:4px}
-#gate .netkey{gap:6px 9px}
+#gate .netkey{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#gate .netkey [data-wire]{min-height:38px}
+#gate #why{grid-column:1/-1}
 #gate .netbar button{padding:6px;font-size:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"]){padding:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"])>p:not(.gir){display:none}
@@ -692,7 +709,7 @@ html:has(#archive[open]){overflow:hidden}
 #gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
 #gate .gfeat p{word-break:keep-all}
 #gate .gtry{height:294px;margin-top:12px;border-radius:10px;overflow:hidden;background:#fff}
-#gate .gtry.gdiary{height:264px}
+#gate .gtry.gdiary{height:270px}
 
 #gate .gtry iframe{display:block;width:100%;height:100%;border:0}
 #gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
@@ -702,7 +719,7 @@ html:has(#archive[open]){overflow:hidden}
 @media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:272px}}
 </style>
 <style>
-#gate .changed:not(.cur) .bx{stroke:#6edcff;stroke-width:2}
+
 #gate .log-title{grid-column:1/-1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;overflow-wrap:anywhere;color:inherit}
 #gate .gtraf:not(.in-view) .pled{animation:none}
 #gate .gcard{transition:transform .19s ease-out,box-shadow .19s ease-out}
@@ -747,7 +764,7 @@ html:has(#archive[open]){overflow:hidden}
 #tech-clear{margin-left:auto;background:#39424f;color:white;border-radius:6px;padding:8px 12px}
 #gate #netview .tech-match .bx{fill:#103c40;stroke:#64edd9;stroke-width:2.2}
 #gate #netview .connected .bx{stroke:#70cfff;stroke-width:1.6}
-#gate #netview .route>path:first-child{stroke-width:2.3;stroke-opacity:.93}
+#gate #netview .route .strand{stroke-linecap:round;stroke-linejoin:round}
 #gate #netview .gsel.cur .bx{stroke:#ffd333;stroke-width:2.5}
 #work-day{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
 #work-day button{width:42px;min-height:40px;border:1px solid #cad4de;background:#fff;border-radius:8px;font-size:19px;flex:none}
@@ -832,7 +849,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">프로젝트를 눌러 연결을 살펴보세요. 선을 누르면 연결 이유를, 기술 이름을 누르면 그 기술을 쓰는 프로젝트를 볼 수 있어요.</p>
+      <p class="gsub">선을 누르면 연결된 장비와 포트가 보여요. 아래 범례로 원하는 선만 켜거나 끌 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -846,9 +863,9 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey" role="group" aria-label="케이블 표시"><button type="button" aria-pressed="true" data-wire="fiber"><span>광케이블<small>핵심 장비 간 연결</small></span></button><button type="button" aria-pressed="true" data-wire="service"><span>LAN1 서비스<small>사용자 요청 처리</small></span></button><button type="button" aria-pressed="true" data-wire="management"><span>LAN2 관리<small>장비 점검·설정</small></span></button><button type="button" aria-pressed="true" data-wire="project"><span>개발 관계<small>미노피아로 개발</small></span></button><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
-          <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 기록이 없는 앱은 현재 화면에서만 보여요.</small>
+          <small id="ncaption">첫 기록이 있는 날에 장비가 나타나고, 그날 업데이트한 앱은 테두리가 빛나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
@@ -1071,7 +1088,7 @@ const P=[
 {id:'minoffia',n:'미노피아',s:'core',d:'AI 팀이 역할을 나눠 일하는 업무 관리 앱입니다. 사람은 기획·올리기·배포 세 번만 승인합니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:353,rh:228,rl:"2026-12-12",rv:"0.8.55",rt:"업무 대화를 메신저처럼",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
 {id:'minially',m:1,n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:["React", "TypeScript", "IndexedDB", "PWA"],c:"일정 관리",live:1,rn:100,rh:63,rl:"2026-12-12",rv:"1.34.8",rt:"공유 보기 해제 때 취소선 빼기",fx:["2026-12-08", "1.34.1", "글·사진 일정 등록 알림의 시간 표시 수정"]},
 {id:'minilog',m:1,n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1", "Gemini API"],c:"블로그 관리",live:1,rn:102,rh:102,rl:"2026-12-12",rv:"0.68.4",rt:"위 막대와 아래 메뉴(오늘·글·협찬) 구조",fx:["2026-12-08", "0.66.0", "첫 실행 안내·협찬 수정 요청·내 기록 삭제"]},
-{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그·미니어리·미노클로를 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
+{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니어리·미니로그·미모티콘·미노클로를 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
 {id:'minoclaw',m:1,n:'미노클로',s:'hub',d:'40초 동안 집게를 움직여 봉제인형을 뽑고, 진열장에 모으는 미니허브 하위 게임입니다.',t:["Three.js","JavaScript","TypeScript","Cloudflare Pages"],c:"게임",live:1},
 {id:'mimoticon',m:1,n:'미모티콘',s:'hub',d:'부품을 골라 캐릭터를 만들고 장면을 꾸미는 이모티콘 앱입니다. 카카오·네이버 OGQ 규격에 맞춘 PNG 묶음으로 내려받을 수 있습니다. 미니허브 로그인을 같이 씁니다.',t:["React", "TypeScript", "Vite", "Cloudflare Pages", "Passkey"],c:"이모티콘 제작",live:1},
 {id:'minova',m:1,n:'MINOVA',s:'game',d:'AI 행정 시스템의 정책을 검토하고 권리, 공정성, 안전 사이에서 고르는 스토리 카드 게임입니다.',t:["React", "TypeScript", "Vite", "LocalStorage"],c:"스토리 게임",live:1,rn:20,rh:0,rl:"2026-11-11",rv:"1.2.3",rt:"네온 분위기를 유지한 인물·선택 화면 정돈",fx:["2026-11-11", "1.2.3", "막 전환·엔딩과 이어하기 진행 오류 수정"]},
@@ -1184,10 +1201,10 @@ const INTRO={
   ]
  },
  "minihub": {
-  "a": "미니로그·미니어리를 함께 쓰는 두 사용자를 위한 공통 허브입니다. 로그인 코드가 있는 사용자만 씁니다.",
+  "a": "미니어리·미니로그·미모티콘·미노클로의 로그인과 사용 현황을 한곳에서 관리하는 허브입니다.",
   "p": "앱마다 따로 있던 로그인과 AI 사용 기록을 한곳에 모았습니다. 두 사람이 각 앱에서 얼마나 활동했는지 비교하려고 만들었습니다. 원고·일정 같은 개인 데이터는 앱마다 따로 두고 숫자만 모읍니다.",
   "f": [
-   "로그인 코드로 들어가 미니로그·미니어리로 이동합니다.",
+   "‘앱 연결’에서 네 앱 중 원하는 앱을 엽니다.",
    "통합 대시보드에서 사람별 게시글·수익·AI 사용량을 봅니다.",
    "월간 보고와 12개월 비교에서 두 사람의 활동이 어떻게 달라졌는지 나란히 봅니다."
   ],
@@ -1529,6 +1546,8 @@ const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1};
 const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
 const SRV=RACKS.filter(r=>r.ids);
 const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
+// Rack B follows the MiniHub app switcher, including Mimoticon before MinoClaw.
+const hubApps=RK.B.ids.filter(id=>id!=='minihub');
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
@@ -1565,6 +1584,8 @@ for(const p of P){
   }
   b.onclick=()=>openPanel(p.id)
 }
+const hubChips=$('#c-B');
+for(const id of hubApps)hubChips.append(hubChips.querySelector('[data-id="'+id+'"]'));
 const aiFilter=$('#ai-filter');
 for(const ai of ['',...new Set(Object.values(XAI).flat())]){
   const b=document.createElement('button');b.textContent=ai||'전체';
@@ -1874,20 +1895,19 @@ $('#real').onclick=()=>setReal(!real);
 function linkResult(a,b){const A=byId[a],B=byId[b];const sh=A.t.filter(x=>B.t.includes(x));
   let t=`${A.n} ↔ ${B.n} · `;
   t+=!A.t.length||!B.t.length?'추가 예정 서버라 아직 기술 정보가 없어요':sh.length?`같이 쓰는 기술: ${sh.join(', ')}`:'겹치는 기술이 없어요';
-  const pair=[a,b].sort().join('+');
   if(!!A.kit!==!!B.kit)t+=' · '+(A.kit?A.n:B.n)+'을 개발할 때 함께 써요';
   else if((a==='minopack'&&packApps.includes(b))||(b==='minopack'&&packApps.includes(a)))t+=' · 미노팩에서 열 수 있는 앱이에요';
-  else if(pair==='minially+minihub'||pair==='minihub+minilog'||pair==='minihub+minoclaw')t+=' · 미니허브 로그인으로 실제로 이어져 있어요';
-  else if(pair==='minially+minilog')t+=' · 미니허브 로그인 하나로 같이 쓰는 앱이에요';
+  else if((a==='minihub'&&hubApps.includes(b))||(b==='minihub'&&hubApps.includes(a)))t+=' · 미니허브 로그인으로 실제로 이어져 있어요';
+  else if(hubApps.includes(a)&&hubApps.includes(b))t+=' · 미니허브 로그인 하나로 같이 쓰는 앱이에요';
   else if((a==='minoffia'&&B.m)||(b==='minoffia'&&A.m))t+=' · 미노피아가 작업 규칙을 넣어 관리하는 프로젝트예요';
   toast(t,7000)}
 
 /* focus mode: only the servers really connected to the open one stay lit */
 const devLinked=p=>p.m||p.dev||p.kit;
-const HUBL=['minihub','minially','minilog','minoclaw'];
+const HUBL=['minihub',...hubApps];
 function linkedTo(id){const s=new Set([id]);const p=byId[id];if(!p)return s;
   for(const k of kitPeers(id))s.add(k);
-  if(id==='minoffia')P.forEach(q=>{if(devLinked(q))s.add(q.id)});else if(devLinked(p))s.add('minoffia');
+  if(id==='minoffia')P.forEach(q=>s.add(q.id));else s.add('minoffia');
   if(HUBL.includes(id))HUBL.forEach(x=>s.add(x));
   if(id==='minopack')packApps.forEach(x=>s.add(x));
   else if(packApps.includes(id))s.add('minopack');
@@ -1897,7 +1917,7 @@ function focusNote(id){const p=byId[id],n=focusSet.size-1,hub=HUBL.includes(id);
   if(id==='minopack')return`미노팩에서 여는 앱 ${packApps.length}개 · 미노피아와 노트, 스킬`;
   if(!n)return`${p.n}에 실제로 이어진 서버가 아직 없어요. 다른 서버는 잠시 꺼 뒀어요.`;
   if(id==='minoffia')return`개발·관리 서버와 공통 도구 ${n}대만 켜 뒀어요.`;
-  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':p.m?' · 미노피아 관리':''}${hub?' · 미니허브 로그인':packApps.includes(id)?' · 미노팩 앱 실행':''}.`}
+  return`${p.n}에 연결된 ${n}대 · 노트와 스킬 포함${p.dev?' · 미노피아 개발':' · 미노피아 관리'}${hub?' · 미니허브 로그인':packApps.includes(id)?' · 미노팩 앱 실행':''}.`}
 function setFocus(id,quiet){focusSet=id?linkedTo(id):null;const b=$('#pfocus');b.setAttribute('aria-pressed',String(!!focusSet));b.textContent=focusSet?'모두 켜기':'연결만 보기';
   if(G)G.redraw();if(focusSet){if(G)focusSet.forEach(x=>G.blink(x));toast(focusNote(id),4200)}else if(!quiet&&!panel.hidden)toast('모든 서버를 다시 켰어요.',2000)}
 $('#pfocus').onclick=()=>{if(!panelId)return;toRack();setFocus(focusSet?null:panelId)};
@@ -4999,7 +5019,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       REAL.push({a,b,kind,c,mesh,rel,len:c.getLength(),mat,pk,sp,k:0.88,ph:Math.random(),
         tA:tagAt(A,byId[b]?byId[b].n:b,rel,col),tB:tagAt(B,byId[a]?byId[a].n:a,rel,col)})};
     let k=0;for(const p of P.filter(devLinked))add1('minoffia',p.id,'m',-0.06+((k++)%7)*0.02,0.006);
-    let h=0;for(const id of['minially','minilog','minoclaw'])add1('minihub',id,'h',0.065-(h++)*0.016,0.0065);
+    let h=0;for(const id of hubApps)add1('minihub',id,'h',0.065-(h++)*0.016,0.0065);
     packApps.forEach((id,i)=>add1('minopack',id,'p',.08+i*.014,.005))}
   function setReal(on){realOn=on;if(on&&!realG)buildReal();if(realG)realG.forEach(m=>m.visible=on);
     for(const q of REAL){const j=PICK.indexOf(q.pk);if(on&&j<0)PICK.push(q.pk);else if(!on&&j>=0)PICK.splice(j,1);if(!on){q.sp.forEach(s=>s.visible=false);q.tA.visible=q.tB.visible=false}}
@@ -7221,7 +7241,14 @@ const FIB=(()=>{
     if(economy&&t-last<32){raf=requestAnimationFrame(loop);return}
     const dt=Math.min(0.05,(t-last)/1000||0);last=t;draw(dt);if(run())raf=requestAnimationFrame(loop)}
   const run=()=>gateShown&&!$('#archive').open&&$('#rec').hidden&&vis&&!document.hidden&&!lowMo();
-  function kick(){if(!raf&&run()){last=performance.now();raf=requestAnimationFrame(loop)}else if(!run())draw(0)}
+  function kick(){
+    if(!run()){
+      cancelAnimationFrame(raf);raf=0;
+      if(vis&&gateShown&&!document.hidden&&lowMo())draw(0);
+      return
+    }
+    if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
+  }
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()},{root:gateEl});io.observe(cv)}
   document.addEventListener('visibilitychange',kick);
   new MutationObserver(kick).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
@@ -7232,7 +7259,7 @@ const FIB=(()=>{
   return{size,kick,stop(){if(raf)cancelAnimationFrame(raf);raf=0}};
 })();
 
-const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':['minially','minilog','mimoticon','minoclaw'].includes(id)?'U-02 · EDGE':'U-01 · EDGE';
+const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-02 · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
 function techChip(t){
   const chip=document.createElement('button');
@@ -7243,32 +7270,69 @@ function techChip(t){
 }
 const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
-  const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
+  const hub=hubApps;
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
-  const roles={minoffia:equipment.minoffia,minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
-  const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
+  const roles={minoffia:'개발 · 관리',minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
+  const folded=new Set(),touch=new Map();
+  const palette={...wire,project:projectLine};
+  const hiddenWires=new Set();
+  const enabled=kind=>!hiddenWires.has(kind);
+  const connected=e=>e.cable==='copper'?enabled('service')||enabled('management'):enabled(e.cable||'project');
+  let signal=null,selected=null;
+  for(const item of gateEl.querySelectorAll('.netkey [data-wire]')){
+    const kind=item.dataset.wire;
+    item.style.setProperty('--line',palette[kind]);
+    item.onclick=()=>{
+      clearEffects();
+      if(tech)filterTech('');
+      if(enabled(kind))hiddenWires.add(kind);else hiddenWires.delete(kind);
+      item.setAttribute('aria-pressed',String(enabled(kind)));
+      if(kind==='project'&&enabled(kind)&&nodes.minoffia?.visible)cur='minoffia';
+      paused=true;hover=selected=null;show(cur);sync()
+    }
+  }
+  // Match the socket indices in the room's copper bundles, even while folded.
+  const ports=new Map();
+  for(const id of backbone)clients(id).filter(p=>!isSwitch(p.id)).forEach((p,i)=>ports.set(p.id,2*i+1));
+  let infoVisible=false;
+  new IntersectionObserver(([entry])=>{infoVisible=entry.isIntersecting;if(!infoVisible)infoMotion?.cancel()},{root:gateEl}).observe(info);
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
   const html=(tag,cl,t)=>{const el=document.createElement(tag);el.className=cl;if(t!=null)el.textContent=t;return el};
   let toolsLabel,otherLabel,infoMotion,tech='',wasPaused=false;
   const state=$('#tech-state');
   const relation=$('#relation'),choices=relation.querySelector('select'),why=$('#why');
   function explain(edge,anchor){
-    const routes=edges.filter(e=>e.g.classList.contains('route'));
+    const routes=edges.filter(e=>e.active);
+    if(edge)edge=routes.find(r=>r.a===edge.a&&r.b===edge.b)||edge;
+    if(edge&&!routes.includes(edge))routes.unshift(edge);
     if(!routes.length)return;
     paused=true;sync();
     choices.replaceChildren(...routes.map(({a,b},i)=>new Option(byId[a].n+' → '+byId[b].n,i)));
     choices.selectedIndex=Math.max(0,routes.indexOf(edge));
     choices.onchange=()=>{
-      const {a,b,type}=routes[choices.selectedIndex];
+      const chosen=routes[choices.selectedIndex];
+      lightPath(chosen);
+      const {a,b,type,cable}=chosen;
       const from=byId[a].n,to=byId[b].n;
-      relation.querySelector('p').textContent=[
+      const description=[
         from+'에서 '+to+' 개발 업무를 배정하고 진행 상황을 관리해요.',
         to+'에 로그인할 때 '+from+' 계정을 사용해요.',
         from+'에서 '+to+' 앱을 바로 실행할 수 있어요.',
         a==='minoffia'?'미노피아를 개발하면서 만든 공통 도구예요. '+byId[b].d:
         a==='minonotes'?to+' 개발 기록과 문제 해결 방법을 미노피아 노트에 모아 둬요.':
-        to+' 개발에 미노피아 스킬의 작업 절차와 점검 기준을 활용해요.'
-      ][type]
+        to+' 개발에 미노피아 스킬의 작업 절차와 점검 기준을 활용해요.',
+        to+' 장비는 '+from+' 스위치에 연결돼요. 앱 실행은 별개예요.'
+      ][type];
+      const text=relation.querySelector('p');
+      text.textContent=description;
+      if(cable==='fiber'){
+        const port=fibreLinks.find(link=>link.id===b).port;
+        text.append(document.createElement('br'),'광케이블 · PP-C '+pad(port+1)+'번 ↔ PP-'+where[b].r.c+' '+pad(port+1)+'번')
+      }else if(cable==='copper'){
+        const first=ports.get(b);
+        if(enabled('service'))text.append(document.createElement('br'),to+' LAN1 ↔ '+from+' '+pad(first)+'번 · 서비스');
+        if(enabled('management'))text.append(document.createElement('br'),to+' LAN2 ↔ '+from+' '+pad(first+1)+'번 · 관리')
+      }
     };
     choices.onchange();relation.hidden=false;
     const box=relation.parentElement.getBoundingClientRect(),h=relation.offsetHeight;
@@ -7277,7 +7341,7 @@ const NET=(()=>{
     choices.focus({preventScroll:true})
   }
   why.onclick=()=>explain(null,why.getBoundingClientRect().top);
-  relation.querySelector('button').onclick=()=>{relation.hidden=true;why.focus({preventScroll:true})};
+  relation.querySelector('button').onclick=()=>{relation.hidden=true;lightPath(null);why.focus({preventScroll:true})};
   relation.onkeydown=e=>{if(e.key==='Escape')relation.querySelector('button').click()};
   function filterTech(value){
     if(value===tech)value='';
@@ -7325,7 +7389,12 @@ const NET=(()=>{
     }
     playFrame=requestAnimationFrame(frame)
   }
-  const appeared=k=>!day()||!!(activity[k]?.first&&activity[k].first<=day());
+  // MiniHub 0.19.6 recorded the launcher card, not a separate Mimoticon release.
+  const connectedOn={mimoticon:'2026-12-13'};
+  const appeared=k=>{
+    const first=activity[k]?.first||connectedOn[k];
+    return !day()||!!(first&&first<=day())
+  };
   const dateCaption=$('#ncaption').textContent;
   function readDates(){
     dates=[...new Set(P.flatMap(p=>activity[p.id]?.dates||[]))].sort();
@@ -7336,76 +7405,180 @@ const NET=(()=>{
     build();sync()
   }
   function build(){
+    clearEffects();
     const narrow=view.clientWidth<550,w=narrow?370:690,width=narrow?148:174,step=narrow?50:48;
-    const rows=Math.max(hub.length+other.length+1,narrow?packApps.length:Math.min(5,packApps.length));
-    const h=172+(rows-1)*step+120;
+    const login=folded.has('minihub')?[]:hub,launch=folded.has('minopack')?[]:packApps;
+    const hubCols=narrow?2:1,cols=narrow?2:3;
+    const top=119,hubRows=Math.ceil(login.length/hubCols),packRows=Math.ceil(launch.length/2);
+    const packTop=narrow?top+hubRows*step+70:top;
+    const base=Math.max(top+hubRows*step,packTop+packRows*step)+96;
+    const toolY=base+Math.ceil(other.length/cols)*step+52,h=toolY+32;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
-    const links=sv('g',{},svg),cards=sv('g',{},svg);
+    const links=sv('g',{},svg);
+    signal=sv('path',{class:'pulse',pathLength:100,stroke:projectLine,fill:'none','stroke-width':3.2},svg);
+    const cards=sv('g',{},svg);
     nodes={};edges=[];
     function node(k,x,y){
       const p=byId[k],role=roles[k],height=role?50:narrow?40:36;
       const g=sv('g',{class:'gsel'+(role?' dev':''),tabindex:0,role:'button','aria-label':p.n+' 상세 정보','data-app':k,transform:'translate('+(x-width/2)+' '+(y-height/2)+')'},cards);
       nodes[k]={x,y,g,height};
-      sv('rect',{class:'bx',width,height,rx:7},g);
+      const halo=sv('rect',{class:'halo',x:-2,y:-2,width:width+4,height:height+4,rx:9,fill:'none',stroke:'#6edcff','stroke-width':3},g);
+      nodes[k].halo=halo;
+      nodes[k].box=sv('rect',{class:'bx',width,height,rx:7},g);
       if(ICO[k])sv('image',{href:ICO[k],x:9,y:height/2-10,width:20,height:20},g);
       const label=sv('text',{class:'nm',x:36,y:height/2+(role?-2:5)},g);
       label.textContent=k==='b2048'?'2048 Billiards':p.n;
       if(role)sv('text',{class:'rl',x:36,y:height/2+14},g).textContent=role;
-      nodes[k].led=sv('circle',{cx:width-12,cy:height/2,r:3.7},g);
+      nodes[k].led=sv('circle',{class:'socket',cx:width-12,cy:height/2,r:3.7},g);
       g.onpointermove=e=>{if(relation.hidden&&!tech&&e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
       g.onpointerleave=e=>{if(hover===k){hover=null;show(cur);sync()}};
       g.onfocus=()=>{if(g.matches(":focus-visible")){hold();show(k)}};
       g.onclick=()=>{if(!drag)pick(k)};
       g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}}
     }
-    const left=narrow?91:111,packX=narrow?279:463,top=108,toolY=h-28;
-    node('minoffia',w/2,36);node('minihub',left,top);node('minopack',packX,top);
-    if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+i*step));
-    if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+(narrow?i:i%5)*step));
-    const base=folded.has('minihub')?198:172+hub.length*step+32;
-    otherLabel=sv('text',{class:'map-caption',x:left,y:base-31,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards);otherLabel.textContent='독립 프로젝트';
-    other.forEach((k,i)=>node(k,left,base+i*step));
-    {
-      toolsLabel=sv('text',{class:'map-caption',x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards);toolsLabel.textContent='미노피아 개발 중 만든 공통 도구';
-      coreKit.forEach((k,i)=>node(k,i?w-left:left,toolY))
+    const mid=w/2,gap=narrow?85:114;
+    const hubX=narrow?mid:mid-2*gap,packX=narrow?mid:mid+gap;
+    function divider(label,y){
+      const group=sv('g',{class:'map-caption'},cards);
+      sv('path',{d:'M14 '+y+' H'+(mid-74)+' M'+(mid+74)+' '+y+' H'+(w-14),stroke:'#43505e'},group);
+      sv('text',{x:mid,y:y+5,'text-anchor':'middle',fill:'#cedae4','font-size':14},group).textContent=label;
+      return group
     }
-    function wire(a,b,type,d){
+    node('minoffia',mid,34);
+    node('minihub',hubX,top);node('minopack',packX,packTop);
+    // Round the centreline once per layout. Paired conductors share each
+    // bend's centre, keeping the lane spacing constant.
+    function cablePath(points,offset=0){
+      const bend=5;
+      let path='';
+      for(let i=0;i<points.length;i++){
+        const [x,y]=points[i],prev=points[i-1],next=points[i+1];
+        const dx=prev?Math.sign(x-prev[0]):0,dy=prev?Math.sign(y-prev[1]):0;
+        const ex=next?Math.sign(next[0]-x):0,ey=next?Math.sign(next[1]-y):0;
+        const turn=dx*ey-dy*ex;
+        if(!turn){
+          path+=(i?' L':'M')+(x+(dy||ey)*offset)+' '+(y-(dx||ex)*offset);
+          continue
+        }
+        const radius=bend+turn*offset;
+        path+=' L'+(x-dx*bend+dy*offset)+' '+(y-dy*bend-dx*offset)
+          +' A'+radius+' '+radius+' 0 0 '+(turn>0?1:0)+' '+(x+ex*bend+ey*offset)+' '+(y+ey*bend-ex*offset)
+      }
+      return path
+    }
+    // These are the same two upstream links as the room's core switch.
+    for(const {id} of fibreLinks){
+      const {x,y}=nodes[id];
+      const side=narrow&&id==='minopack';
+      const path=cablePath(side
+        ?[[mid+width/2,22],[w-3,22],[w-3,y],[x+width/2,y]]
+        :x===mid?[[mid,59],[x,y-25]]:[[mid,59],[mid,76],[x,76],[x,y-25]]);
+      connect('minoffia',id,0,path,'fiber',null,null,side?[x+width/2,y,0]:[x,y-25,-90])
+    }
+    function branch(parent,apps,count,type){
+      const {x,y}=nodes[parent];
+      const lane=count===1?x-width/2-19:x;
+      apps.forEach((key,i)=>{
+        const single=count===2&&i%2===0&&i===apps.length-1;
+        const cx=count===1||single?x:x+(i%2?gap:-gap),cy=y+62+Math.floor(i/count)*step;
+        node(key,cx,cy);
+        const end=cx+Math.sign(lane-cx)*width/2;
+        const start=[x,y+25],tip=[end,cy];
+        const points=single?[start,[x,cy-nodes[key].height/2]]:
+          count===1?[start,[x,y+35],[lane,y+35],[lane,cy],tip]:[start,[x,cy],tip];
+        copper(key,type,points)
+      })
+    }
+    branch('minihub',login,hubCols,1);
+    branch('minopack',launch,2,2);
+    otherLabel=divider('독립 프로젝트',base-40);
+    other.forEach((key,i)=>{
+      const row=Math.floor(i/cols),count=Math.min(cols,other.length-row*cols);
+      node(key,mid+(2*(i%cols)-count+1)*gap,base+row*step)
+    });
+    toolsLabel=divider('공통 개발 도구',toolY-42);
+    coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
+    // Offset both conductors at the bends, keeping their tips on the card edges.
+    function copper(key,type,points){
+      const run=offset=>cablePath(points,offset);
+      const tip=points.at(-1),turn=points.at(-2);
+      const reach=points.length===2?[tip[0],tip[1]-24]:turn;
+      const hit='M'+reach.join(' ')+' L'+tip.join(' ');
+      const angle=turn[0]===tip[0]?-90:turn[0]<tip[0]?180:0;
+      connect(upstream(key),key,type,run(0),'copper',hit,[run(-2),run(2)],[...tip,angle])
+    }
+    // The plug faces the card. A duplex LC has two ferrules; each RJ45 has a latch and collar.
+    function plug(parent,terminal,kind){
+      const [x,y,angle]=terminal,lc=kind==='fiber';
+      const offset=lc?0:kind==='service'?-2:2;
+      const g=sv('g',{class:'plug '+(lc?'lc':'rj45'),transform:'translate('+x+' '+y+') rotate('+angle+') translate(0 '+offset+')'},parent);
+      sv('rect',{x:0,y:lc?-3:-1.8,width:lc?7:5.5,height:lc?6:3.6,rx:.7,fill:'#18212a',stroke:'#9daeba','stroke-width':.55},g);
+      sv('path',{d:lc?'M1 -1.45 H6 M1 1.45 H6':'M1 0 H4.9',stroke:palette[kind],'stroke-width':lc?1.9:2.1},g);
+      sv('path',{d:lc?'M2 -2.5 V2.5':'M1.5 -1.4 V1.4 M3 -1.4 H5',stroke:'#edf4ff','stroke-width':.65},g);
+      return g
+    }
+    function connect(a,b,type,d,cable,branchPath,strands,terminal){
       if(!nodes[a]||!nodes[b])return;
-      const g=sv('g',{'data-rel':type},links);
-      sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
-      const hit=sv('path',{d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
-      const edge={a,b,g,type};
-      hit.onclick=e=>{if(!drag)explain(edge,e.clientY)};
-      sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
+      const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b,'data-cable':cable},links);
+      // Insulate crossings with a dark clearance behind the upper run.
+      if(cable==='project'||type===4||b==='minonotes')
+        sv('path',{d,fill:'none',stroke:'#15191e','stroke-width':cable==='project'?5:9,'stroke-linejoin':'round'},g);
+      const runs=[];
+      function strand(path,kind,size){
+        const line=sv('path',{d:path,class:'strand',fill:'none',stroke:palette[kind],
+          'stroke-width':size,'stroke-dasharray':kind==='project'?'4 4':'none'},g);
+        if(kind!=='project')line.setAttribute('pathLength',100);
+        runs.push({line,kind,path,plug:terminal&&plug(g,terminal,kind)})
+      }
+      if(strands){
+        strand(strands[0],'service',1.9);
+        strand(strands[1],'management',1.9)
+      }else strand(d,cable,cable==='fiber'?2.6:1.4);
+      const hit=sv('path',{d:branchPath||d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
+      const edge={a,b,g,type,cable,runs,individual:cable==='project'};
+      hit.onclick=e=>{if(!drag){pick(edge.individual?b:a);explain(edge,e.clientY)}};
+
       edges.push(edge)
     }
-    for(const [k,n] of Object.entries(nodes)){
-      const {x,y}=n;
-      if(byId[k].kit){
-        const sign=x<w/2?-1:1,rail=sign<0?13:w-13;
-        wire('minoffia',k,3,'M'+(w/2+sign*width/2)+' 46 H'+rail+' V'+y+' H'+(x+sign*width/2))
-      }else if(byId[k].dev){
-        wire('minoffia',k,0,'M'+w/2+' 61 V'+(y-36)+' H'+x+' V'+(y-25))
-      }else if(byId[k].m){
-        const rail=x===left?6:x===344?237:w-6;
-        const sign=rail<x?-1:1;
-        wire('minoffia',k,0,'M'+(w/2+sign*width/2)+' 36 H'+rail+' V'+y+' H'+(x+sign*width/2))
+    // H-rack machines use the launcher switch, but are not launcher shortcuts.
+    for(const key of other){
+      const {x,y,height}=nodes[key];
+      if(upstream(key)!=='minopack')continue;
+      const rail=narrow?5:mid-gap+12;
+      const inlet=x===mid?x+width/2-15:x;
+      copper(key,4,[[packX-width/2,packTop+10],[rail,packTop+10],[rail,base-59],[inlet,base-59],[inlet,y-height/2]])
+    }
+    // MinLab and the shared tools are wired to the core switch.
+    for(const key of clients('minoffia').filter(p=>!isSwitch(p.id)).map(p=>p.id)){
+      const {x,y}=nodes[key],rail=w-(narrow?10:8);
+      const points=[[mid+width/2,45],[rail,45]];
+      if(x<mid)points.push([rail,y-61],[x,y-61],[x,y-nodes[key].height/2]);
+      else points.push([rail,y],[x+width/2,y]);
+      copper(key,byId[key].kit?3:0,points)
+    }
+    // A project link is distinct from the physical management LAN. Only its end is a
+    // hit target, so a shared stretch never selects an unrelated app.
+    for(const [k,{x,y}] of Object.entries(nodes)){
+      const p=byId[k];
+      if(upstream(k)!=='minoffia'&&k!=='minoffia'){
+        const right=x>mid+(narrow?0:gap);
+        const lane=narrow?(right?w-15:12):right?w-18:mid-gap;
+        const port=x+Math.sign(lane-x)*width/2;
+        const level=y+(!narrow&&x<lane?-7:0);
+        const start=mid+Math.sign(lane-mid)*width/2;
+        const path=cablePath([[start,34],[lane,34],[lane,level],[port,level]]);
+        connect('minoffia',k,0,path,'project','M'+lane+' '+level+' H'+port)
       }
-      if(!byId[k].kit&&k!=='minoffia'){
-        for(const tool of coreKit){
-          const sx=nodes[tool].x,rail=x<=left?13:x===344?245:w-13;
-          const dest=x+Math.sign(rail-x)*width/2;
-          const lane=toolY-55-(tool===coreKit[0]?0:6);
-          wire(tool,k,3,'M'+sx+' '+(toolY-18)+' V'+lane+' H'+rail+' V'+y+' H'+dest)
-        }
-      }
-      const hApp=hub.includes(k);
-      if(hApp||packApps.includes(k)){
-        const start=hApp?left:packX;
-        const lane=hApp?left+width/2+10:narrow?packX-width/2-10:x+width/2*(x===344?1:-1)+(x===344?9:-9);
-        const end=x+Math.sign(lane-x)*width/2;
-        wire(hApp?'minihub':'minopack',k,hApp?1:2,'M'+start+' '+(top+25)+' V'+(top+36)+' H'+lane+' V'+y+' H'+end)
-      }
+      if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
+    }
+    // One retaining clip per shared trunk, rather than a clip per hidden duplicate.
+    for(const parent of ['minihub','minopack']){
+      const {x,y}=nodes[parent];
+      const cx=parent==='minihub'&&!narrow?x-width/2-19:x;
+      const clip=sv('g',{'data-clip':parent,transform:'translate('+cx+' '+(y+44)+')','pointer-events':'none'},links);
+      sv('rect',{x:-4.6,y:-1.8,width:9.2,height:3.6,rx:1,fill:'#394752',stroke:'#82919e','stroke-width':.6},clip);
+      sv('path',{d:'M-3 -0.6 H3',stroke:'#b9c7cf','stroke-width':.7},clip);
+      nodes[parent].clip=clip
     }
     view.replaceChildren(svg);
     const labels=Array.from(cards.querySelectorAll('.nm')).filter(g=>g.getComputedTextLength()>width-55);
@@ -7415,56 +7588,118 @@ const NET=(()=>{
   // Keep SVG identity, layout and animation clocks intact across timeline ticks.
   function updateDate(selectNew=true){
     const date=day();
-    hover=null;
+    const animate=selectNew&&date&&!paused&&canMove();
+    clearEffects();
+    const arrivals=new Set();
+    selected=null;hover=null;
     view.classList.toggle('instant',lowMo());
     for(const [k,n] of Object.entries(nodes)){
-      const a=activity[k];
+      const a=activity[k],wasVisible=n.visible;
       n.visible=(!date||!byId[k].kit)&&appeared(k);
       n.g.setAttribute('aria-hidden',String(!n.visible));
       n.g.setAttribute('tabindex',n.visible?'0':'-1');
-      const age=date&&a?(Date.parse(date)-Date.parse(a.dates.find(d=>d<=date)))/86400000:Infinity;
-      const recent=date?age<7:a?.week,month=date?age<30:a?.month;
-      n.led.setAttribute('fill',recent?'#6edcff':month?'#66e6a3':'#74808d');
-      n.led.classList.toggle('recent',!!recent&&n.visible)
+      if(animate&&n.visible&&!wasVisible)arrivals.add(k);
+      n.today=date?!!a?.dates.includes(date):!!a?.week;
     }
     toolsLabel.style.opacity=date?0:1;
     otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
+    const joined=date&&connectedOn.mimoticon===date&&nodes.mimoticon?.visible;
     const changed=date?P.filter(p=>nodes[p.id]?.visible&&activity[p.id]?.dates.includes(date)):[];
-    if(selectNew)cur=date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
-    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',changed.some(p=>p.id===k));
+    if(selectNew)cur=joined?'mimoticon':date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
+    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',(joined&&k==='mimoticon')||changed.some(p=>p.id===k));
     if(dates.length)$('#ncaption').textContent=date
-      ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')
+      ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')+(joined?' · 미모티콘 연결':'')
       :dateCaption;
     if(!nodes[cur]?.visible)cur=Object.keys(nodes).find(k=>nodes[k].visible)||'minoffia';
     $('#nwhen').textContent=day()||'현재';
     range.setAttribute('aria-valuetext',day()||'현재');
-    show(cur)
+    show(cur);
+    if(animate)install(arrivals)
+  }
+  const canMove=()=>visible&&gateShown&&!opening&&!document.hidden&&recEl.hidden&&!$('#archive').open&&!lowMo()&&!economy;
+  const effects=new Set();
+  function clearEffects(){
+    for(const effect of effects)effect.cancel();
+    effects.clear()
+  }
+  function effect(el,frames,duration,delay=0){
+    if(effects.size>=14)return;
+    const anim=el.animate(frames,{duration,delay,fill:'backwards',easing:'ease-out'});
+    effects.add(anim);
+    anim.onfinish=anim.oncancel=()=>effects.delete(anim)
+  }
+  function install(arrivals){
+    for(const k of arrivals){
+      const n=nodes[k];
+      effect(n.g,[{translate:'0 -6px',opacity:0},{translate:'0 0',opacity:1}],310)
+    }
+    for(const e of edges){
+      if(!e.g?.classList.contains('route')||(!arrivals.has(e.a)&&!arrivals.has(e.b)))continue;
+      for(const r of e.runs){
+        if(!enabled(r.kind))continue;
+        if(r.kind==='project')effect(r.line,[{opacity:0},{opacity:1}],420,140);
+        else effect(r.line,[{strokeDasharray:'100 100',strokeDashoffset:'100'},{strokeDasharray:'100 100',strokeDashoffset:'0'}],480,90);
+        if(r.plug)effect(r.plug,[{opacity:0},{opacity:1}],170,480)
+      }
+    }
+    for(const n of Object.values(nodes))if(n.g.classList.contains('changed'))
+      effect(n.halo,[{opacity:.15},{opacity:.95},{opacity:.36}],820)
+  }
+  function lightPath(edge){
+    const run=edge?.runs?.find(r=>enabled(r.kind));
+    const on=!!run&&canMove()&&edge.g.classList.contains('route');
+    if(on){
+      signal.setAttribute('d',run.path);
+      signal.setAttribute('stroke',run.kind==='project'?'#8edfff':'#fff')
+    }
+    signal.classList.toggle('live',on)
   }
   function show(id){
     const p=byId[id];if(!p)return;
     relation.hidden=true;
     const active=new Set([id]);
-    for(const e of edges)if(nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
+    for(const e of edges)if(connected(e)&&nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
     for(const [k,n] of Object.entries(nodes)){
       const match=!!tech&&byId[k].t?.includes(tech);
+      const check=inc?.id===k||down,located=!tech&&(hover||selected)===k;
+      const lit=!day()||n.today||n.g.classList.contains('changed');
+      n.g.setAttribute('aria-label',byId[k].n+' 상세 정보'+(check?' · 점검 필요':located?' · 선택됨':'')+(n.g.classList.contains('changed')?' · 이날 업데이트':''));
+      n.led.setAttribute('fill',check?lamps.check:located?lamps.locate:lit?lamps.on:'#52606e');
+      n.led.classList.toggle('recent',!day()&&n.today&&n.visible&&!check&&!located&&!economy);
       n.g.classList.toggle('tech-match',!!match);
       n.g.classList.toggle('connected',!tech&&id!==k&&active.has(k));
       n.g.classList.toggle('cur',!tech&&id===k);
-      n.g.style.opacity=!n.visible?0:tech?(match?1:.23):active.has(k)?1:.36
+      n.g.style.opacity=!n.visible?0:tech?(match?1:.58):active.has(k)?1:.78
     }
     why.disabled=!!tech||active.size<2;
-    let packets=0;
+    let highlighted=null;
     for(const e of edges){
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
-      e.g.classList.toggle('route',available&&on);
-      e.g.style.opacity=available&&on?1:0;
-      e.g.lastChild.style.display=available&&on&&!lowMo()&&packets++<5?'':'none'
+      e.active=available&&on&&connected(e);
+      if(!e.g)continue;
+      const visibleEdge=available&&!tech&&connected(e)&&(!e.individual||on);
+      for(const r of e.runs){
+        const off=!enabled(r.kind);
+        if(r.off===off)continue;
+        r.off=off;
+        r.line.classList.toggle('off',off);
+        r.plug?.classList.toggle('off',off)
+      }
+      e.g.classList.toggle('route',visibleEdge);
+      e.g.style.opacity=visibleEdge?(e.individual&&id==='minoffia' ? .55 : on?1:.82):0;
+      if(e.active&&e.b===id&&(hover||selected)===id&&!highlighted)highlighted=e
     }
+    for(const parent of ['minihub','minopack']){
+      const bundled=!tech&&enabled('service')&&enabled('management')&&nodes[parent].visible&&
+        (parent==='minihub'?hub:packApps).filter(id=>nodes[id]?.visible).length>1;
+      nodes[parent].clip.classList.toggle('off',!bundled)
+    }
+    lightPath(highlighted);
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
     if(info.dataset.selection===infoKey)return;
     info.dataset.selection=infoKey;
     const h=html('div','gih'),ic=icoEl(id);h.append(ic,html('b','',p.n),html('span','dw',GUN(id)));
-    const role=html('p','gir',(deviceRole(id)+' · '+p.c)+' · '+pos[id]);
+    const role=html('p','gir',[roles[id]||deviceRole(id),p.c,pos[id]].join(' · '));
     const tags=html('div','gtags');for(const t of p.t){const el=techChip(t);el.setAttribute('aria-pressed',String(t===tech));tags.append(el)}
     const st=html('div','gst'),a=activity[id];
     const cutoff=day();
@@ -7487,15 +7722,16 @@ const NET=(()=>{
       const b=html('button','',byId[tool].n);b.onclick=()=>pick(tool);shortcuts.append(b)
     }
     infoMotion?.cancel();
-    if(!economy&&!lowMo()&&visible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
+    if(!economy&&!lowMo()&&visible&&infoVisible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
     const note=cutoff?null:caseNote(id);
     if(note)note.ontoggle=()=>{if(note.open){paused=true;sync()}};
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),...(note?[note]:[]),repo,shortcuts,actions)
   }
   function pick(id){
     if(tech)filterTech('');
-    paused=true;hold();cur=id;
-    if(!nodes[id]?.visible){
+    clearEffects();paused=true;hold();cur=selected=id;
+    if(id==='minoffia'&&folded.size){folded.clear();foldButtons();reset();build()}
+    else if(!nodes[id]?.visible){
       folded.delete(hub.includes(id)?'minihub':'minopack');range.value=range.max;reset();build();foldButtons()
     }else show(id)
   }
@@ -7538,7 +7774,7 @@ const NET=(()=>{
   view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>touch.delete(e.pointerId);
   window.addEventListener("pointerup",e=>touch.delete(e.pointerId));
   let paused=lowMo(),hover=null,resume=0;
-  function stop(){cancelPlayback();view.classList.add('asleep')}
+  function stop(){cancelPlayback();clearEffects();infoMotion?.cancel();view.classList.add('asleep')}
   function hold(){
     clearTimeout(resume);resume=setTimeout(()=>{resume=0;sync()},6000);sync()
   }
@@ -7553,7 +7789,7 @@ const NET=(()=>{
       range.value=0;updateDate();sync()
     },intervalMs)
   }
-  range.oninput=()=>{if(tech)filterTech('');paused=true;sync();updateDate()};
+  range.oninput=()=>{clearEffects();if(tech)filterTech('');paused=true;sync();updateDate()};
   // Handle date keys before the landing screen blocks room shortcuts.
   window.addEventListener('keydown',e=>{
     if(e.target!==range)return;
@@ -7564,8 +7800,8 @@ const NET=(()=>{
   },true);
   play.onclick=()=>{
     if(tech){filterTech('');paused=true}
-    paused=!paused;clearTimeout(resume);resume=0;hover=null;
-    if(!paused&&!day()){range.value=0;updateDate()}
+    paused=!paused;clearEffects();clearTimeout(resume);resume=0;hover=null;
+    if(!paused){selected=null;lightPath(null);if(!day()){range.value=0;updateDate()}}
     sync()
   };
   info.onpointerenter=e=>{if(e.pointerType==='mouse'){reading=true;sync()}};
@@ -7581,8 +7817,11 @@ const NET=(()=>{
     if(!visible){reading=false;hover=null;touch.clear()}
     else if(!dates.length)loadActivity().then(readDates);
     sync()
-  },{threshold:[0,.15]}).observe(view);
+  },{root:gateEl,threshold:[0,.15]}).observe(view);
   document.addEventListener('visibilitychange',sync);
+  new MutationObserver(()=>{
+    if(economy){clearEffects();infoMotion?.cancel();lightPath(null)}
+  }).observe(screenRoot,{attributes:true,attributeFilter:['data-economy']});
   new MutationObserver(()=>{
     if($('#rec').hidden&&visible&&!dates.length&&activityReady)readDates();
     else sync()
@@ -7704,7 +7943,7 @@ trafficObserver.observe($('#gtrh'));
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=look1':'../try/schedule.html?v=look1';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=look1':'../try/schedule.html?v=six1';
       slot.append(frame);
       if(!activityReady)loadActivity();
     },{root:gateEl,rootMargin:'180px 0px'});

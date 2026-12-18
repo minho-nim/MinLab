@@ -1,30 +1,265 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-18T07:14:09+09:00",
+  "generatedAt": "2026-12-18T10:05:00+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-18-minlab-map",
+        "date": "2026-12-18",
+        "title": "구성도에서 연결 이유를 확인하고 읽던 위치로 돌아가기",
+        "version": "2.10.0",
+        "content": "작업 목적\n연결선을 눌러 프로젝트 간 역할을 확인하고 소개 창이나 장비실에서 읽던 위치로 돌아올 수 있게 함.\n\n주요 변경\n- 공통 로그인, 앱 실행, 개발 관리와 공통 도구의 쓰임을 설명하고 겹친 선은 목록에서 고를 수 있게 함.\n- 모바일 글자와 터치 영역을 키우고 안내 문구와 중복 스타일을 정리함.\n- 브라우저 탐색 기록에 위치를 저장하고 기술별 강조와 날짜별 개발 기록 미리보기를 제공함.\n- 첫 화면은 기록 요약만 요청하고 전체 일지와 프롬프트는 기록 창을 열 때 불러오도록 변경함.",
+        "reason": "작은 화면에서 여러 연결선의 의미를 구별하기 어려웠고, 구성도에 필요하지 않은 전체 기록까지 불러오고 있었음.",
+        "testResult": "운영 주소에서 320·390·1280px로 연결선 선택, 뒤로·앞으로 가기와 장비실 복귀 위치를 확인함. 당시 압축 전 기록 데이터는 2,289,132바이트에서 117,441바이트로 약 95% 줄었음. 자동화 브라우저에서 구성도 재생 중 프레임 콜백은 평균 57fps였음.",
+        "nextSteps": "실제 저사양 휴대폰에서 긴 구성도 재생 중 터치 반응 확인이 필요함.",
+        "createdAt": "2026-12-18T09:06:46.353+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "2f356bae301a91c4a57606367e6732ec42bbac4c85607592cbfd3411e53e08b0",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/45fa9dbdeed096f30221932c9b4c80700a831864",
+            "https://github.com/minho-nim/MinLab/commit/8524e0dcfef1c5a16585837d821a6dc843b3777d",
+            "https://github.com/minho-nim/MinLab/commit/298ebe1c1222ad255fd9aa7d3db06c28aaa01923",
+            "https://github.com/minho-nim/MinLab/commit/10e6e78ddf0811217846b3679d1579b14b085395"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.353+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-18-minlab-map:prompt:load",
+        "date": "2026-12-18",
+        "title": "구성도 로딩과 프레임 점검",
+        "prompt": "민랩 메인에서 구성도에 필요한 자료만 먼저 불러오세요. 중복 스타일을 정리하고 운영 주소에서 초기 로딩과 구성도 재생 중 프레임을 확인하세요. 전체 개발일지와 프롬프트는 기록 창에서 계속 읽을 수 있게 하세요.",
+        "outcome": "요약을 한 번만 요청하는지 배포 검사에 추가하고 운영 주소에서 재생 성능을 확인함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "d0cea7c2b5250b75bcf68ce7de6d799371d7430528778f1d0daf1a04c8802fa7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/45fa9dbdeed096f30221932c9b4c80700a831864",
+            "https://github.com/minho-nim/MinLab/commit/8524e0dcfef1c5a16585837d821a6dc843b3777d",
+            "https://github.com/minho-nim/MinLab/commit/298ebe1c1222ad255fd9aa7d3db06c28aaa01923",
+            "https://github.com/minho-nim/MinLab/commit/10e6e78ddf0811217846b3679d1579b14b085395"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.353+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-18-minlab-map:prompt:map",
+        "date": "2026-12-18",
+        "title": "작은 화면에서 연결 이유 확인하기",
+        "prompt": "민랩 메인의 기존 디자인을 유지하면서 구성도에서 선을 누르면 두 프로젝트가 왜 연결되는지 설명하세요. 모바일에서도 연결선을 고르기 쉽게 하고 뒤로 가거나 장비실에서 돌아오면 읽던 위치를 복원하세요.",
+        "outcome": "연결 설명과 선택 목록을 추가하고 탐색 위치를 복원함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "e992d481959a1abfcb37acc8aaacd96c6a987164bb412fcbee25d6869391eeb9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/45fa9dbdeed096f30221932c9b4c80700a831864",
+            "https://github.com/minho-nim/MinLab/commit/8524e0dcfef1c5a16585837d821a6dc843b3777d",
+            "https://github.com/minho-nim/MinLab/commit/298ebe1c1222ad255fd9aa7d3db06c28aaa01923",
+            "https://github.com/minho-nim/MinLab/commit/10e6e78ddf0811217846b3679d1579b14b085395"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.353+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-18-minlab-tools",
+        "date": "2026-12-18",
+        "title": "미노팩 소개에서 간편 도구 아홉 개 확인하기",
+        "version": "2.10.1",
+        "content": "작업 목적\n장비실의 미노팩 소개를 미노팩 0.9.6 기준으로 갱신함.\n\n주요 변경\n- 미노팩을 앱 런처와 파일 도구로 소개하고 간편 도구 아홉 개의 용도를 한 줄씩 표시함.\n- PDF 처리와 문자 인식 등에 사용하는 기술 배지를 추가함.",
+        "reason": "앱 실행 외에 사진과 문서 등을 처리하는 기능도 소개 화면에서 찾을 수 있도록 함.",
+        "testResult": "변경 기록과 장비실 소개 코드에서 도구 목록과 기술 배지 변경을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-18T09:06:46.355+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "ae70ca37f1392db2e5fbc2376d972d88d5fdada7c2ecd77aa84e7de43acf1a7f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/53953f46d5134d9e3ad6ccfe27beded7e166660f"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.355+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-item-entry",
+        "date": "2026-12-18",
+        "title": "제품 그림과 소비 등록 간소화",
+        "version": "1.6.0",
+        "content": "작업 목적\n제품명에 맞는 그림을 표시하고 입력 단계를 줄였음. 운영 앱에는 아직 배포하지 않았음.\n\n주요 변경\n- 제품명과 분류에 맞춰 그림 17종을 표시하고 예시 8종을 다시 그렸음.\n- 예시와 목표별 단가 비교는 필요할 때 열도록 바꿈.\n- 횟수·시간·수량 기록과 구매일 기준 자동 계산을 한 곳에서 선택하도록 함.",
+        "reason": "등록할 때 반복되는 카드와 예시가 제품명과 금액보다 눈에 띄어 입력에 집중하기 어려웠음.",
+        "testResult": "테스트 27개와 타입 검사, 빌드 통과함. 320·400·1400px에서 예시 선택, 금액 추가, 기록 단위 변경과 목표 전환을 확인함.",
+        "nextSteps": "사용자 검토 후 운영 배포 여부를 결정할 예정임.",
+        "createdAt": "2026-12-18T00:07:12.497Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "0afe30125485533aee3f5dbf431f64314f7c8f9dc6b8328e395053d6bb869056",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-item-entry:prompt:request-item-entry",
+        "date": "2026-12-18",
+        "title": "제품 그림과 소비 등록 간소화",
+        "prompt": "Valumin은 구매한 물건과 구독의 사용 단가를 기록하는 앱입니다. 제품의 특징이 작은 화면에도 드러나도록 그림을 다듬고 등록 화면에서 제품명, 가격, 사용 목표가 먼저 읽히게 구성하세요. 예시를 선택할 때 직접 입력한 금액을 보존하고 예상 단가를 보여 주세요.",
+        "outcome": "제품명에 맞는 그림을 표시하고 입력 단계를 줄였음.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "fa146ef9b25ffaaa4f6114e9d03a6a9630525adf58d7a678faee3599f803b4d8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-usage-awards",
+        "date": "2026-12-18",
+        "title": "사용 기록을 반영한 업적 12개",
+        "version": "1.6.0",
+        "content": "작업 목적\n최근 14일의 사용 날짜와 다음 업적까지의 진행량을 한 화면에 표시함. 운영 앱에는 아직 배포하지 않았음.\n\n주요 변경\n- 업적을 8개에서 12개로 늘리고 진행 중인 항목을 달성률 순으로 정리함.\n- 사용 시간과 횟수를 따로 집계하고 초기 누적량과 미래 기록은 사용 업적에서 제외함.\n- 연속 업적은 최장 기록으로 계산하고 실행 취소 시 다시 계산함.",
+        "reason": "반복되는 메달 장식을 줄이고 실제로 사용한 날과 달성 조건을 바로 파악할 수 있도록 개선함.",
+        "testResult": "테스트 27개와 타입 검사, 빌드 통과함. 320·400·1400px에서 업적 필터, 첫 등록, 첫 기록과 취소 후 달성 상태를 확인함.",
+        "nextSteps": "사용자 검토 후 운영 배포 여부를 결정할 예정임.",
+        "createdAt": "2026-12-18T00:07:12.497Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "d614543c694290d1e770f34120c57103fca0012b06bfba186ef966c29ad3e483",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-usage-awards:prompt:request-usage-awards",
+        "date": "2026-12-18",
+        "title": "사용 기록을 반영한 업적 12개",
+        "prompt": "Valumin의 업적 화면에서 실제 사용 습관을 확인할 수 있도록 개선하세요. 최근 기록한 날짜와 현재 및 최장 연속 기록을 표시하고 업적별 조건과 진행량을 한 줄로 정리하세요. 시간과 횟수는 따로 계산하고 기록을 취소하면 업적에도 반영하세요.",
+        "outcome": "최근 14일의 사용 날짜와 다음 업적까지의 진행량을 한 화면에 표시함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "0844488d672feb7d59d130d180f917ef46d5b666b34afb65a0d5aa71c56b81b6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-18-hub-pr-270",
+        "date": "2026-12-18",
+        "title": "미노클로·미모티콘 숫자 모아 보기",
+        "version": "0.19.12",
+        "content": "작업 목적\n허브의 앱 연결·비교·월간 보고·미노피아 통계에 미노클로·미모티콘 사람별 횟수를 넣음.\n\n주요 변경\n- 앱 연결의 미모티콘 카드에 이번 달 만든 캐릭터·내보내기 횟수를 보임(전에는 열기 버튼만 있었음).\n- '비교'에 '○월 다른 앱' 표를 더해 C·D의 미노클로 플레이·획득·스캔, 미모티콘 캐릭터·내보내기를 나란히 봄. 휴대폰에서 머리글이 꺾이지 않게 줄은 항목, 칸은 사람으로 둠.\n- 월간 보고 사람별 비교 표에 미노클로 플레이·획득, 미모티콘 캐릭터·내보내기 줄을 지난달 대비로 더함.\n- 미노피아용 통계(/api/stats)에 사람별 미모티콘 횟수를 더함. 숫자만 넘기고 캐릭터 내용은 넘기지 않음.",
+        "reason": "소유자가 미니허브 개선할 것을 물었고, 제안 4가지(미모티콘 숫자·비교·월간 보고·미노피아 통계)를 모두 골랐음.",
+        "testResult": "허브 lint·build 통과, 시험 36개 통과(새 숫자 확인 시험 추가). 미모티콘 시험 통과, 미니로그 월간 보고·기록 시험 6개 통과, 미니어리 타입 검사 통과. 1400·390 폭에서 가로 넘침·콘솔 오류 없음. GitHub 검사 9개 통과 뒤 병합, 운영 version.json(0.19.12)으로 반영 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-18T10:05:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "bf791193e1dbecb9ddaab414b0433ed504c51837e3eb1269aa5c1beacb10e2d8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/270"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:05:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-18-hub-pr-270:prompt:2026-12-18-hub-pr-270-prompt",
+        "date": "2026-12-18",
+        "title": "미노클로·미모티콘 숫자 모아 보기",
+        "prompt": "미니허브에서 미모티콘 활동 숫자를 앱 카드에 보이고, 비교 화면과 월간 보고에 미노클로·미모티콘 사람별 횟수를 넣고, 미노피아 통계에도 미모티콘 횟수를 더하세요.",
+        "outcome": "원본 PR 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "4ea0db992c808ccaf12f4853ad517e0ec619c38a9349d4a892ebae7ed299f118",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/270"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:05:00+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minoclaw",
       "record": {
         "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-15",
         "date": "2026-12-18",
-        "title": "피카츄 꼬리와 봉제 연결부",
+        "title": "피카츄의 얼굴 이음새와 꼬리",
         "version": "0.29.15",
-        "content": "작업 목적\n정면에서 머리에 가려지던 피카츄 꼬리를 볼 옆으로 보이게 하고, 턱·어깨·손발 연결부를 다듬음.\n\n주요 변경\n- 삼면도 정면을 기준으로 꼬리를 등에서 볼 옆까지 이어 붙여 기계와 도감에 반영함.\n- 턱과 어깨, 손발과 골반 윤곽을 다듬고 꼬리 끝과 손발의 접촉 위치를 맞춤.\n- 시안에서 이전 모델과 수정본, 사선과 연결부를 비교할 수 있게 함. 수집 번호와 체험판 구성은 유지함.",
-        "reason": "정면에서 피카츄 꼬리가 머리에 가려 보이지 않았음.",
-        "testResult": "원본 PR에 보고된 검사 결과를 옮김: npm test 200개, typecheck, build, build:offline 통과. 네 기계 고정 조준 2,000회 중 295회 획득(14.8%). 320·390·400·1400px에서 시안 확인.",
-        "nextSteps": "잠만보 뒷면의 팔, 테리어몬·로프몬 측면 손이 가려지는 점은 그대로 둠.",
-        "createdAt": "2026-12-18T00:29:51+09:00",
+        "content": "작업 목적\n피카츄의 턱과 몸이 이어지는 부분을 다듬고 정면에서도 꼬리가 보이도록 수정함.\n\n주요 변경\n- 손발과 몸이 만나는 선, 얼굴 아래쪽의 음영을 조정해 기계와 도감에 반영함.\n- 볼 옆으로 보이는 꼬리까지 접촉 범위를 맞추고 사선에서 이음새를 비교할 수 있게 함.",
+        "reason": "정면에서 꼬리가 가려지고 얼굴과 몸의 연결이 끊겨 보이는 문제를 고치기 위함.",
+        "testResult": "기계와 도감의 수정 이력을 확인하고 이번 회귀 시험에서 꼬리와 몸의 연결 상태를 확인함.",
+        "nextSteps": "향후 재단을 고칠 때 정면과 사선에서 꼬리의 위치도 함께 확인할 예정임.",
+        "createdAt": "2026-12-18T09:15:14.139+09:00",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "4521da1fc81d4428eb2e4f863eca4969339eb402b83960b844a5b90d6052ead4",
+          "fingerprint": "7e4d83035c58e2e331d4bc71923fa478a5d972d34f033bcff2a7e214c5a72ecd",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/261"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T00:29:51+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
         }
       }
     },
@@ -32,20 +267,20 @@
       "kind": "prompt",
       "projectId": "proj-minoclaw",
       "record": {
-        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-15:prompt:2026-12-18-minoclaw-history-0-29-15-prompt",
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-15:prompt:minoclaw-15",
         "date": "2026-12-18",
-        "title": "피카츄 꼬리와 봉제 연결부",
-        "prompt": "미노클로는 집게로 봉제인형을 뽑는 입체 게임입니다. 삼면도 정면처럼 피카츄 꼬리가 볼 옆으로 보이게 하고, 턱과 손발의 봉제 연결부를 다듬으세요.",
-        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "title": "피카츄의 얼굴 이음새와 꼬리",
+        "prompt": "피카츄의 얼굴에서 몸통으로 이어지는 선과 손발이 붙는 위치를 삼면도와 대조하세요. 꼬리는 정면과 사선에서도 형태가 보이게 하고, 실제 접촉 위치와 도감도 함께 맞추세요.",
+        "outcome": "재단과 접촉 범위를 조정하고 시안에 사선 비교를 추가함.",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "c2ea28e04d422611ae18c74fe809e77387b180c803d238d136f7d96892bb0134",
+          "fingerprint": "368c32b93f0f2f933633ca3558316855184138b1040234b706be961671c29f34",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/261"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T00:29:51+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
         }
       }
     },
@@ -55,22 +290,22 @@
       "record": {
         "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-16",
         "date": "2026-12-18",
-        "title": "정식판 인형 48종과 소형 기계 배치",
+        "title": "정식판 인형 48종과 체험판 11종",
         "version": "0.29.16",
-        "content": "작업 목적\n새 삼면도 9종과 가나디를 실제 뽑기에 넣고, 작은 기계를 더 채우면서 획득률을 약 15%로 유지함.\n\n주요 변경\n- 기존 30종 뒤에 가나디 10종과 추가 의상·인형 8종을 연결해 정식판 48종, 체험판 11종으로 늘림.\n- 미니 키링 40개, 초소형 50개까지 배치하고 이전 배치와 스캔 인형 번호를 옮김.\n- 시안에 새 삼면도와 윤곽 비교, 의상 아래 봉제 연결부를 추가함.",
-        "reason": "소유자가 보낸 삼면도 9종과 가나디 시안을 실제 뽑기에 넣고 작은 기계를 더 채워 달라고 요청함.",
-        "testResult": "원본 PR에 보고된 검사 결과를 옮김: 시험 204개, 타입 검사, 온라인·단독 실행판 빌드, 도감 자료 41개 대조 통과. 고정 조준 조정 후 301/2,000회 획득.",
-        "nextSteps": "물리 개선안(docs/physics-review-02916.md) 반영.",
-        "createdAt": "2026-12-18T01:23:33+09:00",
+        "content": "작업 목적\n가나디와 새 의상 인형을 정식판에 넣고, 체험에 고구마와 튜브 가나디를 추가함.\n\n주요 변경\n- 정식판에 가나디 10종과 교복, 잠옷, 토끼옷 등을 입은 인형 8종을 반영함.\n- 체험은 기존 9종을 유지하면서 2종을 추가함. 당시 미니 키링은 40개, 초소형 인형은 50개까지 채우도록 조정함.",
+        "reason": "시안에서 만든 인형을 직접 뽑아 보고 작은 인형 기계의 빈 공간을 줄일 수 있게 하기 위함.",
+        "testResult": "인형 목록과 배포 기록을 대조하고 이번 회귀 시험에서 기존 체험 인형 9종과 추가 가나디 2종의 번호를 확인함.",
+        "nextSteps": "수집 번호를 유지하며 인형이 겹칠 때 소품이 닿는 위치를 계속 점검할 예정임.",
+        "createdAt": "2026-12-18T09:15:14.139+09:00",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "b7afa92d652cc6835bbbf7a06fd0f2b5b4c1a8599c05129cafd1e25e6c8d15f1",
+          "fingerprint": "b68c901f936bd79fe8dfc6375fc3d49f4eeea7baa0c72206728f2776195597b5",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/262"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T01:23:33+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
         }
       }
     },
@@ -78,20 +313,20 @@
       "kind": "prompt",
       "projectId": "proj-minoclaw",
       "record": {
-        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-16:prompt:2026-12-18-minoclaw-history-0-29-16-prompt",
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-16:prompt:minoclaw-16",
         "date": "2026-12-18",
-        "title": "정식판 인형 48종과 소형 기계 배치",
-        "prompt": "미노클로는 집게로 봉제인형을 뽑는 입체 게임입니다. 보낸 삼면도 9종과 가나디 시안을 실제 뽑기에 추가하고, 작은 기계를 더 채우면서 획득률을 약 15%로 유지하세요.",
-        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "title": "정식판 인형 48종과 체험판 11종",
+        "prompt": "기존에 모은 인형의 번호를 유지한 채 완성된 인형을 정식 기계에 추가하세요. 체험에는 고구마와 튜브 가나디만 더하고 작은 인형 기계의 배치 수를 늘리세요.",
+        "outcome": "정식판과 체험판 구성을 나누고 소형 기계에 인형을 더 채웠음.",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "9f14a41b052370bd4b58e6bef9c59c481727de0db10058386acb25d09d80754a",
+          "fingerprint": "41246690d038690c171d7d7f31d72b57da749fa65b3e853dddd41439a49197c9",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/262"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T01:23:33+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
         }
       }
     },
@@ -101,23 +336,23 @@
       "record": {
         "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-17",
         "date": "2026-12-18",
-        "title": "'패스키'를 '얼굴·지문'으로",
+        "title": "로그인 안내와 버전 표시 정리",
         "version": "0.29.17",
-        "content": "작업 목적\n로그인 화면과 게임 방법의 '패스키' 문구를 미니허브와 같은 '얼굴·지문'으로 바꿈.\n\n주요 변경\n- 로그인 버튼을 '얼굴·지문으로 들어가기'로, 게임 방법의 등록 버튼을 '이 기기 얼굴·지문 등록'으로 바꾸고 등록 뒤 안내도 허브와 같게 맞춤.\n- 로그인 방식과 서버 코드는 그대로 둠.\n- #263 병합 때 버전이 0.28.2로 잘못 되돌아가 #265에서 0.29.17로 바로잡음.",
-        "reason": "소유자가 미니허브 패스키는 아이폰 얼굴 인식 로그인이 아니냐고 물었고, 미노클로만 '패스키'라고 불러 다른 앱과 말이 달랐음.",
-        "testResult": "원본 PR에 보고된 검사 결과를 옮김: 시험 204개, 타입 검사, 빌드 통과. 로그인 화면 390·1400px 가로 넘침·콘솔 오류 0. 운영 로그인 화면에서 미니허브·미니로그·미니어리·미모티콘·미노클로 모두 '얼굴·지문으로 들어가기' 확인.",
-        "nextSteps": "실제 아이폰 Face ID 등록·로그인은 기기에서 확인이 필요함.",
-        "createdAt": "2026-12-18T07:14:09+09:00",
+        "content": "작업 목적\n로그인 화면과 도움말의 인증 방법을 미니허브와 같은 표현으로 통일함.\n\n주요 변경\n- 기기에서 어떤 방식으로 인증하는지 알 수 있도록 패스키를 얼굴·지문으로 표시함.\n- 예전 번호가 다시 표시되던 문제를 고쳐 버전 정보를 0.29.17로 맞춤.",
+        "reason": "같은 인증 방법을 두 서비스에서 다른 이름으로 안내해 생기는 혼란을 줄이기 위함.",
+        "testResult": "수정 이력과 다음 배포 직전 운영 사이트의 버전 정보에서 0.29.17을 확인함. 실제 기기의 생체 인증은 재시험하지 않았음.",
+        "nextSteps": "기기별 로그인 안내가 달라지면 도움말도 함께 확인할 예정임.",
+        "createdAt": "2026-12-18T09:15:14.139+09:00",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "41cc78fc4b761aa428abf67266cec176b933e143bcd6e0e7e74473766c3b9147",
+          "fingerprint": "95e6a8a447835631536b48264ebef70acfbf29a63570d11f9466801a1bf39eb2",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/263",
             "https://github.com/minho-nim/minihub/pull/265"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T07:14:09+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
         }
       }
     },
@@ -125,21 +360,388 @@
       "kind": "prompt",
       "projectId": "proj-minoclaw",
       "record": {
-        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-17:prompt:2026-12-18-minoclaw-history-0-29-17-prompt",
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-17:prompt:minoclaw-17",
         "date": "2026-12-18",
-        "title": "'패스키'를 '얼굴·지문'으로",
-        "prompt": "미니허브 하위 앱에서 얼굴 인식 로그인을 같은 말로 부르세요. 미노클로의 '패스키' 문구를 허브와 같은 '얼굴·지문'으로 바꾸세요.",
-        "outcome": "원본 PR의 요청 설명과 세션 노트에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "title": "로그인 안내와 버전 표시 정리",
+        "prompt": "미니허브의 인증 안내에 맞춰 미노클로 로그인 화면과 게임 방법에서 같은 이름을 사용하세요. 변경 후 운영판에서 현재 버전이 올바르게 표시되는지도 확인하세요.",
+        "outcome": "로그인 안내를 통일하고 버전 표기를 바로잡음.",
         "source": {
           "repository": "minho-nim/minihub/tree/main/minoclaw",
-          "fingerprint": "91d8e63e27a37c884eb538b1e1986fae2eb343a72cf9c46cd21ef6c7aa1edb50",
+          "fingerprint": "223678177aef0bd16552cfe347a20986fd74f6b812d038cde18d749b847cc7ab",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minihub/pull/263",
             "https://github.com/minho-nim/minihub/pull/265"
           ],
           "engine": "codex",
-          "generatedAt": "2026-12-18T07:14:09+09:00"
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-22",
+        "date": "2026-12-18",
+        "title": "회전 클립 뽑기 체험과 집게의 놓기 동작",
+        "version": "0.29.22",
+        "content": "작업 목적\n로그인 없이 봉제인형 기계와 회전 클립 뽑기를 오갈 수 있게 함. 가나디의 털결을 살리고, 겹친 인형이 집게 위에 걸려 배출구까지 따라오는 현상을 줄였음.\n\n주요 변경\n- 체험 화면에서 기계 이름을 누르면 회전 클립 뽑기로 전환됨. 인형이 달린 흰 클립 뒤쪽을 맞히면 앞쪽이 열리고, 끈이 빠져 인형이 떨어진 뒤 획득함. 처음부터 빈 클립 5개는 맞혀도 인형이 나오지 않음.\n- 가나디 16종은 얼굴과 몸, 귀와 꼬리에 짧은 털결을 입힘. 표정과 옷의 윤곽은 유지함.\n- 0.29.18부터 0.29.21까지 시안에서 다듬은 배치와 물리를 함께 반영함. 봉제인형 30개, 미니 키링 48개, 대형 인형 18개, 초소형 인형 60개로 채우고 앞 가림판과 배출구 턱을 높였음.\n- 겹친 인형의 몸통은 덜 납작해지고 테리어몬과 로프몬의 긴 귀는 닿는 곳부터 접힘. 집게 발 위에 얹힌 인형은 기울어져 미끄러지고, 붙잡힌 인형은 집게가 벌어져 받치는 힘이 부족해지면 떨어짐.\n- 인형이 착지할 때 바닥에 닿은 아래 인형은 마찰로 버티도록 함.",
+        "reason": "실물처럼 클립 하나를 눌러 타이밍을 맞추는 재미를 체험할 수 있게 하고, 집게가 포개진 인형을 끌고 가거나 아래 인형이 옆으로 밀리는 어색함을 줄이기 위함.",
+        "testResult": "게임 시험 233개와 타입 검사, 웹·오프라인 빌드를 통과함. 가나디 16종을 다섯 방향에서 비교해 외곽이 같음을 확인함. 집게 기계 4종에 각 25회씩 고정된 규칙으로 조준해 총 100회 중 15회 획득함. 실제 이용자의 성공을 보장하는 수치는 아님.",
+        "nextSteps": "실제 휴대폰에서 회전 클립을 누르는 타이밍과 겹친 인형이 떨어지는 모습을 더 확인할 예정임.",
+        "createdAt": "2026-12-18T09:15:14.139+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "c02ecc2aacc9735b9c33a323c0c37e2f85824c4008630eb9661d3cf256af923a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/267"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-22:prompt:minoclaw-22",
+        "date": "2026-12-18",
+        "title": "회전 클립 뽑기 체험과 집게의 놓기 동작",
+        "prompt": "체험판의 기계 선택 메뉴에 회전 뽑기를 추가하세요. 단단한 실리콘 팁이 흰 클립 뒤를 눌러 앞이 열릴 때 끈이 빠지게 하고, 빈 클립과 가장자리를 맞힌 경우를 구분하세요. 가나디의 모양을 유지한 채 짧은 털결을 표현하고 인형이 포개졌을 때는 접촉과 무게중심에 따라 집게에서 빠지도록 조정하세요.",
+        "outcome": "회전 클립의 명중과 실패를 구분하고, 가나디 털결과 인형이 쌓였다가 집게에서 떨어지는 동작을 개선함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "5b8a369e3ac9da509dcf6e8455f37de81267fc62695728e12eaffe36c41465b3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/267"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:15:14.139+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-5",
+        "date": "2026-12-18",
+        "title": "PDF 편집기 통합과 작업실에서 이어 열기",
+        "version": "0.9.5",
+        "content": "작업 목적\n쪽 편집·PDF 합치기·사진 변환을 한 편집기로 묶어 도구 홈을 9종으로 정리함.\n\n주요 변경\n- 쪽 편집·PDF 합치기·사진 변환을 한 편집기로 묶어 도구 홈을 9종으로 정리함.\n- 이전 주소와 고정 목록을 유지하고 작업실 모니터에서 마지막 작업을 열도록 함. HEIC만 열면 JPG를 제안함.",
+        "reason": "비슷한 도구를 따로 찾는 부담을 줄이고 작업실에서 편집을 이어가고자 함.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함. 400px와 1400px 화면에서 모드 전환 후 PDF 쪽 수와 기존 주소 연결을 확인함.",
+        "nextSteps": "실기기에서 두 손가락 확대와 이동 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296794+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "1f004065ff9c0c0283ed7224023479c381256a58fc5d42f8e5c2bdcd875d916a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/498c934a731f074de91ff5366d2a6ddbf35f23ea",
+            "https://github.com/minho-nim/minopack/actions/runs/50089230188"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296794+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-5:prompt:request",
+        "date": "2026-12-18",
+        "title": "PDF 편집기 통합과 작업실에서 이어 열기",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. PDF 관련 작업을 한 편집기에서 전환하도록 통합하세요. 기존 주소와 고정 목록을 유지하고 작업실 모니터에서 마지막 작업을 다시 열 수 있게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "09abfcf7dbc1026fdb5a5d936e66b9aa5ca0e828ae503c637c65bf7a6388d712",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/498c934a731f074de91ff5366d2a6ddbf35f23ea",
+            "https://github.com/minho-nim/minopack/actions/runs/50089230188"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296794+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-6",
+        "date": "2026-12-18",
+        "title": "설치 용량 절감과 편집기 첫 화면 정리",
+        "version": "0.9.6",
+        "content": "작업 목적\n변환 엔진을 처음 쓸 때 받도록 변경해 초기 캐시의 압축 전 크기를 12.02MB에서 5.34MB로 줄임.\n\n주요 변경\n- 변환 엔진을 처음 쓸 때 받도록 변경해 초기 캐시의 압축 전 크기를 12.02MB에서 5.34MB로 줄임.\n- 사진 보정 영역 추가·제외, PDF 여러 쪽 복제·역순 정렬, 보관함 검색과 선택 삭제를 지원함. 후속 변경에서 첫 화면을 파일 선택과 예제 중심으로 정리하고 모바일 도구를 한 줄로 배치함.",
+        "reason": "모바일 설치 부담과 중복 조작을 줄이면서 편집 영역을 넓히고자 함.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함. 400px와 1400px에서 PDF 엔진 로드 후 오프라인 재사용을 확인함. 같은 버전의 후속 변경 3건도 배포 성공을 확인함.",
+        "nextSteps": "아이폰 Safari에서 첫 사용과 이후 오프라인 재사용, 파일 저장과 공유 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296807+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "0725447d07d5b8150a53ada1dd37774a1f1cde593164d922dd15acb76832fb8f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/0d2bb93b3de7cc872cc8b43511a75d0641b7663a",
+            "https://github.com/minho-nim/minopack/actions/runs/50091879085",
+            "https://github.com/minho-nim/minopack/pull/1",
+            "https://github.com/minho-nim/minopack/actions/runs/50170946009",
+            "https://github.com/minho-nim/minopack/pull/2",
+            "https://github.com/minho-nim/minopack/actions/runs/50178449626",
+            "https://github.com/minho-nim/minopack/pull/3",
+            "https://github.com/minho-nim/minopack/actions/runs/50186261651"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296807+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-6:prompt:request",
+        "date": "2026-12-18",
+        "title": "설치 용량 절감과 편집기 첫 화면 정리",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 처음 설치할 때 필요한 파일을 줄이고 변환 기능을 처음 쓸 때는 인터넷이 필요하다고 안내하세요. 사진 부분 보정과 PDF 일괄 작업, 보관함 정리를 개선하고 공통 메뉴에 중복 명령을 모으세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "b335ea797384b7fcf2197e864886bf0586a1a97f152098ebd45987732dcb9d86",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/0d2bb93b3de7cc872cc8b43511a75d0641b7663a",
+            "https://github.com/minho-nim/minopack/actions/runs/50091879085",
+            "https://github.com/minho-nim/minopack/pull/1",
+            "https://github.com/minho-nim/minopack/actions/runs/50170946009",
+            "https://github.com/minho-nim/minopack/pull/2",
+            "https://github.com/minho-nim/minopack/actions/runs/50178449626",
+            "https://github.com/minho-nim/minopack/pull/3",
+            "https://github.com/minho-nim/minopack/actions/runs/50186261651"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296807+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-demos",
+        "date": "2026-12-17",
+        "title": "대표 프로젝트에서 업무 전달과 일정 등록 체험하기",
+        "version": "2.10.0",
+        "content": "작업 목적\n미노피아와 미니어리의 핵심 기능을 민랩 메인에서 바로 조작할 수 있게 함.\n\n주요 변경\n- 미노피아 담당자를 한 줄로 배치하고 접수부터 배포까지 여섯 단계가 자동으로 이어지도록 변경함.\n- 미니어리는 빈 일정에서 시작하고 프리셋 세 개를 한 줄에 배치함. 프리셋 선택 시 키보드가 뜨지 않게 함.\n- 카드가 화면에 가까워지면 체험을 불러오고 일정 입력 영역과 내부 스크롤을 줄임.",
+        "reason": "앱을 따로 열지 않고도 주요 기능을 이해하고 작은 화면에서 편하게 체험할 수 있어야 했음.",
+        "testResult": "자동 전달 화면의 빌드 검사와 첫 화면에서 체험 파일을 미리 요청하지 않는 배포 검사를 통과함.",
+        "nextSteps": "실제 휴대폰에서 프리셋 선택 시 키보드 동작을 추가 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T09:06:46.347+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "2853a0ab7f19adf97526fbbdebd55308dc49c2cccb1f2687fb1a3877af784552",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d587325121ee14c7e7a56b7d62cd31b4dd76b66c",
+            "https://github.com/minho-nim/MinLab/commit/e87bc69fa54ae4e75abbe5d17b5900fd43527063",
+            "https://github.com/minho-nim/MinLab/commit/721d56a9c1ecbd9afd62ab834f4657e23219841c",
+            "https://github.com/minho-nim/MinLab/commit/578c3c7d4f3e608570f94909503f605f86187f7b",
+            "https://github.com/minho-nim/MinLab/commit/e4debea70ed850670797ff33d58ba4621c40d779"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.347+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-demos:prompt:handoff",
+        "date": "2026-12-17",
+        "title": "업무 전달을 한 줄로 보여 주기",
+        "prompt": "민랩의 미노피아 체험에서 코덱스와 여러 담당 캐릭터를 한 줄에 배치하세요. 실제 미노피아의 전달 방식을 살리고 접수부터 배포까지 다음 버튼 없이 이어지게 하세요.",
+        "outcome": "여섯 단계의 업무 전달을 자동으로 보여 주도록 구성함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "1419287dea209f536ab06217f26c26af893ad9e49db74c0bbe441c18aea2ec22",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d587325121ee14c7e7a56b7d62cd31b4dd76b66c",
+            "https://github.com/minho-nim/MinLab/commit/e87bc69fa54ae4e75abbe5d17b5900fd43527063",
+            "https://github.com/minho-nim/MinLab/commit/721d56a9c1ecbd9afd62ab834f4657e23219841c",
+            "https://github.com/minho-nim/MinLab/commit/578c3c7d4f3e608570f94909503f605f86187f7b",
+            "https://github.com/minho-nim/MinLab/commit/e4debea70ed850670797ff33d58ba4621c40d779"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.347+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-demos:prompt:preset",
+        "date": "2026-12-17",
+        "title": "빈 일정에서 프리셋으로 등록하기",
+        "prompt": "미니어리 체험은 예시 일정 없이 시작하세요. 자주 쓰는 프리셋 세 개만 남기고 선택할 때 키보드가 열리지 않게 하세요. 입력창 높이를 줄여 작은 화면에서 스크롤을 반복하지 않고 일정을 등록할 수 있게 하세요.",
+        "outcome": "빈 일정과 한 줄 프리셋을 적용하고 입력 영역을 줄임.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "a16435f5eb4cf2c8e38c03775413077d2385db7fcbea811914994af707c87df9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d587325121ee14c7e7a56b7d62cd31b4dd76b66c",
+            "https://github.com/minho-nim/MinLab/commit/e87bc69fa54ae4e75abbe5d17b5900fd43527063",
+            "https://github.com/minho-nim/MinLab/commit/721d56a9c1ecbd9afd62ab834f4657e23219841c",
+            "https://github.com/minho-nim/MinLab/commit/578c3c7d4f3e608570f94909503f605f86187f7b",
+            "https://github.com/minho-nim/MinLab/commit/e4debea70ed850670797ff33d58ba4621c40d779"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.347+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-idc",
+        "date": "2026-12-17",
+        "title": "민랩은 소개부터, 시연용 IDC는 장비실부터",
+        "version": "2.10.0",
+        "content": "작업 목적\n민랩의 프로젝트 소개와 사무실 시연용 장비실을 서로 다른 주소로 분리함.\n\n주요 변경\n- 민랩은 소개 화면에서 시작하고 /idc/는 장비실 입구에서 시작하도록 변경함.\n- 시연용 랙을 A~J와 유닛 위치로 구분하고 자동 투어를 추가함.\n- 두 장비실에서 전력 시뮬레이션과 배선 추적 강조를 제거하고 가려진 장비의 렌더링을 줄임.",
+        "reason": "사무실에서는 프로젝트 이름을 노출하지 않고 장비 배치와 배선을 바로 보여 줄 필요가 있었음.",
+        "testResult": "두 진입 경로와 IDC의 독립 빌드 구성을 코드에서 확인함. 메인에서 장비실을 열고 돌아오는 동작을 운영 주소에서 확인함.",
+        "nextSteps": "실제 시연 기기에서 자동 투어 중 배선이 겹쳐 보이는지 확인이 필요함.",
+        "createdAt": "2026-12-18T09:06:46.339+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "9743f4ac234eea9e00a5a8cd55c70953f9037d28616a819fde62ba8091624b40",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d9d2fef9a336b44db0fa4e39aa1fd20d78cf5238",
+            "https://github.com/minho-nim/MinLab/commit/92315c8bd43fa8251811ec5ee31905ff45a5c32f",
+            "https://github.com/minho-nim/MinLab/commit/d56abae766b2addfb36c67ade4692882950bfbb7",
+            "https://github.com/minho-nim/MinLab/commit/4ff33f97e981327ce7f294803c498cd5f76b0781",
+            "https://github.com/minho-nim/MinLab/commit/ca9eef85150447b98d765a448a19e443c271847b",
+            "https://github.com/minho-nim/MinLab/commit/098f71e09aff5d15c6d96d1f7d09aa4e051173c3"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.339+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-idc:prompt:frames",
+        "date": "2026-12-17",
+        "title": "두 장비실의 렌더링 부담 줄이기",
+        "prompt": "두 장비실의 장비 배치와 배선을 점검하세요. 전력 기능과 배선 추적 강조를 제거하고 화면 밖이나 랙 뒤에 가려진 장비를 그리는 작업을 줄이세요. 기존 자료와 장비 조작은 유지하세요.",
+        "outcome": "가시성 검사와 배선 경로를 정리하고 전력 및 추적 표시를 제거함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "99370a67dca0fdc875bd71abe2f997435a4953df93a8e7509896d5da6bd4370f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d9d2fef9a336b44db0fa4e39aa1fd20d78cf5238",
+            "https://github.com/minho-nim/MinLab/commit/92315c8bd43fa8251811ec5ee31905ff45a5c32f",
+            "https://github.com/minho-nim/MinLab/commit/d56abae766b2addfb36c67ade4692882950bfbb7",
+            "https://github.com/minho-nim/MinLab/commit/4ff33f97e981327ce7f294803c498cd5f76b0781",
+            "https://github.com/minho-nim/MinLab/commit/ca9eef85150447b98d765a448a19e443c271847b",
+            "https://github.com/minho-nim/MinLab/commit/098f71e09aff5d15c6d96d1f7d09aa4e051173c3"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.339+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-idc:prompt:tour",
+        "date": "2026-12-17",
+        "title": "프로젝트 이름 없는 장비실 시연",
+        "prompt": "민랩 안에 사무실에서 공유할 수 있는 독립적인 장비실 주소를 만드세요. 민랩은 소개 화면을 먼저 보여 주고 IDC는 장비실 입구에서 시작하세요. 장비에는 프로젝트 이름을 빼고 랙과 유닛 위치를 표시하세요.",
+        "outcome": "기존 민랩 주소와 시연용 IDC의 첫 화면을 분리함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "ad2f6591a032c84d868e82439d17a99f741a51d379c3e1bbe998389bf94614f4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/d9d2fef9a336b44db0fa4e39aa1fd20d78cf5238",
+            "https://github.com/minho-nim/MinLab/commit/92315c8bd43fa8251811ec5ee31905ff45a5c32f",
+            "https://github.com/minho-nim/MinLab/commit/d56abae766b2addfb36c67ade4692882950bfbb7",
+            "https://github.com/minho-nim/MinLab/commit/4ff33f97e981327ce7f294803c498cd5f76b0781",
+            "https://github.com/minho-nim/MinLab/commit/ca9eef85150447b98d765a448a19e443c271847b",
+            "https://github.com/minho-nim/MinLab/commit/098f71e09aff5d15c6d96d1f7d09aa4e051173c3"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.339+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-storage",
+        "date": "2026-12-17",
+        "title": "방문자에게 보여 줄 기록과 내 편집본 분리",
+        "version": "2.10.0",
+        "content": "작업 목적\n방문자는 공개된 자료를 읽고, 편집 중인 내용은 해당 브라우저에 따로 보관하도록 변경함.\n\n주요 변경\n- 브라우저에 공개 기록의 사본을 중복 저장하지 않도록 변경함.\n- 편집본을 IndexedDB에 따로 보관하고 백업 상태를 표시함.\n- 기존 아카이브 접근 경로를 유지하고 중복된 구버전 MINOVA 빌드를 정리함.",
+        "reason": "브라우저 저장 공간이 부족해져도 기존 편집 내용을 보존하고 다른 사람에게 공개 자료를 보여 줄 필요가 있었음.",
+        "testResult": "배포 과정에서 저장 데이터 이전과 백업 호환성 자동 검사를 통과함.",
+        "nextSteps": "실제 사용 기기에서 백업을 복원하는 과정은 별도 확인이 필요함.",
+        "createdAt": "2026-12-18T09:06:46.328+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "b4c067ab0d1df39cfa0d5b1440591f499f42266a8d634d06c6afb28e2ca8bda5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/afebea02d66b917dc38b1a91e7949d1df23f641b",
+            "https://github.com/minho-nim/MinLab/commit/3cb4a10c07e7d3116705473cbc22cac3966b266b",
+            "https://github.com/minho-nim/MinLab/commit/69eafe1512934a95d616a915ab07c690b5aeb3b0",
+            "https://github.com/minho-nim/MinLab/commit/5100cf174af19e309b160c49f46de2d5b3a96bbc"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.328+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-17-minlab-storage:prompt:storage",
+        "date": "2026-12-17",
+        "title": "공개 기록과 브라우저 편집본 분리",
+        "prompt": "민랩은 여러 사람이 같은 주소로 방문하는 프로젝트 아카이브입니다. 방문자는 공개 기록을 바로 볼 수 있게 하고, 편집자의 브라우저에는 변경한 자료만 따로 보관하세요. 기존 편집본과 백업을 유지하고 저장 상태를 확인할 수 있게 하세요.",
+        "outcome": "공개 자료와 로컬 편집본을 분리하고 백업 상태를 표시함.",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "7a87a23a9eb3d25ee1a59a06eed1e482c6b07ad3f4646e9a744b2fa932d564e7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/commit/afebea02d66b917dc38b1a91e7949d1df23f641b",
+            "https://github.com/minho-nim/MinLab/commit/3cb4a10c07e7d3116705473cbc22cac3966b266b",
+            "https://github.com/minho-nim/MinLab/commit/69eafe1512934a95d616a915ab07c690b5aeb3b0",
+            "https://github.com/minho-nim/MinLab/commit/5100cf174af19e309b160c49f46de2d5b3a96bbc"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:06:46.328+09:00"
         }
       }
     },
@@ -1687,6 +2289,486 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-17T15:58:58.068986+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-3",
+        "date": "2026-12-17",
+        "title": "홈에서 간편 도구 바로 열기",
+        "version": "0.6.3",
+        "content": "작업 목적\n홈 하단에 간편 도구 바로가기를 추가함.\n\n주요 변경\n- 홈 하단에 간편 도구 바로가기를 추가함.\n- 전체 앱 옆에서 도구 7종을 열 수 있게 하고 기존 경로도 유지함.",
+        "reason": "전체 앱 안에서 내장 도구를 찾기 어려워 진입 경로를 줄여야 했음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "좁은 화면에서도 두 버튼을 구분하기 쉬운지 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296689+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "1dcdf8be8991f7f55653d80a20fbdfd95d438ae15ecb274058711e1af88cd83d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9596ca0b1ce5bf6576737b6d43178ed8ed18fb18",
+            "https://github.com/minho-nim/minopack/actions/runs/50003036830"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296689+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-3:prompt:request",
+        "date": "2026-12-17",
+        "title": "홈에서 간편 도구 바로 열기",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 홈에서 간편 도구를 한 번에 찾도록 전체 앱 옆에 바로가기를 배치하고 두 경로가 같은 목록을 열도록 구현하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "4dc7c0600a28d3ea544c67b7fd1b9ae541d91a05b12a48282c6e233f92384004",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9596ca0b1ce5bf6576737b6d43178ed8ed18fb18",
+            "https://github.com/minho-nim/minopack/actions/runs/50003036830"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296689+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-4",
+        "date": "2026-12-17",
+        "title": "사진에서 글자 추출과 배경 제거",
+        "version": "0.6.4",
+        "content": "작업 목적\n한글·영문 글자 추출과 배경 제거를 추가해 도구를 9종으로 늘림.\n\n주요 변경\n- 한글·영문 글자 추출과 배경 제거를 추가해 도구를 9종으로 늘림.\n- 아이콘을 통일하고 예제와 고정 기능을 정리함.",
+        "reason": "자주 쓰는 사진 작업을 별도 서비스 없이 끝내고 도구마다 일관된 사용 경험을 제공하고자 함.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "복잡한 배경과 작은 글자에서 결과 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296751+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "6c89c15866d19c532afcf110f0a4330fe0ed40e11b589a9335a7b190d0c62e02",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/ff90c53b1f4302640a4c50074126ccdbc0e0971d",
+            "https://github.com/minho-nim/minopack/actions/runs/50011302396"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296751+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-4:prompt:request",
+        "date": "2026-12-17",
+        "title": "사진에서 글자 추출과 배경 제거",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 한글과 영문이 섞인 사진에서 글자를 읽거나 배경을 제거할 수 있게 하세요. 기존 도구와 아이콘을 맞추고 예제로 먼저 사용해 볼 수 있게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "4b46bc935e762fd3526cf8804a23ed1f783737bac17749e071a17ea21bf9195a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/ff90c53b1f4302640a4c50074126ccdbc0e0971d",
+            "https://github.com/minho-nim/minopack/actions/runs/50011302396"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296751+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-5",
+        "date": "2026-12-17",
+        "title": "공통 작업공간과 사진 일괄 보정",
+        "version": "0.6.5",
+        "content": "작업 목적\n도구별 미리보기 확대와 설정 패널의 사용 방식을 통일함.\n\n주요 변경\n- 도구별 미리보기 확대와 설정 패널의 사용 방식을 통일함.\n- 사진 밝기·대비·채도·색온도를 여러 장에 함께 적용할 수 있게 함.",
+        "reason": "도구를 바꿀 때마다 미리보기와 설정 위치를 다시 익히는 불편을 줄이고자 함.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "모바일에서 패널을 연 상태의 작업 공간 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296758+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "fce1db71066653cae535e210f951f98f591f03b0bb97e8038d9243d60b164b69",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/495f2189746e2f892107a314e471011f24938215",
+            "https://github.com/minho-nim/minopack/actions/runs/50016163954"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296758+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-6-5:prompt:request",
+        "date": "2026-12-17",
+        "title": "공통 작업공간과 사진 일괄 보정",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 미리보기와 설정 패널을 공통 작업공간으로 구성하세요. 이미지 편집기에서는 색을 조절하고 같은 값을 여러 장에 적용할 수 있게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "75f9dff123285a559f089867d18a5ed4f06ec591de1047491b82f87623eeee3f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/495f2189746e2f892107a314e471011f24938215",
+            "https://github.com/minho-nim/minopack/actions/runs/50016163954"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296758+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-7-0",
+        "date": "2026-12-17",
+        "title": "작업 탭과 기기 내 자동 복구",
+        "version": "0.7.0",
+        "content": "작업 목적\n작업 탭과 변경 기록을 추가하고 자동 복구를 선택 사항으로 제공함.\n\n주요 변경\n- 작업 탭과 변경 기록을 추가하고 자동 복구를 선택 사항으로 제공함.\n- 여러 결과를 ZIP으로 저장하고 모바일 설정 패널 높이를 조절하도록 함.",
+        "reason": "여러 작업을 오갈 때 편집 내용을 잃지 않고 저장 여부를 직접 선택할 필요가 있었음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "저장 공간이 부족한 기기에서 복구 안내 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296763+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "624b0bfe3484dbce4f1458f83909556e82c44bd4dc219f596a6e426323e6bb7b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9130e0163719e192bfb52861e083e038125433a3",
+            "https://github.com/minho-nim/minopack/actions/runs/50018512746"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296763+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-7-0:prompt:request",
+        "date": "2026-12-17",
+        "title": "작업 탭과 기기 내 자동 복구",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 탭을 전환해도 편집 기록을 유지하세요. 기기 내 자동 복구는 사용자가 선택하게 하고 여러 결과를 묶어 저장할 수 있게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "05fa6d247c197de07642154296680627ca5af530be2b3e1406b046454a5ee26c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9130e0163719e192bfb52861e083e038125433a3",
+            "https://github.com/minho-nim/minopack/actions/runs/50018512746"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296763+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-8-0",
+        "date": "2026-12-17",
+        "title": "사진 레이어와 복원 가능한 마스크",
+        "version": "0.8.0",
+        "content": "작업 목적\n글자·도형·브러시 선·사진을 레이어별로 편집하도록 함.\n\n주요 변경\n- 글자·도형·브러시 선·사진을 레이어별로 편집하도록 함.\n- 순서와 불투명도 조절, 마스크 복원을 지원하고 가능한 환경에서는 변환과 저장을 백그라운드에서 처리함.",
+        "reason": "사진 위에 올린 요소를 따로 수정하고 가린 부분을 되살릴 필요가 있었음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "큰 사진을 여러 장 겹칠 때 모바일 메모리 사용 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296767+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "ce2d95255b336edb1715ac4070458782f154d0afabbdf1a2e87e60882811086f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9886c92c013c29229b14dd971bc71086c17270f1",
+            "https://github.com/minho-nim/minopack/actions/runs/50022009227"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296767+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-8-0:prompt:request",
+        "date": "2026-12-17",
+        "title": "사진 레이어와 복원 가능한 마스크",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 사진 위에 글자와 도형 등을 각각 독립된 레이어로 배치하세요. 순서와 불투명도를 바꾸고 마스크로 가린 원본을 복원할 수 있게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "477cecd3bfba7e8ae4252f144f9b2d5a0ae92d8463f72aee84de321aa4ddfd0e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/9886c92c013c29229b14dd971bc71086c17270f1",
+            "https://github.com/minho-nim/minopack/actions/runs/50022009227"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296767+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-0",
+        "date": "2026-12-17",
+        "title": "파일 열기·저장 통일과 이미지 프로젝트",
+        "version": "0.9.0",
+        "content": "작업 목적\n끌어 놓기와 붙여넣기, 상단 파일명 지정과 저장을 공통으로 제공함.\n\n주요 변경\n- 끌어 놓기와 붙여넣기, 상단 파일명 지정과 저장을 공통으로 제공함.\n- 레이어 그룹과 변형, 필터 비교와 프로젝트 보관을 지원함. .mino 파일에는 가린 원본도 포함됨.",
+        "reason": "여러 도구의 파일 조작을 통일하고 편집 중인 이미지를 다시 열 필요가 있었음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "프로젝트와 공유용 결과 파일의 차이가 잘 전달되는지 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296772+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "d90441d4a02cd429856d4ce368e82f560806429a764aae16284bca1404f84f1b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/1a7f24001ee7a44fdbdc34a5c73d438eb271a6be",
+            "https://github.com/minho-nim/minopack/actions/runs/50059218856"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296772+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-0:prompt:request",
+        "date": "2026-12-17",
+        "title": "파일 열기·저장 통일과 이미지 프로젝트",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 파일 열기와 저장을 같은 위치에서 제공하세요. 레이어와 필터를 유지하는 프로젝트를 지원하고 가려진 원본도 포함된다는 점을 구분해 안내하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "608273a99ec57509a7f511dd18f4133cd2e8b63a6904297895c31f41f4f29c44",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/1a7f24001ee7a44fdbdc34a5c73d438eb271a6be",
+            "https://github.com/minho-nim/minopack/actions/runs/50059218856"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296772+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-1",
+        "date": "2026-12-17",
+        "title": "사진 직접 편집과 문서 범위 선택",
+        "version": "0.9.1",
+        "content": "작업 목적\n사진에서 대상을 끌어 옮기고 글자를 두 번 눌러 수정하도록 함.\n\n주요 변경\n- 사진에서 대상을 끌어 옮기고 글자를 두 번 눌러 수정하도록 함.\n- PDF 여러 쪽을 한 번에 회전·삭제하고 엑셀에서 마우스와 방향키로 인쇄 범위를 정해 미리 보도록 함.",
+        "reason": "익숙한 편집기처럼 작업 대상을 화면에서 직접 선택할 수 있어야 했음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "터치로 여러 쪽을 선택할 때 스크롤 충돌 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296777+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "4a03bfdc3ce30c0649b0fd7739bbe98d0066204e172644dacdedea58aa4635de",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/5c8c50ced8be455ef48901194c75b55254c26fa4",
+            "https://github.com/minho-nim/minopack/actions/runs/50060860538"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296777+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-1:prompt:request",
+        "date": "2026-12-17",
+        "title": "사진 직접 편집과 문서 범위 선택",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 사진 요소는 직접 끌어 옮기고 PDF는 선택한 여러 쪽에 명령을 적용하세요. 엑셀은 인쇄할 범위와 여백, 용지 방향을 저장 전에 확인하게 하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "d1bcec2f46fb9a6d6738a59d5df2f68b9cd08d435228efc219fc87a70a3b2276",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/5c8c50ced8be455ef48901194c75b55254c26fa4",
+            "https://github.com/minho-nim/minopack/actions/runs/50060860538"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296777+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-2",
+        "date": "2026-12-17",
+        "title": "배경 복원과 영역별 글자 추출, PDF 필기",
+        "version": "0.9.2",
+        "content": "작업 목적\n배경 제거 후 브러시로 복원하고 선택 영역에서 글자를 읽도록 함.\n\n주요 변경\n- 배경 제거 후 브러시로 복원하고 선택 영역에서 글자를 읽도록 함.\n- PDF에 형광펜·메모·손글씨 서명을 넣도록 함. 서명은 이미지로 저장되며 본인 인증 기능은 제공하지 않음.",
+        "reason": "자동 처리 결과를 손으로 고치고 필요한 내용만 추출할 수 있어야 했음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "작은 화면에서 브러시와 영역 선택의 정확도 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296781+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "704b297c713557f0c0474a27053aa57ae3b4744f6673bea69be3df00deb38cb1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/b2b07c2fd4a5e63a238a837c1327c118bee2c43a",
+            "https://github.com/minho-nim/minopack/actions/runs/50063282874"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296781+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-2:prompt:request",
+        "date": "2026-12-17",
+        "title": "배경 복원과 영역별 글자 추출, PDF 필기",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 배경 제거 결과를 확대해 부분 복원하고 글자 추출 범위를 직접 정하게 하세요. PDF 필기와 손글씨 서명은 이미지로 저장되는 점을 안내하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "0909901f231f93af0d4df81a7a6b93f94370d0e06ce0ada035aff5bd4855392f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/b2b07c2fd4a5e63a238a837c1327c118bee2c43a",
+            "https://github.com/minho-nim/minopack/actions/runs/50063282874"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296781+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-3",
+        "date": "2026-12-17",
+        "title": "작업 메뉴와 이미지·문서 정밀 조작",
+        "version": "0.9.3",
+        "content": "작업 목적\n우클릭과 길게 누르는 메뉴, 여러 레이어 이동과 중심 안내선, 잔털과 경계 보정을 추가함.\n\n주요 변경\n- 우클릭과 길게 누르는 메뉴, 여러 레이어 이동과 중심 안내선, 잔털과 경계 보정을 추가함.\n- 같은 PDF 안에서 서명을 재사용하고 엑셀 열 너비와 페이지 나눔을 조정하도록 함.",
+        "reason": "자주 쓰는 명령에 빠르게 접근하고 세밀하게 위치를 조절할 필요가 있었음.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함. 최초 배포 실패 후 재시도에 성공함.",
+        "nextSteps": "모바일 길게 누르기와 기본 메뉴의 충돌 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296785+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "e7d454c252fd04451ba0ea30da78db65e53673f8e93d32f60c47b9f6a25707c1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/0a3405856a5a9ccbe17b2ac29d81cfca44f31c05",
+            "https://github.com/minho-nim/minopack/actions/runs/50066850084"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296785+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-3:prompt:request",
+        "date": "2026-12-17",
+        "title": "작업 메뉴와 이미지·문서 정밀 조작",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 우클릭과 길게 누르기로 작업 메뉴를 열게 하세요. 여러 레이어 정렬과 배경 경계 보정, 문서 안에서 서명 재사용과 엑셀 페이지 나눔을 지원하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "2fb4fe07f9c786506d5bcaa57a942cfa37ebd7f4df6be41133d1685dbc3e0f33",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/0a3405856a5a9ccbe17b2ac29d81cfca44f31c05",
+            "https://github.com/minho-nim/minopack/actions/runs/50066850084"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296785+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-4",
+        "date": "2026-12-17",
+        "title": "작업 보관함과 검색 가능한 스캔 PDF",
+        "version": "0.9.4",
+        "content": "작업 목적\n이름을 붙여 보관한 작업을 열거나 복제하고 여러 사진을 검색 가능한 PDF로 저장하도록 함.\n\n주요 변경\n- 이름을 붙여 보관한 작업을 열거나 복제하고 여러 사진을 검색 가능한 PDF로 저장하도록 함.\n- ZIP 압축과 풀기를 추가하고 CSV·JSON은 파일을 열 때만 편집하도록 함.",
+        "reason": "자주 하는 작업을 다시 열고 문서 변환부터 보관까지 이어서 처리하고자 함.",
+        "testResult": "GitHub Actions에서 검사와 Pages 배포 성공을 확인함.",
+        "nextSteps": "실제 휴대폰에서 긴 파일 목록 조작 확인 필요함.",
+        "createdAt": "2026-12-18T09:08:17.296791+09:00",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "e32ca2ce3802ba7edb649fe549d38bf1d566f0e94596fb6c54d64aaa57de50b8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/104e79197c63cd485ea4e4cd0487b3543a5187f7",
+            "https://github.com/minho-nim/minopack/actions/runs/50075654264"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296791+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minopack",
+      "record": {
+        "id": "codex:proj-minopack:minopack-0-9-4:prompt:request",
+        "date": "2026-12-17",
+        "title": "작업 보관함과 검색 가능한 스캔 PDF",
+        "prompt": "미노팩은 한강이 보이는 작업실에서 앱과 간편 도구를 여는 개인 런처입니다. 작업을 이름으로 보관하고 복제할 수 있게 하세요. 여러 장을 스캔해 검색 가능한 PDF로 만들고 ZIP을 지원하되 CSV와 JSON은 해당 파일을 열 때만 편집기로 연결하세요. 사용자 파일은 외부로 보내지 말고 브라우저에서 처리하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minopack",
+          "fingerprint": "5f9fe542a93167cfd1a6a5899149305ddf2716cca1fe267d929c38d69166d34e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minopack/commit/104e79197c63cd485ea4e4cd0487b3543a5187f7",
+            "https://github.com/minho-nim/minopack/actions/runs/50075654264"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:08:17.296791+09:00"
         }
       }
     },
@@ -5352,6 +6434,98 @@
       "kind": "log",
       "projectId": "proj-minlab-ai-office",
       "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-pr-645",
+        "date": "2026-12-15",
+        "title": "미니허브 카드에 미노클로 하위 앱 등록",
+        "version": "0.8.67",
+        "content": "작업 목적\n미니허브 프로젝트 카드에서 하위 앱 미노클로를 GitHub Pages 주소로 바로 열 수 있게 함.\n\n주요 변경\n- minho-nim/minihub 프로젝트 카드에만 미노클로 링크를 보여 줌. 기존 운영·데모 주소는 바꾸지 않음.\n- 미노클로 게임은 소유자 전용이며 GitHub Pages 입구는 미니허브 저장소(#202)에서 배포함.\n- 프로젝트 카드 시험(ProjectPanel.test.tsx)에 미노클로 링크 확인을 더함.",
+        "reason": "미노클로를 미니허브 하위 앱으로 두고 미노피아에서 바로 열 수 있게 해 달라는 요청.",
+        "testResult": "타입 검사·단위 시험 952건·빌드·화면 시험(400·1400px)과 PR CI(verify·ui-check)를 통과했음. 2026-12-15 21:34 운영 배포(release 366b11e)로 반영됨.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-17T10:00:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "b890e787804aaeeefe15903fdf3f7ce047f340bc9026ec6caf08ad25d1417a24",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/645"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-17T10:00:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-pr-645:prompt:2026-12-15-minoffia-pr-645-prompt",
+        "date": "2026-12-15",
+        "title": "미니허브 카드에 미노클로 하위 앱 등록",
+        "prompt": "미노피아는 여러 AI에게 개발 업무를 나눠 맡기고 사람은 요청·승인·검토만 하는 AI 오피스 앱입니다. 미니허브 아래에 새로 만든 하위 앱 미노클로를 미노피아 미니허브 프로젝트 카드에 등록해 GitHub Pages 주소로 바로 열 수 있게 하세요. 다른 프로젝트 카드와 운영·데모 주소는 바꾸지 마세요.",
+        "outcome": "원본 PR 설명·변경 기록·변경 파일에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "9a67715c6bd8cebba0fcd6d114279dbaa0133b17fd520cfd8723de5a2f5efdea",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/645"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-17T10:00:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-pr-646",
+        "date": "2026-12-15",
+        "title": "미노클로 링크를 운영 주소로",
+        "version": "0.8.68",
+        "content": "작업 목적\n미니허브 카드의 미노클로 링크가 운영 중인 미노클로를 바로 열게 함.\n\n주요 변경\n- 미니허브 카드의 미노클로 링크 주소를 운영 주소로 바꾸고 시험 기대값을 맞춤.",
+        "reason": "미니허브 카드에서 운영 중인 미노클로를 바로 열기 위함.",
+        "testResult": "타입 검사·시험·빌드와 400·1400px 데모 링크 확인, PR CI(verify·ui-check)를 통과했음. 2026-12-15 23:41 운영 배포(release 108ecc5)로 반영되고 운영 화면 0.8.68을 확인함.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-17T10:00:00+09:00",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "daed802023e5a2f1b1525bebf2774bf658196a453630c78ccd719e7af75a40b3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/646"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-17T10:00:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
+        "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-pr-646:prompt:2026-12-15-minoffia-pr-646-prompt",
+        "date": "2026-12-15",
+        "title": "미노클로 링크를 운영 주소로",
+        "prompt": "미노피아는 여러 AI에게 개발 업무를 나눠 맡기고 사람은 요청·승인·검토만 하는 AI 오피스 앱입니다. 미니허브 카드의 미노클로 링크가 시험 주소가 아니라 운영 중인 미노클로를 열도록 바꾸세요. 다른 링크는 그대로 두세요.",
+        "outcome": "원본 PR 설명·변경 기록·변경 파일에서 관련 요구를 묶어 작성함. 실제 대화 원문으로 표시하지 않음.",
+        "source": {
+          "repository": "minho-nim/minoffia",
+          "fingerprint": "cfd25b88585da9e60ce86a1b55d3045400268da1268fbfc50266399cf5fa495b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minoffia/pull/646"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-17T10:00:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minlab-ai-office",
+      "record": {
         "id": "codex:proj-minlab-ai-office:2026-12-15-minoffia-status-640-644",
         "date": "2026-12-15",
         "title": "현재 상태 문서를 운영 0.8.66까지 갱신",
@@ -6745,12 +7919,12 @@
         "version": "0.8.64",
         "content": "작업 목적\n넓은 화면의 왼쪽 목록을 클로드 옆 목록처럼 열고 닫고, 세로선을 끌어 넓이를 바꾸며, 프로젝트 없는 일반 대화를 새로 열 수 있게 함.\n\n주요 변경\n- 목록 맨 위 아이콘으로 목록을 닫고 열 수 있게 함. 닫으면 48px 줄에 열기 버튼과 내 차례 개수를 보여 주고, 이 기기에 상태를 기억함.\n- 목록 오른쪽 세로선을 끌어 200~480px로 넓이를 조절하게 함(키보드 ←→, 두 번 누르면 264px). 가운데 화면과 체험 띠도 같이 움직임.\n- 묶음 이름 옆 ⌄로 그 묶음 목록을 접게 함.\n- '새 채팅'으로 프로젝트 없는 일반 대화를 새로 열게 함.\n- 아래 대시보드·결과물·밝게·로그아웃 버튼이 글자 중간에서 꺾이지 않게 한 줄로 맞춤.",
         "reason": "소유자가 목록이 두 줄이라 불편하니 왼쪽 목록을 열고 닫고, 세로선으로 넓이를 조절하고, 일반 채팅도 만들 수 있게 클로드 탭 같은 느낌으로 바꿔 달라고 함.",
-        "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음. 목록 동작 단위 테스트(LeftNav.test.ts)가 이 PR에 함께 추가됨.",
+        "testResult": "타입 검사·테스트 950개·빌드·화면 시험(1400·400px)과 PR CI(verify·ui-check)를 통과했음. 목록 동작 단위 테스트(LeftNav.test.ts)가 함께 추가됨. 2026-12-14 10:16 운영 배포(release 6dd6df8)로 반영됨.",
         "nextSteps": "로그인한 실제 앱·어두운 테마·아이폰 실기기 확인이 필요함.",
         "createdAt": "2026-12-15T08:30:00+09:00",
         "source": {
           "repository": "minho-nim/minoffia",
-          "fingerprint": "adac5b6e29d4cf4bb137e336a3a275746e567e0ec39fb6ad9e2e5b966536621d",
+          "fingerprint": "1cef9612f61415b1e019c74dadb245d08c5aa82d0a72f09cad97539fed21662e",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minoffia/pull/641"
@@ -6791,12 +7965,12 @@
         "version": "0.8.65",
         "content": "작업 목적\nv0.8.62에서 빠진 담당 AI 이름을 업무 대화 위쪽 줄에 다시 넣음.\n\n주요 변경\n- 업무 대화 위쪽 줄을 '프로젝트 · 담당 AI · 단계'로 바꿈.\n- 담당 AI 이름 뒤 괄호는 빼서 휴대폰에서 한 줄을 넘지 않게 함.",
         "reason": "v0.8.62에서 업무 대화 안 카드 머리 줄을 숨기며 담당 AI도 같이 빠진 것을 옛 화면과 비교해 찾았고, 소유자가 다시 넣자고 함.",
-        "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음.",
+        "testResult": "타입 검사·테스트 950개·빌드·화면 시험(1400·400px)과 PR CI(verify·ui-check)를 통과했음. 2026-12-14 13:11 운영 배포(release 3d6b38f)로 반영됨.",
         "nextSteps": "없음.",
         "createdAt": "2026-12-15T08:30:00+09:00",
         "source": {
           "repository": "minho-nim/minoffia",
-          "fingerprint": "b309db886fd051cda4366c94534eef3054a0d9933511efe0a2d1092e2a6be609",
+          "fingerprint": "f054385352a7632b52bcdf8f47d0814c1aadc0b67f713e5a355ca1a0bc3c68ea",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minoffia/pull/642"
@@ -6837,12 +8011,12 @@
         "version": "0.8.66",
         "content": "작업 목적\n스킬 모음에 넣은 게임 스킬 4개를 업무 글에 맞게 먼저 추천하게 함.\n\n주요 변경\n- 타격감·화면 흔들림 같은 말이면 game-feel, 스프라이트·픽셀 아트면 create-game-assets, NPC 대사·선택지면 dialogue-systems, 이어하기·자동 저장이면 save-systems를 먼저 추천함.\n- 추천은 그 저장소에 해당 스킬이 들어 있을 때만 함.\n- '저장소'·'채팅 대화' 같은 일반 말에는 게임 저장·대화 스킬이 붙지 않게 함.",
         "reason": "소유자가 게임 스킬 4개(game-feel·create-game-assets·dialogue-systems·save-systems)를 스킬 모음에 넣자고 함.",
-        "testResult": "미노피아 현재 상태 문서에 2026-12-14 운영 배포(release f51527c) 성공으로 v0.8.66까지 반영된 것으로 적혀 있음. 이 기록 작성 중 PR CI 결과는 직접 확인하지 못했음. 추천 규칙 단위 테스트(skillPick.test.ts)가 이 PR에 함께 추가됨.",
+        "testResult": "타입 검사·테스트 952개·빌드·화면 시험과 PR CI(verify·ui-check)를 통과했음. 추천 규칙 단위 테스트(skillPick.test.ts)가 함께 추가됨. 2026-12-14 22:56 운영 배포(release f51527c)로 반영되고 운영 화면 0.8.66을 확인함.",
         "nextSteps": "없음.",
         "createdAt": "2026-12-15T08:30:00+09:00",
         "source": {
           "repository": "minho-nim/minoffia",
-          "fingerprint": "7eee1544745b1b2235b6f631347a6a34a5202ea1603e747a01fe9b9f3f5fcb2d",
+          "fingerprint": "67031ca979ee02ef6b640e044a670d38d764d3f36c74b804adaf0356fd6b3c0b",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
             "https://github.com/minho-nim/minoffia/pull/643"

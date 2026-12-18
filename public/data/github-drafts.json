@@ -1,7 +1,7 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-18T10:05:00+09:00",
+  "generatedAt": "2026-12-18T02:59:37.782Z",
   "drafts": [
     {
       "kind": "log",
@@ -112,16 +112,17 @@
         "date": "2026-12-18",
         "title": "제품 그림과 소비 등록 간소화",
         "version": "1.6.0",
-        "content": "작업 목적\n제품명에 맞는 그림을 표시하고 입력 단계를 줄였음. 운영 앱에는 아직 배포하지 않았음.\n\n주요 변경\n- 제품명과 분류에 맞춰 그림 17종을 표시하고 예시 8종을 다시 그렸음.\n- 예시와 목표별 단가 비교는 필요할 때 열도록 바꿈.\n- 횟수·시간·수량 기록과 구매일 기준 자동 계산을 한 곳에서 선택하도록 함.",
+        "content": "작업 목적\n제품명에 맞는 그림을 표시하고 입력 단계를 줄였음. 운영 앱에 반영함.\n\n주요 변경\n- 제품명과 분류에 맞춰 그림 17종을 표시하고 예시 8종을 다시 그렸음.\n- 예시와 목표별 단가 비교는 필요할 때 열도록 바꿈.\n- 횟수·시간·수량 기록과 구매일 기준 자동 계산을 한 곳에서 선택하도록 함.",
         "reason": "등록할 때 반복되는 카드와 예시가 제품명과 금액보다 눈에 띄어 입력에 집중하기 어려웠음.",
         "testResult": "테스트 27개와 타입 검사, 빌드 통과함. 320·400·1400px에서 예시 선택, 금액 추가, 기록 단위 변경과 목표 전환을 확인함.",
-        "nextSteps": "사용자 검토 후 운영 배포 여부를 결정할 예정임.",
+        "nextSteps": "실제 휴대폰에서 등록과 기록 동선을 확인할 필요가 있음.",
         "createdAt": "2026-12-18T00:07:12.497Z",
         "source": {
           "repository": "minho-nim/Valumin",
-          "fingerprint": "0afe30125485533aee3f5dbf431f64314f7c8f9dc6b8328e395053d6bb869056",
+          "fingerprint": "6e6d6a9d8ffa8ae7c6a13093234e7672f759f8871dcd7a40a4e49a93b26bdef1",
           "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/31"
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T00:07:12.497Z"
@@ -141,10 +142,191 @@
           "repository": "minho-nim/Valumin",
           "fingerprint": "fa146ef9b25ffaaa4f6114e9d03a6a9630525adf58d7a678faee3599f803b4d8",
           "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/31"
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-32",
+        "date": "2026-12-18",
+        "title": "홈에서 사용 직후 단가 변화 확인",
+        "version": "1.6.1",
+        "content": "작업 목적\n홈을 사용 일지로 정리하고 기록 직후 회당 비용의 변화를 표시함.\n\n주요 변경\n- 날짜를 누르면 최근 7일의 기록을 펼쳐 볼 수 있게 함.\n- 목표를 80% 이상 채운 항목을 모아 보고 남은 양을 확인할 수 있게 함.",
+        "reason": "기록 효과를 확인하려고 매번 상세 화면을 열어야 하는 불편을 줄이려 함.",
+        "testResult": "테스트 29개를 통과하고 운영 화면에서 기록과 취소, 단가 변화 표시를 확인함.",
+        "nextSteps": "실제 휴대폰에서 설치형 앱을 업데이트한 뒤 기존 기록과 화면을 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T02:59:37.782Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "73fa7ed68cbebbf4a106d4d4b1e269a7bc62b9863d7a790ddeff8477ec5bd966",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/32"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-32:prompt:home",
+        "date": "2026-12-18",
+        "title": "사용 일지와 단가 변화",
+        "prompt": "Valumin은 구매한 물건의 사용 단가를 기록하는 앱입니다. 홈에서 사용량과 목표까지 남은 양을 읽고 바로 기록하도록 구성하세요. 기록 전후 단가 차이를 표시하고 실행 취소와 최근 일주일 조회를 지원하세요.",
+        "outcome": "홈에서 단가 변화와 주간 기록을 확인할 수 있게 함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "5624b5188f7de3701f58f95643fc257d09457ebc5420b1fe9191a248c3434fab",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/32"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-33",
+        "date": "2026-12-18",
+        "title": "내 소비 검색과 기록 동선 정리",
+        "version": "1.6.2",
+        "content": "작업 목적\n내 소비에서 현재 단가와 남은 목표를 비교하며 기록할 수 있게 함.\n\n주요 변경\n- 즐겨찾기와 기록이 뜸한 항목을 골라 보고 정렬 기준에 맞는 수치를 표시함.\n- 사용 종료와 보관 항목의 즉시 기록 버튼을 숨김.",
+        "reason": "항목이 많아져도 원하는 물건을 찾고 잘못 기록하는 일을 줄이려 함.",
+        "testResult": "테스트 29개와 빌드 통과함. 운영 화면에서 검색, 필터 초기화와 상세 기록 열기를 확인함.",
+        "nextSteps": "실제 휴대폰에서 설치형 앱을 업데이트한 뒤 기존 기록과 화면을 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T02:59:37.782Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "82a06363d056527e33d366e9a722e9e22b6e4700bb17bbf29b52bd3509e0cbb2",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/33"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-33:prompt:inventory",
+        "date": "2026-12-18",
+        "title": "내 소비 목록 개선",
+        "prompt": "Valumin의 내 소비 목록에서 제품과 현재 단가를 쉽게 비교하도록 구성하세요. 검색과 필터를 정리하고 최근 기록순에서는 기록이 없는 물건을 뒤로 보내세요. 사용 중인 항목은 바로 기록하고 상세 입력과 영수증은 더보기로 열게 하세요.",
+        "outcome": "단가와 남은 목표를 한 목록에 표시하고 검색과 기록 동선을 정리함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "7ffa0eaa29e5f0165c7ef998a7ed5ff2188436d7bd4ae82c556265d0cd65535b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/33"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-34",
+        "date": "2026-12-18",
+        "title": "판매 후 실제 단가와 월간 결산, 개인화 홈",
+        "version": "1.7.0",
+        "content": "작업 목적\n판매금과 종료일을 반영해 최종 단가를 계산하고 월간 결산과 최근 사용 기록을 연결함.\n\n주요 변경\n- 판매금은 구매가에서 빼고 차익은 별도로 표시함. 정산을 취소하면 기존 기록을 이어갈 수 있게 함.\n- 구독 해지 내역을 기록하되 실제 서비스 해지는 별도로 해야 함을 안내함.\n- 월별 지출과 판매 수입, 자주 쓴 물건, 직전 구독 기간 단가를 비교하고 7·14·30일 미기록 필터를 추가함.\n- 홈에서 직접 고정한 항목을 우선하고 최근 14일의 기록일 수로 추천함. 업적에서 날짜별 사용량과 확인 가능한 첫 달성일을 표시함.",
+        "reason": "물건을 처분한 뒤 실제로 부담한 금액을 파악하고 다시 방문했을 때 자주 쓰는 항목부터 기록하려 함.",
+        "testResult": "타입 검사, 테스트 43개와 빌드 통과함. 운영 샘플에서 320·400·1400px로 판매 정산과 취소, 구독 해지 기록, 월간 분석, 홈 고정과 날짜별 업적 조회를 확인함.",
+        "nextSteps": "실제 휴대폰에서 설치형 앱을 업데이트한 뒤 기존 기록과 화면을 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T02:59:37.782Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "a86e0d851bde282e76272d0de44692ffa0f0710de99a0fd7d8a8acd9c47901ae",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/34"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-34:prompt:analysis",
+        "date": "2026-12-18",
+        "title": "월간 결산과 구독 점검",
+        "prompt": "Valumin의 월간 결산에서 사용한 날과 지출, 판매 수입을 함께 보여 주세요. 자주 쓴 물건과 목표 단가를 달성한 물건을 구분하고 구독은 결제 기간별 사용량으로 비교하세요. 기록이 비거나 기간이 겹치면 판단 근거가 부족함을 안내하세요.",
+        "outcome": "월별 판매 수입을 반영하고 구독과 미기록 항목을 점검할 수 있게 함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "46bd4ce27fcf9afbfa5eaf26df1dd9327bf714831161bc476f518d6eab33b981",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/34"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-34:prompt:return",
+        "date": "2026-12-18",
+        "title": "재방문 홈과 업적 기록",
+        "prompt": "Valumin에서 다시 방문한 사용자가 자주 쓰는 항목을 바로 기록하도록 개선하세요. 직접 고정한 항목과 최근 14일의 사용일을 우선하고 오늘 기록한 양과 직전 사용 시간을 표시하세요. 업적에서는 날짜별 내역과 기록으로 확인할 수 있는 첫 달성일을 보여 주세요.",
+        "outcome": "사용 빈도에 맞춘 홈과 날짜별 업적 내역을 연결함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "39d99ccf0e0fa4c831f1d8160f800f83aef698fdd39fe6854a1ea9448e3fec31",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/34"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-34:prompt:settlement",
+        "date": "2026-12-18",
+        "title": "판매와 구독 해지 정산",
+        "prompt": "Valumin에서 물건의 판매와 사용 종료, 구독 해지를 기록하도록 구성하세요. 원래 구매가와 판매금을 구분하고 실제 부담액으로 최종 단가를 계산하세요. 보유 일수는 종료일에 고정하고 정산 취소와 백업 복원 시 사용 내역을 보존하세요.",
+        "outcome": "판매금과 종료일을 반영한 최종 단가와 정산 취소를 지원함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "f259e22662281bb7086a32436c82925a2a3b9b3ec1b66da4de829d176c61a7f6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/34"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T02:59:37.782Z"
         }
       }
     },
@@ -156,16 +338,17 @@
         "date": "2026-12-18",
         "title": "사용 기록을 반영한 업적 12개",
         "version": "1.6.0",
-        "content": "작업 목적\n최근 14일의 사용 날짜와 다음 업적까지의 진행량을 한 화면에 표시함. 운영 앱에는 아직 배포하지 않았음.\n\n주요 변경\n- 업적을 8개에서 12개로 늘리고 진행 중인 항목을 달성률 순으로 정리함.\n- 사용 시간과 횟수를 따로 집계하고 초기 누적량과 미래 기록은 사용 업적에서 제외함.\n- 연속 업적은 최장 기록으로 계산하고 실행 취소 시 다시 계산함.",
+        "content": "작업 목적\n최근 14일의 사용 날짜와 다음 업적까지의 진행량을 한 화면에 표시함. 운영 앱에 반영함.\n\n주요 변경\n- 업적을 8개에서 12개로 늘리고 진행 중인 항목을 달성률 순으로 정리함.\n- 사용 시간과 횟수를 따로 집계하고 초기 누적량과 미래 기록은 사용 업적에서 제외함.\n- 연속 업적은 최장 기록으로 계산하고 실행 취소 시 다시 계산함.",
         "reason": "반복되는 메달 장식을 줄이고 실제로 사용한 날과 달성 조건을 바로 파악할 수 있도록 개선함.",
         "testResult": "테스트 27개와 타입 검사, 빌드 통과함. 320·400·1400px에서 업적 필터, 첫 등록, 첫 기록과 취소 후 달성 상태를 확인함.",
-        "nextSteps": "사용자 검토 후 운영 배포 여부를 결정할 예정임.",
+        "nextSteps": "실제 휴대폰에서 등록과 기록 동선을 확인할 필요가 있음.",
         "createdAt": "2026-12-18T00:07:12.497Z",
         "source": {
           "repository": "minho-nim/Valumin",
-          "fingerprint": "d614543c694290d1e770f34120c57103fca0012b06bfba186ef966c29ad3e483",
+          "fingerprint": "a989fa3867f293ea6640ba39a736044f9ced44a14e626c4d894a55bda5ccdb89",
           "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/31"
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T00:07:12.497Z"
@@ -185,7 +368,8 @@
           "repository": "minho-nim/Valumin",
           "fingerprint": "0844488d672feb7d59d130d180f917ef46d5b666b34afb65a0d5aa71c56b81b6",
           "urls": [
-            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/31"
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T00:07:12.497Z"
@@ -421,6 +605,190 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T09:15:14.139+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-23",
+        "date": "2026-12-18",
+        "title": "로딩 단축과 회전 클립 판정 맞추기",
+        "version": "0.29.23",
+        "content": "작업 목적\n처음 열리는 시간을 줄이고, 회전 뽑기에서 화면에 보이는 클립 위치와 실제로 눌리는 판정을 맞춤.\n\n주요 변경\n- 필요한 원단만 먼저 준비하고, 회전 뽑기로 바로 들어오면 집게 기계의 인형 더미는 전환할 때 준비함. 웹 도감 사진과 소품은 쓸 때 불러옴(오프라인판은 한 파일 유지).\n- 기다릴 때는 기계 전체를 정면으로 보여 주고 코인 한 개로 한 번 시도함. 회전은 한 칸에 1.12초.\n- 클립과 고무 팁을 좁히고, 멈춘 위치가 보인 틀과 맞을 때만 손잡이가 내려감. 가장자리에서는 고무만 조금 눌림.\n- 정면에서는 11%만 더 확대하고, 집게 기계로 바꿔도 진행 상태를 유지함.",
+        "reason": "처음 열리는 시간이 길고, 회전 기계에서 보이는 위치와 눌리는 판정이 어긋난다는 요청.",
+        "testResult": "원본 PR에 보고된 결과를 옮김: 타입 검사, 게임·접근 제어 시험 234개, 웹·오프라인 빌드 통과. 크로미움에서 코인·명중·클립 사이·가장자리·빈 클립·중복 입력·스페이스 키 확인. 실제 휴대폰은 확인하지 못함.",
+        "nextSteps": "실제 휴대폰에서 판정 타이밍을 확인할 예정임.",
+        "createdAt": "2026-12-18T09:43:13+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "a81da650298d232be5f2f22ac4a25df710c6ca866434062dc950e7105061292a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/268"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:43:13+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-23:prompt:minoclaw-23",
+        "date": "2026-12-18",
+        "title": "로딩 단축과 회전 클립 판정 맞추기",
+        "prompt": "처음 화면이 열리는 시간을 줄이고, 회전 뽑기에서 화면에 보인 클립 위치와 실제 눌리는 판정이 일치하게 하세요. 코인 한 개로 한 번 시도하게 하세요.",
+        "outcome": "로딩을 줄이고 회전 클립의 명중·가장자리 판정을 보이는 위치에 맞춤.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "7a9c1cdeb82c3480019392df7d06b87fde1e0b257097732b7a7687ba5631be44",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/268"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:43:13+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-24",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 상단 조준판 숨김",
+        "version": "0.29.24",
+        "content": "작업 목적\n회전 뽑기에서 실리콘 팁과 흰 클립을 직접 볼 수 있게 위쪽 조준판을 치움.\n\n주요 변경\n- 인형 이름·조준 상태·타이밍 눈금이 있던 위쪽 패널을 숨기고, 그 패널의 매 프레임 갱신도 건너뜀.\n- 아래 조작판·도움말·사용 설명서에서 클립 뒤쪽을 누르는 방법을 안내함.\n- 정면 확대, 명중 판정, 무료 코인, 결과 표시는 그대로 둠.",
+        "reason": "조준판이 팁과 클립을 가려 직접 보고 맞히기 어렵다는 요청.",
+        "testResult": "원본 PR에 보고된 결과를 옮김: 타입 검사, 시험 234개, 웹·오프라인 빌드 통과. 크로미움에서 코인 투입부터 명중 후 보상까지 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-18T09:52:08+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "a80aeaa27ff96909cc91179a93733fb5033d471d3bc09d363b794c7c9f5801a1",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/269"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:52:08+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-24:prompt:minoclaw-24",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 상단 조준판 숨김",
+        "prompt": "회전 뽑기 위쪽의 조준판을 숨겨 실리콘 팁과 흰 클립이 바로 보이게 하고, 누르는 방법은 아래 조작판과 도움말에서 안내하세요.",
+        "outcome": "조준판을 숨기고 안내를 아래로 옮김.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "3dfb0bd09280e6659a93309472202f35f2b32352f0536aa84b2bb35f986bad83",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/269"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T09:52:08+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-25",
+        "date": "2026-12-18",
+        "title": "첫 화면 빠르게, 클립과 팁 더 얇게",
+        "version": "0.29.25",
+        "content": "작업 목적\n첫 화면 준비를 빠르게 하고 원판이 끊겨 보이는 것을 줄였으며, 회전 클립과 실리콘 팁을 실제 기계처럼 더 얇게 함.\n\n주요 변경\n- 반복되는 원단 무늬와 요철 계산을 같이 쓰고, 정식판은 날씨 응답을 기다리지 않음. 스캔용 코드는 쓸 때 불러옴.\n- 로그인 확인과 기록 조회를 동시에 시작하고, 두 계정이 같을 때만 저장을 시작함(계정 확인과 저장 충돌 방지는 유지).\n- 16개 클립이 같은 모양을 같이 쓰고 끈·장식을 묶어 그림. 프레임 지연을 나누고 누르는 순간 보이는 위치를 고정함.\n- 클립 폭은 약 18%, 실리콘 팁 지름은 약 19% 줄이고 새 폭으로 가장자리와 명중을 판정함.",
+        "reason": "첫 화면이 오래 걸리고 원판이 끊겨 보이며, 클립과 팁이 실물보다 두껍다는 요청.",
+        "testResult": "원본 PR에 보고된 결과를 옮김: 타입 검사, 시험 237개, 웹·오프라인 빌드 통과. 로컬 크로미움에서 계정 불일치·만료·정상 조회와 터치 조작 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-18T10:13:49+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "d04f5fa9632c04682f21c336bdfb11d2cf1919e321dc1ac921b5687a514bb45c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/272"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:13:49+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-25:prompt:minoclaw-25",
+        "date": "2026-12-18",
+        "title": "첫 화면 빠르게, 클립과 팁 더 얇게",
+        "prompt": "첫 화면이 더 빨리 뜨게 하고 회전 원판이 끊기지 않게 하세요. 클립과 고무 팁은 실제 기계처럼 더 얇게 하고 판정도 새 폭에 맞추세요.",
+        "outcome": "로딩·그리기를 줄이고 클립과 팁을 얇게 바꿔 판정을 맞춤.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "121640d4b63c7eff7092a6e9d8247ee9046060ebf28fc28ac17f5fb4b138ce49",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/272"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:13:49+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-26",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 팁 판정과 시도 횟수, GIF 다시보기",
+        "version": "0.29.26",
+        "content": "작업 목적\n실리콘 팁이 닿는 순간 위치로 판정하고, 회전 뽑기 시도 횟수를 세어 몇 번 만에 뽑았는지 GIF로 저장·공유할 수 있게 함.\n\n주요 변경\n- 팁이 내려가는 0.46초 동안 원판이 같은 속도로 움직임. 중심을 누르면 클립이 열리고, 가장자리에서는 실리콘 끝이 양쪽으로 미끄러짐. 명중한 인형은 추가 추첨 없이 배출 뒤 한 번만 지급함.\n- 회전 뽑기 시도 횟수를 따로 세고, 직전 성공 이후 횟수를 결과와 GIF에 보임. 빈 클립·실패도 0.5배로 다시 보고 GIF로 저장·공유할 수 있음.\n- 다시보기는 따로 남긴 원판 기록을 써서 포인트·도감·집게 기계 기록이 바뀌지 않음.",
+        "reason": "팁이 닿을 때의 위치로 정확히 판정하고, 집게 기계처럼 몇 번 만에 뽑았는지 담은 GIF를 남기고 싶다는 요청.",
+        "testResult": "원본 PR에 보고된 결과를 옮김: 타입 검사, 시험 238개, 웹·오프라인 빌드 통과. 로컬 Chromium 320·390·400·1400px에서 터치·키보드, 성공·실패 GIF 내려받기, 중복 지급 방지, 기계 전환, 가로 넘침·콘솔 오류 확인. 휴대폰 공유·PC 클립보드는 모의 환경으로만 확인.",
+        "nextSteps": "실제 휴대폰 사진 앱 저장을 확인할 예정임.",
+        "createdAt": "2026-12-18T10:35:40+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "1bac8cc4bbba69b341f9219dd3e3248456d6368e86476e29e9bb68c60941d0eb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/273"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:35:40+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-26:prompt:minoclaw-26",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 팁 판정과 시도 횟수, GIF 다시보기",
+        "prompt": "회전 뽑기에서 팁이 닿는 순간의 위치로 판정하고, 시도 횟수를 세어 몇 번 만에 뽑았는지 담은 GIF를 저장·공유할 수 있게 하세요. 실패도 다시 볼 수 있게 하세요.",
+        "outcome": "팁 판정을 바꾸고 시도 횟수와 GIF 다시보기를 더함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "37d0565658a4888b9feab764fab2b2429d7088f617f20e523fc05156c2b60def",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/273"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T10:35:40+09:00"
         }
       }
     },

@@ -41,9 +41,18 @@ try{
         const targets=parent=>page.locator('#netview [data-from="'+parent+'"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.to));
         const apps=await page.locator('#netview [data-app]').evaluateAll(nodes=>nodes.map(node=>node.dataset.app)
           .filter(id=>!['minoffia','minonotes','minoskills'].includes(id)));
-        assert.deepEqual((await targets('minoffia')).sort(),apps.sort(),'Every app must have a direct management link');
+        assert.deepEqual((await targets('minoffia')).filter(id=>apps.includes(id)).sort(),apps.sort(),'Every app must have a direct management link');
         assert.deepEqual(await targets('minihub'),hubOrder);
         assert.deepEqual(await page.locator('#c-B [data-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),hubOrder);
+        const cables=await page.locator('#netview [data-cable]').evaluateAll(groups=>groups.map(el=>({
+          kind:el.dataset.cable, to:el.dataset.to,
+          strands:[...el.querySelectorAll('.strand')].map(line=>line.getAttribute('stroke'))
+        })));
+        const physical=cables.filter(c=>c.kind!=='project');
+        const equipment=await page.locator('#netview [data-app]').evaluateAll(nodes=>nodes.map(node=>node.dataset.app).filter(id=>id!=='minoffia'));
+        assert.deepEqual(physical.map(c=>c.to).sort(),equipment.sort());
+        for(const c of physical)assert.deepEqual(c.strands,
+          ['minihub','minopack'].includes(c.to)?['#53ceff']:['#ffd21a','#89939e'],c.to);
         const frames=await page.evaluate(async()=>{
           const deltas=[];
           let last;

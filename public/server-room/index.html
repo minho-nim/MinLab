@@ -550,9 +550,8 @@ html.gated #rec{z-index:260}
 @keyframes nblink{50%{opacity:.34}}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 #gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
-.netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid #ff9b57;vertical-align:middle;margin-right:5px}
-.netkey span:nth-child(2):before{border-color:#65bcff}
-.netkey span:nth-child(3):before{border-color:#ff84ba}
+.netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid var(--line);vertical-align:middle;margin-right:5px}
+.netkey [data-wire=project]:before{border-top-style:dashed}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
@@ -747,7 +746,7 @@ html:has(#archive[open]){overflow:hidden}
 #tech-clear{margin-left:auto;background:#39424f;color:white;border-radius:6px;padding:8px 12px}
 #gate #netview .tech-match .bx{fill:#103c40;stroke:#64edd9;stroke-width:2.2}
 #gate #netview .connected .bx{stroke:#70cfff;stroke-width:1.6}
-#gate #netview .route>path:first-child{stroke-width:2.3;stroke-opacity:.93}
+#gate #netview .route .strand{stroke-linecap:round;stroke-linejoin:round}
 #gate #netview .gsel.cur .bx{stroke:#ffd333;stroke-width:2.5}
 #work-day{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
 #work-day button{width:42px;min-height:40px;border:1px solid #cad4de;background:#fff;border-radius:8px;font-size:19px;flex:none}
@@ -832,7 +831,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">미노피아를 누르면 관리하는 앱마다 주황색 선이 이어져요. 앱 하나를 누르면 그 앱의 개발 관리와 로그인 또는 실행 경로를 함께 볼 수 있어요.</p>
+      <p class="gsub">장비실과 같은 색으로 배선을 표시했어요. 선을 누르면 연결된 장비와 포트를, 미노피아를 누르면 앱별 개발 관계를 볼 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -846,7 +845,7 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey"><span>개발·관리</span><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey"><span data-wire="fiber">광케이블</span><span data-wire="service">LAN1 서비스</span><span data-wire="management">LAN2 관리</span><span data-wire="project">개발 관계</span><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
           <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
         </div>
@@ -7256,7 +7255,13 @@ const NET=(()=>{
   const hub=hubApps;
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
   const roles={minoffia:'개발 · 관리',minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
-  const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
+  const folded=new Set(),touch=new Map();
+  const palette={...wire,project:projectLine};
+  for(const item of gateEl.querySelectorAll('.netkey [data-wire]'))
+    item.style.setProperty('--line',palette[item.dataset.wire]);
+  // Match the socket indices in the room's copper bundles, even while folded.
+  const ports=new Map();
+  for(const id of backbone)clients(id).filter(p=>!isSwitch(p.id)).forEach((p,i)=>ports.set(p.id,2*i+1));
   let infoVisible=false;
   new IntersectionObserver(([entry])=>{infoVisible=entry.isIntersecting;if(!infoVisible)infoMotion?.cancel()},{root:gateEl}).observe(info);
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
@@ -7266,22 +7271,34 @@ const NET=(()=>{
   const relation=$('#relation'),choices=relation.querySelector('select'),why=$('#why');
   function explain(edge,anchor){
     const routes=edges.filter(e=>e.active);
+    if(edge)edge=routes.find(r=>r.a===edge.a&&r.b===edge.b)||edge;
     if(edge&&!routes.includes(edge))routes.unshift(edge);
     if(!routes.length)return;
     paused=true;sync();
     choices.replaceChildren(...routes.map(({a,b},i)=>new Option(byId[a].n+' → '+byId[b].n,i)));
     choices.selectedIndex=Math.max(0,routes.indexOf(edge));
     choices.onchange=()=>{
-      const {a,b,type}=routes[choices.selectedIndex];
+      const {a,b,type,cable}=routes[choices.selectedIndex];
       const from=byId[a].n,to=byId[b].n;
-      relation.querySelector('p').textContent=[
+      const description=[
         from+'에서 '+to+' 개발 업무를 배정하고 진행 상황을 관리해요.',
         to+'에 로그인할 때 '+from+' 계정을 사용해요.',
         from+'에서 '+to+' 앱을 바로 실행할 수 있어요.',
         a==='minoffia'?'미노피아를 개발하면서 만든 공통 도구예요. '+byId[b].d:
         a==='minonotes'?to+' 개발 기록과 문제 해결 방법을 미노피아 노트에 모아 둬요.':
-        to+' 개발에 미노피아 스킬의 작업 절차와 점검 기준을 활용해요.'
-      ][type]
+        to+' 개발에 미노피아 스킬의 작업 절차와 점검 기준을 활용해요.',
+        to+' 장비는 '+from+' 스위치에 연결돼요. 앱 실행은 별개예요.'
+      ][type];
+      const text=relation.querySelector('p');
+      text.textContent=description;
+      if(cable==='fiber'){
+        const port=fibreLinks.find(link=>link.id===b).port;
+        text.append(document.createElement('br'),'광케이블 · PP-C '+pad(port+1)+'번 ↔ PP-'+where[b].r.c+' '+pad(port+1)+'번')
+      }else if(cable==='copper'){
+        const first=ports.get(b);
+        text.append(document.createElement('br'),to+' LAN1 ↔ '+from+' '+pad(first)+'번 · 서비스',
+          document.createElement('br'),to+' LAN2 ↔ '+from+' '+pad(first+1)+'번 · 관리')
+      }
     };
     choices.onchange();relation.hidden=false;
     const box=relation.parentElement.getBoundingClientRect(),h=relation.offsetHeight;
@@ -7360,7 +7377,7 @@ const NET=(()=>{
     const top=119,hubRows=Math.ceil(login.length/hubCols),packRows=Math.ceil(launch.length/2);
     const packTop=narrow?top+hubRows*step+70:top;
     const base=Math.max(top+hubRows*step,packTop+packRows*step)+96;
-    const toolY=base+Math.ceil(other.length/cols)*step+38,h=toolY+32;
+    const toolY=base+Math.ceil(other.length/cols)*step+52,h=toolY+32;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
     const links=sv('g',{},svg),cards=sv('g',{},svg);
     nodes={};edges=[];
@@ -7380,7 +7397,7 @@ const NET=(()=>{
       g.onclick=()=>{if(!drag)pick(k)};
       g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}}
     }
-    const mid=w/2,gap=narrow?94:114;
+    const mid=w/2,gap=narrow?85:114;
     const hubX=narrow?mid:mid-2*gap,packX=narrow?mid:mid+gap;
     function divider(label,y){
       const group=sv('g',{class:'map-caption'},cards);
@@ -7394,9 +7411,9 @@ const NET=(()=>{
     for(const {id} of fibreLinks){
       const {x,y}=nodes[id];
       const path=narrow&&id==='minopack'
-        ?'M'+(mid+width/2)+' 34 H'+(w-7)+' V'+y+' H'+(x+width/2)
+        ?'M'+(mid+width/2)+' 22 H'+(w-3)+' V'+y+' H'+(x+width/2)
         :'M'+mid+' 59 V76 H'+x+' V'+(y-25);
-      wire('minoffia',id,0,path)
+      connect('minoffia',id,0,path,'fiber')
     }
     function branch(parent,apps,count,type){
       const {x,y}=nodes[parent];
@@ -7406,9 +7423,10 @@ const NET=(()=>{
         const cx=count===1||single?x:x+(i%2?gap:-gap),cy=y+62+Math.floor(i/count)*step;
         node(key,cx,cy);
         const end=cx+Math.sign(lane-cx)*width/2;
-        const path=single?'M'+x+' '+(y+25)+' V'+(cy-nodes[key].height/2):
-          'M'+x+' '+(y+25)+' V'+(y+35)+' H'+lane+' V'+cy+' H'+end;
-        wire(parent,key,type,path)
+        const start=[x,y+25],tip=[end,cy];
+        const points=single?[start,[x,cy-nodes[key].height/2]]:
+          count===1?[start,[x,y+35],[lane,y+35],[lane,cy],tip]:[start,[x,cy],tip];
+        copper(key,type,points)
       })
     }
     branch('minihub',login,hubCols,1);
@@ -7420,29 +7438,62 @@ const NET=(()=>{
     });
     toolsLabel=divider('공통 개발 도구',toolY-42);
     coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
-    function wire(a,b,type,d,branchPath){
+    // Offset both conductors at the bends, keeping their tips on the card edges.
+    function copper(key,type,points){
+      const run=offset=>points.map(([x,y],i)=>{
+        const prev=points[i-1],next=points[i+1];
+        const vertical=prev?.[0]===x||next?.[0]===x;
+        const horizontal=prev?.[1]===y||next?.[1]===y;
+        return (i?'L':'M')+(x+(vertical?offset:0))+' '+(y+(horizontal?offset:0))
+      }).join(' ');
+      const tip=points.at(-1),turn=points.at(-2);
+      const reach=points.length===2?[tip[0],tip[1]-24]:turn;
+      const hit='M'+reach.join(' ')+' L'+tip.join(' ');
+      connect(upstream(key),key,type,run(0),'copper',hit,[run(-2),run(2)])
+    }
+    function connect(a,b,type,d,cable,branchPath,strands){
       if(!nodes[a]||!nodes[b])return;
-      const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b},links);
-      sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
+      const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b,'data-cable':cable},links);
+      const strand=(path,kind,size)=>sv('path',{d:path,class:'strand',fill:'none',stroke:palette[kind],
+        'stroke-width':size,'stroke-dasharray':kind==='project'?'4 4':'none'},g);
+      if(strands){
+        strand(strands[0],'service',1.9);
+        strand(strands[1],'management',1.9)
+      }else strand(d,cable,cable==='fiber'?2.6:1.4);
       const hit=sv('path',{d:branchPath||d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
-      const edge={a,b,g,type,individual:!!branchPath};
+      const edge={a,b,g,type,cable,individual:cable==='project'};
       hit.onclick=e=>{if(!drag){pick(edge.individual?b:a);explain(edge,e.clientY)}};
-      sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
+      sv('path',{d:strands?.[0]||d,class:'pulse',pathLength:100,stroke:projectLine,fill:'none','stroke-width':3},g);
       edges.push(edge)
     }
-    // Each app has its own management edge. Only the final segment is a
+    // H-rack machines use the launcher switch, but are not launcher shortcuts.
+    for(const key of other){
+      const {x,y,height}=nodes[key];
+      if(upstream(key)!=='minopack')continue;
+      const rail=narrow?5:mid-gap+12;
+      const inlet=x===mid?x+width/2-15:x;
+      copper(key,4,[[packX-width/2,packTop+10],[rail,packTop+10],[rail,base-59],[inlet,base-59],[inlet,y-height/2]])
+    }
+    // MinLab and the shared tools are wired to the core switch.
+    for(const key of clients('minoffia').filter(p=>!isSwitch(p.id)).map(p=>p.id)){
+      const {x,y}=nodes[key],rail=w-(narrow?10:8);
+      const points=[[mid+width/2,45],[rail,45]];
+      if(x<mid)points.push([rail,y-61],[x,y-61],[x,y-nodes[key].height/2]);
+      else points.push([rail,y],[x+width/2,y]);
+      copper(key,byId[key].kit?3:0,points)
+    }
+    // A project link is distinct from the physical management LAN. Only its end is a
     // hit target, so a shared stretch never selects an unrelated app.
     for(const [k,{x,y}] of Object.entries(nodes)){
       const p=byId[k];
-      if(p.kit)edges.push({a:'minoffia',b:k,type:3});
-      else if(k!=='minoffia'&&!isSwitch(k)){
+      if(upstream(k)!=='minoffia'&&k!=='minoffia'){
         const right=x>mid+(narrow?0:gap);
-        const lane=narrow?(right?w-7:7):right?w-10:mid-gap;
+        const lane=narrow?(right?w-15:12):right?w-18:mid-gap;
         const port=x+Math.sign(lane-x)*width/2;
         const level=y+(!narrow&&x<lane?-7:0);
         const start=mid+Math.sign(lane-mid)*width/2;
         const path='M'+start+' 34 H'+lane+' V'+level+' H'+port;
-        wire('minoffia',k,0,path,'M'+lane+' '+level+' H'+port)
+        connect('minoffia',k,0,path,'project','M'+lane+' '+level+' H'+port)
       }
       if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
     }
@@ -7500,7 +7551,7 @@ const NET=(()=>{
       if(!e.g)continue;
       const visibleEdge=available&&!tech&&(!e.individual||on);
       e.g.classList.toggle('route',visibleEdge);
-      e.g.style.opacity=visibleEdge?(on?1:.64):0;
+      e.g.style.opacity=visibleEdge?(e.individual&&id==='minoffia' ? .55 : on?1:.82):0;
       e.g.lastChild.style.display=e.active&&!economy&&!lowMo()&&packets++<4?'':'none'
     }
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');

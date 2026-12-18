@@ -120,7 +120,9 @@ for(const mode of ['native','web']){
  test(`${mode}: graph reads no files, explains relationships and selects a file for recommendation`,async()=>{
  const page=await make(mode);try{
  await page.locator('#view-graph').click();await page.locator('.relation-node[aria-label="작업절차서"]').waitFor();await page.getByRole('button',{name:'하위 폴더 더 읽기',exact:true}).waitFor();assert.ok(await page.locator('.relation-edge').count()>0);assert.ok(await page.locator('.relation-node').count()<=220)
+ const priorElement=await page.locator('.relation-node').first().elementHandle()
  const position=await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform');await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().locator('.relation-dot').click();assert.ok(await page.locator('.relationship-neighbors li small').count()>0);await page.waitForFunction(()=>document.querySelector('#transfer-path').textContent.includes('작업절차서'));assert.equal(await page.getByRole('checkbox',{name:file+' 선택',exact:true}).isChecked(),true);assert.match(await page.locator('.relationship-info').textContent(),/연결 이유/);assert.equal(await page.locator('#relation-graph').getByRole('button',{name:file,exact:true}).first().getAttribute('transform'),position)
+ assert.ok(await priorElement.evaluate(node=>node.isConnected),'선택할 때 기존 그래프 점을 재사용')
  await page.getByLabel('선택 주변만 보기',{exact:true}).check();const local=await page.locator('.relation-node').count();await page.getByLabel('선택 주변만 보기',{exact:true}).uncheck();assert.ok(await page.locator('.relation-node').count()>=local)
  const old=await page.locator('#relation-graph svg').getAttribute('viewBox');await page.getByRole('button',{name:'관계 그래프 확대',exact:true}).click();assert.notEqual(await page.locator('#relation-graph svg').getAttribute('viewBox'),old);await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();assert.equal(await page.locator('#relation-graph svg').getAttribute('viewBox'),old)
  assert.equal(await page.locator('.relationship-neighbors').isVisible(),true)
@@ -515,6 +517,24 @@ for(const mode of ['native','web'])test(mode+': list spacing stays stable from o
   for(const count of ['2','4','1']){
    await page.getByLabel('탐색 패널 수').selectOption(count)
    assert.deepEqual(await metrics(),baseline)
+  }
+ }finally{await page.close()}
+})
+
+for(const mode of ['native','web'])test(mode+': restoring split panes reuses folded tabs',async()=>{
+ const page=await make(mode)
+ try{
+  await page.locator('#view-columns').click()
+  await setPaneCount(page,'2')
+  const panes=page.locator('.explorer-pane')
+  await panes.nth(1).locator('.column-folder').filter({hasText:'총괄장'}).click()
+  const paths=()=>panes.locator('[aria-current=location]').allTextContents()
+  const expected=(await paths()).sort()
+  for(let i=0;i<2;i++){
+   await setPaneCount(page,'1')
+   await setPaneCount(page,'2')
+   assert.deepEqual((await paths()).sort(),expected)
+   assert.equal(await panes.locator('.explorer-tab-list > span').count(),2)
   }
  }finally{await page.close()}
 })

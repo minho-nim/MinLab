@@ -185,6 +185,18 @@ export function createExplorerWorkspace(options){
    currentTab=tabs[focusedIndex]
   }else openTab(selected)
   pane.tabStates=()=>tabs.map(({id,history,cursor})=>({id,history,cursor}))
+  pane.appendTabs=saved=>{
+   const keep=currentTab
+   for(const tab of saved)openTab(tab.id,tab)
+   currentTab=keep
+  }
+  pane.takeBackgroundTab=()=>{
+   const index=tabs.findIndex(tab=>tab!==currentTab)
+   if(index<0)return null
+   const [tab]=tabs.splice(index,1)
+   tab.item.remove()
+   return {id:tab.id,history:tab.history,cursor:tab.cursor}
+  }
   pane.activeTab=()=>tabs.indexOf(currentTab)
   pane.paintTabs=data=>{
    if(pane.selected&&currentTab.history[currentTab.cursor]!==pane.selected){
@@ -259,8 +271,16 @@ export function createExplorerWorkspace(options){
    grid.insertBefore(current.section,grid.children[desired-1])
    active=desired-1
   }
-  while(panes.length<desired)add(current?.selected??getData().selected)
-  while(panes.length>desired)panes.pop().section.remove()
+  while(panes.length<desired){
+   const donor=panes.findLast(pane=>pane.tabStates().length>1)
+   const tab=donor?.takeBackgroundTab()
+   if(tab)add(tab.id,[tab])
+   else add(current?.selected??getData().selected)
+  }
+  for(const removed of panes.splice(desired)){
+   panes[desired-1].appendTabs(removed.tabStates())
+   removed.section.remove()
+  }
   maximized=null
   save();render()
  }

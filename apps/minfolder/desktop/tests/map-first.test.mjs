@@ -16,11 +16,12 @@ async function expand(page,mode){
 for(const mode of ['native','web'])test(`${mode}: 가로 지도 중심 선택·이동 취소·재승인·내역·복원`,async()=>{
  const page=await make(mode,{fileWork:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));const count=mode==='native'?'#file-count':'#in-count'
  try{
-  await expand(page,mode);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click();await useBrowsedDestination(page,mode);assert.match(await page.locator('#move-selected').textContent(),/3개 이동/);assert.equal(await page.locator('#workspace-tools').isVisible(),false)
+  await expand(page,mode);await page.locator('#select-all').check();await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click();await useBrowsedDestination(page,mode);assert.match(await page.locator('#move-selected').textContent(),mode==='web'?/3개 복사/:/3개 이동/);assert.equal(await page.locator('#workspace-tools').isVisible(),false)
   await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();if(mode==='native')assert.match(await page.locator('#open-review').textContent(),/0건/);await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled);assert.ok((await page.locator(count).textContent()).startsWith('3'))
-  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.ok((await page.locator(count).textContent()).startsWith(mode==='native'?'0':'3'));assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
   await page.locator('#open-history').click();assert.equal(await page.locator('#history-view').isVisible(),true)
-  if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)
+  if(mode==='web')assert.match(await page.locator('#history').textContent(),/원본 유지/)
+  else {await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)}
   await page.locator('.tools-close').click();assert.equal(await page.locator('#workspace-tools').isVisible(),false)
   assert.deepEqual(errors,[])
  }finally{await page.close()}
@@ -40,7 +41,7 @@ for(const mode of ['native','web'])test(`${mode}: 세 파일 드래그는 한 �
    await page.mouse.up()
   }else{await page.locator('#inbox .entry').filter({has:page.locator('input[type=checkbox]')}).first().dragTo(target)}
   await page.locator('#move-confirmation button[value=approve]').click()
-  await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count);assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
+  await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.ok((await page.locator(count).textContent()).startsWith(mode==='native'?'0':'3'));assert.match(await page.locator('#transfer-message').textContent(),/완료 3건/)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='open_entry').length),0)
  }finally{await page.close()}
 })
@@ -49,7 +50,7 @@ for(const mode of ['native','web'])test(`${mode}: 직접 이동은 추천 대기
  try{
   await rows.filter({hasText:'강남케이블공사_작업절차서'}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click();await page.waitForFunction(()=>!!document.querySelector('#queue select')?.value);await page.locator('.tools-close').click()
   await rows.filter({hasText:'송도케이블공사_위험성평가'}).locator('input').check();await expand(page,mode);await page.locator('.map-folder').getByRole('button',{name:'작업절차서',exact:true}).click()
-  await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
+  await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.ok((await page.locator(count).textContent()).startsWith(mode==='native'?'2':'3'))
   assert.match(await page.locator('#queue').textContent(),/강남케이블공사_작업절차서/);assert.doesNotMatch(await page.locator('#queue').textContent(),/송도케이블공사_위험성평가/);assert.equal(await rows.filter({hasText:'강남케이블공사_작업절차서'}).count(),1)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),1)
  }finally{await page.close()}
@@ -66,7 +67,7 @@ for(const mode of ['native','web'])test(`${mode}: 폴더 내용 확인은 원본
   await page.locator('.map-folder').getByRole('button',{name:'공무및회계',exact:true}).click()
   assert.equal(await rows.filter({hasText:'강남케이블공사_작업절차서'}).locator('input').isChecked(),true)
   await folder.click();assert.match(await page.locator('#destination-conflicts').textContent(),/같은 이름 1개/)
-  assert.match(await page.locator('#move-selected').textContent(),/1개 이동/)
+  assert.match(await page.locator('#move-selected').textContent(),mode==='web'?/1개 복사/:/1개 이동/)
   if(mode==='native')assert.equal(await page.evaluate(()=>demo.calls.filter(c=>c.cmd==='move_file').length),0)
   await page.locator('#use-folder').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
   assert.match(await page.locator('#selection-count').textContent(),/0개 선택/)
@@ -86,7 +87,7 @@ for(const mode of ['native','web'])test(`${mode}: 선택·이동 후 지도 스�
   await useBrowsedDestination(page,mode)
   const revealed=await page.locator('#tree').evaluate(n=>n.scrollLeft);assert.ok(revealed>=before)
   await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click()
-  await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('0'),count)
+  await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.ok((await page.locator(count).textContent()).startsWith(mode==='native'?'0':'3'))
   assert.equal(await page.locator('#tree').evaluate(n=>n.scrollLeft),revealed)
   assert.equal(await page.locator(mode==='native'?'.map-folder.selected':'.map-folder.is-destination').getByRole('button',{name:'작업절차서',exact:true}).count(),1)
  }finally{await page.close()}

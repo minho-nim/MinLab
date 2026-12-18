@@ -31,10 +31,18 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
           if (args.request.action === 'defaults') return Promise.resolve([source, demo.newOutlookSource])
           if (args.request.action === 'pick') return Promise.resolve(demo.cancelOutlookPick ? null : demo.newOutlookSource ?? source)
           if (args.request.action === 'list') {
-            if (demo.failOutlookList) return Promise.reject('지정한 Outlook 폴더를 읽지 못했어요.')
-            if (args.request.entryId === source.entryId) return Promise.resolve({messages:[...messages,...(demo.extraMail ?? [])], limited:false})
+            if (demo.failOutlookList || demo.failFolder === args.request.entryId) return Promise.reject('지정한 Outlook 폴더를 읽지 못했어요.')
+            if (args.request.entryId === source.entryId && demo.pagedInbox) {
+              const older = args.request.offset > 0
+              return Promise.resolve({messages:older?[]:[messages[0]], limited:!older, nextOffset:100,
+                before:1796601600, ties:['ab'], anchor:'ab'})
+            }
+            if (args.request.entryId === source.entryId) return Promise.resolve({messages:demo.emptyInbox?[]:[...messages,...(demo.extraMail ?? [])], limited:false})
             const older = args.request.offset > 0
-            return Promise.resolve({messages:[{...messages[0], subject:older?'과거 보낸 메일':'보낸 보고 (코아망)', recipients:['office@example.test'], entryId:older?'ad':'ab', sent:true}], limited:!older, nextOffset:100, anchor:'ab'})
+            if (older && (args.request.before !== 1796601600 || !args.request.ties.includes('ab'))) {
+              return Promise.reject('저장한 이전 메일 위치가 전달되지 않았어요.')
+            }
+            return Promise.resolve({messages:[{...messages[0], subject:older?'과거 보낸 메일':'보낸 보고 (코아망)', recipients:['office@example.test'], entryId:older?'ad':'ab', sent:true}], limited:!older, nextOffset:100, anchor:'ab', before:1796601600, ties:['ab']})
           }
           if (args.request.action === 'open' && demo.failOutlookOpen) return Promise.reject('Outlook 원본을 열지 못했어요.')
           return Promise.resolve(null)
@@ -168,6 +176,15 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     await page.locator('#outlook-add-defaults').click()
     await page.waitForFunction(() => document.querySelector('#outlook-settings-status').textContent.includes('3통'))
     assert.equal((await savedMail()).sources.length,2)
+    const beforePartial = await savedMail()
+    await page.evaluate(() => { demo.failFolder = demo.newOutlookSource.entryId })
+    await page.locator('#outlook-add-defaults').click()
+    await page.waitForFunction(() => document.querySelector('#outlook-settings-status').textContent.includes('읽지 못했어요'))
+    const partial = await savedMail()
+    assert.equal(partial.sources[0].generation,beforePartial.sources[0].generation+1)
+    assert.deepEqual(partial.sources[1],beforePartial.sources[1])
+    await page.evaluate(() => { delete demo.failFolder })
+
     await page.getByText('이 업무 폴더의 자동 연결 조건').click()
     await page.locator('#outlook-rule-subject').fill('Core망')
     await page.locator('#outlook-rule-attachment').fill('')
@@ -231,6 +248,17 @@ test('Inline Outlook panels keep browsing active and relocate links without movi
     assert.equal(linkedFolders.length,2)
     assert.ok(linkedFolders.every(folder=>folder.added.filter(item=>item.entryId==='new-notice').length===1))
     assert.equal(await page.evaluate(() => demo.calls.filter(call => ['move_file', 'move_folder'].includes(call.cmd)).length), 0)
+    await page.evaluate(()=>{demo.pagedInbox=true})
+    await page.locator('#outlook-refresh').click()
+    await page.waitForFunction(()=>!document.querySelector('#outlook-refresh').disabled)
+    assert.ok((await savedMail()).messages.some(mail=>mail.entryId==='new-notice'))
+    await page.locator('#outlook-older').click()
+    await page.waitForFunction(()=>!document.querySelector('#outlook-refresh').disabled)
+    assert.deepEqual((await savedMail()).messages.filter(mail=>mail.storeId==='bb').map(mail=>mail.entryId),['ab'])
+    assert.ok((await savedMail()).messages.some(mail=>mail.storeId==='ef'))
+    await page.evaluate(()=>{demo.pagedInbox=false;demo.emptyInbox=true})
+    await page.locator('#outlook-refresh').click()
+    await page.waitForFunction(()=>Object.keys(localStorage).filter(k=>k.startsWith('minfolder.outlook-links.v1:')).some(k=>JSON.parse(localStorage[k]).messages.every(m=>m.storeId!=='bb')))
   } finally {
     await browser?.close()
     await server.close()

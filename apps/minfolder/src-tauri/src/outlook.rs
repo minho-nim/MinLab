@@ -9,6 +9,9 @@ pub struct OutlookRequest {
     store_id: Option<String>,
     offset: Option<u32>,
     anchor: Option<String>,
+    before: Option<i64>,
+    #[serde(default)]
+    ties: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -41,7 +44,7 @@ pub async fn outlook_request(request: OutlookRequest) -> Result<Value, String> {
         return Err("이전 메일 위치를 확인하지 못했어요.".into());
     }
     let payload = serde_json::json!({
-        "action": action, "entryId": request.entry_id, "storeId": request.store_id, "offset": request.offset.unwrap_or(0), "anchor":request.anchor
+        "action": action, "entryId": request.entry_id, "storeId": request.store_id, "offset": request.offset.unwrap_or(0), "anchor":request.anchor, "before":request.before, "ties":request.ties
     });
     tauri::async_runtime::spawn_blocking(move || run(action, payload))
         .await

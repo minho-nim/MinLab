@@ -53,14 +53,14 @@ function storage(label, seed={}) {
  for(const [name,data] of Object.entries(seed))insert(name,data)
  return dir
 }
-test('내용 검증 후 원본을 지워 이동',async()=>{
+test('내용 검증 후 웹 원본을 유지',async()=>{
  const sourceRoot=storage('분류대기',{'a.txt':'actual bytes'})
  const destRoot=storage('업무폴더')
  const handle=await sourceRoot.getFileHandle('a.txt')
  const file=await handle.getFile()
  const entry={kind:'move',parent:[],name:file.name,handle,size:file.size,modified:file.lastModified}
- assert.equal(await transfer({entry,target:[],sourceRoot,destRoot}),'이동 완료')
- assert.equal(sourceRoot.deleted,1)
+ assert.equal(await transfer({entry,target:[],sourceRoot,destRoot}),'복사 완료 · 원본 유지')
+ assert.equal(sourceRoot.deleted,0)
  assert.equal(await (await (await destRoot.getFileHandle('a.txt')).getFile()).text(),'actual bytes')
 })
 test('쓰기 실패 시 원본 삭제 금지',async()=>{
@@ -79,11 +79,14 @@ test('외부 파일은 원본 삭제를 호출하지 않음',async()=>{
  assert.equal(sourceRoot.deleted,0)
  assert.equal(await (await (await destRoot.getFileHandle('a.txt')).getFile()).text(),'external')
 })
-test('원본 삭제에 실패하면 복사됨을 명시',async()=>{
+test('검증 도중 같은 이름에 새 원본이 생겨도 유지',async()=>{
  const sourceRoot=storage('분류대기',{'a.txt':'safe'})
- sourceRoot.failDelete=true
+
  const destRoot=storage('업무폴더')
  const handle=await sourceRoot.getFileHandle('a.txt'),file=await handle.getFile()
- assert.match(await transfer({entry:{kind:'move',parent:[],name:file.name,handle,size:file.size,modified:file.lastModified},target:[],sourceRoot,destRoot}),/삭제 실패/)
- assert.equal(await (await handle.getFile()).text(),'safe')
+ const oldBytes=file.slice.bind(file)
+ file.slice=(...args)=>{sourceRoot.getFileHandle=async()=>({getFile:async()=>new File(['replacement'],file.name)});return oldBytes(...args)}
+ assert.match(await transfer({entry:{kind:'move',parent:[],name:file.name,handle,size:file.size,modified:file.lastModified},target:[],sourceRoot,destRoot}),/원본 유지/)
+ assert.equal(sourceRoot.deleted,0)
+ assert.equal(await (await (await sourceRoot.getFileHandle(file.name)).getFile()).text(),'replacement')
 })

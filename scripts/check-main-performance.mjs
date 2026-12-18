@@ -37,6 +37,22 @@ try{
         await page.locator('#netview').evaluate(el=>el.scrollIntoView({block:'center'}));
         await page.waitForFunction(()=>document.querySelector('#ndate').max>0);
         assert.deepEqual(feeds,['/MinLab/data/activity.json'],'The diagram needs only one summary request');
+        const hubOrder=['minially','minilog','mimoticon','minoclaw'];
+        const targets=parent=>page.locator('#netview [data-from="'+parent+'"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.to));
+        const apps=await page.locator('#netview [data-app]').evaluateAll(nodes=>nodes.map(node=>node.dataset.app)
+          .filter(id=>!['minoffia','minonotes','minoskills'].includes(id)));
+        assert.deepEqual((await targets('minoffia')).filter(id=>apps.includes(id)).sort(),apps.sort(),'Every app must have a direct management link');
+        assert.deepEqual(await targets('minihub'),hubOrder);
+        assert.deepEqual(await page.locator('#c-B [data-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),hubOrder);
+        const cables=await page.locator('#netview [data-cable]').evaluateAll(groups=>groups.map(el=>({
+          kind:el.dataset.cable, to:el.dataset.to,
+          strands:[...el.querySelectorAll('.strand')].map(line=>line.getAttribute('stroke'))
+        })));
+        const physical=cables.filter(c=>c.kind!=='project');
+        const equipment=await page.locator('#netview [data-app]').evaluateAll(nodes=>nodes.map(node=>node.dataset.app).filter(id=>id!=='minoffia'));
+        assert.deepEqual(physical.map(c=>c.to).sort(),equipment.sort());
+        for(const c of physical)assert.deepEqual(c.strands,
+          ['minihub','minopack'].includes(c.to)?['#53ceff']:['#ffd21a','#89939e'],c.to);
         const frames=await page.evaluate(async()=>{
           const deltas=[];
           let last;
@@ -51,6 +67,18 @@ try{
           return Math.round(90000/deltas.reduce((sum,n)=>sum+n,0))
         });
         record(width+'px 구성도 재생 중 브라우저 프레임 콜백 평균 '+frames+' fps');
+        const filters=await page.evaluate(()=>{
+          const view=document.querySelector('#netview'),slider=document.querySelector('#ndate');
+          slider.value=slider.max;
+          slider.dispatchEvent(new Event('input'));
+          const buttons=[...document.querySelectorAll('#gate .netkey [data-wire]')];
+          const count=selector=>view.querySelectorAll(selector).length;
+          for(const button of buttons)button.click();
+          const hidden=count('.route');
+          for(const button of buttons)button.click();
+          return [buttons.length,hidden,count('.route .lc'),count('.route .rj45:not(.off)')];
+        });
+        assert.deepEqual(filters,[4,0,2,2*(physical.length-2)],'Cable filters must restore LC and paired RJ45 connectors');
         if(frames<40)console.log('::warning::구성도 프레임 간격 점검 필요 ('+width+'px)');
       }
       assert.deepEqual(errors,[]);

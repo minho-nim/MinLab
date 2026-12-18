@@ -990,7 +990,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     <div class="chips" id="c-C"></div></div>
     <div class="stem"></div>
     <div class="tbr">
-      <div class="tsv"><h3><button data-id="minihub">미니허브<small class="mono">L3 스위치</small></button></h3><h4>B 미니허브</h4><div class="chips" id="c-B"></div><h4>G 미노클로</h4><div class="chips" id="c-G"></div></div>
+      <div class="tsv"><h3><button data-id="minihub">미니허브<small class="mono">L3 스위치</small></button></h3><div class="chips" id="c-B"></div></div>
       <div class="tsv"><h3><button data-id="minopack">미노팩<small class="mono">L2 스위치</small></button></h3><h4>D 게임</h4><div class="chips" id="c-D"></div><h4>H 퍼즐·추리 게임</h4><div class="chips" id="c-H"></div><h4>E 기록 앱</h4><div class="chips" id="c-E"></div><h4>F 도구 앱</h4><div class="chips" id="c-F"></div></div>
     </div>
   </div>
@@ -1534,7 +1534,7 @@ const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
 const SRV=RACKS.filter(r=>r.ids);
 const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
 // Rack B follows the MiniHub app switcher, including Mimoticon before MinoClaw.
-const hubApps=RK.B.ids.filter(id=>id!=='minihub');
+const hubApps=RACKS.filter(r=>r.svc==='hub').flatMap(r=>r.ids).filter(id=>id!=='minihub');
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
@@ -1567,7 +1567,7 @@ for(const p of P){
       const role=document.createElement('small');role.textContent=deviceRole(p.id);
       b.append(icoEl(p.id),p.n,role)
     }else b.append(i,icoEl(p.id),p.n);
-    $('#c-'+where[p.id].r.c).append(b)
+    $('#c-'+(where[p.id].r.svc==='hub'?'B':where[p.id].r.c)).append(b)
   }
   b.onclick=()=>openPanel(p.id)
 }
@@ -1660,7 +1660,7 @@ function ledDetails(id){
   el.hidden=!!byId[id].kit;if(el.hidden)return;
   const pack=id==='minopack';
   const scope=pack?'미노팩 '+(activity[id]?.week||0)+'건 · 연결 앱 '+packApps.length+'개':core?'전체':rack.svc==='core'?'C랙':rack.svc==='hub'?rack.sh:'미노팩 '+rack.sh;
-  const groups=pack?[]:core?coreRows.map(c=>RK[c]):[rack];
+  const groups=pack?[]:core?[...coreRows,'G'].map(c=>RK[c]):[rack];
   const count=pack?packApps.reduce((n,k)=>n+(activity[k]?.week||0),0):groups.reduce((n,r)=>n+r.signal.week,0);
   el.querySelector('summary').textContent=activityReady?(pack?'최근 7일 · '+scope+' 합계 '+count+'건':'개발 활동 · '+scope+' · 7일간 개발일지 '+count+'건'):activityFailed?'개발일지 연결 실패':'개발일지 확인 중';
   const lines=['상황판 · 하늘색 점멸은 최근 7일, 약한 고정등은 8~30일 전 기록입니다.'];
@@ -7226,7 +7226,7 @@ const FIB=(()=>{
   return{size,kick,stop(){if(raf)cancelAnimationFrame(raf);raf=0}};
 })();
 
-const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-02 · EDGE':'U-01 · EDGE';
+const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-0'+svU(byId[id])+' · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
 function techChip(t){
   const chip=document.createElement('button');

@@ -37,6 +37,11 @@ try{
         await page.locator('#netview').evaluate(el=>el.scrollIntoView({block:'center'}));
         await page.waitForFunction(()=>document.querySelector('#ndate').max>0);
         assert.deepEqual(feeds,['/MinLab/data/activity.json'],'The diagram needs only one summary request');
+        const hubOrder=['minially','minilog','mimoticon','minoclaw'];
+        const targets=parent=>page.locator('#netview [data-from="'+parent+'"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.to));
+        assert.deepEqual(await targets('minoffia'),['minihub','minopack']);
+        assert.deepEqual(await targets('minihub'),hubOrder);
+        assert.deepEqual(await page.locator('#c-B [data-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),hubOrder);
         const frames=await page.evaluate(async()=>{
           const deltas=[];
           let last;

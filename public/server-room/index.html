@@ -1567,6 +1567,8 @@ for(const p of P){
   }
   b.onclick=()=>openPanel(p.id)
 }
+const hubChips=$('#c-B');
+for(const id of hubApps)hubChips.append(hubChips.querySelector('[data-id="'+id+'"]'));
 const aiFilter=$('#ai-filter');
 for(const ai of ['',...new Set(Object.values(XAI).flat())]){
   const b=document.createElement('button');b.textContent=ai||'전체';

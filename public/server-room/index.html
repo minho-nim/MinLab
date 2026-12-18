@@ -551,8 +551,8 @@ html.gated #rec{z-index:260}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 #gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
 .netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid #ff9b57;vertical-align:middle;margin-right:5px}
-.netkey span:nth-child(2):before{border-color:#65bcff}
-.netkey span:nth-child(3):before{border-color:#ff84ba}
+.netkey span:first-child:before{border-color:#65bcff}
+.netkey span:nth-child(2):before{border-color:#ff84ba}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
@@ -692,7 +692,7 @@ html:has(#archive[open]){overflow:hidden}
 #gate .gfeat .gcard{min-width:0;display:flex;flex-direction:column}
 #gate .gfeat p{word-break:keep-all}
 #gate .gtry{height:294px;margin-top:12px;border-radius:10px;overflow:hidden;background:#fff}
-#gate .gtry.gdiary{height:264px}
+#gate .gtry.gdiary{height:270px}
 
 #gate .gtry iframe{display:block;width:100%;height:100%;border:0}
 #gate .gtry-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
@@ -832,7 +832,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">프로젝트를 눌러 연결을 살펴보세요. 선을 누르면 연결 이유를, 기술 이름을 누르면 그 기술을 쓰는 프로젝트를 볼 수 있어요.</p>
+      <p class="gsub">선은 공통 로그인과 앱 실행을 나타내요. 프로젝트를 고르고 ‘연결 설명’을 누르면 개발과 도구의 관계도 볼 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -846,7 +846,7 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey"><span>개발·관리·도구</span><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey"><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
           <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 기록이 없는 앱은 현재 화면에서만 보여요.</small>
         </div>
@@ -1071,7 +1071,7 @@ const P=[
 {id:'minoffia',n:'미노피아',s:'core',d:'AI 팀이 역할을 나눠 일하는 업무 관리 앱입니다. 사람은 기획·올리기·배포 세 번만 승인합니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:353,rh:228,rl:"2026-12-12",rv:"0.8.55",rt:"업무 대화를 메신저처럼",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
 {id:'minially',m:1,n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:["React", "TypeScript", "IndexedDB", "PWA"],c:"일정 관리",live:1,rn:100,rh:63,rl:"2026-12-12",rv:"1.34.8",rt:"공유 보기 해제 때 취소선 빼기",fx:["2026-12-08", "1.34.1", "글·사진 일정 등록 알림의 시간 표시 수정"]},
 {id:'minilog',m:1,n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1", "Gemini API"],c:"블로그 관리",live:1,rn:102,rh:102,rl:"2026-12-12",rv:"0.68.4",rt:"위 막대와 아래 메뉴(오늘·글·협찬) 구조",fx:["2026-12-08", "0.66.0", "첫 실행 안내·협찬 수정 요청·내 기록 삭제"]},
-{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그·미니어리·미노클로를 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
+{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그·미니어리·미노클로·미모티콘을 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
 {id:'minoclaw',m:1,n:'미노클로',s:'hub',d:'40초 동안 집게를 움직여 봉제인형을 뽑고, 진열장에 모으는 미니허브 하위 게임입니다.',t:["Three.js","JavaScript","TypeScript","Cloudflare Pages"],c:"게임",live:1},
 {id:'mimoticon',m:1,n:'미모티콘',s:'hub',d:'부품을 골라 캐릭터를 만들고 장면을 꾸미는 이모티콘 앱입니다. 카카오·네이버 OGQ 규격에 맞춘 PNG 묶음으로 내려받을 수 있습니다. 미니허브 로그인을 같이 씁니다.',t:["React", "TypeScript", "Vite", "Cloudflare Pages", "Passkey"],c:"이모티콘 제작",live:1},
 {id:'minova',m:1,n:'MINOVA',s:'game',d:'AI 행정 시스템의 정책을 검토하고 권리, 공정성, 안전 사이에서 고르는 스토리 카드 게임입니다.',t:["React", "TypeScript", "Vite", "LocalStorage"],c:"스토리 게임",live:1,rn:20,rh:0,rl:"2026-11-11",rv:"1.2.3",rt:"네온 분위기를 유지한 인물·선택 화면 정돈",fx:["2026-11-11", "1.2.3", "막 전환·엔딩과 이어하기 진행 오류 수정"]},
@@ -7221,7 +7221,14 @@ const FIB=(()=>{
     if(economy&&t-last<32){raf=requestAnimationFrame(loop);return}
     const dt=Math.min(0.05,(t-last)/1000||0);last=t;draw(dt);if(run())raf=requestAnimationFrame(loop)}
   const run=()=>gateShown&&!$('#archive').open&&$('#rec').hidden&&vis&&!document.hidden&&!lowMo();
-  function kick(){if(!raf&&run()){last=performance.now();raf=requestAnimationFrame(loop)}else if(!run())draw(0)}
+  function kick(){
+    if(!run()){
+      cancelAnimationFrame(raf);raf=0;
+      if(vis&&gateShown&&!document.hidden&&lowMo())draw(0);
+      return
+    }
+    if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
+  }
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()},{root:gateEl});io.observe(cv)}
   document.addEventListener('visibilitychange',kick);
   new MutationObserver(kick).observe($('#rec'),{attributes:true,attributeFilter:['hidden']});
@@ -7245,15 +7252,18 @@ const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
   const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
-  const roles={minoffia:equipment.minoffia,minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
+  const roles={minoffia:'개발 · 관리',minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
+  let infoVisible=false;
+  new IntersectionObserver(([entry])=>{infoVisible=entry.isIntersecting;if(!infoVisible)infoMotion?.cancel()},{root:gateEl}).observe(info);
   let nodes={},edges=[],cur='minoffia',timer=0,zoom=1,dx=0,dy=0,svg,dates=[],drag=false,visible=false,reading=false;
   const html=(tag,cl,t)=>{const el=document.createElement(tag);el.className=cl;if(t!=null)el.textContent=t;return el};
   let toolsLabel,otherLabel,infoMotion,tech='',wasPaused=false;
   const state=$('#tech-state');
   const relation=$('#relation'),choices=relation.querySelector('select'),why=$('#why');
   function explain(edge,anchor){
-    const routes=edges.filter(e=>e.g.classList.contains('route'));
+    const routes=edges.filter(e=>e.active);
+    if(edge&&!routes.includes(edge))routes.unshift(edge);
     if(!routes.length)return;
     paused=true;sync();
     choices.replaceChildren(...routes.map(({a,b},i)=>new Option(byId[a].n+' → '+byId[b].n,i)));
@@ -7337,8 +7347,12 @@ const NET=(()=>{
   }
   function build(){
     const narrow=view.clientWidth<550,w=narrow?370:690,width=narrow?148:174,step=narrow?50:48;
-    const rows=Math.max(hub.length+other.length+1,narrow?packApps.length:Math.min(5,packApps.length));
-    const h=172+(rows-1)*step+120;
+    const login=folded.has('minihub')?[]:hub,launch=folded.has('minopack')?[]:packApps;
+    const hubCols=narrow?2:1,cols=narrow?2:3;
+    const top=105,hubRows=Math.ceil(login.length/hubCols),packRows=Math.ceil(launch.length/2);
+    const packTop=narrow?top+hubRows*step+70:top;
+    const base=Math.max(top+hubRows*step,packTop+packRows*step)+96;
+    const toolY=base+Math.ceil(other.length/cols)*step+38,h=toolY+32;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
     const links=sv('g',{},svg),cards=sv('g',{},svg);
     nodes={};edges=[];
@@ -7358,54 +7372,53 @@ const NET=(()=>{
       g.onclick=()=>{if(!drag)pick(k)};
       g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}}
     }
-    const left=narrow?91:111,packX=narrow?279:463,top=108,toolY=h-28;
-    node('minoffia',w/2,36);node('minihub',left,top);node('minopack',packX,top);
-    if(!folded.has('minihub'))hub.forEach((k,i)=>node(k,left,172+i*step));
-    if(!folded.has('minopack'))packApps.forEach((k,i)=>node(k,narrow?packX:i<5?344:580,172+(narrow?i:i%5)*step));
-    const base=folded.has('minihub')?198:172+hub.length*step+32;
-    otherLabel=sv('text',{class:'map-caption',x:left,y:base-31,'text-anchor':'middle',fill:'#acb9c7','font-size':12},cards);otherLabel.textContent='독립 프로젝트';
-    other.forEach((k,i)=>node(k,left,base+i*step));
-    {
-      toolsLabel=sv('text',{class:'map-caption',x:w/2,y:toolY-30,'text-anchor':'middle',fill:colors[3],'font-size':13},cards);toolsLabel.textContent='미노피아 개발 중 만든 공통 도구';
-      coreKit.forEach((k,i)=>node(k,i?w-left:left,toolY))
+    const mid=w/2,gap=narrow?94:114;
+    const hubX=narrow?mid:mid-2*gap,packX=narrow?mid:mid+gap;
+    function divider(label,y){
+      const group=sv('g',{class:'map-caption'},cards);
+      sv('path',{d:'M14 '+y+' H'+(mid-74)+' M'+(mid+74)+' '+y+' H'+(w-14),stroke:'#43505e'},group);
+      sv('text',{x:mid,y:y+5,'text-anchor':'middle',fill:'#cedae4','font-size':14},group).textContent=label;
+      return group
     }
+    node('minoffia',mid,34);
+    node('minihub',hubX,top);node('minopack',packX,packTop);
+    function branch(parent,apps,count,type){
+      const {x,y}=nodes[parent];
+      const lane=count===1?x+width/2+19:x;
+      apps.forEach((key,i)=>{
+        const single=count===2&&i%2===0&&i===apps.length-1;
+        const cx=count===1||single?x:x+(i%2?gap:-gap),cy=y+62+Math.floor(i/count)*step;
+        node(key,cx,cy);
+        const end=cx+Math.sign(lane-cx)*width/2;
+        const path=single?'M'+x+' '+(y+25)+' V'+(cy-nodes[key].height/2):
+          'M'+x+' '+(y+25)+' V'+(y+35)+' H'+lane+' V'+cy+' H'+end;
+        wire(parent,key,type,path)
+      })
+    }
+    branch('minihub',login,hubCols,1);
+    branch('minopack',launch,2,2);
+    otherLabel=divider('독립 프로젝트',base-40);
+    other.forEach((key,i)=>{
+      const row=Math.floor(i/cols),count=Math.min(cols,other.length-row*cols);
+      node(key,mid+(2*(i%cols)-count+1)*gap,base+row*step)
+    });
+    toolsLabel=divider('공통 개발 도구',toolY-42);
+    coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
     function wire(a,b,type,d){
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type},links);
       sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
       const hit=sv('path',{d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
       const edge={a,b,g,type};
-      hit.onclick=e=>{if(!drag)explain(edge,e.clientY)};
+      hit.onclick=e=>{if(!drag){pick(a);explain(edge,e.clientY)}};
       sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
       edges.push(edge)
     }
-    for(const [k,n] of Object.entries(nodes)){
-      const {x,y}=n;
-      if(byId[k].kit){
-        const sign=x<w/2?-1:1,rail=sign<0?13:w-13;
-        wire('minoffia',k,3,'M'+(w/2+sign*width/2)+' 46 H'+rail+' V'+y+' H'+(x+sign*width/2))
-      }else if(byId[k].dev){
-        wire('minoffia',k,0,'M'+w/2+' 61 V'+(y-36)+' H'+x+' V'+(y-25))
-      }else if(byId[k].m){
-        const rail=x===left?6:x===344?237:w-6;
-        const sign=rail<x?-1:1;
-        wire('minoffia',k,0,'M'+(w/2+sign*width/2)+' 36 H'+rail+' V'+y+' H'+(x+sign*width/2))
-      }
-      if(!byId[k].kit&&k!=='minoffia'){
-        for(const tool of coreKit){
-          const sx=nodes[tool].x,rail=x<=left?13:x===344?245:w-13;
-          const dest=x+Math.sign(rail-x)*width/2;
-          const lane=toolY-55-(tool===coreKit[0]?0:6);
-          wire(tool,k,3,'M'+sx+' '+(toolY-18)+' V'+lane+' H'+rail+' V'+y+' H'+dest)
-        }
-      }
-      const hApp=hub.includes(k);
-      if(hApp||packApps.includes(k)){
-        const start=hApp?left:packX;
-        const lane=hApp?left+width/2+10:narrow?packX-width/2-10:x+width/2*(x===344?1:-1)+(x===344?9:-9);
-        const end=x+Math.sign(lane-x)*width/2;
-        wire(hApp?'minihub':'minopack',k,hApp?1:2,'M'+start+' '+(top+25)+' V'+(top+36)+' H'+lane+' V'+y+' H'+end)
-      }
+    // Development and shared tools are relationships, not service routes.
+    for(const k of Object.keys(nodes)){
+      const p=byId[k];
+      if(p.kit||p.dev||p.m)edges.push({a:'minoffia',b:k,type:p.kit?3:0});
+      if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
     }
     view.replaceChildren(svg);
     const labels=Array.from(cards.querySelectorAll('.nm')).filter(g=>g.getComputedTextLength()>width-55);
@@ -7450,21 +7463,23 @@ const NET=(()=>{
       n.g.classList.toggle('tech-match',!!match);
       n.g.classList.toggle('connected',!tech&&id!==k&&active.has(k));
       n.g.classList.toggle('cur',!tech&&id===k);
-      n.g.style.opacity=!n.visible?0:tech?(match?1:.23):active.has(k)?1:.36
+      n.g.style.opacity=!n.visible?0:tech?(match?1:.58):active.has(k)?1:.78
     }
     why.disabled=!!tech||active.size<2;
     let packets=0;
     for(const e of edges){
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
-      e.g.classList.toggle('route',available&&on);
-      e.g.style.opacity=available&&on?1:0;
-      e.g.lastChild.style.display=available&&on&&!lowMo()&&packets++<5?'':'none'
+      e.active=available&&on;
+      if(!e.g)continue;
+      e.g.classList.toggle('route',available&&!tech);
+      e.g.style.opacity=available&&!tech?(on?1:.64):0;
+      e.g.lastChild.style.display=e.active&&!economy&&!lowMo()&&packets++<4?'':'none'
     }
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
     if(info.dataset.selection===infoKey)return;
     info.dataset.selection=infoKey;
     const h=html('div','gih'),ic=icoEl(id);h.append(ic,html('b','',p.n),html('span','dw',GUN(id)));
-    const role=html('p','gir',(deviceRole(id)+' · '+p.c)+' · '+pos[id]);
+    const role=html('p','gir',[roles[id]||deviceRole(id),p.c,pos[id]].join(' · '));
     const tags=html('div','gtags');for(const t of p.t){const el=techChip(t);el.setAttribute('aria-pressed',String(t===tech));tags.append(el)}
     const st=html('div','gst'),a=activity[id];
     const cutoff=day();
@@ -7487,7 +7502,7 @@ const NET=(()=>{
       const b=html('button','',byId[tool].n);b.onclick=()=>pick(tool);shortcuts.append(b)
     }
     infoMotion?.cancel();
-    if(!economy&&!lowMo()&&visible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
+    if(!economy&&!lowMo()&&visible&&infoVisible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
     const note=cutoff?null:caseNote(id);
     if(note)note.ontoggle=()=>{if(note.open){paused=true;sync()}};
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),...(note?[note]:[]),repo,shortcuts,actions)
@@ -7538,7 +7553,7 @@ const NET=(()=>{
   view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>touch.delete(e.pointerId);
   window.addEventListener("pointerup",e=>touch.delete(e.pointerId));
   let paused=lowMo(),hover=null,resume=0;
-  function stop(){cancelPlayback();view.classList.add('asleep')}
+  function stop(){cancelPlayback();infoMotion?.cancel();view.classList.add('asleep')}
   function hold(){
     clearTimeout(resume);resume=setTimeout(()=>{resume=0;sync()},6000);sync()
   }
@@ -7581,7 +7596,7 @@ const NET=(()=>{
     if(!visible){reading=false;hover=null;touch.clear()}
     else if(!dates.length)loadActivity().then(readDates);
     sync()
-  },{threshold:[0,.15]}).observe(view);
+  },{root:gateEl,threshold:[0,.15]}).observe(view);
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(()=>{
     if($('#rec').hidden&&visible&&!dates.length&&activityReady)readDates();
@@ -7704,7 +7719,7 @@ trafficObserver.observe($('#gtrh'));
       observer.disconnect();
       const frame=document.createElement('iframe');
       frame.title=p.n+' 체험';
-      frame.src=id==='minoffia'?'../try/handoff.html?flow=look1':'../try/schedule.html?v=look1';
+      frame.src=id==='minoffia'?'../try/handoff.html?flow=look1':'../try/schedule.html?v=six1';
       slot.append(frame);
       if(!activityReady)loadActivity();
     },{root:gateEl,rootMargin:'180px 0px'});

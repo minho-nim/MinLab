@@ -551,8 +551,8 @@ html.gated #rec{z-index:260}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
 #gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
 .netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid #ff9b57;vertical-align:middle;margin-right:5px}
-.netkey span:first-child:before{border-color:#65bcff}
-.netkey span:nth-child(2):before{border-color:#ff84ba}
+.netkey span:nth-child(2):before{border-color:#65bcff}
+.netkey span:nth-child(3):before{border-color:#ff84ba}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
@@ -832,7 +832,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">선은 공통 로그인과 앱 실행을 나타내요. 프로젝트를 고르고 ‘연결 설명’을 누르면 개발과 도구의 관계도 볼 수 있어요.</p>
+      <p class="gsub">미노피아에서 두 프로젝트의 개발을 관리해요. 선을 누르면 개발 관리, 공통 로그인, 앱 실행이 어떻게 연결되는지 볼 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -846,9 +846,9 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey"><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey"><span>개발·관리</span><span>공통 로그인</span><span>앱 실행</span><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
-          <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 기록이 없는 앱은 현재 화면에서만 보여요.</small>
+          <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
@@ -1071,7 +1071,7 @@ const P=[
 {id:'minoffia',n:'미노피아',s:'core',d:'AI 팀이 역할을 나눠 일하는 업무 관리 앱입니다. 사람은 기획·올리기·배포 세 번만 승인합니다. 관리하는 프로젝트마다 AI 작업 설명서와 안전 규칙을 넣습니다.',t:["React", "TypeScript", "Vite", "Supabase", "Cloudflare Pages"],c:"AI 업무 관리",live:1,rn:353,rh:228,rl:"2026-12-12",rv:"0.8.55",rt:"업무 대화를 메신저처럼",fx:["2026-12-10", "", "AI 평가 미달과 사람 수정 요청의 재계획 경로"]},
 {id:'minially',m:1,n:'미니어리',s:'hub',d:'달력, 할 일, 자주 쓰는 문구를 한곳에서 관리하는 앱입니다.',t:["React", "TypeScript", "IndexedDB", "PWA"],c:"일정 관리",live:1,rn:100,rh:63,rl:"2026-12-12",rv:"1.34.8",rt:"공유 보기 해제 때 취소선 빼기",fx:["2026-12-08", "1.34.1", "글·사진 일정 등록 알림의 시간 표시 수정"]},
 {id:'minilog',m:1,n:'미니로그',s:'hub',d:'사진과 메모로 블로그 원고를 만들고 협찬, 일정, 성과를 관리하는 반자동 블로그 도구입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1", "Gemini API"],c:"블로그 관리",live:1,rn:102,rh:102,rl:"2026-12-12",rv:"0.68.4",rt:"위 막대와 아래 메뉴(오늘·글·협찬) 구조",fx:["2026-12-08", "0.66.0", "첫 실행 안내·협찬 수정 요청·내 기록 삭제"]},
-{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니로그·미니어리·미노클로·미모티콘을 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
+{id:'minihub',m:1,n:'미니허브',s:'hub',d:'미니어리·미니로그·미모티콘·미노클로를 한 번의 로그인으로 이용하고 앱별 활동을 모아 보는 공통 허브입니다.',t:["React", "TypeScript", "Cloudflare Pages", "D1"],c:"플랫폼",live:1,rn:38,rh:38,rl:"2026-12-12",rv:"0.19.1",rt:"아래 메뉴에 앱 연결 추가",fx:["2026-12-06", "0.17.0", "화면 오류 복구·문의 기록과 공유 미리보기"]},
 {id:'minoclaw',m:1,n:'미노클로',s:'hub',d:'40초 동안 집게를 움직여 봉제인형을 뽑고, 진열장에 모으는 미니허브 하위 게임입니다.',t:["Three.js","JavaScript","TypeScript","Cloudflare Pages"],c:"게임",live:1},
 {id:'mimoticon',m:1,n:'미모티콘',s:'hub',d:'부품을 골라 캐릭터를 만들고 장면을 꾸미는 이모티콘 앱입니다. 카카오·네이버 OGQ 규격에 맞춘 PNG 묶음으로 내려받을 수 있습니다. 미니허브 로그인을 같이 씁니다.',t:["React", "TypeScript", "Vite", "Cloudflare Pages", "Passkey"],c:"이모티콘 제작",live:1},
 {id:'minova',m:1,n:'MINOVA',s:'game',d:'AI 행정 시스템의 정책을 검토하고 권리, 공정성, 안전 사이에서 고르는 스토리 카드 게임입니다.',t:["React", "TypeScript", "Vite", "LocalStorage"],c:"스토리 게임",live:1,rn:20,rh:0,rl:"2026-11-11",rv:"1.2.3",rt:"네온 분위기를 유지한 인물·선택 화면 정돈",fx:["2026-11-11", "1.2.3", "막 전환·엔딩과 이어하기 진행 오류 수정"]},
@@ -1184,10 +1184,10 @@ const INTRO={
   ]
  },
  "minihub": {
-  "a": "미니로그·미니어리를 함께 쓰는 두 사용자를 위한 공통 허브입니다. 로그인 코드가 있는 사용자만 씁니다.",
+  "a": "미니어리·미니로그·미모티콘·미노클로의 로그인과 사용 현황을 한곳에서 관리하는 허브입니다.",
   "p": "앱마다 따로 있던 로그인과 AI 사용 기록을 한곳에 모았습니다. 두 사람이 각 앱에서 얼마나 활동했는지 비교하려고 만들었습니다. 원고·일정 같은 개인 데이터는 앱마다 따로 두고 숫자만 모읍니다.",
   "f": [
-   "로그인 코드로 들어가 미니로그·미니어리로 이동합니다.",
+   "‘앱 연결’에서 네 앱 중 원하는 앱을 엽니다.",
    "통합 대시보드에서 사람별 게시글·수익·AI 사용량을 봅니다.",
    "월간 보고와 12개월 비교에서 두 사람의 활동이 어떻게 달라졌는지 나란히 봅니다."
   ],
@@ -1529,6 +1529,8 @@ const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1};
 const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
 const SRV=RACKS.filter(r=>r.ids);
 const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
+// Rack B follows the MiniHub app switcher, including Mimoticon before MinoClaw.
+const hubApps=RK.B.ids.filter(id=>id!=='minihub');
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
@@ -1874,17 +1876,16 @@ $('#real').onclick=()=>setReal(!real);
 function linkResult(a,b){const A=byId[a],B=byId[b];const sh=A.t.filter(x=>B.t.includes(x));
   let t=`${A.n} ↔ ${B.n} · `;
   t+=!A.t.length||!B.t.length?'추가 예정 서버라 아직 기술 정보가 없어요':sh.length?`같이 쓰는 기술: ${sh.join(', ')}`:'겹치는 기술이 없어요';
-  const pair=[a,b].sort().join('+');
   if(!!A.kit!==!!B.kit)t+=' · '+(A.kit?A.n:B.n)+'을 개발할 때 함께 써요';
   else if((a==='minopack'&&packApps.includes(b))||(b==='minopack'&&packApps.includes(a)))t+=' · 미노팩에서 열 수 있는 앱이에요';
-  else if(pair==='minially+minihub'||pair==='minihub+minilog'||pair==='minihub+minoclaw')t+=' · 미니허브 로그인으로 실제로 이어져 있어요';
-  else if(pair==='minially+minilog')t+=' · 미니허브 로그인 하나로 같이 쓰는 앱이에요';
+  else if((a==='minihub'&&hubApps.includes(b))||(b==='minihub'&&hubApps.includes(a)))t+=' · 미니허브 로그인으로 실제로 이어져 있어요';
+  else if(hubApps.includes(a)&&hubApps.includes(b))t+=' · 미니허브 로그인 하나로 같이 쓰는 앱이에요';
   else if((a==='minoffia'&&B.m)||(b==='minoffia'&&A.m))t+=' · 미노피아가 작업 규칙을 넣어 관리하는 프로젝트예요';
   toast(t,7000)}
 
 /* focus mode: only the servers really connected to the open one stay lit */
 const devLinked=p=>p.m||p.dev||p.kit;
-const HUBL=['minihub','minially','minilog','minoclaw'];
+const HUBL=['minihub',...hubApps];
 function linkedTo(id){const s=new Set([id]);const p=byId[id];if(!p)return s;
   for(const k of kitPeers(id))s.add(k);
   if(id==='minoffia')P.forEach(q=>{if(devLinked(q))s.add(q.id)});else if(devLinked(p))s.add('minoffia');
@@ -4999,7 +5000,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       REAL.push({a,b,kind,c,mesh,rel,len:c.getLength(),mat,pk,sp,k:0.88,ph:Math.random(),
         tA:tagAt(A,byId[b]?byId[b].n:b,rel,col),tB:tagAt(B,byId[a]?byId[a].n:a,rel,col)})};
     let k=0;for(const p of P.filter(devLinked))add1('minoffia',p.id,'m',-0.06+((k++)%7)*0.02,0.006);
-    let h=0;for(const id of['minially','minilog','minoclaw'])add1('minihub',id,'h',0.065-(h++)*0.016,0.0065);
+    let h=0;for(const id of hubApps)add1('minihub',id,'h',0.065-(h++)*0.016,0.0065);
     packApps.forEach((id,i)=>add1('minopack',id,'p',.08+i*.014,.005))}
   function setReal(on){realOn=on;if(on&&!realG)buildReal();if(realG)realG.forEach(m=>m.visible=on);
     for(const q of REAL){const j=PICK.indexOf(q.pk);if(on&&j<0)PICK.push(q.pk);else if(!on&&j>=0)PICK.splice(j,1);if(!on){q.sp.forEach(s=>s.visible=false);q.tA.visible=q.tB.visible=false}}
@@ -7239,7 +7240,7 @@ const FIB=(()=>{
   return{size,kick,stop(){if(raf)cancelAnimationFrame(raf);raf=0}};
 })();
 
-const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':['minially','minilog','mimoticon','minoclaw'].includes(id)?'U-02 · EDGE':'U-01 · EDGE';
+const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-02 · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
 function techChip(t){
   const chip=document.createElement('button');
@@ -7250,7 +7251,7 @@ function techChip(t){
 }
 const NET=(()=>{
   const view=$('#netview'),info=$('#ginfo'),range=$('#ndate'),play=$('#nplay');
-  const hub=P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id);
+  const hub=hubApps;
   const other=P.map(p=>p.id).filter(k=>!coreKit.includes(k)&&!hub.includes(k)&&!packApps.includes(k)&&!['minopack','minoffia','minihub'].includes(k));
   const roles={minoffia:'개발 · 관리',minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
   const colors=['#ff9b57','#65bcff','#ff84ba','#ff9b57'],folded=new Set(),touch=new Map();
@@ -7335,7 +7336,12 @@ const NET=(()=>{
     }
     playFrame=requestAnimationFrame(frame)
   }
-  const appeared=k=>!day()||!!(activity[k]?.first&&activity[k].first<=day());
+  // MiniHub 0.19.6 recorded the launcher card, not a separate Mimoticon release.
+  const connectedOn={mimoticon:'2026-12-13'};
+  const appeared=k=>{
+    const first=activity[k]?.first||connectedOn[k];
+    return !day()||!!(first&&first<=day())
+  };
   const dateCaption=$('#ncaption').textContent;
   function readDates(){
     dates=[...new Set(P.flatMap(p=>activity[p.id]?.dates||[]))].sort();
@@ -7349,7 +7355,7 @@ const NET=(()=>{
     const narrow=view.clientWidth<550,w=narrow?370:690,width=narrow?148:174,step=narrow?50:48;
     const login=folded.has('minihub')?[]:hub,launch=folded.has('minopack')?[]:packApps;
     const hubCols=narrow?2:1,cols=narrow?2:3;
-    const top=105,hubRows=Math.ceil(login.length/hubCols),packRows=Math.ceil(launch.length/2);
+    const top=119,hubRows=Math.ceil(login.length/hubCols),packRows=Math.ceil(launch.length/2);
     const packTop=narrow?top+hubRows*step+70:top;
     const base=Math.max(top+hubRows*step,packTop+packRows*step)+96;
     const toolY=base+Math.ceil(other.length/cols)*step+38,h=toolY+32;
@@ -7382,9 +7388,17 @@ const NET=(()=>{
     }
     node('minoffia',mid,34);
     node('minihub',hubX,top);node('minopack',packX,packTop);
+    // These are the same two upstream links as the room's core switch.
+    for(const {id} of fibreLinks){
+      const {x,y}=nodes[id];
+      const path=narrow&&id==='minopack'
+        ?'M'+(mid+width/2)+' 34 H'+(w-7)+' V'+y+' H'+(x+width/2)
+        :'M'+mid+' 59 V76 H'+x+' V'+(y-25);
+      wire('minoffia',id,0,path)
+    }
     function branch(parent,apps,count,type){
       const {x,y}=nodes[parent];
-      const lane=count===1?x+width/2+19:x;
+      const lane=count===1?x-width/2-19:x;
       apps.forEach((key,i)=>{
         const single=count===2&&i%2===0&&i===apps.length-1;
         const cx=count===1||single?x:x+(i%2?gap:-gap),cy=y+62+Math.floor(i/count)*step;
@@ -7406,7 +7420,7 @@ const NET=(()=>{
     coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
     function wire(a,b,type,d){
       if(!nodes[a]||!nodes[b])return;
-      const g=sv('g',{'data-rel':type},links);
+      const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b},links);
       sv('path',{d,fill:'none',stroke:colors[type],'stroke-width':1.5,'stroke-opacity':.65},g);
       const hit=sv('path',{d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
       const edge={a,b,g,type};
@@ -7414,10 +7428,10 @@ const NET=(()=>{
       sv('path',{d,class:'pulse',pathLength:100,stroke:colors[type],fill:'none','stroke-width':3.5},g);
       edges.push(edge)
     }
-    // Development and shared tools are relationships, not service routes.
+    // Other development relationships stay in the details list.
     for(const k of Object.keys(nodes)){
       const p=byId[k];
-      if(p.kit||p.dev||p.m)edges.push({a:'minoffia',b:k,type:p.kit?3:0});
+      if(!isSwitch(k)&&devLinked(p))edges.push({a:'minoffia',b:k,type:p.kit?3:0});
       if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
     }
     view.replaceChildren(svg);
@@ -7442,11 +7456,12 @@ const NET=(()=>{
     }
     toolsLabel.style.opacity=date?0:1;
     otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
+    const joined=date&&connectedOn.mimoticon===date&&nodes.mimoticon?.visible;
     const changed=date?P.filter(p=>nodes[p.id]?.visible&&activity[p.id]?.dates.includes(date)):[];
-    if(selectNew)cur=date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
-    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',changed.some(p=>p.id===k));
+    if(selectNew)cur=joined?'mimoticon':date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
+    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',(joined&&k==='mimoticon')||changed.some(p=>p.id===k));
     if(dates.length)$('#ncaption').textContent=date
-      ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')
+      ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')+(joined?' · 미모티콘 연결':'')
       :dateCaption;
     if(!nodes[cur]?.visible)cur=Object.keys(nodes).find(k=>nodes[k].visible)||'minoffia';
     $('#nwhen').textContent=day()||'현재';

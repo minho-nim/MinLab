@@ -535,7 +535,7 @@ html.gated #rec{z-index:260}
  #gate :is(#netview,[data-snapshot="netview"]) .rl,#gate .map-caption{font-size:13px}
  #gate .netbar:not(.timebar) button{padding-inline:4px}
 }
-#gate #netview.instant *{transition:none!important;animation:none!important}
+#gate #netview.scrubbing *,#gate #netview.instant *{transition:none!important;animation:none!important}
 #gate #netview svg.zooming{transition:transform .22s ease-out}
 #gate :is(#netview,[data-snapshot="netview"]) .pulse{stroke-dasharray:3 97;stroke-linecap:round;animation:nflow 1.9s linear infinite}
 @keyframes nflow{to{stroke-dashoffset:-100}}
@@ -7321,10 +7321,9 @@ const NET=(()=>{
       mapPace(now);
       if(economy&&now-painted<32){playFrame=requestAnimationFrame(frame);return}
       painted=now;
-      const previous=dateIndex();
       const position=Math.min(dates.length,start+Math.max(0,now-origin)/intervalMs);
       range.valueAsNumber=position;
-      if(dateIndex()!==previous)updateDate();
+      if(Math.floor(position)!==renderedIndex)updateDate();
       if(position<dates.length)playFrame=requestAnimationFrame(frame);
       else{playFrame=0;sync()}
     }
@@ -7332,9 +7331,9 @@ const NET=(()=>{
   }
   // MiniHub 0.19.6 recorded the launcher card, not a separate Mimoticon release.
   const connectedOn={mimoticon:'2026-12-13'};
-  const appeared=k=>{
+  const appeared=(k,date)=>{
     const first=activity[k]?.first||connectedOn[k];
-    return !day()||!!(first&&first<=day())
+    return !date||!!(first&&first<=date)
   };
   const dateCaption=$('#ncaption').textContent;
   function readDates(){
@@ -7523,8 +7522,10 @@ const NET=(()=>{
     apply();updateDate(false)
   }
   // Keep SVG identity, layout and animation clocks intact across timeline ticks.
+  let renderedIndex=-1;
   function updateDate(selectNew=true){
-    const date=day();
+    renderedIndex=dateIndex();
+    const date=dates[renderedIndex];
     const animate=selectNew&&date&&!paused&&canMove();
     clearEffects();
     const arrivals=new Set();
@@ -7533,18 +7534,20 @@ const NET=(()=>{
     view.classList.toggle('instant',lowMo());
     for(const [k,n] of Object.entries(nodes)){
       const a=activity[k],wasVisible=n.visible;
-      n.visible=(!date||!byId[k].kit)&&appeared(k);
-      n.g.setAttribute('aria-hidden',String(!n.visible));
-      n.g.setAttribute('tabindex',n.visible?'0':'-1');
+      n.visible=(!date||!byId[k].kit)&&appeared(k,date);
+      if(n.visible!==wasVisible){
+        n.g.setAttribute('aria-hidden',String(!n.visible));
+        n.g.setAttribute('tabindex',n.visible?'0':'-1')
+      }
       if(animate&&n.visible&&!wasVisible)arrivals.add(k);
       n.today=date?!!a?.dates.includes(date):!!a?.week;
     }
     toolsLabel.style.opacity=date?0:1;
     otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
     const joined=date&&connectedOn.mimoticon===date&&nodes.mimoticon?.visible;
-    const changed=date?P.filter(p=>nodes[p.id]?.visible&&activity[p.id]?.dates.includes(date)):[];
+    const changed=date?P.filter(p=>nodes[p.id]?.visible&&nodes[p.id].today):[];
     if(selectNew)cur=joined?'mimoticon':date?(changed.find(p=>activity[p.id].first===date)||changed[0])?.id||cur:'minoffia';
-    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',(joined&&k==='mimoticon')||changed.some(p=>p.id===k));
+    for(const [k,n] of Object.entries(nodes))n.g.classList.toggle('changed',(joined&&k==='mimoticon')||!!date&&n.visible&&n.today);
     if(dates.length)$('#ncaption').textContent=date
       ? '프로젝트 '+Object.values(nodes).filter(n=>n.visible).length+'개 · 이날 기록 '+(changed.map(p=>p.n).join(', ')||'없음')+(joined?' · 미모티콘 연결':'')
       :dateCaption;
@@ -7593,6 +7596,7 @@ const NET=(()=>{
     signal.classList.toggle('live',on)
   }
   function show(id){
+    const current=!day();
     const p=byId[id],focus=!tech&&!!id&&(hover||selected)===id;
     const parent=focus?upstream(id):null;
     const active=new Set([id]);
@@ -7606,10 +7610,12 @@ const NET=(()=>{
     for(const [k,n] of Object.entries(nodes)){
       const match=!!tech&&byId[k].t?.includes(tech);
       const check=inc?.id===k||down,located=!tech&&(hover||selected)===k;
-      const lit=!day()||n.today||n.g.classList.contains('changed');
-      n.g.setAttribute('aria-label',byId[k].n+' 상세 정보'+(check?' · 점검 필요':located?' · 선택됨':'')+(n.g.classList.contains('changed')?' · 이날 업데이트':''));
-      n.led.setAttribute('fill',check?lamps.check:located?lamps.locate:lit?lamps.on:'#52606e');
-      n.led.classList.toggle('recent',!day()&&n.today&&n.visible&&!check&&!located&&!economy);
+      const lit=current||n.today||n.g.classList.contains('changed');
+      const label=byId[k].n+' 상세 정보'+(check?' · 점검 필요':located?' · 선택됨':'')+(n.g.classList.contains('changed')?' · 이날 업데이트':'');
+      const fill=check?lamps.check:located?lamps.locate:lit?lamps.on:'#52606e';
+      if(n.label!==label){n.label=label;n.g.setAttribute('aria-label',label)}
+      if(n.fill!==fill){n.fill=fill;n.led.setAttribute('fill',fill)}
+      n.led.classList.toggle('recent',current&&n.today&&n.visible&&!check&&!located&&!economy);
       n.g.classList.toggle('tech-match',!!match);
       n.g.classList.toggle('connected',!tech&&id!==k&&active.has(k));
       n.g.classList.toggle('cur',!tech&&id===k);
@@ -7681,7 +7687,7 @@ const NET=(()=>{
       const b=html('button','',byId[tool].n);b.onclick=()=>pick(tool);shortcuts.append(b)
     }
     infoMotion?.cancel();
-    if(canMove()&&infoVisible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
+    if(!scrubbing&&canMove()&&infoVisible)infoMotion=info.animate([{opacity:.6},{opacity:1}],{duration:230,easing:'ease-out'});
     const note=cutoff?null:caseNote(id);
     if(note)note.ontoggle=()=>{if(note.open){paused=true;sync()}};
     info.replaceChildren(h,role,html('p','',p.d),tags,...(p.kit?[]:[st]),...(note?[note]:[]),repo,shortcuts,actions)
@@ -7744,7 +7750,8 @@ const NET=(()=>{
   }
   function sync(){
     cancelPlayback();
-    play.textContent=paused?'▶ 재생':'Ⅱ 정지';
+    const label=paused?'▶ 재생':'Ⅱ 정지';
+    if(play.textContent!==label)play.textContent=label;
     if(!visible||!gateShown||opening||$('#archive').open||document.hidden||!$('#rec').hidden){stop();return}
     view.classList.remove('asleep');
     if(!dates.length||paused||hover||resume||touch.size||reading||info.contains(document.activeElement)||view.querySelector(':focus-visible'))return;
@@ -7753,7 +7760,23 @@ const NET=(()=>{
       range.value=0;updateDate();sync()
     },intervalMs)
   }
-  range.oninput=()=>{clearEffects();if(tech)filterTech('');paused=true;sync();updateDate()};
+  // The thumb tracks every input. Only rebuild the displayed day at a boundary.
+  let scrubTimer=0,scrubbing=false;
+  function endScrub(){
+    clearTimeout(scrubTimer);scrubTimer=0;
+    if(scrubbing){scrubbing=false;view.classList.remove('scrubbing')}
+  }
+  range.oninput=()=>{
+    if(tech)filterTech('');
+    if(!paused){paused=true;sync()}
+    if(scrubTimer&&!scrubbing){
+      scrubbing=true;view.classList.add('scrubbing');infoMotion?.cancel()
+    }
+    clearTimeout(scrubTimer);scrubTimer=setTimeout(endScrub,130);
+    if(renderedIndex!==dateIndex()||selected||hover||!cur)updateDate();
+    else clearEffects()
+  };
+  range.onchange=endScrub;
   // Handle date keys before the landing screen blocks room shortcuts.
   window.addEventListener('keydown',e=>{
     if(e.target!==range)return;
@@ -7763,6 +7786,7 @@ const NET=(()=>{
     e.preventDefault();range.value=next;range.oninput()
   },true);
   play.onclick=()=>{
+    endScrub();
     if(tech){filterTech('');paused=true}
     paused=!paused;clearEffects();clearTimeout(resume);resume=0;hover=null;
     if(!paused){selected=null;if(!day()){range.value=0;updateDate()}else show(cur)}

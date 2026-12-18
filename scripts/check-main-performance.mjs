@@ -67,6 +67,18 @@ try{
           return Math.round(90000/deltas.reduce((sum,n)=>sum+n,0))
         });
         record(width+'px 구성도 재생 중 브라우저 프레임 콜백 평균 '+frames+' fps');
+        const filters=await page.evaluate(()=>{
+          const view=document.querySelector('#netview'),slider=document.querySelector('#ndate');
+          slider.value=slider.max;
+          slider.dispatchEvent(new Event('input'));
+          const buttons=[...document.querySelectorAll('#gate .netkey [data-wire]')];
+          const count=selector=>view.querySelectorAll(selector).length;
+          for(const button of buttons)button.click();
+          const hidden=count('.route');
+          for(const button of buttons)button.click();
+          return [buttons.length,hidden,count('.route .lc'),count('.route .rj45:not(.off)')];
+        });
+        assert.deepEqual(filters,[4,0,2,2*(physical.length-2)],'Cable filters must restore LC and paired RJ45 connectors');
         if(frames<40)console.log('::warning::구성도 프레임 간격 점검 필요 ('+width+'px)');
       }
       assert.deepEqual(errors,[]);

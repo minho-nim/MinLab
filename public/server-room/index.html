@@ -549,9 +549,23 @@ html.gated #rec{z-index:260}
 @keyframes nflow{to{stroke-dashoffset:-100}}
 @keyframes nblink{50%{opacity:.34}}
 #gate :is(#netview,[data-snapshot="netview"]) .recent{animation:nblink 1.7s ease-in-out infinite}
-#gate .netkey{flex-wrap:wrap;gap:8px 13px;justify-content:center;font-size:12px;color:#d7e1eb}
-.netkey span:before{content:'';display:inline-block;width:16px;border-top:2px solid var(--line);vertical-align:middle;margin-right:5px}
-.netkey [data-wire=project]:before{border-top-style:dashed}
+#gate .netkey{flex-wrap:wrap;gap:5px;justify-content:center;font-size:12px;color:#d7e1eb}
+#gate .netkey [data-wire]{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 8px;background:#232c35;border:1px solid #485665;border-radius:6px;color:#edf4fd;cursor:pointer;font:inherit;touch-action:manipulation}
+#gate .netkey [aria-pressed=false]{background:transparent;border-color:#353f49;color:#a2afbb}
+#gate .netkey [aria-pressed=false]:before{opacity:.35}
+#gate .netkey [data-wire]:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+#gate .netkey [data-wire]:hover{border-color:var(--line)}
+#gate #netview .pulse,#gate #netview .plug{pointer-events:none}
+#gate #netview .pulse{display:none}
+#gate #netview .pulse.live{display:inline}
+#gate #netview .changed .bx{stroke:#6edcff;stroke-width:2}
+#gate #netview .changed.cur .bx{stroke:#ffd333}
+#gate #netview .changed .halo{opacity:.36}
+#gate #netview .halo{opacity:0;pointer-events:none}
+#gate #netview .gsel .socket{stroke:#161c23;stroke-width:.8}
+#gate #netview .off{display:none}
+#gate .netkey [data-wire]:before{content:'';display:inline-block;width:16px;border-top:2px solid var(--line);vertical-align:middle;margin-right:5px}
+#gate .netkey [data-wire=project]:before{border-top-style:dashed}
 #gate .timebar{margin:12px 0 6px;gap:10px}
 #gate :is(#nplay,[data-snapshot="nplay"]){color:#16191b;background:#ffd333;min-width:78px}
 #ndate{accent-color:#ffd333;min-width:40px;flex:1}
@@ -570,7 +584,9 @@ html.gated #rec{z-index:260}
 #gate .gnet{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #gate :is(#gmap,[data-snapshot="gmap"]){padding:10px}
 #gate .netbar{gap:4px}
-#gate .netkey{gap:6px 9px}
+#gate .netkey{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#gate .netkey [data-wire]{min-height:38px}
+#gate #why{grid-column:1/-1}
 #gate .netbar button{padding:6px;font-size:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"]){padding:12px}
 #gate :is(#ginfo,[data-snapshot="ginfo"])>p:not(.gir){display:none}
@@ -701,7 +717,7 @@ html:has(#archive[open]){overflow:hidden}
 @media(max-width:860px){#gate .gfeat .gcards{grid-template-columns:1fr}#gate .gfeat .gcard{padding:18px 12px}#gate .gtry{height:272px}}
 </style>
 <style>
-#gate .changed:not(.cur) .bx{stroke:#6edcff;stroke-width:2}
+
 #gate .log-title{grid-column:1/-1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;overflow-wrap:anywhere;color:inherit}
 #gate .gtraf:not(.in-view) .pled{animation:none}
 #gate .gcard{transition:transform .19s ease-out,box-shadow .19s ease-out}
@@ -831,7 +847,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     </section>
     <section class="gsec" aria-labelledby="gneth">
       <h3 id="gneth">프로젝트 구성도</h3>
-      <p class="gsub">장비실과 같은 색으로 배선을 표시했어요. 선을 누르면 연결된 장비와 포트를, 미노피아를 누르면 앱별 개발 관계를 볼 수 있어요.</p>
+      <p class="gsub">선을 누르면 연결된 장비와 포트가 보여요. 아래 범례로 원하는 선만 켜거나 끌 수 있어요.</p>
       <div class="gnet">
         <div class="gmap" id="gmap">
           <div class="netbar">
@@ -845,9 +861,9 @@ html[data-economy] #gate #netview *{transition:none!important}
             <select aria-label="프로젝트 연결 선택"></select><button aria-label="연결 설명 닫기">×</button>
             <p role="status"></p>
           </div>
-          <div class="netkey"><span data-wire="fiber">광케이블</span><span data-wire="service">LAN1 서비스</span><span data-wire="management">LAN2 관리</span><span data-wire="project">개발 관계</span><button id="why" disabled>연결 설명</button></div>
+          <div class="netkey" role="group" aria-label="케이블 표시"><button type="button" aria-pressed="true" data-wire="fiber">광케이블</button><button type="button" aria-pressed="true" data-wire="service">LAN1 서비스</button><button type="button" aria-pressed="true" data-wire="management">LAN2 관리</button><button type="button" aria-pressed="true" data-wire="project">개발 관계</button><button id="why" disabled>연결 설명</button></div>
           <div class="netbar timebar"><button id="nplay">▶ 재생</button><input id="ndate" type="range" min="0" max="0" value="0" aria-label="개발일지 날짜"><output id="nwhen">현재</output></div>
-          <small id="ncaption">첫 개발일지 날짜에 맞춰 프로젝트가 나타나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
+          <small id="ncaption">첫 기록이 있는 날에 장비가 나타나고, 그날 업데이트한 앱은 테두리가 빛나요. 미모티콘은 미니허브에 연결된 날부터 표시해요.</small>
         </div>
         <aside class="ginfo" id="ginfo" aria-live="polite"></aside>
       </div>
@@ -7257,8 +7273,22 @@ const NET=(()=>{
   const roles={minoffia:'개발 · 관리',minihub:'L3 · 공통 로그인',minopack:'L2 · 앱 런처'};
   const folded=new Set(),touch=new Map();
   const palette={...wire,project:projectLine};
-  for(const item of gateEl.querySelectorAll('.netkey [data-wire]'))
-    item.style.setProperty('--line',palette[item.dataset.wire]);
+  const hiddenWires=new Set();
+  const enabled=kind=>!hiddenWires.has(kind);
+  const connected=e=>e.cable==='copper'?enabled('service')||enabled('management'):enabled(e.cable||'project');
+  let signal=null,selected=null;
+  for(const item of gateEl.querySelectorAll('.netkey [data-wire]')){
+    const kind=item.dataset.wire;
+    item.style.setProperty('--line',palette[kind]);
+    item.onclick=()=>{
+      clearEffects();
+      if(tech)filterTech('');
+      if(enabled(kind))hiddenWires.add(kind);else hiddenWires.delete(kind);
+      item.setAttribute('aria-pressed',String(enabled(kind)));
+      if(kind==='project'&&enabled(kind)&&nodes.minoffia?.visible)cur='minoffia';
+      paused=true;hover=selected=null;show(cur);sync()
+    }
+  }
   // Match the socket indices in the room's copper bundles, even while folded.
   const ports=new Map();
   for(const id of backbone)clients(id).filter(p=>!isSwitch(p.id)).forEach((p,i)=>ports.set(p.id,2*i+1));
@@ -7278,7 +7308,9 @@ const NET=(()=>{
     choices.replaceChildren(...routes.map(({a,b},i)=>new Option(byId[a].n+' → '+byId[b].n,i)));
     choices.selectedIndex=Math.max(0,routes.indexOf(edge));
     choices.onchange=()=>{
-      const {a,b,type,cable}=routes[choices.selectedIndex];
+      const chosen=routes[choices.selectedIndex];
+      lightPath(chosen);
+      const {a,b,type,cable}=chosen;
       const from=byId[a].n,to=byId[b].n;
       const description=[
         from+'에서 '+to+' 개발 업무를 배정하고 진행 상황을 관리해요.',
@@ -7296,8 +7328,8 @@ const NET=(()=>{
         text.append(document.createElement('br'),'광케이블 · PP-C '+pad(port+1)+'번 ↔ PP-'+where[b].r.c+' '+pad(port+1)+'번')
       }else if(cable==='copper'){
         const first=ports.get(b);
-        text.append(document.createElement('br'),to+' LAN1 ↔ '+from+' '+pad(first)+'번 · 서비스',
-          document.createElement('br'),to+' LAN2 ↔ '+from+' '+pad(first+1)+'번 · 관리')
+        if(enabled('service'))text.append(document.createElement('br'),to+' LAN1 ↔ '+from+' '+pad(first)+'번 · 서비스');
+        if(enabled('management'))text.append(document.createElement('br'),to+' LAN2 ↔ '+from+' '+pad(first+1)+'번 · 관리')
       }
     };
     choices.onchange();relation.hidden=false;
@@ -7307,7 +7339,7 @@ const NET=(()=>{
     choices.focus({preventScroll:true})
   }
   why.onclick=()=>explain(null,why.getBoundingClientRect().top);
-  relation.querySelector('button').onclick=()=>{relation.hidden=true;why.focus({preventScroll:true})};
+  relation.querySelector('button').onclick=()=>{relation.hidden=true;lightPath(null);why.focus({preventScroll:true})};
   relation.onkeydown=e=>{if(e.key==='Escape')relation.querySelector('button').click()};
   function filterTech(value){
     if(value===tech)value='';
@@ -7371,6 +7403,7 @@ const NET=(()=>{
     build();sync()
   }
   function build(){
+    clearEffects();
     const narrow=view.clientWidth<550,w=narrow?370:690,width=narrow?148:174,step=narrow?50:48;
     const login=folded.has('minihub')?[]:hub,launch=folded.has('minopack')?[]:packApps;
     const hubCols=narrow?2:1,cols=narrow?2:3;
@@ -7379,18 +7412,22 @@ const NET=(()=>{
     const base=Math.max(top+hubRows*step,packTop+packRows*step)+96;
     const toolY=base+Math.ceil(other.length/cols)*step+52,h=toolY+32;
     svg=sv('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':'프로젝트 연결 구조'});
-    const links=sv('g',{},svg),cards=sv('g',{},svg);
+    const links=sv('g',{},svg);
+    signal=sv('path',{class:'pulse',pathLength:100,stroke:projectLine,fill:'none','stroke-width':3.2},svg);
+    const cards=sv('g',{},svg);
     nodes={};edges=[];
     function node(k,x,y){
       const p=byId[k],role=roles[k],height=role?50:narrow?40:36;
       const g=sv('g',{class:'gsel'+(role?' dev':''),tabindex:0,role:'button','aria-label':p.n+' 상세 정보','data-app':k,transform:'translate('+(x-width/2)+' '+(y-height/2)+')'},cards);
       nodes[k]={x,y,g,height};
-      sv('rect',{class:'bx',width,height,rx:7},g);
+      const halo=sv('rect',{class:'halo',x:-2,y:-2,width:width+4,height:height+4,rx:9,fill:'none',stroke:'#6edcff','stroke-width':3},g);
+      nodes[k].halo=halo;
+      nodes[k].box=sv('rect',{class:'bx',width,height,rx:7},g);
       if(ICO[k])sv('image',{href:ICO[k],x:9,y:height/2-10,width:20,height:20},g);
       const label=sv('text',{class:'nm',x:36,y:height/2+(role?-2:5)},g);
       label.textContent=k==='b2048'?'2048 Billiards':p.n;
       if(role)sv('text',{class:'rl',x:36,y:height/2+14},g).textContent=role;
-      nodes[k].led=sv('circle',{cx:width-12,cy:height/2,r:3.7},g);
+      nodes[k].led=sv('circle',{class:'socket',cx:width-12,cy:height/2,r:3.7},g);
       g.onpointermove=e=>{if(relation.hidden&&!tech&&e.pointerType==='mouse'&&!touch.size&&hover!==k){hover=k;sync();show(k)}};
       g.onpointerleave=e=>{if(hover===k){hover=null;show(cur);sync()}};
       g.onfocus=()=>{if(g.matches(":focus-visible")){hold();show(k)}};
@@ -7413,7 +7450,8 @@ const NET=(()=>{
       const path=narrow&&id==='minopack'
         ?'M'+(mid+width/2)+' 22 H'+(w-3)+' V'+y+' H'+(x+width/2)
         :'M'+mid+' 59 V76 H'+x+' V'+(y-25);
-      connect('minoffia',id,0,path,'fiber')
+      const side=narrow&&id==='minopack';
+      connect('minoffia',id,0,path,'fiber',null,null,side?[x+width/2,y,0]:[x,y-25,-90])
     }
     function branch(parent,apps,count,type){
       const {x,y}=nodes[parent];
@@ -7443,27 +7481,47 @@ const NET=(()=>{
       const run=offset=>points.map(([x,y],i)=>{
         const prev=points[i-1],next=points[i+1];
         const vertical=prev?.[0]===x||next?.[0]===x;
-        const horizontal=prev?.[1]===y||next?.[1]===y;
-        return (i?'L':'M')+(x+(vertical?offset:0))+' '+(y+(horizontal?offset:0))
+        // Use the same side of the bundle through every turn.
+        const dx=next?.[1]===y?next[0]-x:prev?.[1]===y?x-prev[0]:0;
+        return (i?'L':'M')+(x+(vertical?offset:0))+' '+(y-Math.sign(dx)*offset)
       }).join(' ');
       const tip=points.at(-1),turn=points.at(-2);
       const reach=points.length===2?[tip[0],tip[1]-24]:turn;
       const hit='M'+reach.join(' ')+' L'+tip.join(' ');
-      connect(upstream(key),key,type,run(0),'copper',hit,[run(-2),run(2)])
+      const angle=turn[0]===tip[0]?-90:turn[0]<tip[0]?180:0;
+      connect(upstream(key),key,type,run(0),'copper',hit,[run(-2),run(2)],[...tip,angle])
     }
-    function connect(a,b,type,d,cable,branchPath,strands){
+    // The plug faces the card. A duplex LC has two ferrules; each RJ45 has a latch and collar.
+    function plug(parent,terminal,kind){
+      const [x,y,angle]=terminal,lc=kind==='fiber';
+      const offset=lc?0:kind==='service'?-2:2;
+      const g=sv('g',{class:'plug '+(lc?'lc':'rj45'),transform:'translate('+x+' '+y+') rotate('+angle+') translate(0 '+offset+')'},parent);
+      sv('rect',{x:0,y:lc?-3:-1.8,width:lc?7:5.5,height:lc?6:3.6,rx:.7,fill:'#18212a',stroke:'#9daeba','stroke-width':.55},g);
+      sv('path',{d:lc?'M1 -1.45 H6 M1 1.45 H6':'M1 0 H4.9',stroke:palette[kind],'stroke-width':lc?1.9:2.1},g);
+      sv('path',{d:lc?'M2 -2.5 V2.5':'M1.5 -1.4 V1.4 M3 -1.4 H5',stroke:'#edf4ff','stroke-width':.65},g);
+      return g
+    }
+    function connect(a,b,type,d,cable,branchPath,strands,terminal){
       if(!nodes[a]||!nodes[b])return;
       const g=sv('g',{'data-rel':type,'data-from':a,'data-to':b,'data-cable':cable},links);
-      const strand=(path,kind,size)=>sv('path',{d:path,class:'strand',fill:'none',stroke:palette[kind],
-        'stroke-width':size,'stroke-dasharray':kind==='project'?'4 4':'none'},g);
+      // Insulate crossings with a dark clearance behind the upper run.
+      if(cable==='project'||type===4||b==='minonotes')
+        sv('path',{d,fill:'none',stroke:'#15191e','stroke-width':cable==='project'?5:9,'stroke-linejoin':'round'},g);
+      const runs=[];
+      function strand(path,kind,size){
+        const line=sv('path',{d:path,class:'strand',fill:'none',stroke:palette[kind],
+          'stroke-width':size,'stroke-dasharray':kind==='project'?'4 4':'none'},g);
+        if(kind!=='project')line.setAttribute('pathLength',100);
+        runs.push({line,kind,path,plug:terminal&&plug(g,terminal,kind)})
+      }
       if(strands){
         strand(strands[0],'service',1.9);
         strand(strands[1],'management',1.9)
       }else strand(d,cable,cable==='fiber'?2.6:1.4);
       const hit=sv('path',{d:branchPath||d,class:'hit-line',fill:'none',stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke'},g);
-      const edge={a,b,g,type,cable,individual:cable==='project'};
+      const edge={a,b,g,type,cable,runs,individual:cable==='project'};
       hit.onclick=e=>{if(!drag){pick(edge.individual?b:a);explain(edge,e.clientY)}};
-      sv('path',{d:strands?.[0]||d,class:'pulse',pathLength:100,stroke:projectLine,fill:'none','stroke-width':3},g);
+
       edges.push(edge)
     }
     // H-rack machines use the launcher switch, but are not launcher shortcuts.
@@ -7497,6 +7555,15 @@ const NET=(()=>{
       }
       if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})
     }
+    // One retaining clip per shared trunk, rather than a clip per hidden duplicate.
+    for(const parent of ['minihub','minopack']){
+      const {x,y}=nodes[parent];
+      const cx=parent==='minihub'&&!narrow?x-width/2-19:x;
+      const clip=sv('g',{'data-clip':parent,transform:'translate('+cx+' '+(y+44)+')','pointer-events':'none'},links);
+      sv('rect',{x:-4.6,y:-1.8,width:9.2,height:3.6,rx:1,fill:'#394752',stroke:'#82919e','stroke-width':.6},clip);
+      sv('path',{d:'M-3 -0.6 H3',stroke:'#b9c7cf','stroke-width':.7},clip);
+      nodes[parent].clip=clip
+    }
     view.replaceChildren(svg);
     const labels=Array.from(cards.querySelectorAll('.nm')).filter(g=>g.getComputedTextLength()>width-55);
     for(const g of labels){g.setAttribute('textLength',width-55);g.setAttribute('lengthAdjust','spacingAndGlyphs')}
@@ -7505,17 +7572,18 @@ const NET=(()=>{
   // Keep SVG identity, layout and animation clocks intact across timeline ticks.
   function updateDate(selectNew=true){
     const date=day();
-    hover=null;
+    const animate=selectNew&&date&&!paused&&canMove();
+    clearEffects();
+    const arrivals=new Set();
+    selected=null;hover=null;
     view.classList.toggle('instant',lowMo());
     for(const [k,n] of Object.entries(nodes)){
-      const a=activity[k];
+      const a=activity[k],wasVisible=n.visible;
       n.visible=(!date||!byId[k].kit)&&appeared(k);
       n.g.setAttribute('aria-hidden',String(!n.visible));
       n.g.setAttribute('tabindex',n.visible?'0':'-1');
-      const age=date&&a?(Date.parse(date)-Date.parse(a.dates.find(d=>d<=date)))/86400000:Infinity;
-      const recent=date?age<7:a?.week,month=date?age<30:a?.month;
-      n.led.setAttribute('fill',recent?'#6edcff':month?'#66e6a3':'#74808d');
-      n.led.classList.toggle('recent',!!recent&&n.visible)
+      if(animate&&n.visible&&!wasVisible)arrivals.add(k);
+      n.today=date?!!a?.dates.includes(date):!!a?.week;
     }
     toolsLabel.style.opacity=date?0:1;
     otherLabel.style.opacity=other.some(k=>nodes[k]?.visible)?1:0;
@@ -7529,31 +7597,88 @@ const NET=(()=>{
     if(!nodes[cur]?.visible)cur=Object.keys(nodes).find(k=>nodes[k].visible)||'minoffia';
     $('#nwhen').textContent=day()||'현재';
     range.setAttribute('aria-valuetext',day()||'현재');
-    show(cur)
+    show(cur);
+    if(animate)install(arrivals)
+  }
+  const canMove=()=>visible&&gateShown&&!opening&&!document.hidden&&recEl.hidden&&!$('#archive').open&&!lowMo()&&!economy;
+  const effects=new Set();
+  function clearEffects(){
+    for(const effect of effects)effect.cancel();
+    effects.clear()
+  }
+  function effect(el,frames,duration,delay=0){
+    if(effects.size>=14)return;
+    const anim=el.animate(frames,{duration,delay,fill:'backwards',easing:'ease-out'});
+    effects.add(anim);
+    anim.onfinish=anim.oncancel=()=>effects.delete(anim)
+  }
+  function install(arrivals){
+    for(const k of arrivals){
+      const n=nodes[k];
+      effect(n.g,[{translate:'0 -6px',opacity:0},{translate:'0 0',opacity:1}],310)
+    }
+    for(const e of edges){
+      if(!e.g?.classList.contains('route')||(!arrivals.has(e.a)&&!arrivals.has(e.b)))continue;
+      for(const r of e.runs){
+        if(!enabled(r.kind))continue;
+        if(r.kind==='project')effect(r.line,[{opacity:0},{opacity:1}],420,140);
+        else effect(r.line,[{strokeDasharray:'100 100',strokeDashoffset:'100'},{strokeDasharray:'100 100',strokeDashoffset:'0'}],480,90);
+        if(r.plug)effect(r.plug,[{opacity:0},{opacity:1}],170,480)
+      }
+    }
+    for(const n of Object.values(nodes))if(n.g.classList.contains('changed'))
+      effect(n.halo,[{opacity:.15},{opacity:.95},{opacity:.36}],820)
+  }
+  function lightPath(edge){
+    const run=edge?.runs?.find(r=>enabled(r.kind));
+    const on=!!run&&canMove()&&edge.g.classList.contains('route');
+    if(on){
+      signal.setAttribute('d',run.path);
+      signal.setAttribute('stroke',run.kind==='project'?'#8edfff':'#fff')
+    }
+    signal.classList.toggle('live',on)
   }
   function show(id){
     const p=byId[id];if(!p)return;
     relation.hidden=true;
     const active=new Set([id]);
-    for(const e of edges)if(nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
+    for(const e of edges)if(connected(e)&&nodes[e.a].visible&&nodes[e.b].visible&&(e.a===id||e.b===id)){active.add(e.a);active.add(e.b)}
     for(const [k,n] of Object.entries(nodes)){
       const match=!!tech&&byId[k].t?.includes(tech);
+      const check=inc?.id===k||down,located=!tech&&(hover||selected)===k;
+      const lit=!day()||n.today||n.g.classList.contains('changed');
+      n.g.setAttribute('aria-label',byId[k].n+' 상세 정보'+(check?' · 점검 필요':located?' · 선택됨':'')+(n.g.classList.contains('changed')?' · 이날 업데이트':''));
+      n.led.setAttribute('fill',check?lamps.check:located?lamps.locate:lit?lamps.on:'#52606e');
+      n.led.classList.toggle('recent',!day()&&n.today&&n.visible&&!check&&!located&&!economy);
       n.g.classList.toggle('tech-match',!!match);
       n.g.classList.toggle('connected',!tech&&id!==k&&active.has(k));
       n.g.classList.toggle('cur',!tech&&id===k);
       n.g.style.opacity=!n.visible?0:tech?(match?1:.58):active.has(k)?1:.78
     }
     why.disabled=!!tech||active.size<2;
-    let packets=0;
+    let highlighted=null;
     for(const e of edges){
       const available=nodes[e.a].visible&&nodes[e.b].visible,on=!tech&&(e.a===id||e.b===id);
-      e.active=available&&on;
+      e.active=available&&on&&connected(e);
       if(!e.g)continue;
-      const visibleEdge=available&&!tech&&(!e.individual||on);
+      const visibleEdge=available&&!tech&&connected(e)&&(!e.individual||on);
+      for(const r of e.runs){
+        const off=!enabled(r.kind);
+        if(r.off===off)continue;
+        r.off=off;
+        r.line.classList.toggle('off',off);
+        r.plug?.classList.toggle('off',off)
+      }
       e.g.classList.toggle('route',visibleEdge);
       e.g.style.opacity=visibleEdge?(e.individual&&id==='minoffia' ? .55 : on?1:.82):0;
-      e.g.lastChild.style.display=e.active&&!economy&&!lowMo()&&packets++<4?'':'none'
+      if(e.active&&e.b===id&&(hover||selected)===id&&!highlighted)highlighted=e
     }
+    for(const parent of ['minihub','minopack']){
+      const bundled=!tech&&enabled('service')&&enabled('management')&&nodes[parent].visible&&
+        (parent==='minihub'?hub:packApps).filter(id=>nodes[id]?.visible).length>1;
+      nodes[parent].clip.classList.toggle('off',!bundled)
+    }
+    lightPath(highlighted);
     const infoKey=id+'|'+(day()||'now')+'|'+(activity[id]?.last||'');
     if(info.dataset.selection===infoKey)return;
     info.dataset.selection=infoKey;
@@ -7588,7 +7713,7 @@ const NET=(()=>{
   }
   function pick(id){
     if(tech)filterTech('');
-    paused=true;hold();cur=id;
+    clearEffects();paused=true;hold();cur=selected=id;
     if(id==='minoffia'&&folded.size){folded.clear();foldButtons();reset();build()}
     else if(!nodes[id]?.visible){
       folded.delete(hub.includes(id)?'minihub':'minopack');range.value=range.max;reset();build();foldButtons()
@@ -7633,7 +7758,7 @@ const NET=(()=>{
   view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>touch.delete(e.pointerId);
   window.addEventListener("pointerup",e=>touch.delete(e.pointerId));
   let paused=lowMo(),hover=null,resume=0;
-  function stop(){cancelPlayback();infoMotion?.cancel();view.classList.add('asleep')}
+  function stop(){cancelPlayback();clearEffects();infoMotion?.cancel();view.classList.add('asleep')}
   function hold(){
     clearTimeout(resume);resume=setTimeout(()=>{resume=0;sync()},6000);sync()
   }
@@ -7648,7 +7773,7 @@ const NET=(()=>{
       range.value=0;updateDate();sync()
     },intervalMs)
   }
-  range.oninput=()=>{if(tech)filterTech('');paused=true;sync();updateDate()};
+  range.oninput=()=>{clearEffects();if(tech)filterTech('');paused=true;sync();updateDate()};
   // Handle date keys before the landing screen blocks room shortcuts.
   window.addEventListener('keydown',e=>{
     if(e.target!==range)return;
@@ -7659,8 +7784,8 @@ const NET=(()=>{
   },true);
   play.onclick=()=>{
     if(tech){filterTech('');paused=true}
-    paused=!paused;clearTimeout(resume);resume=0;hover=null;
-    if(!paused&&!day()){range.value=0;updateDate()}
+    paused=!paused;clearEffects();clearTimeout(resume);resume=0;hover=null;
+    if(!paused){selected=null;lightPath(null);if(!day()){range.value=0;updateDate()}}
     sync()
   };
   info.onpointerenter=e=>{if(e.pointerType==='mouse'){reading=true;sync()}};
@@ -7678,6 +7803,9 @@ const NET=(()=>{
     sync()
   },{root:gateEl,threshold:[0,.15]}).observe(view);
   document.addEventListener('visibilitychange',sync);
+  new MutationObserver(()=>{
+    if(economy){clearEffects();infoMotion?.cancel();lightPath(null)}
+  }).observe(screenRoot,{attributes:true,attributeFilter:['data-economy']});
   new MutationObserver(()=>{
     if($('#rec').hidden&&visible&&!dates.length&&activityReady)readDates();
     else sync()

@@ -7444,13 +7444,33 @@ const NET=(()=>{
     }
     node('minoffia',mid,34);
     node('minihub',hubX,top);node('minopack',packX,packTop);
+    // Round the centreline once per layout. Paired conductors share each
+    // bend's centre, keeping the lane spacing constant.
+    function cablePath(points,offset=0){
+      const bend=5;
+      let path='';
+      for(let i=0;i<points.length;i++){
+        const [x,y]=points[i],prev=points[i-1],next=points[i+1];
+        const dx=prev?Math.sign(x-prev[0]):0,dy=prev?Math.sign(y-prev[1]):0;
+        const ex=next?Math.sign(next[0]-x):0,ey=next?Math.sign(next[1]-y):0;
+        const turn=dx*ey-dy*ex;
+        if(!turn){
+          path+=(i?' L':'M')+(x+(dy||ey)*offset)+' '+(y-(dx||ex)*offset);
+          continue
+        }
+        const radius=bend+turn*offset;
+        path+=' L'+(x-dx*bend+dy*offset)+' '+(y-dy*bend-dx*offset)
+          +' A'+radius+' '+radius+' 0 0 '+(turn>0?1:0)+' '+(x+ex*bend+ey*offset)+' '+(y+ey*bend-ex*offset)
+      }
+      return path
+    }
     // These are the same two upstream links as the room's core switch.
     for(const {id} of fibreLinks){
       const {x,y}=nodes[id];
-      const path=narrow&&id==='minopack'
-        ?'M'+(mid+width/2)+' 22 H'+(w-3)+' V'+y+' H'+(x+width/2)
-        :'M'+mid+' 59 V76 H'+x+' V'+(y-25);
       const side=narrow&&id==='minopack';
+      const path=cablePath(side
+        ?[[mid+width/2,22],[w-3,22],[w-3,y],[x+width/2,y]]
+        :x===mid?[[mid,59],[x,y-25]]:[[mid,59],[mid,76],[x,76],[x,y-25]]);
       connect('minoffia',id,0,path,'fiber',null,null,side?[x+width/2,y,0]:[x,y-25,-90])
     }
     function branch(parent,apps,count,type){
@@ -7478,13 +7498,7 @@ const NET=(()=>{
     coreKit.forEach((k,i)=>node(k,mid+(i?gap:-gap),toolY));
     // Offset both conductors at the bends, keeping their tips on the card edges.
     function copper(key,type,points){
-      const run=offset=>points.map(([x,y],i)=>{
-        const prev=points[i-1],next=points[i+1];
-        const vertical=prev?.[0]===x||next?.[0]===x;
-        // Use the same side of the bundle through every turn.
-        const dx=next?.[1]===y?next[0]-x:prev?.[1]===y?x-prev[0]:0;
-        return (i?'L':'M')+(x+(vertical?offset:0))+' '+(y-Math.sign(dx)*offset)
-      }).join(' ');
+      const run=offset=>cablePath(points,offset);
       const tip=points.at(-1),turn=points.at(-2);
       const reach=points.length===2?[tip[0],tip[1]-24]:turn;
       const hit='M'+reach.join(' ')+' L'+tip.join(' ');
@@ -7550,7 +7564,7 @@ const NET=(()=>{
         const port=x+Math.sign(lane-x)*width/2;
         const level=y+(!narrow&&x<lane?-7:0);
         const start=mid+Math.sign(lane-mid)*width/2;
-        const path='M'+start+' 34 H'+lane+' V'+level+' H'+port;
+        const path=cablePath([[start,34],[lane,34],[lane,level],[port,level]]);
         connect('minoffia',k,0,path,'project','M'+lane+' '+level+' H'+port)
       }
       if(!p.kit&&k!=='minoffia')for(const tool of coreKit)edges.push({a:tool,b:k,type:3})

@@ -931,7 +931,7 @@ html[data-economy] #gate #netview *{transition:none!important}
         <button id="cart-left" aria-label="왼쪽으로 90도 회전">↶ 90°</button>
         <button id="cart-right" aria-label="오른쪽으로 90도 회전">↷ 90°</button>
         <button id="cart-reset">원위치</button>
-        <button id="cart-console">콘솔</button>
+        <button id="cart-console" hidden style="display:none">콘솔</button>
         <button id="cart-done">완료</button>
       </div>
       <div class="dock" id="dock">
@@ -941,7 +941,7 @@ html[data-economy] #gate #netview *{transition:none!important}
           <button id="admin-btn">관리·백업</button>
           <button id="free" aria-pressed="false">자유 시점</button>
           <button id="link" aria-pressed="false" hidden style="display:none">서버 잇기</button>
-          <button id="term-btn" aria-expanded="false" aria-controls="term">카트 콘솔</button>
+          <button id="term-btn" aria-expanded="false" aria-controls="term" hidden style="display:none">카트 콘솔</button>
           <button id="elements-btn">요소 미리보기</button>
           <button id="color-btn" aria-haspopup="dialog" aria-controls="color-key">색상 안내</button>
           <button id="lights" aria-pressed="false">불 끄기</button>
@@ -1499,9 +1499,9 @@ const rackU=52;
 const tilePitch=.6,zc=i=>-(.4+tilePitch*(i+.5));
 const RACKS=[
 {c:'A',side:-1,i:0,svc:'spare',t:'예비',sh:'예비'},
-{c:'B',side:-1,i:1,svc:'hub',t:'미니허브',sh:'미니허브',grp:5,ids:['minially','minilog','minihub','mimoticon','minoclaw']},
+{c:'B',side:-1,i:1,svc:'hub',t:'미니허브',sh:'미니허브',grp:5,ids:['minially','minilog','minihub','mimoticon']},
 {c:'C',side:-1,i:2,svc:'core',t:'코어 · 네트워크',sh:'코어'},
-{c:'G',side:-1,i:3,svc:'spare',t:'예비',sh:'예비'},
+{c:'G',side:-1,i:3,svc:'hub',t:'미니허브 · 미노클로',sh:'미노클로',grp:5,ids:['minoclaw']},
 {c:'I',side:-1,i:4,svc:'spare',t:'예비',sh:'예비'},
 {c:'F',side:1,i:0,svc:'app',t:'미노팩 · 도구 앱',sh:'도구 앱',grp:9,ids:['choicepilot','excuse','minfolder','minopack']},
 {c:'E',side:1,i:1,svc:'app',t:'미노팩 · 기록 앱',sh:'기록 앱',grp:8,ids:['valumin','musclemap','nutrifit']},
@@ -1529,12 +1529,12 @@ const backbone=['minoffia','minihub','minopack'];
 const fibreLinks=backbone.slice(1).map((id,i)=>({id,port:22-i}));
 const panelSlots=r=>fibreLinks.filter(link=>r===RK.C||where[link.id].r===r).map(link=>link.port);
 const clients=id=>P.filter(p=>p.id!=='minoffia'&&upstream(p.id)===id);
-const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1};
+const SVFIX={minonotes:2,minoskills:2,minihub:4,minopack:4,minsnakey:1,minoclaw:1};
 const svU=p=>SVFIX[p.id]||(p.p?1:p.s==='hub'?2:1);
 const SRV=RACKS.filter(r=>r.ids);
 const RK=Object.fromEntries(RACKS.map(r=>[r.c,r]));
 // Rack B follows the MiniHub app switcher, including Mimoticon before MinoClaw.
-const hubApps=RK.B.ids.filter(id=>id!=='minihub');
+const hubApps=RACKS.filter(r=>r.svc==='hub').flatMap(r=>r.ids).filter(id=>id!=='minihub');
 const pos={},where={};
 for(const r of RACKS){
   const L=[],add=o=>L.push(o);
@@ -1567,7 +1567,7 @@ for(const p of P){
       const role=document.createElement('small');role.textContent=deviceRole(p.id);
       b.append(icoEl(p.id),p.n,role)
     }else b.append(i,icoEl(p.id),p.n);
-    $('#c-'+where[p.id].r.c).append(b)
+    $('#c-'+(where[p.id].r.svc==='hub'?'B':where[p.id].r.c)).append(b)
   }
   b.onclick=()=>openPanel(p.id)
 }
@@ -1660,7 +1660,7 @@ function ledDetails(id){
   el.hidden=!!byId[id].kit;if(el.hidden)return;
   const pack=id==='minopack';
   const scope=pack?'미노팩 '+(activity[id]?.week||0)+'건 · 연결 앱 '+packApps.length+'개':core?'전체':rack.svc==='core'?'C랙':rack.svc==='hub'?rack.sh:'미노팩 '+rack.sh;
-  const groups=pack?[]:core?coreRows.map(c=>RK[c]):[rack];
+  const groups=pack?[]:core?[...coreRows,'G'].map(c=>RK[c]):[rack];
   const count=pack?packApps.reduce((n,k)=>n+(activity[k]?.week||0),0):groups.reduce((n,r)=>n+r.signal.week,0);
   el.querySelector('summary').textContent=activityReady?(pack?'최근 7일 · '+scope+' 합계 '+count+'건':'개발 활동 · '+scope+' · 7일간 개발일지 '+count+'건'):activityFailed?'개발일지 연결 실패':'개발일지 확인 중';
   const lines=['상황판 · 하늘색 점멸은 최근 7일, 약한 고정등은 8~30일 전 기록입니다.'];
@@ -2671,22 +2671,22 @@ function init3D(){
   const {parts,mergeG,buildCart}=minLabModels(T);
   const cvs=$('#gl'),scn=$('#scene');let R;
   const LITE=mq('(pointer: coarse)').matches||Math.min(screen.width||999,screen.height||999)<700;
-  // Keep hardware antialiasing and a stable pixel grid. Only software rasterizers skip MSAA.
+  // Keep antialiasing and a stable pixel grid on every device; quality is not lowered automatically.
   let WEAK=LITE,GPUN='',SOFT=false;try{const pc=document.createElement('canvas'),gl=pc.getContext('webgl');if(gl){const di=gl.getExtension('WEBGL_debug_renderer_info'),rn=String(di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');GPUN=rn;
     try{const pc2=document.createElement('canvas');if(!pc2.getContext('webgl',{failIfMajorPerformanceCaveat:true}))SOFT=true}catch(e){}if(/swiftshader|llvmpipe|basic render|software|microsoft basic/i.test(rn))SOFT=true;if(SOFT)WEAK=true;
     if(/intel|uhd|iris|hd graphics|radeon\(tm\) graphics|radeon graphics|vega|mali|adreno|powervr|swiftshader|llvmpipe|basic render|software/i.test(rn))WEAK=true;const lc=gl.getExtension('WEBGL_lose_context');if(lc)lc.loseContext()}}catch(e){}
-  try{R=new T.WebGLRenderer({canvas:cvs,antialias:!SOFT,powerPreference:'high-performance'});if(!R.getContext())throw 0}catch(e){return null}
-  const PMAX=Math.min(window.devicePixelRatio||1,LITE?1.25:1.5),PBUD=SOFT?480000:LITE?1.3e6:2.1e6,PFLOOR=SOFT ? .62 : .75;if(SOFT)setTimeout(()=>{if(typeof toast==='function')toast('그래픽 가속이 꺼져 있어 느려요. 브라우저 설정에서 그래픽(하드웨어) 가속을 켜 주세요',9000)},2500);
+  try{R=new T.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'});if(!R.getContext())throw 0}catch(e){return null}
+  const PMAX=Math.min(window.devicePixelRatio||1,LITE?1.25:1.5),PBUD=LITE?1.3e6:2.1e6,PFLOOR=.75;if(SOFT)setTimeout(()=>{if(typeof toast==='function')toast('그래픽 가속이 꺼져 있어 느려요. 브라우저 설정에서 그래픽(하드웨어) 가속을 켜 주세요',9000)},2500);
   /* render at most ~2.1M pixels (about 1920x1080) however big the screen; the browser scales the picture up */
-  const pcap=()=>Math.max(PFLOOR,Math.min(SOFT ? .75 : PMAX,Math.sqrt(PBUD/Math.max(1,(scn.clientWidth||innerWidth)*(scn.clientHeight||innerHeight)))));
-  let PRc=pcap();window.__q=()=>({pr:PRc,weak:WEAK,aa:!SOFT,gpu:GPUN,soft:SOFT});
+  const pcap=()=>Math.max(PFLOOR,Math.min(PMAX,Math.sqrt(PBUD/Math.max(1,(scn.clientWidth||innerWidth)*(scn.clientHeight||innerHeight)))));
+  let PRc=pcap();window.__q=()=>({pr:PRc,weak:WEAK,aa:true,gpu:GPUN,soft:SOFT});
 // @shared roomShell
   R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(PRc);
   try{R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12}catch(e){}
   /* glowing things (screens, LEDs, labels) keep their own colours */
   try{const B=T.MeshBasicMaterial,SM=T.SpriteMaterial;if(!B.__nt){class NB extends B{constructor(o){super(o);this.toneMapped=false}}class NS extends SM{constructor(o){super(o);this.toneMapped=false}}NB.__nt=1;T.MeshBasicMaterial=NB;T.SpriteMaterial=NS}}catch(e){}
   const FS=LITE?1.25:1.5;
-  const ANI=Math.min(SOFT?1:4,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
+  const ANI=Math.min(4,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
   const scene=new T.Scene(),NBG='#d3d8da',BG=new T.Color(NBG);scene.updateMatrix();scene.matrixAutoUpdate=false;scene.background=BG;scene.fog=new T.Fog(NBG,8,19);
   let FOV0=60,aisleFov=0;const cam=new T.PerspectiveCamera(60,1,0.04,40);cam.rotation.order='YXZ';
   const ctex=(cv,rep)=>{const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
@@ -3111,7 +3111,7 @@ function init3D(){
   const stripZ=i=>bankZ+stripScale*(i===0?-spacing:spacing);
   const feedAt=y=>feedY+feedH*(.5-y/2048);
   const socketY=i=>feedAt(outletRow(i));
-  const hardware=SOFT?new T.MeshLambertMaterial({vertexColors:true}):M({vertexColors:true,metalness:.14,roughness:.65});
+  const hardware=M({vertexColors:true,metalness:.14,roughness:.65});
   const lid=M({color:'#dbf3ff',transparent:true,opacity:.24,depthWrite:false,roughness:.23});
   // Merge all small solid parts by vertex color, once for both sides of every bay.
   const cableBase=.044,feedRail=.088;
@@ -3742,7 +3742,7 @@ function init3D(){
     const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;return tex
   }
   const smudge=glassMap(256,512);
-  const glass=SOFT?new T.MeshBasicMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:0.2,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
+  const glass=new T.MeshStandardMaterial({map:smudge,color:'#cfe6ec',transparent:true,opacity:0.2,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
   const leaves=[];
   function leaf(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
     plane(AW-.02,2.03,glass,0,1.045,0,g);
@@ -3816,7 +3816,7 @@ function init3D(){
   const innerDoor={leaves:[],open:false,k:0};
   const EMG=[],CCTV=[],_co=new T.Object3D();
   {const mul=M({color:'#2a2e32',roughness:0.5,metalness:0.6}),kick=M({color:'#3a4045',roughness:0.7,metalness:0.2});
-    const pgl=SOFT?new T.MeshBasicMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}):new T.MeshStandardMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:0.17,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
+    const pgl=new T.MeshStandardMaterial({map:smudgeP(),color:'#c4dde6',transparent:true,opacity:0.17,roughness:0.03,metalness:0.2,depthWrite:false,side:T.DoubleSide});
     function smudgeP(){const t=glassMap(128,256);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,1);return t}
     const info=(m,s)=>{m.userData.info=s;PICK.push(m);return m};
     for(const s of[-1,1]){const x0=s*4.6;
@@ -4463,7 +4463,7 @@ function init3D(){
     const tip=new T.PlaneGeometry(.009,.034).rotateY(-Math.PI/2).translate(-managerDepth/2,0,0);
     const simple=mergeG([new T.PlaneGeometry(managerDepth,.018),tip]);
     const flat=new T.MeshBasicMaterial({color:'#161b20',side:T.DoubleSide});
-    const n=4*MGZ.length*(rackU-skipU),fi=new T.InstancedMesh(finger,SOFT?new T.MeshLambertMaterial({color:fm.color}):fm,n),mm=new T.Matrix4();let k=0;
+    const n=4*MGZ.length*(rackU-skipU),fi=new T.InstancedMesh(finger,fm,n),mm=new T.Matrix4();let k=0;
     for(const s of[-1,1])for(const zm of MGZ){
       mm.makeRotationY(s<0?Math.PI:0);
       for(const dz of[-.027,.027])for(let u=skipU;u<rackU;u++){
@@ -4481,7 +4481,7 @@ function init3D(){
   // Print the same physical endpoint at both ends. Cell order is never a cable ID.
   const frontLoom=add(new T.Group()),trunks=[];
   const frontMaterials=Object.fromEntries(Object.keys(BUCK).map(color=>[color,
-    SOFT?new T.MeshLambertMaterial({color:new T.Color(color).convertSRGBToLinear()}):M({color:new T.Color(color).convertSRGBToLinear(),roughness:color===wire.fiber?.35:.6})]));
+    M({color:new T.Color(color).convertSRGBToLinear(),roughness:color===wire.fiber?.35:.6})]));
   const tieMat=M({roughness:.94,map:xtex(128,32,c=>{
     c.fillStyle='#1a2025';c.fillRect(0,0,128,32);
     c.fillStyle='#41484e';
@@ -4695,7 +4695,7 @@ function init3D(){
       labelLine(rt.c,'C-'+num,target.c+'-'+num)
     }
   }
-  const plugMaterial=SOFT?new T.MeshLambertMaterial({vertexColors:true}):hardware;
+  const plugMaterial=hardware;
   function syncFront(){
     frontBatches.length=0;
     for(const mesh of [...frontLoom.children]){
@@ -6210,8 +6210,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
     const px=h.uv.x*CW,py=(1-h.uv.y)*CH,U=rackU-Math.floor(py/UP);
     const o=px>EX-4&&px<EX+EW+4?r.items.find(o=>U>=o.u&&U<o.u+o.h)||null:null;return{r,o,U}}
   function label(hit){
-    if(hit.cart)return hit.cart==='screen'?'노트북 · 랙 연결과 터미널':
-      '콘솔 카트 · 끌어서 이동';
+    if(hit.cart)return '콘솔 카트 · 끌어서 이동';
     if(hit.entry)return hit.entry.open?"닫기":"열기";if(hit.rear)return hit.rear.c+'랙 · 후면 문 '+(rearOpen===hit.rear?'닫기':'열기');if(hit.locked)return'CoolZone 안 장비 · 카드를 찍으면 볼 수 있어요';if(hit.holo)return'앱 홀로그램 · 눌러서 뒤집기';if(hit.cab!=null)return REAL[hit.cab].rel+' · 연결 보기';if(hit.wall!=null)return WV?WROLE[hit.wall]:'상황판 · 눌러서 가까이 보기';if(hit.info)return hit.info;if(hit.reader)return badged?'출입 카드 리더기 · 확인됨':'출입 카드 리더기 · 눌러서 카드 찍기';const{r,o,U}=hit;if(!o)return`RACK ${r.c} · ${r.t}`;
     if(o.id){const p=byId[o.id];if(heat&&!p.p)return`${p.n} · 약 ${(24+15*heatK(p)).toFixed(1)}°C`;return`${p.n} · ${pos[o.id]}`+(p.p?'':` · 30일 기록 ${p.rh||0}건`)}
     const nm={kvm:'KVM 콘솔 · 눌러서 서버 찾기',mess:'연락처 · 눌러서 열기',blank:`U${pad(U)} · 빈 유닛`,pp:'패치 패널',brush:'케이블 브러시',plate:'증설 예정 자리',nx:'다음 앱 자리 · 서버 꽂기에서 누르면 빠져요'}[o.k];
@@ -6405,7 +6404,7 @@ ${p.n} LAN${lan+1} ↔ ${name} ${pad(j+1)}번`)
       else cartNotice('비어 있는 바닥을 선택하세요');
       return
     }
-    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){if(h.cart==='screen'){selectCart(false);openTerm()}else selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
+    if(!h)return;hoverAt=null;tip.hidden=true;hoverMark(null);if(h.cart){selectCart(true);return}if(h.entry){h.entry.open=!h.entry.open;kick();return}if(h.locked){cardNudge();return}if(h.rear){toggleRear(h.rear);return}if(h.spo){sprTap(h);return}sfx(1400,0.035);if(h.holo){holoTap();return}if(h.cab!=null){cabTap(h.cab);return}if(h.wall!=null){wallTap(h.wall,h.uv);return}if(h.info){toast(h.info,3200);return}
     if(h.o&&h.o.k==='kvm'){const fb=$('#find-btn');if(fb)fb.click();return}
     if(h.o&&h.o.k==='mess'){openContact();return}
     if(h.reader){if(!badged)tapCard();else toast('출입 카드는 이미 확인했어요.',2400);return}
@@ -7142,29 +7141,10 @@ function boot3D(){G=typeof minLabModels==='function'?init3D():null;if(!G){$('#lo
 
 const RM_=matchMedia('(prefers-reduced-motion: reduce)');
 const lowMo=()=>still||RM_.matches;
-// Hardware hints are optional. Sample existing visible frames without a second render loop.
 const screenRoot=document.documentElement;
-const cores=navigator.hardwareConcurrency||Infinity,ram=navigator.deviceMemory||Infinity;
-let economy=cores<=2||ram<=2||(cores<=4&&ram<=4);
-screenRoot.toggleAttribute('data-economy',economy);
-function samplePace(){
-  let previous=0,count=0,slow=0;
-  return now=>{
-    if(economy||document.hidden||lowMo())return;
-    const elapsed=now-previous;previous=now;
-    if(elapsed<=0||elapsed>200)return;
-    if(elapsed>31)slow++;
-    if(++count<72)return;
-    if(slow>=24){
-      economy=true;
-      screenRoot.toggleAttribute('data-economy',true);
-      for(const frame of gateEl.querySelectorAll('.gtry iframe'))
-        frame.contentDocument?.documentElement.toggleAttribute('data-economy',true);
-      FIB?.size()
-    }
-    count=slow=0
-  }
-}
+// Quality is never lowered automatically: every device gets the same page.
+const economy=false;
+const samplePace=()=>()=>{};
 const heroPace=samplePace(),mapPace=samplePace();
 let roomStarted=false,gateShown=false;
 const SVGN='http://www.w3.org/2000/svg',sv=(t,at,par)=>{const e=document.createElementNS(SVGN,t);for(const k in at)e.setAttribute(k,at[k]);if(par)par.append(e);return e};
@@ -7246,7 +7226,7 @@ const FIB=(()=>{
   return{size,kick,stop(){if(raf)cancelAnimationFrame(raf);raf=0}};
 })();
 
-const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-02 · EDGE':'U-01 · EDGE';
+const GUN=id=>id==='minlab'?'U-01 · CORE':byId[id].kit?'U-02 · CORE':id==='minoffia'?'U-10 · CORE':['minihub','minopack'].includes(id)?'U-0'+svU(byId[id])+' · DIST':hubApps.includes(id)?'U-0'+svU(byId[id])+' · EDGE':'U-01 · EDGE';
 /* ---------- 2. core network map ---------- */
 function techChip(t){
   const chip=document.createElement('button');

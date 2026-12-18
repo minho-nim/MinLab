@@ -175,6 +175,9 @@ test('일반 모드 탭을 다중 창으로 펼치고 탐색한 위치를 다시
   await mode.click()
   assert.equal(await panes.count(),4)
   assert.equal(await panes.last().locator('.explorer-tab-list button[aria-pressed]').count(),2)
+  await page.getByLabel('탐색 패널 수').selectOption('2')
+  assert.equal(await panes.count(),2)
+  assert.equal(await page.locator('.explorer-tab-list button[aria-pressed]').count(),5)
   await mode.click()
   assert.equal(await page.locator('.explorer-tab-list button[aria-pressed]').count(),5)
  }finally{await page.close()}

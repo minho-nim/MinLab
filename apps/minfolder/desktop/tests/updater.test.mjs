@@ -4,7 +4,7 @@ import {createUpdateController} from '../updater.js'
 function fixture(options={}) {
   const calls=[],states=[]
   const update={version:'0.2.0',download:async notify=>{calls.push('download');notify({event:'Started',data:{contentLength:100}});notify({event:'Progress',data:{chunkLength:100}});if(options.signatureFailure)throw Error('signature mismatch')},install:async()=>{calls.push('install');if(options.installFailure)throw Error('installer refused')},close:async()=>{}}
-  const controller=createUpdateController({checkForUpdate:async()=>{calls.push('check');if(options.checkFailure)throw Error('offline');return options.noUpdate?null:update},freezeWrites:async()=>{calls.push('freeze');await options.waitForFreeze},thawWrites:async()=>{calls.push('thaw')},restart:async()=>{calls.push('restart')},isBusy:()=>!!options.busy,autoDownload:()=>options.auto!==false,onState:s=>states.push(s)})
+  const controller=createUpdateController({checkForUpdate:async()=>{calls.push('check');if(options.checkFailure)throw Error('offline');return options.noUpdate?null:update},freezeWrites:async()=>{calls.push('freeze');await options.waitForFreeze},thawWrites:async()=>{calls.push('thaw')},restart:async()=>{calls.push('restart');if(options.restartFailure)throw Error('restart refused')},isBusy:()=>!!options.busy,autoDownload:()=>options.auto!==false,onState:s=>states.push(s)})
   return {controller,calls,states,options}
 }
 test('자동 확인·다운로드만으로 설치하거나 재시작하지 않음',async()=>{
@@ -35,4 +35,16 @@ test('네트워크 오류를 최신 버전으로 표시하지 않음',async()=>{
 })
 test('새 버전이 없으면 다운로드·설치를 수행하지 않음',async()=>{
   const f=fixture({noUpdate:true});await f.controller.check();assert.equal(f.controller.getState().kind,'current');assert.deepEqual(f.calls,['check'])
+})
+
+test('설치가 끝난 뒤 재시작만 실패하면 재설치 없이 다시 시작',async()=>{
+  const f=fixture({restartFailure:true})
+  await f.controller.check()
+  assert.equal(await f.controller.install(),false)
+  assert.equal(f.controller.getState().kind,'restartPending')
+  await f.controller.check()
+  assert.equal(await f.controller.download(),false)
+  f.options.restartFailure=false
+  assert.equal(await f.controller.install(),true)
+  assert.deepEqual(f.calls,['check','download','freeze','install','restart','thaw','freeze','restart'])
 })

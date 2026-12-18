@@ -3,7 +3,7 @@ export function createUpdateController({checkForUpdate,freezeWrites,thawWrites,r
   let update=null,pending=null,state={kind:'idle',version:'',percent:null,bytes:0,error:''}
   const set=patch=>{state={...state,...patch};onState({...state})}
   async function download(){
-    if(!update||['downloading','installing'].includes(state.kind))return false
+    if(!update||state.kind!=='available')return false
     set({kind:'downloading',bytes:0,percent:null,error:''})
     let total=0,bytes=0,lastProgress=0
     try{
@@ -18,7 +18,7 @@ export function createUpdateController({checkForUpdate,freezeWrites,thawWrites,r
   }
   async function check(){
     if(pending)return pending
-    if(['ready','downloading','installing'].includes(state.kind))return state
+    if(['ready','downloading','installing','restartPending'].includes(state.kind))return state
     pending=(async()=>{
       set({kind:'checking',error:''})
       try{
@@ -33,17 +33,18 @@ export function createUpdateController({checkForUpdate,freezeWrites,thawWrites,r
     return pending
   }
   async function install(){
-    if(state.kind!=='ready'||!update)return false
+    const restartOnly=state.kind==='restartPending'
+    if((!restartOnly&&state.kind!=='ready')||!update)return false
     if(isBusy()){set({error:'파일 이동과 이동 대기 항목를 처리한 뒤 설치해 주세요.'});return false}
     set({kind:'installing',error:''})
-    let frozen=false
+    let frozen=false,installed=restartOnly
     try{
       await freezeWrites();frozen=true
-      await update.install()
+      if(!installed){await update.install();installed=true}
       await restart();return true
     }catch(error){
       if(frozen)await thawWrites().catch(()=>{})
-      set({kind:'ready',error:'업데이트 설치 실패 · '+String(error)});return false
+      set({kind:installed?'restartPending':'ready',error:(installed?'설치 완료 · 재시작 실패 · ':'업데이트 설치 실패 · ')+String(error)});return false
     }
   }
   return {check,download,install,getState:()=>({...state})}

@@ -162,6 +162,7 @@ function renderFolderState(node){
   applyBusy();restoreFocus(document,focus)
 }
 function cacheFolderEntries(node,entries){
+  graphRevision++
   for(const entry of entries.filter(e=>!hidden(e))){
     if(!node.entries.some(e=>e.id===entry.id))node.entries.push(entry)
     if(entry.kind==='directory'&&!state.nodes.has(entry.id))state.nodes.set(entry.id,makeNode(entry,[...node.relative,entry.name]))
@@ -192,7 +193,7 @@ async function load(node,reset=false){
       node.loaded=true;node.done=page.done;node.error=''
       if(retrying)status(node.name+' 목록을 다시 읽었어요.')
       if(page.skipped)status(`읽지 못한 항목 또는 연결 폴더 ${page.skipped}개를 제외했어요.`)
-    }catch(e){if(epoch===state.epoch){node.error=String(e);status('폴더를 읽지 못했어요. '+e)}}
+    }catch(e){if(epoch===state.epoch){graphRevision++;node.error=String(e);status('폴더를 읽지 못했어요. '+e)}}
     finally{finishRead();node.lastReadMs=performance.now()-started;node.loading=null;if(epoch===state.epoch)renderFolderState(node)}
   })()
   renderFolderState(node)
@@ -298,7 +299,8 @@ const columnView=createExplorerWorkspace({viewport:$('folder-explorer'),query:()
   pickResult:({entry,parent,kind})=>{$('search').value='';browseMap(kind==='directory'?entry.id:parent.id)}
 })
 const relationshipViewport=document.createElement('div');relationshipViewport.id='relation-graph';relationshipViewport.hidden=true;$('folder-explorer').after(relationshipViewport)
-const relationshipView=createRelationshipView({viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current,all)=>readTreePages(id,{current,maxPages:all?Infinity:12,folder:id=>{const n=state.nodes.get(id);return n&&{done:n.done,error:n.error,children:n.entries.filter(entry=>entry.kind==='directory').map(entry=>entry.id),lastReadMs:n.lastReadMs}},read:id=>{const n=state.nodes.get(id);return n&&load(n)}}),isBusy:()=>state.busy||state.closing||state.installing,dropFile:node=>recommendDroppedFiles([node.entry]),dropOnFolder:(node,target)=>{if(node.kind==='directory')return moveFolderFromField(node.entry.id,target);return dropFilesOnFolder([node.entry],target)},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
+let graphRevision=0
+const relationshipView=createRelationshipView({getRevision:()=>graphRevision,viewport:relationshipViewport,getData:()=>columnView.data(),readMore:(id,current,all)=>readTreePages(id,{current,maxPages:all?Infinity:12,folder:id=>{const n=state.nodes.get(id);return n&&{done:n.done,error:n.error,children:n.entries.filter(entry=>entry.kind==='directory').map(entry=>entry.id),lastReadMs:n.lastReadMs}},read:id=>{const n=state.nodes.get(id);return n&&load(n)}}),isBusy:()=>state.busy||state.closing||state.installing,dropFile:node=>recommendDroppedFiles([node.entry]),dropOnFolder:(node,target)=>{if(node.kind==='directory')return moveFolderFromField(node.entry.id,target);return dropFilesOnFolder([node.entry],target)},query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 const tileViewport=document.createElement('div');tileViewport.id='folder-tiles';tileViewport.hidden=true;relationshipViewport.after(tileViewport)
 const tileView=createFolderTiles({viewport:tileViewport,openMail:isTauri()?id=>{browseMap(id);$('outlook-links-open').click()}:undefined,decorateFolder:(b,node)=>b.onpointerdown=e=>startFolderDrag(e,node),decorateFile:(button,file)=>button.onpointerdown=event=>startDrag(event,file),getData:()=>columnView.data(),query:()=>$('search').value,selectFile:({entry,parent})=>selectMapFile(entry,state.nodes.get(parent.id)),openFile:({entry})=>openEntry(entry.id,false),selectFolder:browseMap})
 function setBrowseMode(mode,paint=true){dragAssist?.stop();if(mode!=='columns')workspace.placeTransfer(null);

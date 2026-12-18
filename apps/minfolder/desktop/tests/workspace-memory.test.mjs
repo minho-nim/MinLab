@@ -90,3 +90,21 @@ async function setPaneCount(page,value){
  if(!await count.isVisible())await page.getByRole('button',{name:'다중 모드',exact:true}).click()
  await count.selectOption(value)
 }
+
+test('web: only the known root inherits old history and exclusions',async()=>{
+ const context=await browser.newContext()
+ try{
+  const first=await make('web',context,{rootParent:'C:'})
+  await first.evaluate(()=>localStorage.setItem('minfolder.pages.v1:업무자료',JSON.stringify({
+   history:[{name:'original',path:[]}],skip:['old-folder']
+  })))
+  await first.reload()
+  await first.waitForFunction(()=>document.querySelector('#exclusions').value==='old-folder')
+  const second=await make('web',context,{rootParent:'D:'})
+  assert.equal(await second.locator('#exclusions').inputValue(),'')
+  await second.locator('#exclusions').evaluate(input=>{input.value='second-folder';document.querySelector('#save-exclusions').click()})
+  const states=await second.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('minfolder.pages.v2:')).map(([,value])=>JSON.parse(value)))
+  assert.equal(states.find(state=>state.skip.includes('old-folder')).history[0].name,'original')
+  assert.deepEqual(states.find(state=>state.skip.includes('second-folder')).history,[])
+ }finally{await context.close()}
+})

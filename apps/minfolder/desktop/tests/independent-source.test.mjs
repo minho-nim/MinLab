@@ -22,9 +22,14 @@ for(const mode of ['native','web'])test(`${mode}: independent source, map search
   assert.match(await page.locator('#transfer-path').textContent(),/총괄장/)
   await useBrowsedDestination(page,mode);await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=cancel]').click();await page.waitForFunction(()=>!document.querySelector('#move-selected').disabled)
   assert.ok((await page.locator(count).textContent()).startsWith('2'))
-  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('1'),count)
+  await page.locator('#move-selected').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.ok((await page.locator(count).textContent()).startsWith(mode==='native'?'1':'2'))
   assert.match(await page.locator('#transfer-message').textContent(),/완료 1건/)
-  await page.locator('#open-history').click();if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count);await page.locator('.tools-close').click()
+  await page.locator('#open-history').click()
+  if(mode==='native'){
+   await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click()
+   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count)
+  }else assert.match(await page.locator('#history').textContent(),/원본 유지/)
+  await page.locator('.tools-close').click()
   const row=page.locator(mode==='native'?'#files .source-folder':'#inbox .entry').filter({hasText:'하위원본'});await row.getByRole('button',{name:'열기',exact:true}).click();await page.getByRole('checkbox',{name:'추가검토.pdf 선택',exact:true}).waitFor();assert.match(await page.locator('#transfer-path').textContent(),/총괄장/)
   const size=await page.locator('main').boundingBox();assert.ok(size.width>1800);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
   for(const width of [400,900,1400]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
@@ -45,7 +50,12 @@ for(const mode of ['native','web'])test(`${mode}: queued file retains its origin
   await page.locator('#use-folder').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
   await page.locator('#open-review').click()
   await page.locator('#approve').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('4'),count);await page.locator('.tools-close').click()
-  await page.locator('#open-history').click();if(mode==='web')page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count);await page.locator('.tools-close').click()
+  await page.locator('#open-history').click()
+  if(mode==='native'){
+   await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).first().click()
+   await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('3'),count)
+  }else assert.match(await page.locator('#history').textContent(),/원본 유지/)
+  await page.locator('.tools-close').click()
   await page.locator('#source-connect').click();await page.waitForFunction(id=>document.querySelector(id).textContent.startsWith('2'),count);await page.getByRole('checkbox',{name:'외부문서.pdf 선택',exact:true}).waitFor()
  }finally{await page.close()}
 })

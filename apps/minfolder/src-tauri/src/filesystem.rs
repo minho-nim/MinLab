@@ -50,6 +50,8 @@ pub struct Page {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Moved {
+    #[serde(skip)]
+    copied_identity: Option<String>,
     pub undo_id: String,
     pub source_path: String,
     pub destination_path: String,
@@ -322,6 +324,7 @@ impl Workspace {
         self.tracked.retain(|_, entry| !entry.path.starts_with(source));
         self.by_path.retain(|path, _| !path.starts_with(source));
         Ok(Moved {
+            copied_identity: None,
             undo_id: String::new(),
             source_path: source.to_string_lossy().into_owned(),
             destination_path: destination.to_string_lossy().into_owned(),
@@ -344,14 +347,15 @@ impl Workspace {
         if fs::symlink_metadata(&target).is_ok() {
             return Err("같은 이름의 파일 또는 폴더가 있어요. 덮어쓰지 않았어요.".into());
         }
-        match rename_exclusive(&source, &target) {
-            Ok(()) => {}
+        let copied_identity = match rename_exclusive(&source, &target) {
+            Ok(()) => None,
             Err(e) if is_cross_device(&e) => {
-                self.copy_verified(source_id, target_id, &source, &target)?;
+                Some(self.copy_verified(source_id, target_id, &source, &target)?)
             }
             Err(e) => return Err(format!("이동하지 못했어요. 원본 위치를 확인해 주세요. {e}")),
-        }
+        };
         Ok(Moved {
+            copied_identity,
             undo_id: String::new(),
             source_path: source.to_string_lossy().into_owned(),
             destination_path: target.to_string_lossy().into_owned(),
@@ -365,8 +369,8 @@ impl Workspace {
         target_id: &str,
         source: &Path,
         target: &Path,
-    ) -> Result<(), String> {
-        let run = || -> Result<(), String> {
+    ) -> Result<String, String> {
+        let run = || -> Result<String, String> {
             // Keep the destination directory from being renamed during publication on Windows.
             let _folder_guard =
                 directory_guard(target.parent().ok_or("목적지 폴더가 없어요.")?).map_err(error)?;
@@ -425,7 +429,7 @@ impl Workspace {
             }
             self.checked(source_id, "file", true)?;
             remove_copied_source(&input, source).map_err(error)?;
-            Ok(())
+            Ok(format!("{saved_identity:?}"))
         };
         run().map_err(|e| format!("다른 드라이브로 이동 중 중단됐어요. 원본과 목적지를 확인해 주세요. 복사본이 남아 있을 수 있어요. {e}"))
     }

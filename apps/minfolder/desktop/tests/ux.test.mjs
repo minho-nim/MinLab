@@ -44,7 +44,7 @@ for(const mode of ['native','web'])test(`${mode}: 완료 안내에서 내역·�
  try{
   const rows=page.locator(mode==='web'?'#inbox .entry':'#files .file-row');await rows.filter({hasText:'평택설비공사_견적서'}).getByRole('button',{name:'이동 대기에 추가',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#approve').disabled);await page.locator('#approve').click();await page.locator('#move-confirmation button[value=approve]').click();await page.waitForFunction(()=>!document.querySelector('#completion').hidden);assert.match(await page.locator('#completion-message').textContent(),/완료 1건/)
   await page.locator('#completion-history').click();assert.equal(await page.locator('#history-view').isVisible(),true);assert.equal(await page.locator('#queue-view').isVisible(),false);assert.equal(await page.locator(mode==='web'?'#inbox':'#files').isVisible(),true)
-  await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#history').textContent.includes('되돌리기 완료'));await page.locator('#tab-queue').click();assert.equal(await page.locator('#queue .review-empty-state').isVisible(),true);assert.equal(await page.locator('#approve').isVisible(),false)
+  if(mode==='web')assert.match(await page.locator('#history').textContent(),/원본 유지/);else {await page.getByRole('button',{name:'원래 위치로 되돌리기',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#history').textContent.includes('되돌리기 완료'))}await page.locator('#tab-queue').click();assert.equal(await page.locator('#queue .review-empty-state').isVisible(),true);assert.equal(await page.locator('#approve').isVisible(),false)
  }finally{await page.close()}
 })
 test('실패 항목 다시 검토는 자동 이동 없이 재승인을 기다림',async()=>{

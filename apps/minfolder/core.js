@@ -113,19 +113,11 @@ export async function transfer({entry, target, expectedTarget, sourceRoot, destR
     writer=null
     const saved=await output.getFile()
     if(!(await filesEqual(payload,saved))) throw Error('저장한 내용이 일치하지 않아요.')
-    if(!original) return '복사 완료'
-    // Before removing the source, confirm the saved file is still at the promised path.
     const currentDest=await verifyDestination(destRoot,target,expectedTarget)
     const currentFile=await currentDest.getFileHandle(entry.name)
-    if(!(await output.isSameEntry(currentFile)))return '복사 확인 필요 · 원본 유지'
-    const currentSaved=await currentFile.getFile()
-    const latestHandle=await src.getFileHandle(entry.name)
-    const latest=await latestHandle.getFile()
-    if(!(await original.isSameEntry(latestHandle)) || latest.lastModified!==payload.lastModified || !(await filesEqual(latest,currentSaved))){
-      return '복사 완료 · 원본 변경으로 삭제 안 함'
-    }
-    try { await src.removeEntry(entry.name); return '이동 완료' }
-    catch { return '복사 완료 · 원본 삭제 실패' }
+    if(!(await output.isSameEntry(currentFile)))throw Error('저장 위치의 파일이 변경됐어요.')
+    // A picked directory has no conditional unlink by verified file identity.
+    return original?'복사 완료 · 원본 유지':'복사 완료'
   } catch(e){
     if(writer) try{await writer.abort()}catch{}
     if(e.code==='TARGET_CHANGED')throw e

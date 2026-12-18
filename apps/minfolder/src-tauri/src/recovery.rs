@@ -46,6 +46,25 @@ fn snapshot(path: &Path) -> Result<Snapshot, String> {
     }
     Ok(result)
 }
+fn verify_destination(path: &Path, original: &Snapshot, copied_identity: Option<&str>) -> Result<Snapshot, String> {
+    if let Some(expected) = copied_identity {
+        let saved = snapshot(path)?;
+        if saved.identity == expected && saved.size == original.size
+            && saved.hash == original.hash && saved.streams == original.streams
+        {
+            return Ok(saved);
+        }
+    } else {
+        // A rename keeps the same file. Undo still hashes its contents before moving it.
+        let meta = fs::metadata(path).map_err(error)?;
+        if identity(path)? == original.identity && meta.len() == original.size
+            && stamp(&meta)? == original.modified
+        {
+            return Ok(original.clone());
+        }
+    }
+    Err("이동 후 파일이 수정되거나 교체됐어요.".into())
+}
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MoveRecord {
@@ -294,12 +313,13 @@ impl Workspace {
                 let r = &mut self.recovery.records[0];
                 if directory {
                     r.status = "폴더 이동 완료".into();
-                } else if let Ok(saved) = snapshot(&destination) {
+                } else if let Ok(saved) = verify_destination(&destination, &r.saved, moved.copied_identity.as_deref()) {
                     r.status = "이동 완료".into();
                     r.saved = saved;
                     r.can_undo = true;
                 } else {
                     r.status = "이동 완료 · 되돌리기 확인 불가".into();
+                    moved.status = r.status.clone();
                 }
                 moved.undo_id = id;
                 if let Err(e) = self.recovery.persist() {
@@ -373,6 +393,8 @@ impl Workspace {
                 Ok(moved)
             }
             Err(e) => {
+                // A retry runs all identity, content and parent checks again.
+                self.recovery.records[index].can_undo = true;
                 self.recovery.records[index].status = format!("되돌리기 중단 · {e}");
                 if let Err(save) = self.recovery.persist() {
                     rerecord_failure(&mut self.recovery, save);
@@ -422,6 +444,22 @@ mod tests {
         assert!(ws.openable(&child_entry.id, true).is_err());
     }
 
+    #[test]
+    fn replacement_after_move_is_not_accepted_as_undo_baseline() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source");
+        let other = dir.path().join("replacement");
+        fs::write(&source, b"report").unwrap();
+        fs::write(&other, b"report").unwrap();
+        let original = snapshot(&source).unwrap();
+        assert!(verify_destination(&other, &original, None).is_err());
+        assert!(verify_destination(&other, &original, Some(&original.identity)).is_err());
+        let copied = identity(&other).unwrap();
+        assert!(verify_destination(&other, &original, Some(&copied)).is_ok());
+        fs::write(&other, b"edited").unwrap();
+        assert!(verify_destination(&other, &original, Some(&copied)).is_err());
+    }
+
     fn setup() -> (tempfile::TempDir, Workspace, Entry, Entry) {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir(dir.path().join("원본")).unwrap();
@@ -455,6 +493,22 @@ mod tests {
         );
         assert!(!Path::new(&moved.destination_path).exists());
         assert!(ws.undo_move(&moved.undo_id).is_err());
+    }
+    #[cfg(unix)]
+    #[test]
+    fn undo_can_retry_after_original_folder_becomes_writable() {
+        use std::os::unix::fs::PermissionsExt;
+        let (_dir, mut ws, file, target) = setup();
+        let moved = ws.move_file(&file.id, &target.id).unwrap();
+        let parent = Path::new(&moved.source_path).parent().unwrap();
+        let saved = fs::metadata(parent).unwrap().permissions();
+        fs::set_permissions(parent, fs::Permissions::from_mode(0o555)).unwrap();
+        let result = ws.undo_move(&moved.undo_id);
+        fs::set_permissions(parent, saved).unwrap();
+        // Root bypasses directory permissions.
+        if result.is_ok() { return; }
+        assert!(ws.move_history().unwrap()[0].can_undo);
+        assert!(ws.undo_move(&moved.undo_id).is_ok());
     }
     #[test]
     fn undo_never_overwrites_new_original() {

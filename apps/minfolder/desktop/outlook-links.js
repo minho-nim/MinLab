@@ -181,10 +181,7 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder, startM
     $('outlook-older').hidden = !data.sources?.some(source => source.limited)
     list.replaceChildren()
     const mode = modePicker.value
-    const latest = new Map(data.messages.map(mail => [mailKey(mail), mail]))
-    const all = new Map(folder.added.map(mail => [mailKey(mail), latest.get(mailKey(mail)) ?? mail]))
-    for (const mail of data.messages) all.set(mailKey(mail), mail)
-    const related = [...all.values()].filter(mail => isLinked(mail, folder))
+    const related = data.messages.filter(mail => isLinked(mail, folder))
     const label = related.length ? `관련 메일 ${related.length}` : '관련 메일'
     $('outlook-tab-active').textContent = label
     launch.textContent = context?.name ? context.name + ' · ' + label : label
@@ -339,36 +336,47 @@ export function setupOutlookLinks({invoke, isNative, confirm, pickFolder, startM
     const messages = new Map(previous.messages.map(mail => [mailKey(mail), mail]))
     const connected = [...previous.sources]
     let count = 0
+    const failures = []
     status('Outlook 목록을 읽는 중…')
     for (const source of sources) {
       const index = connected.findIndex(item => item.entryId === source.entryId && item.storeId === source.storeId)
       const saved = connected[index]
+      const generation = older ? saved?.generation : (saved?.generation ?? 0) + 1
       const offset = older ? saved?.nextOffset ?? 0 : 0
-      const result = await request('list', {entryId:source.entryId, storeId:source.storeId, offset, anchor:older ? saved?.anchor : undefined})
+      let result
+      try {
+        result = await request('list', {entryId:source.entryId, storeId:source.storeId, offset, anchor:older ? saved?.anchor : undefined, before:older ? saved?.before : undefined, ties:older ? saved?.ties ?? [] : []})
+        if (!Array.isArray(result?.messages)) throw 'Outlook에서 메일 목록을 받지 못했어요.'
+      } catch (error) {
+        if (context?.root !== scope) return
+        failures.push((source.name ?? '편지함') + ' · ' + String(error))
+        continue
+      }
       if (context?.root !== scope) return
-      if (!Array.isArray(result?.messages)) throw 'Outlook에서 메일 목록을 받지 못했어요.'
       for (const item of result.messages) {
-        const mail = {...item, storeId:source.storeId, folderId:source.entryId}
+        const mail = {...item, storeId:source.storeId, folderId:source.entryId, generation}
         messages.set(mailKey(mail), mail)
       }
       count += result.messages.length
-      const updated = {...source, limited:result.limited, nextOffset:result.nextOffset ?? offset + 100}
-      // Resume at the previous page boundary when a refresh overlaps the cache.
-      if (!older && saved?.anchor && result.limited &&
-          result.messages.some(mail => previous.messages.some(old => old.storeId === source.storeId &&
-            old.folderId === source.entryId && old.entryId === mail.entryId))) {
-        updated.anchor = saved.anchor
-        updated.limited = saved.limited
-        updated.nextOffset = saved.nextOffset
-      } else updated.anchor = result.anchor
+      // Sweep only this source, and only after reaching the end of a scan
+      // that started at its first page. Other sources retain their own cursor.
+      if (!result.limited && generation !== undefined) {
+        for (const [key, mail] of messages) {
+          if (mail.storeId === source.storeId && mail.folderId === source.entryId && mail.generation !== generation) {
+            messages.delete(key)
+          }
+        }
+      }
+      const updated = {...source, limited:result.limited, nextOffset:result.nextOffset ?? offset + 100,
+        anchor:result.anchor, before:result.before, ties:result.ties, generation}
       if (index < 0) connected.push(updated)
       else connected[index] = updated
+      commit({...previous, source:connected[0], sources:[...connected], messages:[...messages.values()], refreshedAt:new Date().toISOString()})
     }
-    commit({...previous, source:connected[0], sources:connected, messages:[...messages.values()], refreshedAt:new Date().toISOString()})
     if (older) rowLimit += count
     if (!previous.source) modePicker.value = 'all'
     render()
-    status(`메일 ${count}통을 확인했어요.`)
+    status([`메일 ${count}통을 확인했어요.`, ...failures].join(' · '))
   }
 
   function openOriginal(mail) {

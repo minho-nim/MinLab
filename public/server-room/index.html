@@ -514,6 +514,13 @@ html.gated #rec{z-index:260}
 .rchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .rchip img,.rchip .lt{width:22px;height:22px;border-radius:6px}
 .rchip:hover{border-color:var(--mut)}
+.rnote{margin:-2px 0 10px!important;font-size:12px;color:var(--mut)}
+.rstk{display:inline-flex;align-items:stretch;min-height:34px;padding:0;border:0;border-radius:5px;overflow:hidden;background:none;font:600 12px/1 "IBM Plex Mono",monospace;cursor:pointer}
+.rstk span{display:flex;align-items:center;padding:0 8px}
+.rstk .n{background:#3a3f44;color:#fff;min-width:28px;justify-content:center}
+div.rstk{cursor:default}
+.rstk[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}
+.rstkp{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:4px 0 2px}
 .rmail{margin-top:8px!important;font-size:13px;color:var(--mut);user-select:all}
 #gate :is(#gmap,[data-snapshot="gmap"]){background:#15191e;color:#f4f6f8;padding:14px;border-radius:10px;box-shadow:none;border-color:#34383e;min-width:0}
 #gate .netbar,#gate .netkey{display:flex;align-items:center;gap:6px}
@@ -2327,6 +2334,8 @@ function introAll(){const box=mk('div','ri');
     b.onclick=()=>{if(p===concept)return openArchive('#/projects/'+encodeURIComponent(p.id.slice(8)));rproj.value=p.id;rproj.onchange();$('#rt-l').click()};box.append(b)
   }
   rbody.append(box)}
+// 만든 사람 화면의 기술 묶음. 개수는 P의 기술 태그에서 바로 셉니다. README 기술 스택 표와 같은 분야로 나눕니다.
+const STACK=[['화면',['TypeScript','React','Vite','Three.js','Canvas']],['저장',['IndexedDB','LocalStorage','Supabase','D1']],['배포',['Cloudflare Pages','GitHub Pages','Cloudflare Workers']],['앱 형태',['PWA','Tauri']],['AI',['Claude Code','Codex','Gemini API']]];
 function aboutMe(){const box=mk('div','ri rabout');
   const lead=mk('div','rlead');const av=mk('span','rav','ML');av.setAttribute('aria-hidden','true');const lt=mk('div');
   lt.append(mk('p','rname','Minho Lee · mino'),mk('p','','통신·데이터센터 코어망 구축 일을 하며 AI와 함께 앱을 만듭니다.'));lead.append(av,lt);box.append(lead);
@@ -2342,6 +2351,19 @@ function aboutMe(){const box=mk('div','ri rabout');
     '미노피아에서 AI 팀에 기획과 개발, 검토를 나눠 맡겨요.',
     '개발일지와 AI에게 보낸 요청을 여기서 함께 볼 수 있어요.',
     '앱 소개에는 직접 확인한 내용과 앞으로 확인할 점을 적어요.'].forEach(t=>ul.append(mk('li','',t)));box.append(ul);
+  box.append(mk('h3','','주로 쓰는 기술'));
+  box.append(mk('p','rnote','숫자는 그 기술을 쓴 프로젝트 수예요. 누르면 어떤 프로젝트인지 보여요.'));
+  {const use={};for(const p of P)for(const t of p.t)(use[t]=use[t]||[]).push(p.id);
+   let open=null;
+   for(const [g,ts] of STACK){const row=mk('div','rchips');row.append(mk('span','rct',g));const pane=mk('div','rstkp');pane.hidden=true;
+     for(const t of ts){const ids=use[t]||[],[bg,fg]=techC(t),nm=mk('span','',t);nm.style.background=bg;nm.style.color=fg;
+       if(!ids.length){const e=mk('div','rstk');e.append(nm,mk('span','n','개발'));row.append(e);continue}
+       const b=mk('button','rstk');b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',`${t}, 프로젝트 ${ids.length}개`);b.append(nm,mk('span','n',String(ids.length)));
+       b.onclick=()=>{const was=open===b;if(open){open.setAttribute('aria-expanded','false');open._pane.hidden=true}open=null;if(was)return;
+         pane.replaceChildren();for(const id of ids){const p=byId[id];if(!p)continue;const c=mk('button','rchip');c.type='button';c.append(icoOr(id),p.n);c.onclick=()=>{recProj=id;rproj.value=id;recTab='i';recRender()};pane.append(c)}
+         pane.hidden=false;b.setAttribute('aria-expanded','true');b._pane=pane;open=b};
+       row.append(b)}
+     row.append(pane);box.append(row)}}
   box.append(mk('h3','','구성'));
   const grp=(t,ids)=>{const g=mk('div','rchips');g.append(mk('span','rct',t));ids.forEach(id=>{const p=byId[id];if(!p)return;const b=mk('button','rchip');b.type='button';b.append(icoOr(id),p.n);b.onclick=()=>{recProj=id;rproj.value=id;recTab='i';recRender()};g.append(b)});box.append(g)};
   grp('아카이브',['minlab']);grp('미노피아',['minoffia',...coreKit]);grp('미니허브',['minihub',...P.filter(p=>p.s==='hub'&&p.id!=='minihub').map(p=>p.id)]);

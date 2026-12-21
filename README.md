@@ -73,6 +73,7 @@ MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행�
 | --- | --- |
 | 코어 | [미노피아](https://minlab-ai-office.pages.dev/): 역할을 나눈 AI 팀에 일을 맡기고, 사람은 세 번만 승인하는 AI 업무 관리 앱 |
 | 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
+| 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 말 세 마리의 발굽을 손질하는 도트 게임 |
 | 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) |
 | 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |
 

@@ -2113,7 +2113,9 @@ const RID=Object.fromEntries(Object.entries(ARC).map(([k,v])=>[v,k]));
 // Include archive-only projects without inventing rack units or power loads.
 // A concept has no live server or feed rows yet. Keep its original project ID.
 const concept={id:'archive:proj-1792645542246',n:'의도 분석 (IntentGap)'};
-const RP=[...P,concept],recordNames=new Map(RP.map(p=>[p.id,p.n]));
+// Projects without a deployed app still have a named archive entry.
+const archiveOnly=[concept,{id:'archive:proj-afterglow',n:'잔광'}];
+const RP=[...P,...archiveOnly],recordNames=new Map(RP.map(p=>[p.id,p.n]));
 const archiveNames={};
 const versionFilter=$('#rversion'),monthFilter=$('#rmonth');
 const resetFilters=()=>{versionFilter.value='';monthFilter.value=''};

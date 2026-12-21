@@ -1,8 +1,422 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-18T02:59:37.782Z",
+  "generatedAt": "2026-12-22T07:33:58+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-36-0",
+        "date": "2026-12-21",
+        "title": "빠른 메모 목록, 맨 위 고정 끄기, 오른쪽 클릭 메뉴",
+        "version": "1.36.0",
+        "content": "작업 목적\n빠른 메모에서 이전 메모를 열어 이어 쓰고, 창 맨 위 고정을 제목 줄에서 바로 끄고, 날짜·일정·할 일·메모를 오른쪽 클릭으로 다룸.\n\n주요 변경\n- 빠른 메모에 메모 목록과 찾기를 넣고, 앱의 메모에서 빠른 메모로 바로 열게 함. 서식·표·사진이 있는 메모는 서식을 잃지 않게 읽기만.\n- 제목 줄에 맨 위 고정 버튼을 두고, 미니어리 창과 빠른 메모 창을 따로 켜고 끔. 예전 설정은 이어받음.\n- 날짜·일정·할 일·메모에 오른쪽 클릭 메뉴를 붙임(키보드로도 움직임).\n- 한글 입력 상태에서도 단축키가 되게 자판 위치로 읽고, 입력 칸에서 Esc로 나오게 함.\n- 메모 본문을 누를 때와 뗄 때 위아래로 흔들리던 것을 고침.",
+        "reason": "달력 창이 늘 맨 위에 있어 끄는 곳이 안 보이고, 빠른 메모에서 이전 메모를 못 열며, 단축키가 잘 안 되고 메모가 흔들린다는 요청.",
+        "testResult": "세션에서 타입 검사·빌드 통과, 데스크톱 단위 26개, 화면 시험 317개, 실제 데스크톱 창 시험(빠른 메모·가장자리 메모·글자 인식) 통과. CI 7개 통과 뒤 병합하고 운영 1.36.0 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:23:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "e76ef553713a5c947926aefd0e546f973e0b56043883b811ddddf37068388707",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/299"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:23:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-36-0:prompt:minially-1-36-0-prompt",
+        "date": "2026-12-21",
+        "title": "빠른 메모 목록, 맨 위 고정 끄기, 오른쪽 클릭 메뉴",
+        "prompt": "빠른 메모에서도 메모 목록을 보고 이전 메모를 열게 하고, 앱의 메모에서 빠른 메모로 바로 열게 하세요. 맨 위 고정은 잘 보이는 곳에서 끌 수 있게 하고, 오른쪽 클릭으로 자주 쓰는 일을 고르게 하세요.",
+        "outcome": "빠른 메모 목록·맨 위 고정 버튼·오른쪽 클릭 메뉴·단축키를 함께 다듬음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "8a2d5fdfc0bea51aacd25fd6e474ee8d5ae74b9032037bfdeb6fe43e7494e39e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/299"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:23:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-37-0",
+        "date": "2026-12-21",
+        "title": "가장자리 메모 여러 개",
+        "version": "1.37.0",
+        "content": "작업 목적\n화면 옆에 메모를 여러 개 붙이고, 같은 핀 모양이 여러 뜻으로 쓰이던 것을 나누고, 메모 아래 등록 줄을 한 줄로 줄임.\n\n주요 변경\n- 가장자리 메모를 최대 6개까지 붙이고, 접힌 탭을 같은 쪽에 위아래로 쌓아 메모 제목 앞 글자를 보여 줌.\n- 창마다 자기 메모만 고정·이동·떼기 하고, 하나를 떼면 아래 탭이 올라옴. 예전 설정 1개는 그대로 이어짐.\n- 핀은 메모 목록 고정에만 쓰고, 펼친 상태 고정은 자물쇠, 맨 위 고정은 위쪽 화살표로 바꿈.\n- 할 일·일정 등록 버튼을 한 줄로 모으고 제목·날짜·카테고리는 등록 설정 안에 접음.",
+        "reason": "메모가 하나만 붙고, 핀 표시가 여러 번 겹치며, 메모 아래 등록 줄이 너무 많다는 요청.",
+        "testResult": "세션에서 타입 검사·빌드 통과, 데스크톱 단위 27개(여러 개 붙이기 시험 추가), 화면 시험 317개, 실제 데스크톱 창 시험 3개 통과. 메모 2개를 붙여 탭이 겹치지 않는 것을 확인. CI 7개 통과 뒤 병합하고 운영 1.37.0 확인.",
+        "nextSteps": "소유자가 예전에 준 참고 모양과 같은지 확인이 필요함.",
+        "createdAt": "2026-12-22T07:24:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "82da92399474949b97487a2f6d6f5ccbc890074c1a5197e29ef9e084c1379f16",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/300"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:24:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-37-0:prompt:minially-1-37-0-prompt",
+        "date": "2026-12-21",
+        "title": "가장자리 메모 여러 개",
+        "prompt": "가장자리 메모를 여러 개 붙일 수 있게 하고, 같은 핀 표시가 여러 번 나오지 않게 나누고, 메모 아래 등록 줄을 간단히 하세요.",
+        "outcome": "여러 개 붙이기·아이콘 구분·등록 줄 정리를 함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "66afb305219d20e232c669670487f3d414b6f7a7a756cb677c8a0208ce14bdad",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/300"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:24:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-37-1",
+        "date": "2026-12-21",
+        "title": "화면에서 겹치는 표시 줄이기",
+        "version": "1.37.1",
+        "content": "작업 목적\n같은 표시가 두 번 나오던 곳을 줄여 화면을 가볍게 함.\n\n주요 변경\n- 검색 단축키(Ctrl K) 표시를 검색 버튼 안에 넣음.\n- 하루만 볼 때 할 일마다 붙던 오늘 글자를 숨기고 달력 아이콘만 남김(화면 읽기용 글자는 유지).\n- 메모가 없을 때 빈 화면 안내를 목록 쪽 하나로 줄이고 왼쪽 설명 문장을 뺌.\n- 메모마다 되풀이되던 기기 간 맞춤 안내는 맞추는 중·오프라인·실패일 때만 보임.",
+        "reason": "불필요하게 중복된 것을 줄이고 보기 편한 곳에 두라는 요청.",
+        "testResult": "세션에서 타입 검사·빌드 통과, 데스크톱 단위 27개, 화면 시험 317개, 실제 데스크톱 창 시험 2개 통과, 1400·390 폭 가로 넘침 0. CI 7개 통과 뒤 병합하고 운영 1.37.1 확인.",
+        "nextSteps": "캘린더 화면은 겹치는 곳을 찾지 못해 그대로 둠.",
+        "createdAt": "2026-12-22T07:25:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "49b790f5a39bb631a2963ce702624f0ece3c59e2841fc176b63d8cac2e36c100",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/301"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:25:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-21-minially-1-37-1:prompt:minially-1-37-1-prompt",
+        "date": "2026-12-21",
+        "title": "화면에서 겹치는 표시 줄이기",
+        "prompt": "미니어리 화면에서 불필요하게 중복된 표시를 줄이고 보기 편한 곳에 두세요.",
+        "outcome": "중복 네 곳을 줄임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "08801456815332d769dc57d9c1d09725c9f8fc82a09378fcaea45df5b9cd47dd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/301"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:25:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-20-minially-1-35-0",
+        "date": "2026-12-20",
+        "title": "다음 말 추천 버튼",
+        "version": "1.35.0",
+        "content": "작업 목적\n일정과 메모를 쓸 때 예전에 쓴 글로 다음 말을 맞혀 입력 칸 위 버튼으로 띄움. AI 없이 이 기기의 내 기록만 씀.\n\n주요 변경\n- 일정 제목·메모와 메모 제목·본문으로 앞 낱말 다음에 온 낱말 횟수를 기기 안에서 셈.\n- 쓰는 칸 위에 다음 말 버튼을 최대 3개 띄우고, 누르면 커서 자리에 그 말을 넣음.\n- 일정 등록 창·달력 빠른 등록·메모 본문에서 쓰고, 버튼은 칸 위에 겹쳐 띄워 화면을 밀지 않음.",
+        "reason": "같은 말을 매번 처음부터 쳐야 해서 예전 글로 다음 말을 추천해 달라는 요청.",
+        "testResult": "원본 PR: 타입 검사, 단위 시험 135개, 빌드 통과. 화면 시험은 CI로 확인.",
+        "nextSteps": "맞히는 정도를 기기 안 횟수로 보고 다듬을 예정.",
+        "createdAt": "2026-12-22T07:21:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "8e444c8910a7b204343350e9f2159c4c047115992322fbfd9f2614e1f61595f7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/297"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:21:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-20-minially-1-35-0:prompt:minially-1-35-0-prompt",
+        "date": "2026-12-20",
+        "title": "다음 말 추천 버튼",
+        "prompt": "메모와 일정을 쓸 때 내가 예전에 쓴 글로 다음 말을 맞혀, 입력 칸 위 버튼으로 띄우세요. AI나 서버로 보내지 말고 이 기기 안에서만 계산하세요.",
+        "outcome": "다음 말 추천을 기기 안 계산으로 만듦.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "c029b24e95c242b87555b0f87673567b3a9e400daa4413efe26896963ad05331",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/297"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:21:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-20-minially-1-35-1",
+        "date": "2026-12-20",
+        "title": "일정 등록 창 정리",
+        "version": "1.35.1",
+        "content": "작업 목적\n한 화면에 많던 일정 등록 창을 줄임: 녹음 알림은 한 줄, 하루·기간은 날짜 칸 옆, 카테고리는 작은 색 점 버튼.\n\n주요 변경\n- 녹음 알림이 꺼져 있으면 설명 상자 없이 체크 한 줄만 보임.\n- 하루·기간 고르기를 날짜 칸 오른쪽으로 옮김.\n- 카테고리를 제목 칸 옆 색 점·이름 버튼으로 바꿈.\n- 일정 메모의 다음 말 버튼을 메모 칸 아래로 옮겨 자주 쓰는 메모 버튼을 가리지 않게 함.",
+        "reason": "일정 등록 창 한 화면에 뭐가 많다는 요청.",
+        "testResult": "원본 PR: 타입 검사, 단위 시험 135개, 빌드 통과. 화면 시험은 CI로 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:22:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "49b54e0e2381628dfadf10b3e4409ab4557f0b7a63601b95c0ce9025879f7380",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/298"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:22:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-20-minially-1-35-1:prompt:minially-1-35-1-prompt",
+        "date": "2026-12-20",
+        "title": "일정 등록 창 정리",
+        "prompt": "일정 등록 창이 한 화면에 너무 많으니 녹음 알림·하루와 기간·카테고리·다음 말 버튼 자리를 정리해 짧게 만드세요. 기존 이름과 흐름은 유지하세요.",
+        "outcome": "고른 4가지를 정리해 창을 줄임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "248baeb87399fdd76fac95c61866ee51ba257bba598c179e21c84bf1e3dd3efa",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/298"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:22:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-16",
+        "date": "2026-12-19",
+        "title": "흐리게 취소, 상위 글 요약, 올리기에서 바로 고치기",
+        "version": "0.68.16",
+        "content": "작업 목적\n쓰면서 걸리던 곳을 다듬음: 사진 흐리게 취소, 상위 글 요약, 올리기 미리보기에서 그 자리 고치기.\n\n주요 변경\n- 사진 개인정보 확인에 흐리게 취소·칸 모두 지우기를 더함.\n- 상위 글 제목·앞부분을 태그로 감싼 데이터로 Gemini에 넘겨 요약하고, 답은 칸마다 검사함.\n- 올리기 미리보기의 제목·문단 옆 고치기로 그 자리에서 고침(사진 자리는 유지).\n- 소제목 칸이 둘째 줄부터 잘리던 것, 옆 칸이 위 막대 밑으로 들어가던 것을 고침.",
+        "reason": "흐리게 취소가 없고, 줄 바꿈·상위 글 요약이 필요하며, 올리기에서 바로 고치고 싶다는 요청.",
+        "testResult": "원본 PR: lint·build 통과, 관련 시험 통과, 1400·390 폭 넘침·오류 없음.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:30:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "7e046fc66040ff9a3033142151cffbeee8700a6022a76e831c4c1d9055795f08",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/293"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:30:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-16:prompt:minilog-0-68-16-prompt",
+        "date": "2026-12-19",
+        "title": "흐리게 취소, 상위 글 요약, 올리기에서 바로 고치기",
+        "prompt": "흐리게 처리를 되돌릴 수 있게 하고, 상위 글을 요약해 보여 주고, 마지막 올리기 화면에서도 바로 고칠 수 있게 하세요.",
+        "outcome": "쓰면서 걸리던 여러 곳을 다듬음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "8c59dff7e04d6d8582c028af8ce06880da91509967240e849dc3481f1369be1e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/293"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:30:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-17",
+        "date": "2026-12-19",
+        "title": "점검 단계 따로 보기",
+        "version": "0.68.17",
+        "content": "작업 목적\n한 단계씩 보기에서 점검을 따로 떼어 걸린 것 목록을 가운데에 크게 보이고, 단계를 넘나드는 이동을 다듬음.\n\n주요 변경\n- 점검 단계는 걸린 것 목록을 가운데에, 본문은 접어 둠. 초안 단계는 본문과 옆 도움말만.\n- 다른 단계를 가리키는 고치기·보기 버튼은 그 단계로 넘어가 열어 줌.\n- 좁은 사진 칸 이름 가림과 휴대폰에서 아래로 밀리던 도움말 카드를 정리함.",
+        "reason": "초안 점검이 결국 한 페이지라는 지적과 전반적인 사용성 개선 요청.",
+        "testResult": "원본 PR: lint·build 통과, 관련 시험 28개 통과, 1400·390 폭 넘침·오류 없음.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:31:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "6a97706720bbc5b319705478835c9fb6a0524e2cfa05f2f5217066c232ffad23",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/294"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:31:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-17:prompt:minilog-0-68-17-prompt",
+        "date": "2026-12-19",
+        "title": "점검 단계 따로 보기",
+        "prompt": "초안과 점검을 따로 보이게 하고, 점검에서는 걸린 문장 목록을 가운데에 크게 두세요.",
+        "outcome": "점검 단계를 분리함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "4fd44bfb014daa81ea25d5135e5edabf0901d47848715df6380a5858303e9473",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/294"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:31:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-18",
+        "date": "2026-12-19",
+        "title": "사용성 훑기 2: 가림·헛도는 버튼·어색한 말",
+        "version": "0.68.18",
+        "content": "작업 목적\n쓰면서 찾은 10곳을 고침: 아래 메뉴와 단계 막대 겹침, 헛도는 버튼, 어색한 안내 말.\n\n주요 변경\n- 넓은 화면에서 아래 메뉴를 오른쪽 아래 구석으로 옮겨 단계 막대와 겹치지 않게 함.\n- 오늘 화면은 주 버튼 하나, 올리기·경험·사진·초안의 이름과 예시 글을 다듬음.\n- 휴대폰 도구 탭과 고치기 버튼을 누르기 쉽게 함.",
+        "reason": "이런 개선이 필요한 곳을 찾아 고치라는 요청.",
+        "testResult": "원본 PR: lint·build 통과, 전체 시험에서 실패 8개를 고친 뒤 모두 통과, 1400·390 폭 넘침·오류 없음.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:32:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "00a638913f918d84d6cb3bc2817b81df75ff9b98485ebcfbd9e7143be0442721",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/295"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:32:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-18:prompt:minilog-0-68-18-prompt",
+        "date": "2026-12-19",
+        "title": "사용성 훑기 2: 가림·헛도는 버튼·어색한 말",
+        "prompt": "쓰면서 불편할 곳을 찾아 목록으로 보여 주고, 고른 것을 고치세요.",
+        "outcome": "찾은 10곳을 고침.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "c0d0efb45defce1f17a25bd21c72750cdd1fff0720cf9ca56772328c828c3200",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/295"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:32:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-19",
+        "date": "2026-12-19",
+        "title": "넓은 화면 단계 버튼을 단계 끝에",
+        "version": "0.68.19",
+        "content": "작업 목적\n넓은 화면에서 아래 메뉴와 단계 막대가 두 줄로 떠 글 끝을 가리던 것을, 단계 버튼을 단계 끝에 붙여 해결함.\n\n주요 변경\n- 840px 이상에서는 단계 막대를 띄우지 않고 글 다음에 붙임.\n- 원고 화면 아래 여백을 메뉴 높이만큼 두어 마지막 칸이 가리지 않게 함. 휴대폰은 그대로.",
+        "reason": "넓은 화면에서 아래 메뉴와 단계 막대가 함께 떠 글 끝을 가린다는 문제에 안 2를 고름.",
+        "testResult": "원본 PR: lint·build 통과, 화면 시험은 CI로 확인.",
+        "nextSteps": "실제 넓은 화면 스크린샷 확인이 필요함.",
+        "createdAt": "2026-12-22T07:33:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "f3cabd34c229e121d10e6f889e3efd3ed70234dae4c0056b6f46b6394b7b6ea3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/296"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:33:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-19-minilog-0-68-19:prompt:minilog-0-68-19-prompt",
+        "date": "2026-12-19",
+        "title": "넓은 화면 단계 버튼을 단계 끝에",
+        "prompt": "넓은 화면에서 아래 메뉴는 남기고 단계 버튼은 단계 끝에 두세요.",
+        "outcome": "단계 버튼을 단계 끝으로 옮김.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "aeede2ff875e9c891f6949908838c19908777b762f41734f14eeca4f0c3d7e10",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/296"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:33:58+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-1792485558773",
@@ -334,6 +748,119 @@
       "kind": "log",
       "projectId": "proj-1792978415000",
       "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-35",
+        "date": "2026-12-18",
+        "title": "첫 사용과 백업 복원 연결",
+        "version": "1.8.0",
+        "content": "작업 목적\n처음 방문한 사람은 단가 변화를 체험하고, 기기를 바꾼 사람은 첫 화면에서 백업을 복원할 수 있게 함.\n\n주요 변경\n- 예시 물건의 사용 횟수를 조절해 한 번 쓸 때 드는 비용을 확인한 뒤 첫 소비를 등록하게 함.\n- 복원 전에 기존 기록과 백업을 비교하고 다른 탭에서 기록이 바뀌면 교체를 중단함.\n- 저장 오류나 손상된 기록을 안내하고 구독 결제 기간 종료 3일 전부터 홈에 표시함.",
+        "reason": "새 기기에서 빈 화면을 본 사용자가 기존 기록을 잃었다고 오해하거나 복원 과정에서 데이터를 덮어쓰는 일을 줄이려 함.",
+        "testResult": "테스트 54개와 빌드를 통과하고 모바일과 데스크톱 크기에서 첫 등록과 백업 복원을 확인함.",
+        "nextSteps": "실제 휴대폰의 파일 선택과 설치형 앱 재실행을 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T04:13:13.596Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "5cbdb70cb95cc276e1b4c702ba9e271cfce4ddfd0510bb938191bc87e1de344d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/35"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T04:13:13.596Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-35:prompt:start",
+        "date": "2026-12-18",
+        "title": "첫 방문과 기기 이전 안내",
+        "prompt": "Valumin은 물건을 쓸 때마다 달라지는 단가를 기록하는 앱입니다. 첫 화면에서 예시의 사용 횟수를 바꿔 단가 변화를 체험하고 첫 소비를 등록하도록 구성하세요. 기기를 옮긴 사람은 등록을 건너뛰고 백업 파일을 선택하게 하세요. 복원 전에 기존 기록과 파일 내용을 비교하고 다른 탭에서 변경이 생기면 중단하세요.",
+        "outcome": "첫 화면에서 등록과 복원 경로를 연결하고 덮어쓰기 전에 확인하도록 함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "71484a5695ae0bbd86726a2d7c161b2b97e761d04d5b585e46835fd39a6e23d5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/35"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T04:13:13.596Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-36",
+        "date": "2026-12-18",
+        "title": "제품 사진과 다크 모드, 암호화 백업",
+        "version": "1.9.0",
+        "content": "작업 목적\n내 사진으로 물건을 구분하고 화면 밝기를 선택하며 개인 WebDAV를 통해 기록을 옮길 수 있게 함.\n\n주요 변경\n- 등록과 수정 화면에서 사진을 추가하거나 삭제할 수 있게 하고 사진을 기기에서 축소해 백업에 포함함.\n- 기기 설정과 라이트·다크 모드를 지원하고 긴 상품명과 하단 메뉴가 기록을 가리지 않도록 조정함.\n- 개인 WebDAV 폴더에 암호화한 파일을 직접 올리거나 복원하게 하고 저장 직전 서버 버전이 바뀌면 교체를 중단하도록 함.",
+        "reason": "비슷한 물건을 빠르게 구분하고, 어두운 곳에서도 단가를 읽고, 사진과 기록을 다른 기기로 함께 옮기려 함.",
+        "testResult": "타입 검사, 테스트 58개와 빌드를 통과함. 운영 화면에서 사진 등록·유지·삭제와 테마 전환을 확인하고 모의 저장소에서 기기 간 복원과 충돌 처리를 확인함.",
+        "nextSteps": "실제 WebDAV 서버의 조건부 저장과 실물 휴대폰 사진 선택을 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T04:13:13.597Z",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "47b717c8aa6e9fdaecac2a2c1acaf1f5823b4fb4b1d346f602d3f3a546e72093",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/36"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T04:13:13.597Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-36:prompt:photo",
+        "date": "2026-12-18",
+        "title": "사진과 화면 모드 적용",
+        "prompt": "Valumin에서 비슷한 이름의 물건을 사진으로 구별하게 하세요. 기기에서 사진을 줄이고 사진이 없으면 기존 일러스트를 유지하세요. 사용 단가와 기록 버튼이 먼저 보이도록 긴 이름을 정리하고 기기 설정, 라이트, 다크 모드에서 글자 대비를 확인하세요.",
+        "outcome": "제품 사진과 기기별 화면 모드를 적용함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "17e19e964fd7a6aa753937a8de344608ab4a97401c0fc401585b2f3e7dffce3a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/36"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T04:13:13.597Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-1792978415000",
+      "record": {
+        "id": "codex:proj-1792978415000:valumin-pr-36:prompt:transfer",
+        "date": "2026-12-18",
+        "title": "개인 저장소로 기록 이전",
+        "prompt": "Valumin의 사진과 사용 기록을 개인 저장소로 안전하게 옮길 수 있게 하세요. 사용자가 직접 전송할 때만 기기에서 백업을 암호화하고 복원 전에 양쪽 기록을 비교하세요. 비밀번호를 앱에 저장하지 말고 파일 버전이 바뀐 경우 덮어쓰기를 중단하세요.",
+        "outcome": "WebDAV 수동 백업과 암호화 파일 복원을 지원함.",
+        "source": {
+          "repository": "minho-nim/Valumin",
+          "fingerprint": "1b6417d427592527a07bdd62e53c3c4278119de284b33dbdaf3e912971848539",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/Valumin/pull/36"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T04:13:13.597Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792978415000",
+      "record": {
         "id": "codex:proj-1792978415000:valumin-usage-awards",
         "date": "2026-12-18",
         "title": "사용 기록을 반영한 업적 12개",
@@ -373,6 +900,52 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T00:07:12.497Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-18-minially-1-34-16",
+        "date": "2026-12-18",
+        "title": "달력 위 프리셋 버튼과 메모 옆에 붙이기 글자",
+        "version": "1.34.16",
+        "content": "작업 목적\n찾기 어려웠던 프리셋과 메모 옆에 붙이기를 바로 보이게 하고, 빠른 메모의 저장 문구 깜빡임을 줄임.\n\n주요 변경\n- 달력 위 줄에 프리셋 버튼을 더함(⋯ 메뉴 항목은 그대로).\n- 메모 편집기의 가장자리 붙이기 아이콘 옆에 옆에 붙이기 글자를 붙임.\n- 빠른 메모는 저장 0.8초·동기화 1.5초를 넘길 때만 진행 문구를 보여 글자마다 문구가 바뀌지 않게 함. 저장 실패는 바로 보임.",
+        "reason": "프리셋과 메모 붙이기를 찾기 어렵고, 글자를 칠 때마다 저장됨 문구가 왔다 갔다 한다는 요청.",
+        "testResult": "원본 PR: 작업 환경에서는 빌드·화면 시험을 돌리지 못했고 CI로 확인함.",
+        "nextSteps": "좁은 휴대폰 폭에서 달력 위 줄이 두 줄로 넘어갈 수 있음.",
+        "createdAt": "2026-12-22T07:20:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "3f07eb7650dd7d6814be9d4664ea911bf423ca57dae4e837377f1bbdf18bd454",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/271"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:20:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-18-minially-1-34-16:prompt:minially-1-34-16-prompt",
+        "date": "2026-12-18",
+        "title": "달력 위 프리셋 버튼과 메모 옆에 붙이기 글자",
+        "prompt": "달력 위에 프리셋 버튼을 보이게 하고, 메모를 화면 옆에 붙이는 버튼에 글자를 넣으세요. 빠른 메모의 저장 문구가 글자마다 바뀌지 않게 하세요.",
+        "outcome": "버튼 두 곳을 드러내고 저장 문구 깜빡임을 줄임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "4d0be0c3ee39f4c14f14cb99b958ab280403ab83cb79288e357d92499dae3a23",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/271"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:20:58+09:00"
         }
       }
     },
@@ -419,6 +992,190 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T10:05:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-18-minihub-0-19-13",
+        "date": "2026-12-18",
+        "title": "Gemini 한도 대체 모델 재시도 공용화",
+        "version": "0.19.13",
+        "content": "작업 목적\n미니로그와 같은 공용 AI 코드로, 허브에서도 Gemini 한도에 걸리면 대체 모델로 다시 부르고 기다릴 시간을 알림.\n\n주요 변경\n- 공용 AI 호출 코드에서 한도·기다릴 시간 읽기와 대체 모델 재시도를 함께 씀.",
+        "reason": "Gemini 한도로 계속 막힌다는 요청을 허브에도 같이 반영.",
+        "testResult": "원본 PR: 허브 lint·build 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:29:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "f96363c1bcb81ed9e3006186e48e5621b378b2f2e1c38662ea7810b4af14b9d9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/292"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:29:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-18-minihub-0-19-13:prompt:minihub-0-19-13-prompt",
+        "date": "2026-12-18",
+        "title": "Gemini 한도 대체 모델 재시도 공용화",
+        "prompt": "허브도 미니로그와 같은 방식으로 Gemini 한도에 걸리면 대체 모델로 다시 부르게 하세요.",
+        "outcome": "공용 코드로 함께 반영함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "398413243db92f328c13eb2c10418aef380297e7c14ad00a6b8862d283b40b6c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/292"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:29:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-13",
+        "date": "2026-12-18",
+        "title": "썸네일 편집 화면 버튼 줄이기",
+        "version": "0.68.13",
+        "content": "작업 목적\n한꺼번에 펼쳐져 있던 썸네일 도구를 시작·글자·사진 세 칸으로 나눠 처음 보이는 버튼을 약 19개에서 약 9개로 줄임.\n\n주요 변경\n- 도구를 시작·글자·사진 칸으로 나누고 자주 안 쓰는 것은 접음(기능은 그대로).\n- 캔버스에서 글자나 사진을 누르면 그 칸으로 감.\n- 되돌리기·다시·크게 편집은 캔버스 오른쪽 위 아이콘으로, 고르는 목록은 select로.",
+        "reason": "썸네일 편집 화면에 버튼이 너무 많다는 의견을 시안으로 확인받고 옮김.",
+        "testResult": "원본 PR: lint·build 통과, 화면 시험은 CI로 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:26:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "717437cb82944b621beae7704f2bc2fcd6532e95c7ca8bef9dd24b940a55c378",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/289"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:26:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-13:prompt:minilog-0-68-13-prompt",
+        "date": "2026-12-18",
+        "title": "썸네일 편집 화면 버튼 줄이기",
+        "prompt": "썸네일 편집 화면의 버튼이 너무 많으니 시안 2번대로 칸을 나누고 자주 안 쓰는 것은 접으세요. 기능은 빼지 마세요.",
+        "outcome": "도구를 세 칸으로 나눔.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "2fe19c7ea1e2eba2d3d8a0507c5122caf7e55fed9c9fa1b8369698e5740bf377",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/289"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:26:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-14",
+        "date": "2026-12-18",
+        "title": "키 받는 법 그림 안내",
+        "version": "0.68.14",
+        "content": "작업 목적\n설정의 키 칸 안내를 글 한 줄에서 단계 번호와 작은 화면 그림으로 바꿈.\n\n주요 변경\n- 네이버 API·네이버 검색광고·쿠팡 파트너스 키 칸 위에 단계 목록과 화면 그림, 그 사이트 이름과 이 칸의 짝을 붙임.\n- 키 칸 이름을 실제 발급 화면 이름(Client ID·Client Secret)으로 맞춤.\n- 로그인 아이디·비밀번호가 키 칸에 자동으로 채워지던 것을 막음.",
+        "reason": "설명을 쉽게, 예전 화면의 도식 같은 안내가 필요하다는 요청.",
+        "testResult": "원본 PR: lint·build 통과, 관련 시험 18개 통과, 1400·390 폭 넘침·오류 없음.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:27:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "2b8f7cfeeafb9350494b4ab92c4156b9062c418033741d24f3c3c82095682abd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/291"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:27:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-14:prompt:minilog-0-68-14-prompt",
+        "date": "2026-12-18",
+        "title": "키 받는 법 그림 안내",
+        "prompt": "키를 받는 방법을 그림과 단계로 쉽게 보여 주세요. 브라우저가 로그인 정보를 키 칸에 채우지 않게 하세요.",
+        "outcome": "키 안내를 그림으로 바꿈.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "afd4b46e7174faa95496b6ebfd3875c0bf84ef84b9199fd83f2e612e68aa2f19",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/291"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:27:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-15",
+        "date": "2026-12-18",
+        "title": "Gemini 한도에 걸리면 대체 모델로 다시 부르기",
+        "version": "0.68.15",
+        "content": "작업 목적\n구글 한도 응답에서 기다릴 시간을 읽어, 기본 모델이 막히면 한도가 따로인 대체 모델로 한 번 더 부르고 실제 기다릴 시간을 알림.\n\n주요 변경\n- 429 응답의 상세 칸으로 분당·하루 한도와 기다릴 시간을 읽음.\n- 짧게 기다리면 되는 경우 잠깐 기다렸다 한 번 더 부름.\n- 안내 문구에 실제 기다릴 시간을 적음. 허브 0.19.13도 같은 공용 코드를 씀.",
+        "reason": "Gemini 호출이 너무 많다는 안내로 계속 막힌다는 요청.",
+        "testResult": "원본 PR: 미니로그·허브 lint·build 통과, 한도 초과 시험 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-22T07:28:58+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "a959f7471452bfcc61e56dfd12018708689c28125f381631d32e3645eade7d35",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/292"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:28:58+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-18-minilog-0-68-15:prompt:minilog-0-68-15-prompt",
+        "date": "2026-12-18",
+        "title": "Gemini 한도에 걸리면 대체 모델로 다시 부르기",
+        "prompt": "Gemini 한도에 걸려 계속 막히니, 한도가 따로인 다른 모델로 다시 부르고 기다릴 시간을 정확히 알려 주세요.",
+        "outcome": "대체 모델 재시도와 기다릴 시간 안내를 넣음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "f290e6406988e6c7146c95401636739d323fbc2854addb320e43349cada49080",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/292"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-22T07:28:58+09:00"
         }
       }
     },
@@ -789,6 +1546,144 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-18T10:35:40+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-27",
+        "date": "2026-12-18",
+        "title": "두 기계의 결과판과 GIF 저장 통합",
+        "version": "0.29.27",
+        "content": "작업 목적\n일반 뽑기와 회전 뽑기의 결과판을 통일하고, 누르는 순간의 추가 확대를 없앰.\n\n주요 변경\n- 두 기계 모두 결과 아래에서 다시보기와 GIF 저장을 바로 선택하게 함. 시도 횟수는 기계별로 유지함.\n- 코인 투입 시 정면에서 부드럽게 확대하고 뽑기 버튼을 누르면 그 순간의 배율을 고정함.\n- 집게 부품과 그림자, 회전판의 끈과 꼬리표를 묶어 그리고 GIF에 담는 장면 사이의 간격을 줄임.",
+        "reason": "기계를 바꿔도 같은 위치에서 영상을 저장할 수 있게 하고, 조작 순간의 시점 변화와 끊김을 줄이기 위해 변경함.",
+        "testResult": "시험 241개와 웹·오프라인 빌드를 통과함. 390×844 브라우저에서 같은 초기 배치로 구간별 14프레임을 비교함. 프레임당 평균 그리기 호출은 회전 145회에서 100회, 일반 확대 274회에서 209회, 일반 하강 182회에서 157회로 감소함. 일반 뽑기의 삼각형 수와 그래픽 버퍼 갱신 횟수는 증가함.",
+        "nextSteps": "실제 휴대폰에서 초당 프레임 수와 긴 프레임의 빈도를 측정하고 일반 뽑기의 그래픽 전송 부담을 검토할 필요가 있음.",
+        "createdAt": "2026-12-18T12:32:52.003+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "3f5594b87035ea7a9985ceed551dd36241980cdce8c99f75a36692e2000658f6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/274"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:32:52.003+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-27:prompt:minoclaw-27",
+        "date": "2026-12-18",
+        "title": "두 기계의 결과판과 GIF 저장 통합",
+        "prompt": "미노클로의 두 기계가 같은 결과판과 다시보기, GIF 저장 흐름을 사용하도록 정리하세요. 기계별 기록을 보존하고 코인을 넣을 때만 정면에서 부드럽게 확대하세요. 뽑을 때 시점을 유지하고 같은 장면에서 프레임마다 반복해서 그리는 작업을 줄이세요.",
+        "outcome": "두 기계의 저장 흐름을 맞추고 반복 그리기 호출을 줄임. 실제 휴대폰의 프레임 속도는 미측정임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "2847dfb11cfaec8e3f0934c2fc4c63ac512c7063f1eb7a8cceafc2bc2c9aeb14",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/274"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:32:52.003+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-28",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 연속 플레이 시점 고정",
+        "version": "0.29.28",
+        "content": "작업 목적\n회전 뽑기는 첫 코인에서만 정면으로 확대하고 결과, 다시보기와 다음 판에서도 누르던 화면을 그대로 유지함.\n\n주요 변경\n- 첫 확대가 끝나기 전에 눌러도 그 순간의 배율을 유지함. 전체 보기와 내부 보기를 직접 선택하면 다음 판에도 선택을 유지함.\n- 세로 화면에서 조작판과 결과판의 자리를 미리 확보해 버튼이 바뀌어도 기계가 들어가는 영역의 높이를 유지함.",
+        "reason": "한 판이 끝나면 카메라가 물러나고 다음 코인에 다시 다가왔음. 휴대폰에서는 결과 버튼이 나타날 때 기계 화면 높이까지 달라져 반복해서 확대·축소되는 문제가 있었음.",
+        "testResult": "시험 242개와 타입 검사, 웹·오프라인 빌드를 통과함. 브라우저 화면 폭 320·390·400·1400에서 조준, 누르기, 결과, 다시보기와 다음 코인의 카메라 투영값이 유지됨을 확인함. 390×844에서는 기계 영역 높이를 518픽셀로 유지함.",
+        "nextSteps": "실제 휴대폰에서 주소 표시줄이 접히거나 글자 크기를 키웠을 때의 화면 배치 확인이 필요함.",
+        "createdAt": "2026-12-18T12:32:52.009+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "d3735cbd361edcce716dcae6cb97226b4b84f3b03d189bd4c4577ff8530bbbec",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/275"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:32:52.009+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-28:prompt:minoclaw-28",
+        "date": "2026-12-18",
+        "title": "회전 뽑기 연속 플레이 시점 고정",
+        "prompt": "미노클로 회전 뽑기에서 한 판마다 화면이 가까워졌다 멀어지는 문제를 고치세요. 첫 코인을 넣을 때 한 번만 정면에서 확대하고, 누른 순간부터 결과와 다시보기, 다음 코인까지 그 배율을 유지하세요. 휴대폰에서 결과 버튼이 나타나도 기계 영역이 줄어들지 않도록 하세요. 직접 전체 보기나 내부 보기를 선택하는 기능은 유지하세요.",
+        "outcome": "첫 확대 이후의 자동 시점 전환을 없애고, 연속 플레이 중 조작판이 바뀌어도 기계의 위치를 유지함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "55c5d3e4182328ba396c46da7c0cdfd68f4b0d91008e9f6dee7e642a7e8549a5",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/275"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:32:52.009+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-29",
+        "date": "2026-12-18",
+        "title": "첫 방향 입력부터 40초와 2D 뒷유리",
+        "version": "0.29.29",
+        "content": "작업 목적\n일반 뽑기에서 코인을 넣고 조이스틱을 움직일 때부터 40초를 세도록 변경함. 조작판과 시점을 유지하고 인형이 많을 때의 그리기 부담을 줄임.\n\n주요 변경\n- 방향을 처음 입력한 뒤에는 손을 떼어도 시간이 계속 흐르게 함. 움직이기 전 바로 뽑기도 가능함.\n- 일반 기계도 결과와 다음 코인에서 누른 배율을 유지함. 기존 조이스틱과 빨간 뽑기 버튼은 그대로 두고 두 기계 모두 화면 위에서 다시보기와 GIF 저장을 선택하게 함.\n- 뒤판은 은은한 조명을 한 번 그린 2D 유리로 바꿈. 거울 속 인형상이 사라지고 인형과 집게를 반사용으로 다시 그리는 작업도 없어짐.\n- 작은 화면에서 원단 준비에 쓰는 계산을 줄이고 기본 인형 48종에 짧은 털결을 적용함. 인형과 집게, 클립은 입체로 유지함.",
+        "reason": "코인을 넣고 둘러볼 시간을 확보하고, 비친 인형의 움직임이 늦게 따라오는 현상과 인형이 많이 쌓일 때의 끊김을 줄이고자 함.",
+        "testResult": "시험 243개와 타입 검사, 웹·오프라인 빌드를 통과함. 48종의 모델 형상을 대조하고 헬로키티 5종 등 11종의 삼면도에서 외곽 변화가 없음을 확인함. 390×844 브라우저의 같은 배치에서 0.29.28 대비 일반 기계의 프레임당 평균 그리기 호출은 확대 시 209회에서 182회, 하강 시 157회에서 135회로 감소함. 같은 조건으로 초소형 인형 60개를 배치한 화면에서 하강 중 그리기 호출은 183회에서 169회, 버퍼 갱신은 69회에서 64회로 감소함.",
+        "nextSteps": "인형이 많은 기계에서 실제 휴대폰의 첫 화면 대기 시간과 프레임 간격을 추가로 확인할 필요가 있음.",
+        "createdAt": "2026-12-18T12:49:51.975+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "f19e52d9ded8c5143bd9b947d2ef2bb5718fdb86ca9c1ddd62d2e747ff2bccdb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/276"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:49:51.975+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minoclaw",
+      "record": {
+        "id": "codex:proj-minoclaw:2026-12-18-minoclaw-history-0-29-29:prompt:minoclaw-29",
+        "date": "2026-12-18",
+        "title": "첫 방향 입력부터 40초와 2D 뒷유리",
+        "prompt": "미노클로 일반 뽑기는 코인을 넣은 뒤 조이스틱이나 방향키를 처음 움직일 때부터 40초를 세도록 하세요. 기존 조작판을 유지하고 결과가 뜰 때 자동으로 축소되지 않게 하세요. 집게와 인형은 입체로 유지하고 뒷유리처럼 깊이 계산이 필요 없는 부분은 2D로 바꿔서 인형이 많아도 부담을 줄이세요. 인형 준비 시간을 단축하고 헬로키티 등 기존 인형은 모양을 보존하면서 털결을 살리세요.",
+        "outcome": "첫 방향 입력과 함께 시간이 흐르도록 하고 시점과 조작판을 고정함. 이중 렌더링을 없애고 봉제 원단의 결을 보강함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minoclaw",
+          "fingerprint": "ca95cc16b35fe08b3e3ddf4fa165fbd0e6309c1f57a2824b44477a9ebb2fc2f6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/276"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-18T12:49:51.975+09:00"
         }
       }
     },

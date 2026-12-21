@@ -33,6 +33,8 @@
 
 ## 새 소식
 
+- **v2.10.2** — 게임 D랙에서 [미니발굽](https://minho-nim.github.io/minihoof/)을 열고 기록 서랍에서 잔광을 이름으로 찾을 수 있어요.
+
 - **v2.10.1** — 장비실의 미노팩 소개를 0.9.6 기준으로 고치고, 사진·PDF·엑셀 같은 간편 도구 9개를 소개 안에 목록으로 넣었어요.
 - **v2.10.0** — 메인에서 미노피아와 미니어리를 체험하고 구성도의 선을 눌러 연결 이유를 확인할 수 있어요. [시연용 IDC](https://minho-nim.github.io/MinLab/idc/)는 장비실로 바로 열려요.
 - **v2.9.0** — A랙 앞 콘솔 카트를 끌어 옮길 수 있어요. 서버를 다시 넣으면 설명도 함께 닫힙니다. 메인 구성도에서 개발 순서를 연속 재생하고 프로젝트 소개에서 포트폴리오를 열 수 있어요.
@@ -73,6 +75,7 @@ MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행�
 | --- | --- |
 | 코어 | [미노피아](https://minlab-ai-office.pages.dev/): 역할을 나눈 AI 팀에 일을 맡기고, 사람은 세 번만 승인하는 AI 업무 관리 앱 |
 | 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
+| 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 말 세 마리의 발굽을 손질하는 도트 게임 |
 | 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) |
 | 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |
 

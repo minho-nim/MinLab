@@ -1,8 +1,100 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-18T02:59:37.782Z",
+  "generatedAt": "2026-12-21T22:52:45.777Z",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-afterglow",
+      "record": {
+        "id": "codex:proj-afterglow:2026-12-22-afterglow-blade-review",
+        "date": "2026-12-22",
+        "title": "회전 베기에서 칼끝이 사라지는 순간 확인",
+        "version": "",
+        "content": "작업 목적\n잔광 개발판의 절연 절단도와 구조 곡도 영상을 비교해 루가 공격을 마치고 무게를 받는 자세를 점검함.\n\n주요 변경\n- 앞발이 닿고 칼이 뻗은 뒤 팔꿈치부터 접히는 순서를 전후 영상으로 비교함.\n- 가까운 거리에서 불꽃이 얼굴을 가리는 장면과 적의 공격 예고가 겹치는 장면을 구분함.\n- 칼이 적의 외장에 부딪혀 되밀릴 때와 허공을 가를 때를 나눠 확인함.",
+        "reason": "회전 직후 칼날이 짧아졌다가 갑자기 펴져 무기가 몸과 따로 움직이는 것처럼 보였음.",
+        "testResult": "기존 Unity 자동 조작 기록에서 같은 입력 780프레임의 이동·명중·피해가 수정 전후 일치했음. 두 칼로 나눠 진행한 교전에서 명중 8회 모두 반동이 표시됐음. 이번 기록 정리 때 추가 플레이는 하지 않았음.",
+        "nextSteps": "직접 조작할 때 공격이 끝나는 순간을 읽을 수 있는지, 적과 붙어도 회피 신호가 보이는지 확인이 필요함.",
+        "createdAt": "2026-12-21T22:52:45.777Z",
+        "source": {
+          "repository": "minho-nim/MinLab/tree/main/docs/afterglow",
+          "fingerprint": "44f38da2ac6ef79285bc20b79737e418ffb302ee2ab9cd572e62b784b278f62c",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-21T22:52:45.777Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-afterglow",
+      "record": {
+        "id": "codex:proj-afterglow:2026-12-22-afterglow-blade-review:prompt:check-motion",
+        "date": "2026-12-22",
+        "title": "베고 난 뒤 칼을 거두는 자세 검토",
+        "prompt": "잔광은 수리공 루가 지하 설비를 복구하며 싸우는 횡스크롤 액션 게임입니다. 칼이 손과 따로 움직이는 것처럼 보이는 원인을 실제 검술 자료와 일본 애니메이션의 작화 사례를 참고해 분석하세요.\n\n절연 절단도와 구조 곡도를 나누어 발이 닿는 순간, 무게중심의 이동, 날의 방향과 회수 순서를 확인하세요. 루의 원화와 빠른 조작감을 유지하고, 실제 Unity 전투에서 공격이 맞을 때와 빗나갈 때의 차이를 비교하세요.",
+        "outcome": "두 무기의 회전 마무리와 근접 명중 장면에서 확인한 차이를 정리함.",
+        "source": {
+          "repository": "minho-nim/MinLab/tree/main/docs/afterglow",
+          "fingerprint": "4798fad2c4017699e9509297de069cb392a296f919f7b176a713bb5695aec99b",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-21T22:52:45.777Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-afterglow",
+      "record": {
+        "id": "codex:proj-afterglow:2026-12-22-afterglow-route-study",
+        "date": "2026-12-22",
+        "title": "지하의 경로 선택과 지상 귀환을 잇는 방법 검토",
+        "version": "",
+        "content": "작업 목적\n스컬을 포함한 일곱 게임에서 진행 경로, 전투 중 선택, 재도전과 이야기 진행의 관계를 비교함.\n\n주요 변경\n- 스컬의 일반 방과 모험가전, 각성, 지역 보스가 어떤 순서로 이어지는지 정리함.\n- 데드셀의 지형 구성과 산나비의 이동 방식을 비교하고, 리스크 오브 레인 리턴즈에서 탐색 시간이 만드는 부담을 검토함.\n- 아르티스 임팩트의 일상, 안녕서울 데모의 환경 단서, 하데스의 귀환 대화를 바탕으로 지하에서 한 일을 지상에서 보여 주는 방법을 제안함.",
+        "reason": "이야기판의 고정 전투와 별도 모드의 경로 선택을 연결할 때 반복 도전의 재미와 이야기의 순서를 함께 지킬 기준이 필요했음.",
+        "testResult": "공식 소개와 개발자 인터뷰, 공략 및 기존 진행 기록을 대조함. 참고작 직접 플레이와 신규 경로의 게임 내 시험은 진행하지 않았음.",
+        "nextSteps": "두 갈래가 같은 목적지로 이어지는 구간에서 보상을 보고 고른 경로가 다음 전투의 조작을 바꾸는지 확인이 필요함.",
+        "createdAt": "2026-12-21T22:52:45.777Z",
+        "source": {
+          "repository": "minho-nim/MinLab/tree/main/docs/afterglow",
+          "fingerprint": "ec66d39bebe6c5fe1e133338053f6ccbbb154e33769d8d81cd49b6d8b3acaa33",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-21T22:52:45.777Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-afterglow",
+      "record": {
+        "id": "codex:proj-afterglow:2026-12-22-afterglow-route-study:prompt:compare-games",
+        "date": "2026-12-22",
+        "title": "전투와 귀환을 연결하는 게임 구조 분석",
+        "prompt": "잔광은 전투 없는 3D 탑다운 지상에서 이야기를 듣고 장비를 준비한 뒤, 횡스크롤 지하에서 설비를 복구하는 게임입니다. 스컬의 방 선택과 성장, 중간 전투와 보스전의 관계를 분석하고 다른 참고작도 같은 관점으로 비교하세요.\n\n한 번의 도전에서 바뀌는 것과 귀환 뒤 남는 것을 구분하세요. 빠른 전투와 읽기 쉬운 화면을 유지하면서 지하의 선택이 지상의 변화를 납득시킬 수 있는 방안을 제안하고, 현재 구현과 구분해 기록하세요.",
+        "outcome": "게임별 구조를 비교하고 한 구간에서 먼저 검토할 경로 선택과 귀환 조건을 정리함.",
+        "source": {
+          "repository": "minho-nim/MinLab/tree/main/docs/afterglow",
+          "fingerprint": "efaa1a8567d2caaba4c1a244682f2ed915578df46f55433c5894b25dae3b5f63",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-21T22:52:45.777Z"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-1792485558773",

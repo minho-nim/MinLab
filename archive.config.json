@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "recordsSince": "2026-10-23T00:37:00.000Z",
   "recordsRepository": "minho-nim/MinLab",
   "projects": [
@@ -227,6 +227,19 @@
         "TypeScript",
         "Vite",
         "PWA"
+      ]
+    },
+    {
+      "id": "proj-afterglow",
+      "repository": "minho-nim/MinLab/tree/main/docs/afterglow",
+      "name": "잔광",
+      "description": "수리공 루가 지상의 일상과 지하의 전투를 오가며 멈춘 도시의 설비를 복구하는 싱글 플레이 게임",
+      "category": "액션 게임",
+      "appUrl": "",
+      "techStack": [
+        "Unity",
+        "C#",
+        "Blender"
       ]
     }
   ]

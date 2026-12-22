@@ -69,7 +69,7 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
         installed: Object.keys(where),
         projects: ARC,
         apps: APP,
-        concept: concept.id.slice(8),
+        archiveOnly: archiveOnly.map(p => [p.id.slice(8), recordNames.get(p.id)]),
       });
       const body = (await response.text()).replace(
         "const archiveNames={};", "$& window.auditRoom = " + snapshot.toString() + ";",
@@ -87,9 +87,14 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
       assert.deepEqual(rack.units.sort((a,b)=>a-b),Array.from({length:audit.height},(_,i)=>i+1),rack.id);
     }
     assert.deepEqual(audit.installed.sort(), audit.servers.sort());
+    assert.deepEqual(audit.archiveOnly, [
+      ["proj-1792645542246", "의도 분석 (IntentGap)"],
+      ["proj-afterglow", "잔광"],
+    ]);
     for (const project of edition()) {
       const server = Object.keys(audit.projects).find(id=>audit.projects[id]===project.id);
-      if (project.id === audit.concept) {
+      if (audit.archiveOnly.some(([id]) => id === project.id)) {
+        assert.equal(server, undefined, project.id);
         assert.ok(!project.liveUrl);
         continue;
       }

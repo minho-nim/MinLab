@@ -20,7 +20,7 @@ for(const id of portfolios[1].replaceAll("'","").split(',')){
 const queue=[...targets],issues=[];
 async function check(url){
   const {hostname,protocol}=new URL(url);
-  assert.ok(protocol==='https:'&&['minho-nim.github.io','github.com'].includes(hostname)||protocol==='https:'&&hostname.endsWith('.pages.dev'));
+  assert.ok(protocol==='https:'&&['minho-nim.github.io','github.com'].includes(hostname)||protocol==='https:'&&(hostname.endsWith('.pages.dev')||hostname.endsWith('.workers.dev')));
   for(let attempt=0;attempt<2;attempt++){
     try{
       const res=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'manual',headers:{'User-Agent':'MinLab-public-link-check'}});

@@ -1094,7 +1094,7 @@ const P=[
 {id:'climino',n:'Climino',s:'game',d:'손을 뻗어 홀드를 잡으며 벽을 오르는 2D 클라이밍 게임입니다. 휴대폰에서는 아래 조종판을 밀어 손을 뻗고, 발은 저절로 따라옵니다.',t:["TypeScript", "Vite", "Canvas", "GitHub Pages"],c:"클라이밍 게임",live:1},
 {id:'panchini',n:'판치니',s:'game',d:'교과서를 손바닥으로 쳐서 동전을 넘기는 3D 판치기 게임입니다. 판돈을 걸고 혼자 컴퓨터 상대와 붙거나 한 폰으로 친구와 번갈아 칩니다.',t:["Three.js", "JavaScript", "WebGL", "LocalStorage", "GitHub Pages"],c:"판치기 게임",live:1,rv:"0.2.0"},
 {id:'afterglow',n:'잔광',s:'game',d:'수리공 루가 지상에서 이야기를 듣고 준비한 뒤, 지하로 내려가 싸우며 멈춘 도시의 설비를 복구하는 액션 게임입니다. Unity로 만들고 있습니다.',t:['Unity','C#','Blender'],c:'액션 게임'},
-{id:'jjonku',n:'쫀쿠러쉬',s:'game',d:'60초 동안 두쫀쿠를 한 알씩 만들어 동물 손님에게 파는 요리 게임입니다. 곰은 바삭하게, 토끼는 쫀득하게 만들어 주세요.',t:['JavaScript','SVG','Web Audio API','LocalStorage','GitHub Pages'],c:'요리 게임',live:1,rv:'0.6.0'},
+{id:'jjonku',n:'쫀쿠러쉬',s:'game',d:'60초 동안 두쫀쿠를 한 알씩 만들어 동물 손님에게 파는 요리 게임입니다. 곰은 바삭하게, 토끼는 쫀득하게 만들어 주세요.',t:['JavaScript','SVG','Web Audio API','LocalStorage','GitHub Pages'],c:'요리 게임',live:1,rv:'0.6.0',keepRelease:true},
 {id:'valumin',m:1,n:'Valumin',s:'app',d:'구입한 물건과 구독 서비스를 얼마나 썼는지 기록하면 한 번 쓸 때 드는 비용을 알려 주는 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"소비 관리",live:1,rn:12,rh:0,rl:"2026-11-10",rv:"",rt:"README에 마지막 점검 날짜 기록",fx:["2026-10-26", "1.0.1", "누적 구독금액·백업 복원·사용 기록 입력 오류 수정"]},
 {id:'musclemap',m:1,n:'MuscleMap',s:'app',d:'근육 지도와 루틴을 보며 운동 종목, 세트, 휴식을 기록하는 앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"운동 관리",live:1,rn:2,rh:0,rl:"2026-10-30",rv:"1.0.1",rt:"인체 근육 지도 형태 개선과 공개 배포"},
 {id:'nutrifit',m:1,n:'NutriFit',s:'app',d:'식사와 영양 목표를 기록하고 밥친구를 키우는 식단 관리 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"건강 관리",live:1,rn:5,rh:0,rl:"2026-10-26",rv:"1.2.0",rt:"식사 기억·가벼운 놀이와 간편한 모바일 화면",fx:["2026-10-26", "1.1.1", "식사·추천·도감·펫 성장 사이의 연결 오류 수정"]},
@@ -1720,7 +1720,10 @@ function syncActivity(logs){
     }
     if(logs[p.id].length){
       const latest=logs[p.id][0];
-      p.rl=latest.date;p.rt=latest.title;p.rv=(latest.version||'').replace(/^v/,'')
+      p.rl=latest.date;p.rt=latest.title;
+      p.logVersion=(latest.version||'').replace(/^v/,'');
+      // A release can ship before its development log. Keep the log's own date and version.
+      if(!p.keepRelease||!p.rv||p.logVersion.localeCompare(p.rv,'en',{numeric:true})>0)p.rv=p.logVersion;
     }
   }
   document.querySelectorAll('#gcards [data-update]').forEach(el=>updateMark(el,el.dataset.update));
@@ -1776,6 +1779,10 @@ function statText(id){const p=byId[id];
   return['',(p.live?'MinLab에 등록되어 동작 중이에요 · 바로 열 수 있는 앱':'MinLab에 등록되어 있어요')+(activityReady?' · 최근 30일 기록 '+activity[id].month+'건':'')];}
 function updStat(){if(!panelId)return;ledDetails(panelId);const[c,t]=statText(panelId);$('#pstat i').className=c;$('#pstat span').textContent=t}
 function syncPlug(){const b=$('#plug');b.textContent=down?'다시 꽂기':'업링크 뽑기';b.setAttribute('aria-pressed',String(down))}
+function logVersionLabel(p){
+  const version=p.logVersion??p.rv;
+  return version?' · v'+version:'';
+}
 function renderMeta(id){
   const p=byId[id];
   const dl=$('#pmeta');dl.replaceChildren();
@@ -1787,7 +1794,7 @@ function renderMeta(id){
   if(!p.kit)row('개발 도구','미노피아 노트 · 스킬');
   if(id==='minlab'&&p.rv)row('버전','v'+p.rv);
   if(ARC[id]&&!activityReady)row('개발일지',activityFailed?'불러오지 못했어요':'확인 중');
-  else if(p.rn){row('개발일지',`${p.rn}건`);row('최근 기록',`${p.rl}${p.rv?' · v'+p.rv:''} · ${p.rt}`)}
+  else if(p.rn){row('개발일지',`${p.rn}건`);row('최근 기록',`${p.rl}${logVersionLabel(p)} · ${p.rt}`)}
   else if(!p.kit)row('개발일지','아직 MinLab 개발일지는 없어요');
 }
 function openPanel(id,from3d){
@@ -2347,7 +2354,7 @@ function introOne(id){const p=byId[id],c=(typeof INTRO!=='undefined'&&INTRO[id])
   const stat=(n,l,tab)=>{const e=mk(tab?'button':'div');if(tab){e.type='button';e.onclick=()=>{recTab=tab;recRender()}}e.append(mk('b','',n),l);st.append(e)};
   const nl=cnt('L',id),np=cnt('P',id),has=!!ARC[id];
   if(has){stat(nl==null?(p.rn||0):nl,'개발일지','l');stat(np==null?'…':np,'프롬프트','p')}
-  if(p.rl)stat(p.rl.slice(5).replace('-','.'),'최근 기록'+(p.rv?' · v'+p.rv:''));
+  if(p.rl)stat(p.rl.slice(5).replace('-','.'),'최근 기록'+logVersionLabel(p));
   box.append(st);
   const summary=historySummary(id);
   if(summary)box.append(mk('p','growth',summary));

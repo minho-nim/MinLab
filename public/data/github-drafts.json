@@ -1,7 +1,7 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-28T16:00:57+09:00",
+  "generatedAt": "2026-12-28T16:10:01+09:00",
   "drafts": [
     {
       "kind": "log",
@@ -50,6 +50,31 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-28T16:00:35+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-1792485558773",
+      "record": {
+        "id": "codex:proj-1792485558773:2026-12-28-minlab-jjonku-box",
+        "date": "2026-12-28",
+        "title": "쫀쿠러쉬 포장 상자 소개 갱신",
+        "version": "2.10.12",
+        "content": "작업 목적\n장비실의 쫀쿠러쉬 버전과 소개를 0.5.3에 맞춰 단체 주문 상자의 원형 M 태그를 안내함.\n\n주요 변경\n- 쫀쿠러쉬 소개에 단체 주문 상자의 원형 M 태그를 넣음.\n- 장비 위치와 게임 주소는 유지함.",
+        "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+        "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+        "nextSteps": "",
+        "createdAt": "2026-12-28T16:10:01+09:00",
+        "source": {
+          "repository": "minho-nim/MinLab",
+          "fingerprint": "75ffc69e23d5c0c6766abf23d855257d791e8702ac4a37180b6337dc70bf16f3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/MinLab/pull/178"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T16:10:01+09:00"
         }
       }
     },
@@ -160,15 +185,15 @@
         "id": "codex:proj-1792485558773:2026-12-28-minlab-sync",
         "date": "2026-12-28",
         "title": "빠진 개발일지와 잔광 장비 채우기",
-        "version": "2.10.12",
-        "content": "작업 목적\n각 프로젝트 저장소의 최신 버전과 MinLab 기록을 대조해 빠진 개발일지를 채우고 잔광을 장비실에 넣음.\n\n주요 변경\n- 미노피아 0.8.71, 미노클로 0.29.40, 미노팩 0.9.14, 미니로그 0.68.21까지의 개발일지를 추가함.\n- 판치니, 쫀쿠러쉬, Climino를 기록 대상 프로젝트로 등록하고 버전별 개발일지를 넣음.\n- 잔광의 Unity 판 병합과 12월 설계 작업을 기록하고, J랙에 잔광을 1U 서버로 넣음.\n- 미노팩 소개를 0.9.14 기준으로 고침.",
+        "version": "2.10.13",
+        "content": "작업 목적\n각 프로젝트 저장소의 최신 버전과 MinLab 기록을 대조해 빠진 개발일지를 채우고 잔광을 장비실에 넣음.\n\n주요 변경\n- 미노피아 0.8.71, 미노클로 0.29.40, 미노팩 0.9.14, 미니로그 0.68.21, 쫀쿠러쉬 0.5.3까지의 개발일지를 추가함.\n- 판치니, 쫀쿠러쉬, Climino를 기록 대상 프로젝트로 등록하고 버전별 개발일지를 넣음.\n- 잔광의 Unity 판 병합과 12월 설계 작업을 기록하고, J랙에 잔광을 1U 서버로 넣음.\n- 미노팩 소개를 0.9.14 기준으로 고침.",
         "reason": "장비실의 버전과 최근 기록이 개발일지에서 오는데, 12월 중순 이후 업데이트가 빠져 옛 버전이 보였음.",
         "testResult": "기록 변환(records:sync)을 실행하고 장비실 스크립트 문법을 검사함. 배포된 화면은 아직 확인하지 않았음.",
         "nextSteps": "배포 후 장비실에서 새 기록과 잔광 서버가 보이는지 확인이 필요함.",
         "createdAt": "2026-12-28T16:00:37+09:00",
         "source": {
           "repository": "minho-nim/MinLab",
-          "fingerprint": "ace6dfdc5296dbd7497cfbc0e127187917f8da06df83f8ef8834beb614c43137",
+          "fingerprint": "7f282db14ef1790adcab28eaeb1099ce96177be611085b6b33ef1ffc1c404ddb",
           "urls": [
             "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json"
           ],
@@ -494,6 +519,31 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-28T16:00:46+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-5-3",
+        "date": "2026-12-28",
+        "title": "단체 주문 포장 상자의 M 태그",
+        "version": "0.5.3",
+        "content": "작업 목적\n단체 주문 상자에 리본과 원형 M 태그를 달고 주문을 받으면 태그가 튀어 오르게 함.\n\n주요 변경\n- 단체 주문 상자에 리본과 원형 M 태그를 달았음.\n- 주문을 받으면 태그가 톡 튀어 오름. 포장 시간과 점수는 그대로임.",
+        "reason": "새로 고른 원형 M 태그를 게임 안의 포장에도 보이게 하기 위해 추가함.",
+        "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+        "nextSteps": "",
+        "createdAt": "2026-12-28T16:10:00+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "c2cfd6272075fe1905cb85b86f6b244938a983a4ddc5210b82596d1b14151480",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/5f25198bc47b2c076cd89b88cde6a22cd888ccce"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T16:10:00+09:00"
         }
       }
     },

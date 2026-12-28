@@ -998,7 +998,7 @@ html[data-economy] #gate #netview *{transition:none!important}
     <div class="stem"></div>
     <div class="tbr">
       <div class="tsv"><h3><button data-id="minihub">미니허브<small class="mono">L3 스위치</small></button></h3><div class="chips" id="c-B"></div></div>
-      <div class="tsv"><h3><button data-id="minopack">미노팩<small class="mono">L2 스위치</small></button></h3><h4>D 게임</h4><div class="chips" id="c-D"></div><h4>H 퍼즐·추리·클라이밍·요리 게임</h4><div class="chips" id="c-H"></div><h4>J 판치기 게임</h4><div class="chips" id="c-J"></div><h4>E 기록 앱</h4><div class="chips" id="c-E"></div><h4>F 도구 앱</h4><div class="chips" id="c-F"></div></div>
+      <div class="tsv"><h3><button data-id="minopack">미노팩<small class="mono">L2 스위치</small></button></h3><h4>D 게임</h4><div class="chips" id="c-D"></div><h4>H 퍼즐·추리·클라이밍·요리 게임</h4><div class="chips" id="c-H"></div><h4>J 판치기·액션 게임</h4><div class="chips" id="c-J"></div><h4>E 기록 앱</h4><div class="chips" id="c-E"></div><h4>F 도구 앱</h4><div class="chips" id="c-F"></div></div>
     </div>
   </div>
 </section>
@@ -1093,6 +1093,7 @@ const P=[
 {id:'b2048',m:1,n:'2048 Puzzle Billiards',s:'game',d:'당구처럼 공을 쏘아 같은 숫자끼리 합치는 물리 퍼즐 게임입니다.',t:["React", "TypeScript", "Vite", "Canvas", "Tailwind CSS", "GitHub Pages"],c:"퍼즐 게임",live:1},
 {id:'climino',n:'Climino',s:'game',d:'손을 뻗어 홀드를 잡으며 벽을 오르는 2D 클라이밍 게임입니다. 휴대폰에서는 아래 조종판을 밀어 손을 뻗고, 발은 저절로 따라옵니다.',t:["TypeScript", "Vite", "Canvas", "GitHub Pages"],c:"클라이밍 게임",live:1},
 {id:'panchini',n:'판치니',s:'game',d:'교과서를 손바닥으로 쳐서 동전을 넘기는 3D 판치기 게임입니다. 판돈을 걸고 혼자 컴퓨터 상대와 붙거나 한 폰으로 친구와 번갈아 칩니다.',t:["Three.js", "JavaScript", "WebGL", "LocalStorage", "GitHub Pages"],c:"판치기 게임",live:1,rv:"0.2.0"},
+{id:'afterglow',n:'잔광',s:'game',d:'수리공 루가 지상에서 이야기를 듣고 준비한 뒤, 지하로 내려가 싸우며 멈춘 도시의 설비를 복구하는 액션 게임입니다. Unity로 만들고 있습니다.',t:['Unity','C#','Blender'],c:'액션 게임'},
 {id:'jjonku',n:'쫀쿠러쉬',s:'game',d:'60초 동안 두쫀쿠를 세 알씩 만들어 동물 손님에게 파는 요리 게임입니다. 곰은 바삭하게, 토끼는 쫀득하게 만들어 주세요.',t:['JavaScript','SVG','Web Audio API','LocalStorage','GitHub Pages'],c:'요리 게임',live:1,rv:'0.5.2'},
 {id:'valumin',m:1,n:'Valumin',s:'app',d:'구입한 물건과 구독 서비스를 얼마나 썼는지 기록하면 한 번 쓸 때 드는 비용을 알려 주는 앱입니다.',t:["React", "TypeScript", "LocalStorage"],c:"소비 관리",live:1,rn:12,rh:0,rl:"2026-11-10",rv:"",rt:"README에 마지막 점검 날짜 기록",fx:["2026-10-26", "1.0.1", "누적 구독금액·백업 복원·사용 기록 입력 오류 수정"]},
 {id:'musclemap',m:1,n:'MuscleMap',s:'app',d:'근육 지도와 루틴을 보며 운동 종목, 세트, 휴식을 기록하는 앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"운동 관리",live:1,rn:2,rh:0,rl:"2026-10-30",rv:"1.0.1",rt:"인체 근육 지도 형태 개선과 공개 배포"},
@@ -1101,7 +1102,7 @@ const P=[
 {id:'excuse',m:1,n:'공식 핑계 발급소',s:'app',d:'상황에 맞는 핑계를 공식 문서 형식으로 발급하고 도장을 모으는 웹앱입니다.',t:["React", "TypeScript", "Vite", "IndexedDB"],c:"엔터테인먼트",live:1,rn:7,rh:0,rl:"2026-11-10",rv:"1.2.0",rt:"발급 문서를 바로 붙여넣는 이미지 복사",fx:["2026-11-11", "1.1.3", "PNG·PDF 저장 실패와 수동 다운로드 경로 보완"]},
 {id:'minonotes',kit:true,n:'미노피아 노트',s:'core',d:'각 프로젝트의 작업 기록과 문제 해결 방법을 모아 다시 찾아보는 옵시디언 보관함입니다.',t:['Obsidian','Markdown'],c:'문서 보관함',rn:0,rh:0},
 {id:'minoskills',kit:true,n:'미노피아 스킬',s:'core',d:'AI가 작업에 맞는 방법을 찾아 쓸 수 있도록 개발 절차와 점검 기준을 모아 둡니다.',t:['Markdown','SKILL.md'],c:'스킬 모음',rn:0,rh:0},
-{id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실 화면에서 자주 쓰는 앱과 게임을 열고, 사진·PDF·엑셀 작업을 브라우저 안에서 끝내는 개인용 앱 모음입니다. 고른 파일은 서버로 보내지 않습니다.',t:['React','TypeScript','Vite','PWA','pdf-lib','Tesseract.js','ONNX Runtime Web'],c:'앱 런처·파일 도구',live:1,rn:0,rh:0,rv:'0.9.6'},
+{id:'minopack',dev:true,n:'미노팩',s:'app',d:'한강이 보이는 작업실 화면에서 자주 쓰는 앱과 게임을 열고, 사진·PDF·엑셀 작업을 브라우저 안에서 끝내는 개인용 앱 모음입니다. 고른 파일은 서버로 보내지 않습니다.',t:['React','TypeScript','Vite','PWA','pdf-lib','Tesseract.js','ONNX Runtime Web'],c:'앱 런처·파일 도구',live:1,rn:0,rh:0,rv:'0.9.14'},
 {id:'minlab',n:'MinLab',s:'core',c:'프로젝트 아카이브',d:'지금 보고 있는 3D 장비실입니다. 서버를 선택해 프로젝트 소개, 개발일지와 작업 프롬프트를 살펴볼 수 있습니다.',t:['Three.js','React','TypeScript','Vite','GitHub Pages'],live:1},
 {id:'minfolder',n:'MinFolder',s:'app',d:'폴더 지도에서 필요한 부분만 읽고 사용자가 승인하면 파일을 정리하는 Windows·웹 앱입니다.',t:["JavaScript", "Tauri", "Rust", "Windows", "File System Access API"],c:"파일 관리",live:1,rn:2,rh:2,rl:"2026-11-29",rv:"0.4.2",rt:"10GB 폴더 목록 검증과 초기 연결 지연 개선"}
 ];
@@ -1378,9 +1379,9 @@ const INTRO={
  "minopack": {
   "a":"아침에 서울 날씨를 확인하고 자주 쓰는 도구와 게임을 한 화면에서 열고 싶은 사람을 위해 만들었어요.",
   "p":"앱마다 주소를 찾아다니는 수고를 줄이고 싶었어요. 평소에는 한강과 시계를 보고 앱을 찾을 때만 대시보드를 펼칠 수 있게 했어요.",
-  "f":["간편 도구에서 사진·PDF·엑셀 파일을 바로 편집하고 변환해요. 고른 파일은 서버로 보내지 않아요.","홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
+  "f":["간편 도구에서 사진·PDF·엑셀 파일을 바로 편집하고 변환해요. 고른 파일은 서버로 보내지 않아요.","간편 도구는 한강 홈 위의 작업창으로 열려요. 창을 옮기거나 줄여 두었다가 이어서 쓰고, 결과를 다른 도구로 넘길 수 있어요.","홈에서 날짜를 누르면 달력이, 날씨를 누르면 앞으로 6시간의 서울 예보가 열려요.","위쪽 손잡이를 내리면 대시보드가 펼쳐져요. 그룹별로 순서와 카드 크기, 표시할 정보를 정할 수 있어요.","작업실 모니터로 앱을 찾아보세요. 머그잔을 누르면 5분, 15분, 25분 중 하나를 골라 집중할 수 있어요.","설정에서 앱 배치와 풍경을 백업할 수 있어요. 작업실 메모는 직접 선택할 때만 포함돼요."],
   "i":"서울의 일출·일몰과 날씨에 맞춰 한강과 작업실 창밖의 빛이 함께 바뀌어요. 미노팩 설정은 이 기기에 저장하고 식단이나 운동 같은 기록은 각 앱에서 관리해요.",
-  "v":"미노팩 0.5.17에서 휴대폰과 PC 화면 너비로 홈을 열고 남산서울타워를 눌러 설명이 뜨는지 확인했어요.",
+  "v":"2026-12-28 미노팩 0.9.14의 변경 기록과 배포 기록을 대조했어요. 이번 정리에서 앱을 직접 열어 보지는 않았어요.",
   "r":"날짜별 달 모양과 별똥별, 새해 첫 5분의 불꽃은 아직 시안에서만 볼 수 있어요.",
   "x":[{"t":"다시 열어도 이어지는 한강 풍경","pb":"앱을 켤 때마다 구름과 차량이 같은 자리에서 출발해 풍경이 반복돼 보였어요.","cr":"처음 보이는 장면부터 서울 시각과 선택한 계절에 맞아야 했어요.","ch":"현재 시각을 기준으로 구름과 차량의 시작 위치를 계산했어요. 차마다 속도와 출발 간격도 달리했어요.","rs":"다른 시각에 열면 첫 화면부터 차와 구름의 위치가 달라져요."}]
  },
@@ -1476,6 +1477,19 @@ const INTRO={
   "r": "방 번호로 각자 폰에서 하는 대결은 서버를 아직 올리지 않아 준비 중으로 보입니다. 실제 휴대폰의 프레임과 자판은 확인하지 않았고, 돈과 기록은 이 기기 브라우저에만 남습니다.",
   "x": []
  },
+ "afterglow": {
+  "a": "빠른 횡스크롤 액션과 조용한 이야기를 함께 좋아하는 사람을 위한 게임입니다.",
+  "p": "멈춘 도시에서 수리공 루가 지상에서는 싸우지 않고 사람들의 이야기를 듣고 장비를 준비합니다. 지하로 내려가면 설비를 고치며 싸웁니다.",
+  "f": [
+   "지상은 3D 탑다운으로 걸으며 이야기를 듣고, 지하는 횡스크롤 로그라이트 액션으로 진행합니다.",
+   "견인줄로 시작해 지하에서 무기를 둘까지 주워 쓰고, 물건마다 붙은 각인으로 싸우는 방식이 바뀝니다.",
+   "한 장은 방 여섯과 상점, 정비대로 이어지고 마지막에 보스를 만납니다."
+  ],
+  "i": "처음에는 웹(Phaser·TypeScript)으로 0.5.5까지 만들었고, 2026년 12월 22일부터 Unity 판을 본편으로 개발합니다. 전투 손맛은 데드셀, 화면 가독성은 산나비를 기준으로 삼습니다.",
+  "v": "2026-12-28 잔광 저장소의 병합 기록과 설계 문서 목록을 대조했습니다. 게임을 직접 실행하지는 않았습니다.",
+  "r": "비공개로 개발 중이라 아직 플레이 주소와 공개 저장소가 없습니다. 무기 시험 방과 첫 장은 설계까지 끝났고 Unity로 옮기는 중입니다.",
+  "x": []
+ },
  "climino": {
   "a": "실내 클라이밍장의 오르는 재미를 화면에서 느끼고 싶은 사람을 위한 게임입니다.",
   "p": "손을 하나씩 뻗어 홀드를 잡고, 힘이 떨어지기 전에 꼭대기(TOP)를 두 손으로 잡습니다.",
@@ -1515,6 +1529,7 @@ const examples={
  mimoticon:['그림을 처음부터 그리기 어려운 사람도 자신만의 캐릭터를 만들고 싶습니다.','준비된 부품을 조합해 캐릭터를 만들고 제출 규격에 맞춰 확인할 수 있습니다.'],
  miniglass:['시험실을 돌아다니며 모은 단서를 전부 기억하기 어렵습니다.','발견한 단서를 서류철에 모아 추리 중에도 다시 확인할 수 있게 했습니다.'],
  b2048:['회원가입을 거치지 않고도 최고 기록을 이어 가고 싶습니다.','기록과 설정을 브라우저에 저장해 같은 환경에서 다시 열 수 있게 했습니다.'],
+ afterglow:['지하에서 한 일이 지상의 이야기와 따로 놀면 다시 내려갈 이유가 약해집니다.','지하에서 고친 설비와 주운 물건이 귀환 뒤 지상의 대화와 준비로 이어지게 설계했습니다.'],
  panchini:['책을 너무 세게 치면 동전이 한 바퀴 돌아 제자리로 옵니다.','힘 눈금에 알맞은 곳을 표시하고, 안 넘어간 까닭을 치고 난 뒤 알려 줍니다.'],
  climino:['멀리 밀어도 손이 엉뚱한 곳을 잡으면 오르기 어렵습니다.','손이 가는 길의 첫 홀드에서 멈추고, 잡을 홀드를 조준경으로 미리 보여 줍니다.']
 };
@@ -1533,7 +1548,7 @@ const SV={core:'미노피아',hub:'미니허브',game:'미노팩 · 게임',app:
 let real=false;
 /* on the MinLab site (server-room/ folder) records load from the site's own data */
 const SITE=/\/server-room\/(index\.html)?$/.test(location.pathname);
-const ARC={minihoof:'proj-minihoof',minoclaw:'proj-minoclaw',minlab:'proj-1792485558773',minopack:'proj-minopack',minoffia:'proj-minlab-ai-office',minially:'proj-minially',minilog:'proj-minilog',minihub:'proj-minihub',minova:'proj-crossroads-ai-verdict',minsnakey:'proj-snake-race',minoom:'proj-minoom',valumin:'proj-1792978415000',musclemap:'proj-musclemap',nutrifit:'proj-1792558759961',choicepilot:'proj-1792563333333',excuse:'proj-excuseoffice',minfolder:'proj-minfolder'};
+const ARC={afterglow:'proj-afterglow',panchini:'proj-panchini',jjonku:'proj-jjonku-rush',climino:'proj-climino',minihoof:'proj-minihoof',minoclaw:'proj-minoclaw',minlab:'proj-1792485558773',minopack:'proj-minopack',minoffia:'proj-minlab-ai-office',minially:'proj-minially',minilog:'proj-minilog',minihub:'proj-minihub',minova:'proj-crossroads-ai-verdict',minsnakey:'proj-snake-race',minoom:'proj-minoom',valumin:'proj-1792978415000',musclemap:'proj-musclemap',nutrifit:'proj-1792558759961',choicepilot:'proj-1792563333333',excuse:'proj-excuseoffice',minfolder:'proj-minfolder'};
 const APP={panchini:'https://minho-nim.github.io/panchini/',jjonku:'https://minho-nim.github.io/jjonku-rush/',minihoof:'https://minho-nim.github.io/minihoof/',minoclaw:'https://minoclaw.pages.dev/try',minopack:'https://minho-nim.github.io/minopack/',minoffia:'https://minlab-ai-office.pages.dev/',minially:'https://minially.pages.dev/',minilog:'https://mini-log.pages.dev/',minihub:'https://minihub.pages.dev/',minova:'https://minho-nim.github.io/MINOVA/',minsnakey:'https://minho-nim.github.io/MinSnakey/',minoom:'https://minho-nim.github.io/minoom/',valumin:'https://minho-nim.github.io/Valumin/',musclemap:'https://minho-nim.github.io/musclemap/',nutrifit:'https://minho-nim.github.io/NutriFit-web/',choicepilot:'https://minho-nim.github.io/ChoicePilot/',excuse:'https://minho-nim.github.io/excuseoffice/',minfolder:'https://minho-nim.github.io/MinLab/apps/minfolder/',mimoticon:'https://mimoticon.pages.dev/',miniglass:'https://minho-nim.github.io/MINIGLASS/',b2048:'https://minho-nim.github.io/2048-puzzle-billiards/',climino:'https://minho-nim.github.io/Climino/'};
 const SHORT={core:'코어',hub:'미니허브',game:'미노팩 게임',app:'미노팩 앱',spare:'예비'};
 const ACC={core:'#ff6a13',hub:'#3d8bff',game:'#22c3b0',app:'#f2c200',spare:'#8a949c'};
@@ -1576,7 +1591,7 @@ const RACKS=[
 {c:'E',side:1,i:1,svc:'app',t:'미노팩 · 기록 앱',sh:'기록 앱',grp:8,ids:['valumin','musclemap','nutrifit']},
 {c:'D',side:1,i:2,svc:'game',t:'미노팩 · 게임',sh:'게임',grp:6,ids:['minova','minsnakey','minoom','minihoof']},
 {c:'H',side:1,i:3,svc:'game',t:'퍼즐·추리·클라이밍·요리 게임',sh:'요리·퍼즐',grp:7,ids:['miniglass','b2048','climino','jjonku']},
-{c:'J',side:1,i:4,svc:'game',t:'판치기 게임',sh:'판치기',grp:7,ids:['panchini']}];
+{c:'J',side:1,i:4,svc:'game',t:'판치기·액션 게임',sh:'판치기·액션',grp:7,ids:['panchini','afterglow']}];
 /* bigger jobs get bigger boxes: the login hub and the apps with the most work are 4U, a mid-sized one 2U, the rest 1U */
 /* server height follows each app's role (mino's rule): the app others share (미니허브 login) is biggest,
    apps tied into that shared login are 2U, standalone apps 1U. SVFIX holds sizes mino set by hand. */
@@ -1624,7 +1639,7 @@ for(const p of P){
   tr.cells[0].textContent=pos[p.id];const b=tr.querySelector('button');b.replaceChildren(icoEl(p.id),p.n);b.onclick=()=>openPanel(p.id);
   tr.cells[2].textContent=deviceRole(p.id);tr.cells[3].textContent=p.rn?p.rn+'건':'-';tr.cells[4].textContent=p.d;tb.append(tr);logCells.set(p.id,tr.cells[3]);
 }
-const XAI={panchini:['Claude Code'],jjonku:['Codex'],minihoof:['Codex'],minoclaw:['Codex'],minlab:['Claude','Codex'],minoffia:['Claude Code','Codex'],minihub:['Claude Code'],minilog:['Claude Code'],minially:['Claude Code'],minova:['Codex'],minsnakey:['Codex'],minoom:['Codex'],mimoticon:['Claude Code'],miniglass:['Codex'],climino:['Claude Code']};
+const XAI={afterglow:['Claude Code','Codex'],panchini:['Claude Code'],jjonku:['Codex'],minihoof:['Codex'],minoclaw:['Codex'],minlab:['Claude','Codex'],minoffia:['Claude Code','Codex'],minihub:['Claude Code'],minilog:['Claude Code'],minially:['Claude Code'],minova:['Codex'],minsnakey:['Codex'],minoom:['Codex'],mimoticon:['Claude Code'],miniglass:['Codex'],climino:['Claude Code']};
 const repos={panchini:'panchini',jjonku:'jjonku-rush',minihoof:'minihoof/tree/gh-pages',minoclaw:'minihub/tree/main/minoclaw',minlab:'MinLab',minoffia:'minoffia',minihub:'minihub/tree/main/hub',minially:'minihub/tree/main/minially',minilog:'minihub/tree/main/mini-log',mimoticon:'minihub/tree/main/mimoticon',minopack:'minopack',minfolder:'MinLab/tree/main/apps/minfolder',minova:'MINOVA',miniglass:'MINIGLASS',minoom:'minoom',minsnakey:'MinSnakey',b2048:'2048-puzzle-billiards',climino:'Climino',valumin:'Valumin',musclemap:'musclemap',nutrifit:'NutriFit-web',choicepilot:'ChoicePilot',excuse:'excuseoffice'};
 for(const p of P){
   let b=$('.topo [data-id="'+p.id+'"]');
@@ -2047,7 +2062,7 @@ $('#elements-btn').onclick=()=>{closeMore();location.href='./elements.html'};
 $('#term-btn').onclick=()=>term.hidden?openTerm():closeTerm();
 $('#tclose').onclick=closeTerm;
 const norm=x=>x.toLowerCase().replace(/[\s·()\-_.]/g,'');
-const ALIAS={판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
+const ALIAS={잔광:'afterglow','last-light':'afterglow',lastlight:'afterglow',라스트라이트:'afterglow',판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={
@@ -2161,7 +2176,7 @@ const RID=Object.fromEntries(Object.entries(ARC).map(([k,v])=>[v,k]));
 // A concept has no live server or feed rows yet. Keep its original project ID.
 const concept={id:'archive:proj-1792645542246',n:'의도 분석 (IntentGap)'};
 // Projects without a deployed app still have a named archive entry.
-const archiveOnly=[concept,{id:'archive:proj-afterglow',n:'잔광'}];
+const archiveOnly=[concept];
 const RP=[...P,...archiveOnly],recordNames=new Map(RP.map(p=>[p.id,p.n]));
 const archiveNames={};
 const versionFilter=$('#rversion'),monthFilter=$('#rmonth');
@@ -7744,8 +7759,8 @@ const NET=(()=>{
     if(summary)st.append(html('small','growth',summary));
     if(!cutoff&&a?.week)st.classList.add('updated');
     if(latest?.title)st.append(html('small','log-title',latest.title));
-    const repo=p.kit?html('p','gir',kitSummary(id)):html('a','repo','↗ '+repos[id].replace('/tree/main','/'));
-    if(!p.kit){repo.href='https://github.com/minho-nim/'+repos[id];repo.target='_blank';repo.rel='noopener'}
+    const repo=p.kit?html('p','gir',kitSummary(id)):repos[id]?html('a','repo','↗ '+repos[id].replace('/tree/main','/')):html('p','gir','비공개 저장소');
+    if(!p.kit&&repos[id]){repo.href='https://github.com/minho-nim/'+repos[id];repo.target='_blank';repo.rel='noopener'}
     const actions=html('div','gibtns'),intro=html('button','gibtn','소개·기록 보기'),jump=html('button','gibtn','서버로 이동 →');
     intro.onclick=()=>{stop();openRecAny(id,'i')};jump.onclick=()=>go(id);actions.append(intro,jump);
     const shortcuts=html('div','kitlinks');

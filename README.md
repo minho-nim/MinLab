@@ -33,6 +33,7 @@
 
 ## 새 소식
 
+- **v2.10.12** — 미노피아·미노클로·미노팩·미니로그의 빠진 개발일지를 채우고 판치니·쫀쿠러쉬·Climino 기록을 새로 넣었어요. J랙에서 Unity로 만들고 있는 잔광을 찾을 수 있어요.
 - **v2.10.11** — 장비실에서 쫀쿠러쉬를 찾아보세요. 두쫀쿠 옆에 동그란 M 태그가 붙었어요.
 - **v2.10.10** — 장비실의 Climino 소개를 0.6.1 기준으로 고쳤어요. 오늘의 루트와 헛길이 들어갔어요.
 - **v2.10.9** — 장비실 J랙에 교과서 판치기 게임 [판치니](https://minho-nim.github.io/panchini/)를 들였어요. 구성도·실장도·검색에서 찾고 소개를 볼 수 있어요.
@@ -85,7 +86,7 @@ MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행�
 | 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
 | 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 발굽을 손질하고 말과 함께 달리는 도트 게임 |
 | 3D 게임 | [판치니 (Panchini)](https://minho-nim.github.io/panchini/) · 교과서를 손바닥으로 쳐서 동전을 넘기는 판치기 게임 |
-| 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) |
+| 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · [Climino](https://minho-nim.github.io/Climino/) · [쫀쿠러쉬](https://minho-nim.github.io/jjonku-rush/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) · 잔광(Unity로 개발 중) |
 | 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |
 
 미니허브는 로그인을 같이 쓰는 기록 앱 묶음이고, 미노팩은 그 밖의 게임과 앱 묶음입니다. 미노피아는 저장소 11곳에 작업 규칙을 넣어 관리합니다.

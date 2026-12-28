@@ -2,6 +2,1204 @@
   "version": 1,
   "records": [
     {
+      "id": "2026-12-18-minoffia-0-8-69",
+      "projectId": "proj-minlab-ai-office",
+      "recordedAt": "2026-12-28T16:00:00+09:00",
+      "date": "2026-12-18",
+      "version": "0.8.69",
+      "title": "스킬이 40개를 넘어도 스킬 탭에 모두 표시",
+      "summary": "스킬 모음을 이름순 40개까지만 읽어 뒤쪽 스킬이 스킬 탭과 노트 내보내기에서 빠지던 문제를 고침.",
+      "changes": [
+        "스킬 모음을 80개까지 읽도록 늘림.",
+        "GitHub에는 스킬 목록을 20개씩 나눠 요청함."
+      ],
+      "reason": "스킬이 50개로 늘면서 skill-creator, version-bump 같은 스킬이 목록에서 보이지 않았음.",
+      "testResult": "원본 PR 설명과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/647"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoffia-0-8-70",
+      "projectId": "proj-minlab-ai-office",
+      "recordedAt": "2026-12-28T16:00:01+09:00",
+      "date": "2026-12-18",
+      "version": "0.8.70",
+      "title": "새 앱 올리기 스킬 추천",
+      "summary": "업무 글에 새 앱 배포와 관련된 말이 나오면 새 앱 올리기 스킬을 먼저 추천하도록 함.",
+      "changes": [
+        "업무 글에 Cloudflare Pages, 새 앱 올리기, 미니허브 하위 앱 만들기, 미노팩에 넣기가 나오면 cloudflare-app-deploy 스킬을 추천함.",
+        "관리하는 저장소에 그 스킬이 있을 때만 추천함."
+      ],
+      "reason": "새 앱을 올리는 업무마다 같은 배포 절차를 AI가 먼저 따르게 하기 위해 추가함.",
+      "testResult": "원본 PR 설명과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/648"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-19-minoffia-skill-bundle",
+      "projectId": "proj-minlab-ai-office",
+      "recordedAt": "2026-12-28T16:00:02+09:00",
+      "date": "2026-12-19",
+      "version": "",
+      "title": "스킬 탭에서 꾸러미를 골라 한 번에 넣기",
+      "summary": "스킬 탭에서 스킬 꾸러미를 골라 관리하는 프로젝트에 한 번에 넣을 수 있게 함. 앱 버전 번호는 올리지 않고 반영됨.",
+      "changes": [
+        "스킬 탭에 꾸러미 선택을 추가하고 고른 꾸러미의 스킬을 프로젝트에 함께 넣도록 함.",
+        "꾸러미 목록을 저장소 읽기 기능에서 함께 불러오고 시험을 추가함."
+      ],
+      "reason": "프로젝트마다 필요한 스킬을 하나씩 고르는 수고를 줄이기 위해 추가함.",
+      "testResult": "원본 PR의 변경 파일과 시험 파일을 확인함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/649"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-22-minoffia-0-8-71",
+      "projectId": "proj-minlab-ai-office",
+      "recordedAt": "2026-12-28T16:00:03+09:00",
+      "date": "2026-12-22",
+      "version": "0.8.71",
+      "title": "미노피아 점검 정리와 미니허브 통계",
+      "summary": "통계 화면에 미니허브 칸을 추가하고 저장소와 의존성 점검 결과를 정리함.",
+      "changes": [
+        "통계 화면에서 미니허브 앱별 AI 호출·실패·토큰과 미노클로·미모티콘 합계를 소유자만 볼 수 있게 함.",
+        "운영 데이터베이스에만 있던 보안 규칙 변경 기록을 저장소에도 남김. 데이터베이스 자체는 바꾸지 않았음.",
+        "vite와 semver의 알려진 취약점을 정리함.",
+        "결과물 묶기 시험에 현재 미니허브 앱 설명을 추가함."
+      ],
+      "reason": "미니허브 앱들이 AI를 얼마나 쓰는지 한곳에서 보고, 저장소와 운영 상태를 맞추기 위해 정리함.",
+      "testResult": "원본 PR에 의존성 점검 결과 취약점 0개로 적혀 있음. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "미니허브 통계가 실제 사용량과 맞는지 운영 화면에서 확인할 필요가 있음.",
+      "urls": [
+        "https://github.com/minho-nim/minoffia/pull/650"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-30",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:04+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.30",
+      "title": "초소형 기계 화면 처리와 인형 접촉 개선",
+      "summary": "초소형 기계에서 겉감과 그림자 갱신을 줄이고 인형끼리 닿는 모양을 보강함.",
+      "changes": [
+        "초소형 기계에서 인형 겉감과 그림자를 다시 그리는 횟수를 줄임.",
+        "겹치는 귀와 눌린 부분이 자연스럽게 보이도록 보강함.",
+        "캐릭터 인형 두 종류의 재단과 도감을 새로 맞추고 쓰지 않는 수동 배치 코드를 정리함."
+      ],
+      "reason": "인형이 많은 작은 기계에서 끊김과 어색한 겹침을 줄이기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/277"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-31",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:05+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.31",
+      "title": "기본 인형 하나 제외와 쓰지 않는 코드 정리",
+      "summary": "기계에 나오는 기본 인형 하나를 빼고, 정식판과 체험판에서 쓰지 않는 코드와 오래된 배포 파일을 정리함.",
+      "changes": [
+        "기본 인형 하나를 기계에서 제외하되 이미 뽑은 기록과 스캔 번호는 유지함.",
+        "정식판과 체험판에서 쓰지 않는 코드와 오래된 배포 파일을 정리함."
+      ],
+      "reason": "새로 맞춘 인형과 겹치는 기본 인형을 정리하고 배포 크기를 줄이기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/278"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-32",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:06+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.32",
+      "title": "집게·인형 물리 개선과 다시 채우기 무료 통합",
+      "summary": "집게, 인형, 아크릴판이 닿는 방식 일곱 가지를 고치고 다시 채우기를 무료로 묶음.",
+      "changes": [
+        "집게·인형·아크릴 접촉 일곱 가지를 개선함.",
+        "초소형 기계의 천 표면 계산을 줄임.",
+        "기계 다시 채우기를 무료로 통합함."
+      ],
+      "reason": "인형이 집게에 걸리거나 미끄러지는 모습을 더 그럴듯하게 하고 포인트 사용처를 정리하기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/279"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-33",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:07+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.33",
+      "title": "친구 기계 관전과 체험판 발차기",
+      "summary": "친구의 기계를 코드로 열어 지켜볼 수 있게 하고 체험판에 발차기를 넣음.",
+      "changes": [
+        "8자리 코드로 친구 기계를 관전하고 기계를 바꾸면 화면도 함께 바뀌게 함.",
+        "체험판 두 기계에서 연속 발차기와 첫 코인 확대를 넣음.",
+        "집게 고무와 원단이 닿는 방식을 개선함."
+      ],
+      "reason": "혼자 하는 뽑기를 친구와 함께 보는 놀이로 넓히기 위해 추가함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/280"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-34",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:08+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.34",
+      "title": "체험판과 회원 사이의 관전과 상대 기계 발차기",
+      "summary": "체험판 사용자와 회원이 서로의 기계를 관전하고 상대 기계를 발로 찰 수 있게 함.",
+      "changes": [
+        "체험판과 회원이 서로 관전할 수 있게 함.",
+        "관전 중 상대 기계에 발차기를 보낼 수 있게 함."
+      ],
+      "reason": "로그인 여부와 상관없이 함께 놀 수 있게 하기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/281"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-35",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:09+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.35",
+      "title": "관전 중 회전 기계 앞 조명 구분",
+      "summary": "관전 화면에서 회전 기계 앞 조명이 내 기계와 구분되도록 고침.",
+      "changes": [
+        "관전 중인 회전 기계 앞 조명을 따로 표시함."
+      ],
+      "reason": "관전할 때 어느 기계를 보고 있는지 헷갈리지 않게 하기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/282"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-36",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:10+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.36",
+      "title": "발차기 충격 전달과 인형 부위별 제작 가이드",
+      "summary": "발차기가 집게와 쌓인 인형에 실제로 충격을 주도록 하고 인형 제작 가이드를 보강함.",
+      "changes": [
+        "발차기의 충격이 집게와 쌓인 인형에 전달되게 함.",
+        "캐릭터 제작 스킬에 부위별 삼면도 가이드와 재단 비교용 제작표를 추가함."
+      ],
+      "reason": "발차기가 눈에 보이는 결과를 만들고, 새 인형을 같은 기준으로 만들기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/283"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-37",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:11+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.37",
+      "title": "귀 모양에 따른 접힘과 복원",
+      "summary": "인형 귀가 모양에 따라 접히고 다시 펴지도록 함.",
+      "changes": [
+        "귀 형태별로 접히는 정도와 복원되는 움직임을 다르게 함."
+      ],
+      "reason": "집게에 눌린 귀가 딱딱하게 보이던 것을 봉제인형처럼 보이게 하기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/285"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-38",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:12+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.38",
+      "title": "꼬리 접힘과 인형 사이 접촉 개선",
+      "summary": "꼬리가 접히는 모습과 인형끼리 닿는 범위를 개선함.",
+      "changes": [
+        "꼬리가 눌리면 접히도록 하고 인형 사이 접촉을 고침."
+      ],
+      "reason": "꼬리가 다른 인형을 뚫거나 뻣뻣하게 보이는 문제를 줄이기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/286"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-39",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:13+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.39",
+      "title": "얇은 꼬리와 넓은 머리의 접촉 범위 보정",
+      "summary": "얇은 꼬리와 넓은 머리가 실제 모양에 맞게 닿도록 접촉 범위를 보정함.",
+      "changes": [
+        "꼬리와 머리의 접촉 범위를 실제 모양에 가깝게 맞춤."
+      ],
+      "reason": "보이는 모양과 닿는 범위가 달라 인형이 떠 보이던 문제를 고치기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/287"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-0-29-40",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:14+09:00",
+      "date": "2026-12-18",
+      "version": "0.29.40",
+      "title": "꼬리 표면 관통과 여러 방향 눌림 보정",
+      "summary": "꼬리 표면이 다른 물체를 뚫고 들어가는 현상과 여러 방향에서 눌릴 때의 모양을 고침.",
+      "changes": [
+        "꼬리 표면의 관통을 막음.",
+        "여러 방향에서 동시에 눌릴 때 모양이 자연스럽게 바뀌도록 보정함."
+      ],
+      "reason": "인형이 쌓였을 때 꼬리가 다른 인형 속으로 들어가 보이던 문제를 줄이기 위해 변경함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "실제 휴대폰에서 인형이 많을 때의 프레임과 접촉 모양 확인이 필요함.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/290"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minoclaw-patterns",
+      "projectId": "proj-minoclaw",
+      "recordedAt": "2026-12-28T16:00:15+09:00",
+      "date": "2026-12-18",
+      "version": "",
+      "title": "기존 인형 재단은 참고용으로 나누기",
+      "summary": "기존 인형 재단을 참고용으로 따로 두고 새 원본 재단을 먼저 쓰도록 정리함.",
+      "changes": [
+        "새 원본 재단을 기본으로 쓰고 기존 재단은 비교용으로 남김."
+      ],
+      "reason": "새로 맞춘 재단과 예전 재단이 섞여 쓰이지 않게 하기 위해 정리함.",
+      "testResult": "원본 PR 제목과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/284"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-7",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:16+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.7",
+      "title": "홈과 작업실 프레임 개선",
+      "summary": "화면이 계속 느려지면 효과를 줄이고 조작 중에는 배경 움직임을 멈추도록 함.",
+      "changes": [
+        "화면이 계속 느려지면 물결과 반짝임, 작업실 그림자 효과를 줄임.",
+        "대시보드를 열거나 커튼과 소품을 조작하는 동안 배경 움직임을 잠시 멈춤.",
+        "커튼 음영은 움직인 부분만 다시 그림."
+      ],
+      "reason": "한강 홈과 작업실이 느린 기기에서 끊기지 않게 하기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/fcec2cd100e584e4d4c423c86c1fb850231c491d"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-8",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:17+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.8",
+      "title": "공통 작업공간과 이미지·PDF 편집 개선",
+      "summary": "내장 도구에 집중 모드를 넣고 이미지·PDF 편집 기능을 보강함.",
+      "changes": [
+        "저전력 모드에서 12초 동안 입력이 없으면 배경 움직임을 멈춤.",
+        "내장 도구에 집중 모드를 추가하고 설정 영역 너비를 기억함.",
+        "이미지 편집기에서 겹친 레이어를 골라 이동 방향과 회전 각도를 고정하고 마스크 일부를 복원할 수 있게 함.",
+        "PDF 편집기에서 한 쪽 전체를 보며 축소판으로 이동하고 배율과 쪽 순서를 조절할 수 있게 함."
+      ],
+      "reason": "도구마다 다르던 작업 화면을 맞추고 편집에 필요한 기능을 채우기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/a73791ee6be1cebf3380f86cca2f45414ecfc2b6"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-9",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:18+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.9",
+      "title": "홈 하단 아이콘과 프레임 조절 개선",
+      "summary": "간편 도구 버튼을 가방 아이콘으로 바꾸고 첫 화면 이후에도 끊김을 확인하도록 함.",
+      "changes": [
+        "간편 도구를 가방 아이콘으로 바꾸고 여섯 버튼의 간격을 맞춤.",
+        "처음 화면이 뜬 뒤에도 프레임을 확인하고 끊김이 반복되면 구름과 물결 효과를 줄임."
+      ],
+      "reason": "하단 버튼을 깔끔하게 정리하고 오래 켜 둘 때의 끊김을 줄이기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/ae687d3d69aa62025879d85e308ee7d07d944d26"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-10",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:19+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.10",
+      "title": "한강 홈에서 여는 도구 작업창",
+      "summary": "간편 도구 9개를 새 탭 없이 한강 홈 위의 작업창으로 열게 함.",
+      "changes": [
+        "간편 도구가 같은 탭의 작업창으로 열리고 작업 중에는 배경을 흐리게 함.",
+        "창을 최소화한 뒤 가방 아이콘으로 작업을 이어 갈 수 있게 함.",
+        "창을 최대화하거나 이전 크기로 돌릴 수 있게 함."
+      ],
+      "reason": "도구를 쓸 때마다 홈을 떠나지 않도록 하기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/3fcaf53aed11852aa3fee1c88c48e78a62412d73"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-11",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:20+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.11",
+      "title": "작업창 조작과 도구 간 전환",
+      "summary": "작업창을 옮기고 크기를 바꾸며 다른 도구로 결과를 넘길 수 있게 함.",
+      "changes": [
+        "PC에서는 제목을 끌어 창을 옮기고 모서리로 크기를 조절함. 휴대폰에서는 제목을 밀어 최대화·최소화함.",
+        "창 전환 메뉴에서 다른 도구로 가거나 최근 닫은 작업을 다시 엶.",
+        "이미지 편집 결과를 PDF, 배경 제거, 글자 추출, ZIP으로 보낼 수 있게 함."
+      ],
+      "reason": "여러 도구를 이어서 쓰는 작업을 한 화면에서 끝내기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/43c8dbfa697dbb10ec5e21d661b4d35c8dadadd1"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-18-minopack-0-9-12",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:21+09:00",
+      "date": "2026-12-18",
+      "version": "0.9.12",
+      "title": "PDF 서명과 내장 도구 응답 속도 개선",
+      "summary": "PDF 손글씨 서명이 밀리던 문제를 고치고 도구의 처리 시작을 빠르게 함.",
+      "changes": [
+        "빠른 필기의 중간 좌표를 반영하고 첫 획 뒤에 종이가 밀리는 현상을 고침.",
+        "서명만 추가한 쪽은 곡선으로 저장하고 같은 PDF를 다시 읽는 작업을 줄임.",
+        "새 파일은 바로 처리를 시작하고 글자 추출 엔진을 30초 동안 재사용함."
+      ],
+      "reason": "서명을 빠르게 쓸 때 선이 끊기고 도구 반응이 늦던 문제를 고치기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/3578d8a3d6434bb23682ca1543966c1c1aa2858b"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-19-minopack-0-9-13",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:22+09:00",
+      "date": "2026-12-19",
+      "version": "0.9.13",
+      "title": "내장 도구 9개의 작업창과 파일 처리 개선",
+      "summary": "휴대폰 작업 버튼을 하단에 모으고 도구별 편집 기능을 다듬음.",
+      "changes": [
+        "휴대폰에서 작업, 실행 취소, 다시, 설정, 내보내기를 하단에 모음.",
+        "이미지 원본을 길게 눌러 비교하고 글자 추출 영역을 옮기거나 크기를 바꿀 수 있게 함.",
+        "QR 만들기와 읽기, ZIP 압축과 열기를 나누고 텍스트 정리 결과를 원문과 줄별로 비교함.",
+        "ZIP, QR, 긴 글 처리를 별도 작업 스레드로 옮김. 파일은 계속 기기 안에서 처리함."
+      ],
+      "reason": "휴대폰에서 도구를 쓰기 편하게 하고 큰 파일을 다룰 때 화면이 멈추지 않게 하기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/52084ede044147c05e373cdeae2334dcf2ef51ed"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-19-minopack-0-9-14",
+      "projectId": "proj-minopack",
+      "recordedAt": "2026-12-28T16:00:23+09:00",
+      "date": "2026-12-19",
+      "version": "0.9.14",
+      "title": "폰 설정 시트와 유명 사이트 화면 방식 적용",
+      "summary": "휴대폰 설정을 하단 시트로 옮기고 각 도구를 유명 사이트의 화면 방식에 맞춤.",
+      "changes": [
+        "휴대폰에서 이미지·PDF·엑셀·배경 제거·글자 추출 설정을 하단 시트로 엶.",
+        "사진 보기 방식을 결과와 비교 두 가지로 줄이고 원본 용량을 함께 보여 줌.",
+        "MINIGLASS와 2048 당구를 앱 목록에 넣음.",
+        "사진 압축, 배경 제거, 글자 수 세기, QR 만들기를 널리 쓰이는 사이트의 화면 배치에 맞춤."
+      ],
+      "reason": "휴대폰에서 설정이 길게 늘어지던 문제와 낯선 도구 화면을 줄이기 위해 변경함.",
+      "testResult": "미노팩 변경 기록(CHANGELOG)과 버전 번호를 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "실제 휴대폰에서 하단 설정 시트와 작업창 조작 확인이 필요함.",
+      "urls": [
+        "https://github.com/minho-nim/minopack/commit/cdb236474710899b9b1fc4c72f6a965ee4e4174b"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-minilog-0-68-20",
+      "projectId": "proj-minilog",
+      "recordedAt": "2026-12-28T16:00:24+09:00",
+      "date": "2026-12-23",
+      "version": "0.68.20",
+      "title": "휴대폰 사진 넣기 고침과 내 글 밀어서 지우기",
+      "summary": "아이폰 사파리에서 사진이 들어가지 않던 문제를 고치고 내 글 목록에서 밀어서 지우기를 넣음.",
+      "changes": [
+        "사진을 여는 첫 방법이 실패하면 다른 방법으로 다시 열어 줄이고 메모리를 바로 비움.",
+        "휴대폰 내 글 목록에서 원고 줄을 왼쪽으로 밀면 지우기가 나오고 10분 안에 되돌릴 수 있음.",
+        "여러 개 지우기 버튼을 목록 오른쪽 위로 옮김."
+      ],
+      "reason": "아이폰에서 사진을 넣지 못해 원고를 시작할 수 없는 경우가 있었음.",
+      "testResult": "원본 PR에 사진 열기 실패 대체, 밀어서 지우기·되돌리기 시험이 적혀 있음. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/304"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-24-minilog-0-68-21",
+      "projectId": "proj-minilog",
+      "recordedAt": "2026-12-28T16:00:25+09:00",
+      "date": "2026-12-24",
+      "version": "0.68.21",
+      "title": "사진 여러 장 빨리 올리기",
+      "summary": "사진 여러 장을 올릴 때 줄이기와 올리기를 겹쳐 진행해 기다리는 시간을 줄임.",
+      "changes": [
+        "다음 사진을 줄이는 동안 앞 사진을 올리고 최대 3장까지 함께 올림.",
+        "다 올라가면 고른 순서대로 다시 맞춤. 공유로 받은 사진도 같은 방식을 씀."
+      ],
+      "reason": "사진을 한 장씩 순서대로 올려 여러 장일 때 오래 걸렸음.",
+      "testResult": "원본 PR에 느린 망에서 2~3장 동시 업로드와 순서 유지 시험이 적혀 있음. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "실제 휴대폰 데이터 망에서 업로드 시간 확인이 필요함.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/305"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-19-minlab-about-stack",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:26+09:00",
+      "date": "2026-12-19",
+      "version": "",
+      "title": "만든 사람 화면에 주로 쓰는 기술 표시",
+      "summary": "장비실의 만든 사람 화면과 README에 주로 쓰는 기술을 분야별로 정리함. 앱 버전 번호는 올리지 않고 반영됨.",
+      "changes": [
+        "화면·저장·배포 등 분야별로 기술을 묶고 그 기술을 쓴 프로젝트 수를 표시함.",
+        "기술을 누르면 해당 프로젝트 목록이 열리고 바로 소개로 이동할 수 있게 함.",
+        "어두운 테마에서도 기술 배지가 잘 보이도록 테두리를 보강함."
+      ],
+      "reason": "어떤 기술로 무엇을 만들었는지 한 화면에서 확인할 수 있게 하기 위해 추가함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/163",
+        "https://github.com/minho-nim/MinLab/pull/164"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-22-minlab-minihoof-rack",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:27+09:00",
+      "date": "2026-12-22",
+      "version": "2.10.2",
+      "title": "미니발굽 장비 등록과 기록 서랍 이름 수정",
+      "summary": "게임 D랙에 미니발굽을 넣고 기록 서랍에서 잔광이 이름으로 보이게 함.",
+      "changes": [
+        "게임 D랙 U31에 미니발굽 소개와 실행 링크를 추가함.",
+        "기록 서랍에서 잔광이 프로젝트 ID 대신 이름으로 표시되게 함."
+      ],
+      "reason": "새 게임을 장비실에서 찾고, 잔광 기록을 알아보기 쉽게 하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/168"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-22-minlab-climino-rack",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:28+09:00",
+      "date": "2026-12-22",
+      "version": "2.10.3",
+      "title": "클라이밍 게임 Climino 장비 등록",
+      "summary": "H랙 U33에 2D 클라이밍 게임 Climino를 1U 앱 서버로 넣음.",
+      "changes": [
+        "Climino 소개, 문제와 해결, 플레이 주소, 저장소, AI 담당을 연결함.",
+        "클라이미노·클라이밍으로도 검색되게 함."
+      ],
+      "reason": "새 게임을 장비실에서 찾고 실행할 수 있게 하기 위해 추가함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/167"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-minlab-climino-0-2",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:29+09:00",
+      "date": "2026-12-23",
+      "version": "2.10.4",
+      "title": "Climino 소개를 0.2.0 기준으로 갱신",
+      "summary": "장비실의 Climino 소개에 루트 읽기, 홀드 설명, 전체 등반 GIF 저장을 넣음.",
+      "changes": [
+        "루트 읽기와 뛰어 잡기 타이밍, 홀드 설명, 전체 등반 GIF를 기능에 추가함.",
+        "확인한 내용과 남은 한계를 새로 적음."
+      ],
+      "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/169"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-minlab-climino-0-3",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:30+09:00",
+      "date": "2026-12-23",
+      "version": "2.10.5",
+      "title": "Climino 소개를 0.3.0 기준으로 갱신",
+      "summary": "출발 전에 벽을 훑고 손 순서를 정하는 루트 읽기를 소개에 넣음.",
+      "changes": [
+        "벽을 끌어 훑고 홀드를 눌러 손 순서를 정하는 방법을 기능에 추가함."
+      ],
+      "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/170"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-climino-0-4",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:31+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.6",
+      "title": "Climino 소개를 0.4.0 기준으로 갱신",
+      "summary": "첫 시도 완등(플래시)과 레드포인트를 소개에 넣음.",
+      "changes": [
+        "첫 시도 완등은 플래시, 떨어진 뒤 완등은 레드포인트로 남는 방식을 기능에 추가함.",
+        "기록이 이 기기 브라우저에만 남는다는 한계를 적음."
+      ],
+      "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/171"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-jjonku-rack",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:32+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.7",
+      "title": "쫀쿠러쉬 장비 등록",
+      "summary": "H랙 U31 빈자리에 쫀쿠러쉬 소개와 플레이 주소, 저장소를 연결함.",
+      "changes": [
+        "쫀쿠러쉬를 1U 앱 서버로 넣고 두쫀쿠·쫀쿠로도 검색되게 함.",
+        "기존 장비 위치와 미노팩 실행 목록은 유지함."
+      ],
+      "reason": "새 게임을 장비실에서 찾고 실행할 수 있게 하기 위해 추가함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/172"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-minihoof-0-1",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:33+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.8",
+      "title": "미니발굽 소개를 0.1.0 기준으로 갱신",
+      "summary": "미니발굽 소개에 편자 맞추기와 함께 달리기를 넣음.",
+      "changes": [
+        "편자 제작과 달리기 결과가 다음 손질로 이어지는 과정을 소개에 추가함.",
+        "실행 주소와 장비 위치는 유지함."
+      ],
+      "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/173"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-panchini-rack",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:34+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.9",
+      "title": "판치니 장비 등록",
+      "summary": "예비였던 J랙을 게임 랙으로 바꾸고 U37에 판치니를 넣음.",
+      "changes": [
+        "판치니 소개, 문제와 해결, 플레이 주소, 저장소, AI 담당과 아이콘을 연결함.",
+        "판치기·파노미노로도 검색되게 함."
+      ],
+      "reason": "새 게임을 장비실에서 찾고 실행할 수 있게 하기 위해 추가함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/175"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-climino-0-6",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:35+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.10",
+      "title": "Climino 소개를 0.6.1 기준으로 갱신",
+      "summary": "오늘의 루트와 헛길, 버전 표시를 소개에 넣음.",
+      "changes": [
+        "날짜마다 같은 루트가 나오는 오늘의 루트와 연속 완등을 기능에 추가함.",
+        "같은 색 막다른 길인 헛길을 기능에 추가함.",
+        "기록이 기기에만 남는 점과 날짜 시간대를 한계에 적음."
+      ],
+      "reason": "게임 업데이트에 맞춰 소개를 최신으로 유지하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/174"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-jjonku-icon",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:36+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.11",
+      "title": "쫀쿠러쉬 아이콘 변경",
+      "summary": "장비실과 구성도의 쫀쿠러쉬 아이콘을 게임 0.5.2의 원형 M 태그 아이콘과 맞춤.",
+      "changes": [
+        "장비실과 구성도에서 원형 M 태그가 붙은 두쫀쿠 아이콘을 씀."
+      ],
+      "reason": "게임에서 새로 고른 아이콘과 장비실 아이콘을 같게 하기 위해 변경함.",
+      "testResult": "MinLab 변경 기록(CHANGELOG)과 병합된 PR을 대조함. 이번 기록 정리에서 장비실을 직접 열어 보지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/pull/176"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-minlab-sync",
+      "projectId": "proj-1792485558773",
+      "recordedAt": "2026-12-28T16:00:37+09:00",
+      "date": "2026-12-28",
+      "version": "2.10.12",
+      "title": "빠진 개발일지와 잔광 장비 채우기",
+      "summary": "각 프로젝트 저장소의 최신 버전과 MinLab 기록을 대조해 빠진 개발일지를 채우고 잔광을 장비실에 넣음.",
+      "changes": [
+        "미노피아 0.8.71, 미노클로 0.29.40, 미노팩 0.9.14, 미니로그 0.68.21까지의 개발일지를 추가함.",
+        "판치니, 쫀쿠러쉬, Climino를 기록 대상 프로젝트로 등록하고 버전별 개발일지를 넣음.",
+        "잔광의 Unity 판 병합과 12월 설계 작업을 기록하고, J랙에 잔광을 1U 서버로 넣음.",
+        "미노팩 소개를 0.9.14 기준으로 고침."
+      ],
+      "reason": "장비실의 버전과 최근 기록이 개발일지에서 오는데, 12월 중순 이후 업데이트가 빠져 옛 버전이 보였음.",
+      "testResult": "기록 변환(records:sync)을 실행하고 장비실 스크립트 문법을 검사함. 배포된 화면은 아직 확인하지 않았음.",
+      "nextSteps": "배포 후 장비실에서 새 기록과 잔광 서버가 보이는지 확인이 필요함.",
+      "urls": [],
+      "prompts": [
+        {
+          "id": "minlab-sync",
+          "title": "빠진 업데이트를 MinLab에 모두 반영하기",
+          "prompt": "MinLab은 내 프로젝트를 3D 장비실에 모아 소개와 개발일지를 보여 주는 포트폴리오 아카이브입니다. 각 프로젝트 저장소의 최신 버전과 기록을 MinLab의 개발일지·장비실 소개와 비교해 아직 반영되지 않은 업데이트를 찾아 주세요.\n\n빠진 항목은 번호를 붙여 짧게 보여 주고, 반영하라고 하면 전부 개발일지와 장비실에 넣으세요. 장비실에 없는 프로젝트는 역할에 맞는 크기의 서버로 넣고, 기존 장비 위치와 실제 직업과 관련된 소개는 바꾸지 마세요. 머지와 배포는 따로 승인한 뒤에만 진행하세요.",
+          "outcome": "빠진 업데이트 일곱 곳을 찾고 개발일지와 장비실에 반영함."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-panchini-0-1-0",
+      "projectId": "proj-panchini",
+      "recordedAt": "2026-12-28T16:00:38+09:00",
+      "date": "2026-12-28",
+      "version": "0.1.0",
+      "title": "파노미노 첫 판: 교과서 판치기 웹 게임",
+      "summary": "교과서를 손바닥으로 쳐서 동전을 넘기는 3D 판치기 웹 게임의 첫 판을 만듦. 당시 이름은 파노미노였음.",
+      "changes": [
+        "책 위 동전 옆을 겨누고 버튼을 눌렀다 놓은 힘으로 책을 치는 규칙을 만듦.",
+        "교과서 모으기, 손 모양, 펼친 책, 책이 낡는 효과, 선생님, 둘이서 대결을 추가함.",
+        "힘 눈금과 연습 표시, 동전이 안 넘어간 이유 안내, 멈춤 메뉴로 화면을 다듬음.",
+        "GitHub Pages로 자동 배포함."
+      ],
+      "reason": "쉬는 시간에 하던 교과서 판치기를 화면에서 해 볼 수 있게 하기 위해 만듦.",
+      "testResult": "판치니 저장소의 커밋 기록과 package.json 버전을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/panchini/commit/02c8e804622618b6a8fd15f9006df5a8ceb3b4d6"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-panchini-0-2-0",
+      "projectId": "proj-panchini",
+      "recordedAt": "2026-12-28T16:00:39+09:00",
+      "date": "2026-12-28",
+      "version": "0.2.0",
+      "title": "판돈, 친구와 대결, 숙제",
+      "summary": "판돈을 걸고 돈을 따는 규칙과 친구와 번갈아 하는 대결, 돈이 떨어지면 숙제로 버는 방식을 넣고 이름을 판치니로 바꿈.",
+      "changes": [
+        "판돈을 걸고 동전을 넘기면 돈을 따는 규칙을 넣음.",
+        "한 폰으로 친구와 번갈아 하고 이긴 사람이 숙제를 고르거나 봐줄 수 있게 함.",
+        "돈이 떨어지면 시·속담 따라 쓰기나 중1·중3·고1 수학 암산으로 상대 숙제를 해 주고 벎.",
+        "동전은 금속 동전으로, 손은 관절이 있는 3D 손으로 바꾸고 그리기를 가볍게 함.",
+        "화면과 version.json에 버전을 표시함."
+      ],
+      "reason": "판치기를 하는 목적을 돈 따기로 분명히 하고 친구와 함께하는 재미를 넣기 위해 변경함.",
+      "testResult": "판치니 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "각자 폰으로 하는 방 대결은 서버를 올린 뒤 열 예정임.",
+      "urls": [
+        "https://github.com/minho-nim/panchini/commit/e1379119c0b3fb39f4db40e80c2f8d0d1f0b9293"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-1-0",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:40+09:00",
+      "date": "2026-12-28",
+      "version": "0.1.0",
+      "title": "쫀쿠러쉬 첫 버전",
+      "summary": "60초 안에 손님이 원하는 굽기와 가루로 두쫀쿠를 파는 러쉬 모드를 만듦.",
+      "changes": [
+        "60초 러쉬 모드를 추가함.",
+        "연습 모드에서 다섯 단계를 천천히 익힐 수 있게 함."
+      ],
+      "reason": "두바이 쫀득 쿠키를 손끝으로 만드는 짧은 게임을 만들기 위해 시작함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-2-0",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:41+09:00",
+      "date": "2026-12-28",
+      "version": "0.2.0",
+      "title": "러쉬와 단체 주문",
+      "summary": "첫 화면에서 바로 러쉬로 들어가고 세 팬과 단체 주문을 다루게 함.",
+      "changes": [
+        "기존 단계별 조리와 연습을 빼고 첫 화면에서 러쉬로 바로 들어감.",
+        "세 팬을 동시에 관리하며 가루를 묻히고 배달함. 드래그, 탭, 키보드를 지원함.",
+        "반반 주문과 4콤보 피버, 한 판에 두 번 무작위 단체 주문을 넣음."
+      ],
+      "reason": "한 판을 더 빠르고 바쁘게 만들기 위해 변경함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-3-0",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:42+09:00",
+      "date": "2026-12-28",
+      "version": "0.3.0",
+      "title": "피버와 별 손님",
+      "summary": "피버를 모아 원할 때 쓰고 별 손님을 응대하면 추가 점수를 받게 함.",
+      "changes": [
+        "4콤보로 충전한 피버를 버튼이나 F 키로 발동함.",
+        "피버 6초 안에 별 손님을 세 번 응대하면 600점을 더 받음.",
+        "반죽, 가루, 배달마다 다른 효과음과 손님이 쿠키를 먹는 동작을 넣음.",
+        "기기의 동작 줄이기 설정을 지원함."
+      ],
+      "reason": "잘했을 때의 보상을 소리와 동작으로 느끼게 하기 위해 추가함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-4-0",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:43+09:00",
+      "date": "2026-12-28",
+      "version": "0.4.0",
+      "title": "손으로 세 알씩 만들기",
+      "summary": "카다이프 볶기부터 피 늘리기, 굴리기까지 손으로 세 알씩 만들게 함.",
+      "changes": [
+        "카다이프를 좌우로 볶고 마시멜로 피를 늘린 뒤 둥글게 굴려 세 알씩 만듦.",
+        "5초 안에 완성하거나 한 번 더 굴리면 추가 점수를 줌.",
+        "조리 중에도 손님과 주문을 볼 수 있게 함."
+      ],
+      "reason": "쿠키를 직접 만드는 손맛을 살리기 위해 변경함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-5-0",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:44+09:00",
+      "date": "2026-12-28",
+      "version": "0.5.0",
+      "title": "조리 품질과 손님 취향",
+      "summary": "조리 솜씨에 따라 쿠키 품질이 바뀌고 다섯 손님의 취향을 맞추면 팁을 받게 함.",
+      "changes": [
+        "볶는 범위, 피를 당긴 길이, 원을 그리는 방향과 크기에 따라 모양과 품질이 달라짐.",
+        "곰, 토끼, 고양이, 판다, 돼지가 서로 다른 취향을 주문하고 맞추면 팁 60점을 줌.",
+        "인절미와 흑임자를 더해 가루 다섯 가지, 반반 열 가지, 단체 주문 스무 가지 조합을 만듦."
+      ],
+      "reason": "빠르게만 만들면 손님 취향을 살필 이유가 없었음.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-5-1",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:45+09:00",
+      "date": "2026-12-28",
+      "version": "0.5.1",
+      "title": "시작 화면 버전 표시",
+      "summary": "시작 화면과 게임 방법에 같은 버전 번호를 표시함.",
+      "changes": [
+        "시작 화면과 게임 방법에 버전 번호를 표시함.",
+        "브라우저 탭에 반반 쿠키 아이콘을 넣음."
+      ],
+      "reason": "버전을 쉽게 확인할 수 있게 하기 위해 변경함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-jjonku-0-5-2",
+      "projectId": "proj-jjonku-rush",
+      "recordedAt": "2026-12-28T16:00:46+09:00",
+      "date": "2026-12-28",
+      "version": "0.5.2",
+      "title": "원형 M 태그 아이콘",
+      "summary": "탭과 홈 화면 아이콘을 원형 M 태그가 보이는 두쫀쿠로 바꿈.",
+      "changes": [
+        "피스타치오 단면과 원형 M 태그가 보이는 두쫀쿠 아이콘을 브라우저 탭과 홈 화면에 씀."
+      ],
+      "reason": "여러 시안 중 고른 아이콘으로 맞추기 위해 변경함.",
+      "testResult": "쫀쿠러쉬 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "실제 휴대폰에서 조리 동작의 손맛 확인이 필요함.",
+      "urls": [
+        "https://github.com/minho-nim/jjonku-rush/blob/main/CHANGELOG.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-21-climino-0-1-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:47+09:00",
+      "date": "2026-12-21",
+      "version": "0.1.0",
+      "title": "첫 시제품",
+      "summary": "도전, 무한, 만들기 세 모드가 있는 2D 클라이밍 게임 첫 판을 만듦.",
+      "changes": [
+        "색깔 난이도 루트의 도전 모드와 무한 모드를 만듦.",
+        "직접 만든 루트를 도전장 링크로 보내는 만들기 모드를 넣음."
+      ],
+      "reason": "실내 클라이밍의 오르는 재미를 웹에서 느끼게 하기 위해 시작함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/ab8452ff841f64a26e94e17409c0cb6bfcabee8c"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-climino-0-2-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:48+09:00",
+      "date": "2026-12-23",
+      "version": "0.2.0",
+      "title": "더 어렵게, 발 받침과 홀드 설명",
+      "summary": "손이 너무 잘 붙던 것을 줄이고 도전 루트를 길게 함.",
+      "changes": [
+        "손 보정을 줄이고 도전 루트를 10~24m로 늘림.",
+        "홀드가 없으면 발이 벽을 밀어 받치게 함.",
+        "플레이 방법과 일시정지에 홀드 종류 표를 넣고 처음 만나는 홀드는 한 줄로 설명함.",
+        "전체 등반 GIF를 만들고 아이폰 사진 앱에 저장할 수 있게 함."
+      ],
+      "reason": "손이 너무 잘 붙고 도전 루트가 금방 끝났음.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-climino-0-3-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:49+09:00",
+      "date": "2026-12-23",
+      "version": "0.3.0",
+      "title": "루트 읽기",
+      "summary": "출발 전에 벽을 훑고 손 순서를 정해 계획대로 오르게 함.",
+      "changes": [
+        "출발 전에 벽을 끌어 훑고 홀드를 눌러 손 순서(베타)를 정함.",
+        "정한 순서대로 잡으면 힘을 조금 아끼고 완등 화면에 계획대로 몇 수였는지 보여 줌."
+      ],
+      "reason": "실제 클라이밍처럼 미리 루트를 탐색하는 재미를 넣기 위해 추가함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/42d6cf1c873d4c7b94b103c75d885a6c82a192fe"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-23-climino-0-4-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:50+09:00",
+      "date": "2026-12-23",
+      "version": "0.4.0",
+      "title": "완등 방식",
+      "summary": "첫 시도 완등은 플래시, 떨어진 뒤 완등은 레드포인트로 남김.",
+      "changes": [
+        "첫 시도에 오르면 플래시, 떨어진 뒤 다시 와서 오르면 몇 번째 시도인지와 함께 레드포인트로 표시함.",
+        "루트 목록에 완등 배지를 붙이고 예전 최고 시간은 그대로 읽음."
+      ],
+      "reason": "같은 루트를 다시 도전하는 이유를 만들기 위해 추가함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/d6fec5fd4efa6f75a63e0e4ca83083ba836aac64"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-climino-0-5-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:51+09:00",
+      "date": "2026-12-28",
+      "version": "0.5.0",
+      "title": "오늘의 루트",
+      "summary": "날짜마다 누구나 같은 새 루트를 오르게 함.",
+      "changes": [
+        "첫 화면 맨 위에 날짜마다 바뀌는 오늘의 루트를 넣음. 요일마다 난이도가 다름.",
+        "그날 시도 수, 최고 시간, 플래시·레드포인트와 연속 완등 날 수를 보여 줌.",
+        "자동 시험으로 오를 수 있는 루트만 고름."
+      ],
+      "reason": "매일 다시 들어올 이유를 만들기 위해 추가함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/5980ca2650326f82980cbda562aa097e62666dc3"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-climino-0-6-0",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:52+09:00",
+      "date": "2026-12-28",
+      "version": "0.6.0",
+      "title": "헛길",
+      "summary": "같은 색인데 위로 이어지지 않는 막다른 곁가지를 넣음.",
+      "changes": [
+        "난이도에 따라 막다른 곁가지를 2~4개 둠.",
+        "루트 읽기에서 막다른 길이 있다고 알리고 처음 잡으면 헛길이라고 안내함."
+      ],
+      "reason": "루트를 미리 읽는 의미를 키우기 위해 추가함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/dffb5ae0bc3d066fedce05ff297b1bd33dd426ce"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-climino-0-6-1",
+      "projectId": "proj-climino",
+      "recordedAt": "2026-12-28T16:00:53+09:00",
+      "date": "2026-12-28",
+      "version": "0.6.1",
+      "title": "화면에 버전 표시",
+      "summary": "첫 화면 아래에 버전을 표시하고 배포 주소에 version.json을 둠.",
+      "changes": [
+        "첫 화면 아래에 지금 버전을 작게 표시함.",
+        "배포 주소에 version.json을 두고 변경 기록과 README 새 소식을 처음 만듦."
+      ],
+      "reason": "새 버전이 배포됐는지 확인하기 쉽게 하기 위해 추가함.",
+      "testResult": "Climino 변경 기록(CHANGELOG)을 대조함. 이번 MinLab 기록 정리에서 앱을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/Climino/commit/4b88c6bd19aaa85c6f773ad5f4e8e4f51c7c1994"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-22-afterglow-unity-main",
+      "projectId": "proj-afterglow",
+      "recordedAt": "2026-12-28T16:00:54+09:00",
+      "date": "2026-12-22",
+      "version": "0.5.5",
+      "title": "Unity 판을 본편으로 합치기",
+      "summary": "지하 미로를 넓힌 작업과 v0.5.5 검토분을 본편 줄기에 합치고, 이후 개발을 Unity 판 기준으로 이어 가기로 함.",
+      "changes": [
+        "지하 미로 확장과 v0.5.5 전투 시험판 검토 내용을 본편에 합침.",
+        "웹 판은 0.5.5에서 멈추고 Unity 판을 본편으로 삼음.",
+        "위기 대사를 지하 마지막 방으로 옮기고 꼭 필요한 복선을 보강함."
+      ],
+      "reason": "스팀 출시를 목표로 Unity로 옮기기로 정했기 때문에 두 판을 따로 키우지 않기 위해 정리함.",
+      "testResult": "잔광 저장소의 병합 기록을 대조함. 이번 기록 정리에서 게임을 직접 실행하지는 않았음.",
+      "nextSteps": "첫 하강의 길이와 회피 판정을 Unity 판에서 다시 맞출 필요가 있음.",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-27-afterglow-art-study",
+      "projectId": "proj-afterglow",
+      "recordedAt": "2026-12-28T16:00:55+09:00",
+      "date": "2026-12-27",
+      "version": "",
+      "title": "루의 외형 기준과 참고 영상 학습",
+      "summary": "루의 외형과 도트 애니메이션 기준을 정하고, 참고 게임 영상과 사진을 학습 자료로 정리함.",
+      "changes": [
+        "분야별 레퍼런스 준수 기준과 루 외형 지침을 문서로 정함.",
+        "루의 스카프, 양팔 외장, 손 표현과 도트 애니메이션 기준을 갱신함.",
+        "참고 게임 영상과 사진을 번호를 붙인 학습 자료로 모으고 다른 AI가 이어받을 문서를 만듦.",
+        "루의 새 그림을 일러스트 기준으로 확정함."
+      ],
+      "reason": "그림과 움직임의 기준이 흔들리지 않도록 참고 자료와 규칙을 한곳에 모으기 위해 정리함.",
+      "testResult": "잔광 저장소의 병합 기록을 대조함. 이번 기록 정리에서 게임을 직접 실행하지는 않았음.",
+      "nextSteps": "",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-afterglow-story",
+      "projectId": "proj-afterglow",
+      "recordedAt": "2026-12-28T16:00:56+09:00",
+      "date": "2026-12-28",
+      "version": "",
+      "title": "이야기 보강과 비옷 루 확정",
+      "summary": "이야기의 빈 곳과 설정이 어긋난 곳을 고치고, 루의 모습을 비옷 차림으로 확정함.",
+      "changes": [
+        "루의 답과 화해 과정, 기억 선택, 적 배치, 배경의 겹과 불빛을 이야기에 보강함.",
+        "기계·괴물·악마 설정을 다시 점검하고 줄임.",
+        "장마다 이야기 설계와 원고를 정리함.",
+        "비옷 루를 게임에 넣을 그림 기준과 다른 AI에게 줄 내용을 정리함."
+      ],
+      "reason": "새 원고와 그림이 서로 다른 내용을 말하지 않게 하기 위해 정리함.",
+      "testResult": "잔광 저장소의 병합 기록을 대조함. 이번 기록 정리에서 게임을 직접 실행하지는 않았음.",
+      "nextSteps": "새 원고를 Unity 판에 옮기고 처음 보는 사람 기준으로 다시 읽을 필요가 있음.",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+      ],
+      "prompts": []
+    },
+    {
+      "id": "2026-12-28-afterglow-gear",
+      "projectId": "proj-afterglow",
+      "recordedAt": "2026-12-28T16:00:57+09:00",
+      "date": "2026-12-28",
+      "version": "",
+      "title": "무기, 각인, 상점과 정비대 설계",
+      "summary": "무기와 각인, 공구집, 상점과 정비대가 한 장 안에서 어떻게 이어지는지 설계함.",
+      "changes": [
+        "견인줄로 시작해 무기를 둘까지 주워 쓰는 방식으로 바꿈.",
+        "물건마다 각인 둘과 능력 하나를 붙이는 규칙으로 정리함.",
+        "방 여섯과 상점, 전표로 한 장의 크기를 정하고 긴 장의 뒤쪽에 정비대를 넣음.",
+        "무기마다 왜 그렇게 싸우는지 까닭을 원고에 넣음."
+      ],
+      "reason": "지하 한 번의 도전에서 고르는 것과 귀환 뒤 남는 것을 분명히 하기 위해 설계함.",
+      "testResult": "잔광 저장소의 병합 기록을 대조함. 이번 기록 정리에서 게임을 직접 실행하지는 않았음.",
+      "nextSteps": "무기 세 가지를 시험할 방과 한 장(방 여섯과 중간 보스)을 Unity로 만들 예정임.",
+      "urls": [
+        "https://github.com/minho-nim/MinLab/blob/main/docs/afterglow/README.md"
+      ],
+      "prompts": []
+    },
+    {
       "id": "minihoof-20261228-ride",
       "projectId": "proj-minihoof",
       "recordedAt": "2026-12-28T05:57:55+00:00",

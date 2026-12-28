@@ -170,6 +170,50 @@
       ]
     },
     {
+      "id": "proj-panchini",
+      "repository": "minho-nim/panchini",
+      "name": "판치니",
+      "description": "교과서를 손바닥으로 쳐서 동전을 넘기는 3D 판치기 게임입니다. 판돈을 걸고 혼자 컴퓨터 상대와 붙거나 한 폰으로 친구와 번갈아 칩니다.",
+      "category": "판치기 게임",
+      "appUrl": "https://minho-nim.github.io/panchini/",
+      "techStack": [
+        "Three.js",
+        "JavaScript",
+        "WebGL",
+        "LocalStorage",
+        "GitHub Pages"
+      ]
+    },
+    {
+      "id": "proj-jjonku-rush",
+      "repository": "minho-nim/jjonku-rush",
+      "name": "쫀쿠러쉬",
+      "description": "60초 동안 두쫀쿠를 세 알씩 만들어 동물 손님에게 파는 요리 게임입니다.",
+      "category": "요리 게임",
+      "appUrl": "https://minho-nim.github.io/jjonku-rush/",
+      "techStack": [
+        "JavaScript",
+        "SVG",
+        "Web Audio API",
+        "LocalStorage",
+        "GitHub Pages"
+      ]
+    },
+    {
+      "id": "proj-climino",
+      "repository": "minho-nim/Climino",
+      "name": "Climino",
+      "description": "손을 뻗어 홀드를 잡으며 벽을 오르는 2D 클라이밍 게임입니다.",
+      "category": "클라이밍 게임",
+      "appUrl": "https://minho-nim.github.io/Climino/",
+      "techStack": [
+        "TypeScript",
+        "Vite",
+        "Canvas",
+        "GitHub Pages"
+      ]
+    },
+    {
       "id": "proj-snake-race",
       "repository": "minho-nim/MinSnakey",
       "name": "MinSnakey",

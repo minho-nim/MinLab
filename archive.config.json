@@ -158,7 +158,7 @@
       "id": "proj-minihoof",
       "repository": "minho-nim/minihoof",
       "name": "미니발굽 (MiniHoof)",
-      "description": "보리, 구름, 밤별의 발굽을 손가락으로 손질하는 모바일 도트 게임입니다.",
+      "description": "말의 발굽을 손질하고 함께 달려요. 길에서 밟은 흙과 돌이 다음 손질에 남는 모바일 도트 게임입니다.",
       "category": "힐링 게임",
       "appUrl": "https://minho-nim.github.io/minihoof/",
       "techStack": [

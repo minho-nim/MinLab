@@ -33,7 +33,9 @@
 
 ## 새 소식
 
-- **v2.10.7** — 장비실 H랙에 교과서 판치기 게임 [판치니](https://minho-nim.github.io/panchini/)를 들였어요. 구성도·실장도·검색에서 찾고 소개를 볼 수 있어요.
+- **v2.10.9** — 장비실 J랙에 교과서 판치기 게임 [판치니](https://minho-nim.github.io/panchini/)를 들였어요. 구성도·실장도·검색에서 찾고 소개를 볼 수 있어요.
+- **v2.10.8** — 미니발굽 0.1.0에서 편자를 맞추고 함께 달리는 방법과 다음 손질에 남는 변화를 소개해요.
+- **v2.10.7** — 장비실 H랙에서 [쫀쿠러쉬](https://minho-nim.github.io/jjonku-rush/)를 열 수 있어요. ‘두쫀쿠’로 검색해 보세요.
 - **v2.10.6** — 장비실의 Climino 소개를 0.4.0 기준으로 고쳤어요. 첫 시도 완등(플래시)과 레드포인트가 루트 목록에 남아요.
 - **v2.10.5** — 장비실의 Climino 소개를 0.3.0 기준으로 고쳤어요. 출발 전에 벽을 훑고 손 순서를 정하는 루트 읽기가 들어갔어요.
 - **v2.10.4** — 장비실의 Climino 소개를 0.2.0 기준으로 고쳤어요. 루트 읽기·홀드 설명·전체 등반 GIF가 들어갔어요.
@@ -79,7 +81,7 @@ MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행�
 | --- | --- |
 | 코어 | [미노피아](https://minlab-ai-office.pages.dev/): 역할을 나눈 AI 팀에 일을 맡기고, 사람은 세 번만 승인하는 AI 업무 관리 앱 |
 | 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
-| 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 말 세 마리의 발굽을 손질하는 도트 게임 |
+| 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 발굽을 손질하고 말과 함께 달리는 도트 게임 |
 | 3D 게임 | [판치니 (Panchini)](https://minho-nim.github.io/panchini/) · 교과서를 손바닥으로 쳐서 동전을 넘기는 판치기 게임 |
 | 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) |
 | 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |

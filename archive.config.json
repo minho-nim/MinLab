@@ -175,7 +175,7 @@
       "name": "판치니",
       "description": "교과서를 손바닥으로 쳐서 동전을 넘기는 3D 판치기 게임입니다. 판돈을 걸고 혼자 컴퓨터 상대와 붙거나 한 폰으로 친구와 번갈아 칩니다.",
       "category": "판치기 게임",
-      "appUrl": "https://minho-nim.github.io/panchini/",
+      "appUrl": "https://panchini.minonim.workers.dev/",
       "techStack": [
         "Three.js",
         "JavaScript",

@@ -33,6 +33,7 @@
 
 ## 새 소식
 
+- **v2.10.22** — 장비실에서 판치니를 열면 친구 방이 되는 Workers 주소로 가요. README 프로젝트 지도에서 미모티콘·MINIGLASS·2048 Puzzle Billiards도 바로 열 수 있어요.
 - **v2.10.21** — 쫀쿠러쉬 v0.8.5의 동시 조리와 서빙 방법을 장비실에서 확인하세요.
 - **v2.10.20** — 쫀쿠러쉬에서 마시멜로와 피스타치오 스프레드를 직접 넣어 보세요.
 - **v2.10.19** — 쫀쿠러쉬에서 굴리면서 다음 카다이프를 볶고 피를 녹이는 법을 확인해 보세요.
@@ -92,10 +93,10 @@ MINOVA는 [독립 사이트](https://minho-nim.github.io/MINOVA/)에서 실행�
 | 묶음 | 프로젝트 |
 | --- | --- |
 | 코어 | [미노피아](https://minlab-ai-office.pages.dev/): 역할을 나눈 AI 팀에 일을 맡기고, 사람은 세 번만 승인하는 AI 업무 관리 앱 |
-| 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · 미모티콘(준비 중) |
+| 미니허브 | [미니허브](https://minihub.pages.dev/) · [미니어리](https://minially.pages.dev/) · [미니로그](https://mini-log.pages.dev/) · [미모티콘](https://mimoticon.pages.dev/) |
 | 모바일 게임 | [미니발굽 (MiniHoof)](https://minho-nim.github.io/minihoof/) · 발굽을 손질하고 말과 함께 달리는 도트 게임 |
-| 3D 게임 | [판치니 (Panchini)](https://minho-nim.github.io/panchini/) · 교과서를 손바닥으로 쳐서 동전을 넘기는 판치기 게임 |
-| 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · [Climino](https://minho-nim.github.io/Climino/) · [쫀쿠러쉬](https://minho-nim.github.io/jjonku-rush/) · MINIGLASS(준비 중) · 2048 Puzzle Billiards(준비 중) · 잔광(Unity로 개발 중) |
+| 3D 게임 | [판치니 (Panchini)](https://panchini.minonim.workers.dev/) · 교과서를 손바닥으로 쳐서 동전을 넘기는 판치기 게임 |
+| 미노팩 · 게임 | [MINOVA](https://minho-nim.github.io/MINOVA/) · [MinSnakey](https://minho-nim.github.io/MinSnakey/) · [minoom](https://minho-nim.github.io/minoom/) · [Climino](https://minho-nim.github.io/Climino/) · [쫀쿠러쉬](https://minho-nim.github.io/jjonku-rush/) · [MINIGLASS](https://minho-nim.github.io/MINIGLASS/) · [2048 Puzzle Billiards](https://minho-nim.github.io/2048-puzzle-billiards/) · 잔광(Unity로 개발 중) |
 | 미노팩 · 앱 | [Valumin](https://minho-nim.github.io/Valumin/) · [MuscleMap](https://minho-nim.github.io/musclemap/) · [NutriFit](https://minho-nim.github.io/NutriFit-web/) · [ChoicePilot](https://minho-nim.github.io/ChoicePilot/) · [공식 핑계 발급소](https://minho-nim.github.io/excuseoffice/) · [MinFolder](https://minho-nim.github.io/MinLab/apps/minfolder/) |
 
 미니허브는 로그인을 같이 쓰는 기록 앱 묶음이고, 미노팩은 그 밖의 게임과 앱 묶음입니다. 미노피아는 저장소 11곳에 작업 규칙을 넣어 관리합니다.

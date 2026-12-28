@@ -1470,11 +1470,11 @@ const INTRO={
    "동전을 모두 뒤집는 싹쓸이와 뒤집은 동전을 가져가는 따먹기 가운데 고르고, 100원·500원 동전으로 판돈을 겁니다.",
    "교과서마다 동전이 튀는 느낌이 다르고 책을 구부리거나 펼쳐서 칠 수 있습니다. 손 모양은 세 가지입니다.",
    "돈이 떨어지면 상대의 숙제를 해 주고 법니다. 시와 속담을 따라 쓰거나 중1·중3·고1 수학을 암산으로 풉니다.",
-   "친구와 할 때는 이긴 사람이 숙제를 고르거나 500원을 주고 봐줄 수 있습니다."
+   "친구와는 한 폰으로 번갈아 치거나 방 번호로 각자 폰에서 2~4명이 함께 합니다. 돈이 떨어지면 원하는 친구에게 숙제를 요청하고, 친구가 확인하면 맞힌 만큼 받습니다."
   ],
-  "i": "빌드 도구 없이 JavaScript와 Three.js로 만들었습니다. 동전과 책의 움직임은 직접 계산하고, 글꼴·그림·3D 라이브러리는 저장소에 담아 GitHub Pages에 배포합니다.",
+  "i": "빌드 도구 없이 JavaScript와 Three.js로 만들었습니다. 동전과 책의 움직임은 직접 계산하고, 글꼴·그림·3D 라이브러리는 저장소에 담습니다. 게임 화면과 방 서버는 Cloudflare Workers 한 주소에서 돌아갑니다.",
   "v": "2026-12-28 저장소 package.json(0.2.0)·게임 기획서·소스와 배포 주소를 대조했습니다. 물리·규칙 시험과 휴대폰·데스크톱 크기 브라우저 확인을 통과했습니다.",
-  "r": "방 번호로 각자 폰에서 하는 대결은 서버를 아직 올리지 않아 준비 중으로 보입니다. 실제 휴대폰의 프레임과 자판은 확인하지 않았고, 돈과 기록은 이 기기 브라우저에만 남습니다.",
+  "r": "친구 방은 Workers 주소에서만 열리고 github.io 주소에서는 준비 중으로 보입니다. 실제 휴대폰의 프레임과 자판은 확인하지 않았고, 돈과 기록은 이 기기 브라우저에만 남습니다.",
   "x": []
  },
  "afterglow": {
@@ -1549,7 +1549,7 @@ let real=false;
 /* on the MinLab site (server-room/ folder) records load from the site's own data */
 const SITE=/\/server-room\/(index\.html)?$/.test(location.pathname);
 const ARC={afterglow:'proj-afterglow',panchini:'proj-panchini',jjonku:'proj-jjonku-rush',climino:'proj-climino',minihoof:'proj-minihoof',minoclaw:'proj-minoclaw',minlab:'proj-1792485558773',minopack:'proj-minopack',minoffia:'proj-minlab-ai-office',minially:'proj-minially',minilog:'proj-minilog',minihub:'proj-minihub',minova:'proj-crossroads-ai-verdict',minsnakey:'proj-snake-race',minoom:'proj-minoom',valumin:'proj-1792978415000',musclemap:'proj-musclemap',nutrifit:'proj-1792558759961',choicepilot:'proj-1792563333333',excuse:'proj-excuseoffice',minfolder:'proj-minfolder'};
-const APP={panchini:'https://minho-nim.github.io/panchini/',jjonku:'https://minho-nim.github.io/jjonku-rush/',minihoof:'https://minho-nim.github.io/minihoof/',minoclaw:'https://minoclaw.pages.dev/try',minopack:'https://minho-nim.github.io/minopack/',minoffia:'https://minlab-ai-office.pages.dev/',minially:'https://minially.pages.dev/',minilog:'https://mini-log.pages.dev/',minihub:'https://minihub.pages.dev/',minova:'https://minho-nim.github.io/MINOVA/',minsnakey:'https://minho-nim.github.io/MinSnakey/',minoom:'https://minho-nim.github.io/minoom/',valumin:'https://minho-nim.github.io/Valumin/',musclemap:'https://minho-nim.github.io/musclemap/',nutrifit:'https://minho-nim.github.io/NutriFit-web/',choicepilot:'https://minho-nim.github.io/ChoicePilot/',excuse:'https://minho-nim.github.io/excuseoffice/',minfolder:'https://minho-nim.github.io/MinLab/apps/minfolder/',mimoticon:'https://mimoticon.pages.dev/',miniglass:'https://minho-nim.github.io/MINIGLASS/',b2048:'https://minho-nim.github.io/2048-puzzle-billiards/',climino:'https://minho-nim.github.io/Climino/'};
+const APP={panchini:'https://panchini.minonim.workers.dev/',jjonku:'https://minho-nim.github.io/jjonku-rush/',minihoof:'https://minho-nim.github.io/minihoof/',minoclaw:'https://minoclaw.pages.dev/try',minopack:'https://minho-nim.github.io/minopack/',minoffia:'https://minlab-ai-office.pages.dev/',minially:'https://minially.pages.dev/',minilog:'https://mini-log.pages.dev/',minihub:'https://minihub.pages.dev/',minova:'https://minho-nim.github.io/MINOVA/',minsnakey:'https://minho-nim.github.io/MinSnakey/',minoom:'https://minho-nim.github.io/minoom/',valumin:'https://minho-nim.github.io/Valumin/',musclemap:'https://minho-nim.github.io/musclemap/',nutrifit:'https://minho-nim.github.io/NutriFit-web/',choicepilot:'https://minho-nim.github.io/ChoicePilot/',excuse:'https://minho-nim.github.io/excuseoffice/',minfolder:'https://minho-nim.github.io/MinLab/apps/minfolder/',mimoticon:'https://mimoticon.pages.dev/',miniglass:'https://minho-nim.github.io/MINIGLASS/',b2048:'https://minho-nim.github.io/2048-puzzle-billiards/',climino:'https://minho-nim.github.io/Climino/'};
 const SHORT={core:'코어',hub:'미니허브',game:'미노팩 게임',app:'미노팩 앱',spare:'예비'};
 const ACC={core:'#ff6a13',hub:'#3d8bff',game:'#22c3b0',app:'#f2c200',spare:'#8a949c'};
 const pad=n=>String(n).padStart(2,'0');

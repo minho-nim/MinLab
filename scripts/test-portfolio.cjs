@@ -89,7 +89,6 @@ const evidence = process.env.MINLAB_EVIDENCE_DIR || "test-results";
     assert.deepEqual(audit.installed.sort(), audit.servers.sort());
     assert.deepEqual(audit.archiveOnly, [
       ["proj-1792645542246", "의도 분석 (IntentGap)"],
-      ["proj-afterglow", "잔광"],
     ]);
     for (const project of edition()) {
       const server = Object.keys(audit.projects).find(id=>audit.projects[id]===project.id);

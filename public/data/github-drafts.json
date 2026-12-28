@@ -1,8 +1,100 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-21T22:52:45.777Z",
+  "generatedAt": "2026-12-28T05:57:55+00:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minihoof",
+      "record": {
+        "id": "codex:proj-minihoof:minihoof-20261228-forge",
+        "date": "2026-12-28",
+        "title": "직접 깎은 발굽에 맞춰 편자 만들기",
+        "version": "0.1.0",
+        "content": "작업 목적\n미니발굽에서 손질을 멈춘 시점과 남긴 모양에 맞춰 새 편자를 다듬도록 구현함.\n\n주요 변경\n- 바닥의 꿀빛과 분홍빛을 보고 직접 멈출 수 있게 했음.\n- 편자의 크기를 고르고 왼쪽·앞코·오른쪽을 따로 넓히거나 좁힐 수 있게 했음.\n- 뜨는 부위를 확인하고 기존 모양을 유지한 채 모루로 돌아갈 수 있게 했음.",
+        "reason": "정해진 동작을 반복하던 손질에 깊이와 모양을 판단하는 재미를 더하기 위해 변경함.",
+        "testResult": "모바일 Chromium에서 바닥을 일부만 긁고 작은 편자를 선택한 뒤 모루에 돌아가 다시 맞추는 경로를 검증함.",
+        "nextSteps": "실제 아이폰에서 한 손 조작과 도구 소리의 균형을 확인할 필요가 있음.",
+        "createdAt": "2026-12-28T05:57:55+00:00",
+        "source": {
+          "repository": "minho-nim/minihoof",
+          "fingerprint": "221eb1c01898260843ba434ce57ec73fbbd426a754da034f69c59387a8572dd3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihoof/commit/b7329771790e29eaa5a89705ebe50475db7ad116"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T05:57:55+00:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihoof",
+      "record": {
+        "id": "codex:proj-minihoof:minihoof-20261228-forge:prompt:minihoof-forge",
+        "date": "2026-12-28",
+        "title": "직접 깎은 발굽에 맞춰 편자 만들기",
+        "prompt": "미니발굽은 한 손으로 말 발굽을 손질하는 세로 화면 도트 게임입니다. 꿀빛 바닥을 보고 직접 멈추게 하고, 깎은 모양에 따라 편자의 양옆과 앞코를 두드려 맞추도록 구현하세요. 어긋난 부분을 다시 다듬을 수 있게 하고 시간 제한 없이 기존 도구 소리와 도트 분위기를 유지하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minihoof",
+          "fingerprint": "3745308a085fc400e72ea085e3799eec2d27af364c9472f7b137df9fb801d71a",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihoof/commit/b7329771790e29eaa5a89705ebe50475db7ad116"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T05:57:55+00:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihoof",
+      "record": {
+        "id": "codex:proj-minihoof:minihoof-20261228-ride",
+        "date": "2026-12-28",
+        "title": "손질한 말과 달리고 같은 말 다시 만나기",
+        "version": "0.1.0",
+        "content": "작업 목적\n손질한 말로 장애물을 넘고, 달린 결과가 같은 말의 다음 방문에 남도록 구현함.\n\n주요 변경\n- 손질 시간의 약 3분의 2를 기준으로 30~60초 동안 달리도록 구성함.\n- 짧은 터치와 길게 눌렀다 떼는 동작으로 점프를 구분하고 장애물을 완전히 넘으면 착지가 부드러워지도록 조정함.\n- 개울에서 진흙이 씻기고, 발을 디딘 위치와 편자 마모가 다음 손질에 반영되도록 저장함.",
+        "reason": "손질이 끝난 뒤 직접 말을 달리며 다음 손질의 이유를 만들 수 있게 하기 위해 변경함.",
+        "testResult": "400px와 1400px Chromium에서 세 말의 주행, 재방문 저장, 일시정지와 터치·키보드 조작을 확인함.",
+        "nextSteps": "실제 아이폰에서 한 손 조작과 도구 소리의 균형을 확인할 필요가 있음.",
+        "createdAt": "2026-12-28T05:57:55+00:00",
+        "source": {
+          "repository": "minho-nim/minihoof",
+          "fingerprint": "8e3965174cea06a81ddd10f43959bc44f2b9c41a4a03b02ca23d88262a6593d7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihoof/commit/5a32fe3920c07cba357b3756175643a9d2a75eb2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T05:57:55+00:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihoof",
+      "record": {
+        "id": "codex:proj-minihoof:minihoof-20261228-ride:prompt:minihoof-ride",
+        "date": "2026-12-28",
+        "title": "손질한 말과 달리고 같은 말 다시 만나기",
+        "prompt": "미니발굽에서 손질을 끝낸 말과 함께 달리고 다시 마구간으로 돌아오는 흐름을 구현하세요. 손질 60%, 달리기 40%를 목표로 삼고 세 말의 속도와 도약을 구분하세요. 개울을 지날 때와 장애물을 뛰어넘을 때의 결과를 다음 손질에 연결하고, 수집 요소 없이 조작과 착지에 집중하세요.",
+        "outcome": "",
+        "source": {
+          "repository": "minho-nim/minihoof",
+          "fingerprint": "a1795750d5ea87e44eec2330eb949d0a4c37c32827a5dad0cced81f02a106d84",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihoof/commit/5a32fe3920c07cba357b3756175643a9d2a75eb2"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-28T05:57:55+00:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-1792978415000",

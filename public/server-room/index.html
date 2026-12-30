@@ -2070,7 +2070,7 @@ $('#elements-btn').onclick=()=>{closeMore();location.href='./elements.html'};
 $('#term-btn').onclick=()=>term.hidden?openTerm():closeTerm();
 $('#tclose').onclick=closeTerm;
 const norm=x=>x.toLowerCase().replace(/[\s·()\-_.]/g,'');
-const ALIAS={잔광:'afterglow','last-light':'afterglow',lastlight:'afterglow',라스트라이트:'afterglow',판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku',쫀쿨러쉬:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
+const ALIAS={잔광:'afterglow','last-light':'afterglow',lastlight:'afterglow',라스트라이트:'afterglow',판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={

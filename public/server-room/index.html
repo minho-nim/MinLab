@@ -1452,7 +1452,7 @@ const INTRO={
  },
  "jjonku": {
   "a": "쫀쿠러쉬 by minoffia는 손끝으로 두바이 쫀득 쿠키를 만드는 60초 게임입니다.",
-  "p": "카다이프는 팬에 넣어 볶고 마시멜로는 냄비에 넣어 녹여요. 도마에 옮긴 카다이프에 피스타치오 스프레드를 얹어 피와 함께 굴려요. 세 알까지 한 번에 굴려 접시에 담고 주문한 가루를 묻혀 손님에게 건네세요.",
+  "p": "카다이프는 팬에 넣어 볶고 마시멜로는 냄비에 넣어 녹여요. 도마에 옮긴 카다이프에 피스타치오 스프레드를 얹고 피와 함께 한 알부터 세 알까지 굴려요. 접시에서 한 알씩 골라 주문한 가루를 묻히고 손님에게 건네세요.",
   "f": [
    "곰은 바삭한 속, 토끼는 쫀득한 피, 고양이는 동그란 모양을 좋아합니다. 판다는 가루를 듬뿍, 돼지는 살짝 묻혀 주세요.",
    "코코아, 딸기, 말차, 인절미, 흑임자 중 두 맛을 이어 묻히면 반반 주문을 완성할 수 있습니다.",
@@ -1460,7 +1460,7 @@ const INTRO={
   ],
   "i": "볶는 시간과 손가락이나 마우스가 지나간 범위, 방향으로 품질을 정합니다. 탭과 스페이스는 누르는 간격을 봅니다. 쿠키와 표정은 SVG로 그리고 조리 소리는 브라우저에서 만듭니다.",
   "v": "게임 v0.8.8부터 시작 화면과 기록 카드에 ‘by minoffia’가 표시돼요. ‘점수 공유’를 눌러 카드를 저장하거나 친구에게 도전 링크를 보내세요. 링크를 열면 친구의 점수가 시작 버튼에 표시돼요.",
-  "r": "휴대폰을 가로로 돌리면 도마와 팬, 냄비가 오른쪽에 모입니다. 최고 기록은 플레이한 브라우저에 저장됩니다.",
+  "r": "재료를 도마로 옮기면 바로 다음 주문을 준비할 수 있어요. 다른 손으로 팬을 저으면서 쿠키를 건네 보세요. 최고 기록은 플레이한 브라우저에 저장돼요.",
   "x": []
  },
  "panchini": {
@@ -2070,7 +2070,7 @@ $('#elements-btn').onclick=()=>{closeMore();location.href='./elements.html'};
 $('#term-btn').onclick=()=>term.hidden?openTerm():closeTerm();
 $('#tclose').onclick=closeTerm;
 const norm=x=>x.toLowerCase().replace(/[\s·()\-_.]/g,'');
-const ALIAS={잔광:'afterglow','last-light':'afterglow',lastlight:'afterglow',라스트라이트:'afterglow',판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
+const ALIAS={잔광:'afterglow','last-light':'afterglow',lastlight:'afterglow',라스트라이트:'afterglow',판치니:'panchini',판치기:'panchini',파노미노:'panchini',두쫀쿠:'jjonku',쫀쿠:'jjonku',쫀쿠러시:'jjonku',쫀쿨러쉬:'jjonku','jjonku-rush':'jjonku',클라이미노:'climino',클라이밍:'climino',미니발굽:'minihoof',발굽:'minihoof',민랩:'minlab',장비실:'minlab',노트:'minonotes',스킬:'minoskills',민폴더:'minfolder',미노팩:'minopack',한강:'minopack',작업실:'minopack',앱런처:'minopack',minopia:'minoffia',코어:'minoffia',core:'minoffia','2048':'b2048',핑계:'excuse',핑계발급소:'excuse',미노바:'minova',미눔:'minoom'};
 function find(q){q=norm(q);if(!q)return null;if(ALIAS[q])return byId[ALIAS[q]];return P.find(p=>norm(p.n)===q||p.id===q)||P.find(p=>norm(p.n).includes(q)||p.id.includes(q))||null}
 const SVQ={허브:'hub',미니허브:'hub',hub:'hub',minihub:'hub',게임:'game',game:'game',앱:'app',app:'app',기록:'E',기록앱:'E',b:'B',d:'D',e:'E',f:'F',h:'H',도구:'F',도구앱:'F',새게임:'H',미노팩:'pack',pack:'pack',minopack:'pack',코어:'core',core:'core',미노피아:'core'};
 const CMD={

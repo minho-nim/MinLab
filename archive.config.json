@@ -188,7 +188,7 @@
       "id": "proj-jjonku-rush",
       "repository": "minho-nim/jjonku-rush",
       "name": "쫀쿠러쉬",
-      "description": "60초 동안 두쫀쿠를 세 알씩 만들어 동물 손님에게 파는 요리 게임입니다.",
+      "description": "60초 동안 두쫀쿠를 한 번에 한 알부터 세 알까지 굴려 동물 손님에게 파는 요리 게임입니다.",
       "category": "요리 게임",
       "appUrl": "https://minho-nim.github.io/jjonku-rush/",
       "techStack": [

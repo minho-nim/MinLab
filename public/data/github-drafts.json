@@ -1,8 +1,152 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-29T23:57:03+09:00",
+  "generatedAt": "2026-12-30T10:46:52.055+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-6",
+        "date": "2026-12-29",
+        "title": "내 점수로 친구에게 도전장 보내기",
+        "version": "0.8.6",
+        "content": "작업 목적\n러쉬 결과에서 이번 판의 점수를 공유하고 기록 카드를 저장하는 기능을 추가함.\n\n주요 변경\n- 공유 메뉴와 링크 복사를 지원하고 복사 권한이 없으면 직접 선택할 수 있는 문구를 제공함.\n- 도전 링크를 열면 시작 버튼에 목표 점수를 표시하고 결과에서 비교하도록 함.",
+        "reason": "한 판을 마친 뒤 친구와 기록을 나누고 같은 목표로 다시 플레이할 수 있도록 함.",
+        "testResult": "당시 배포 기록에서 PNG 저장과 기록 복사, 재도전과 친구 점수 비교를 확인함. 기기 공유 메뉴는 모의 시험함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:52.012+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "e1f935d17d58098918857cb301f57e289c85c87d99b45be042b21ae4c68d9d33",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/c0a5be10a6729c867649dd809dcd7d2d00cd3bd7",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52418383709"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.012+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-6:prompt:rush-0-8-6",
+        "date": "2026-12-29",
+        "title": "점수 카드와 친구 도전 링크 만들기",
+        "prompt": "60초 러쉬가 끝나면 이번 판 점수를 친구에게 보낼 수 있게 하세요. 점수와 판매량, 최대 콤보를 담은 기록 이미지와 게임 링크를 제공하고 공유 메뉴가 없는 브라우저에서는 복사를 지원하세요.\n\n링크를 연 친구에게 도전할 점수를 보여 주세요. 전달받은 점수는 비교에만 사용하고 개인 최고 기록은 직접 플레이한 결과로만 갱신하세요.",
+        "outcome": "한 판의 기록과 도전 링크를 공유하고 카드 이미지를 저장하도록 함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "be777bee16d609a6e186913ae0ace0d8d274c88a6c21d295c5eb33e90d3fed73",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/c0a5be10a6729c867649dd809dcd7d2d00cd3bd7",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52418383709"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.012+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-7",
+        "date": "2026-12-29",
+        "title": "점수 공유 카드에 by minlab 표시",
+        "version": "0.8.7",
+        "content": "작업 목적\n점수 공유 이미지와 공유 제목, 이미지 대체 텍스트에 by minlab을 적용함.\n\n주요 변경\n- 카드 상단과 공유 제목에 같은 소문자 표기를 사용함.\n- 이 버전에서는 시작 화면의 by MINO를 유지함.",
+        "reason": "점수 카드를 저장해 다른 곳에 올릴 때 표시할 이름을 맞추기 위해 변경함.",
+        "testResult": "당시 배포 기록에서 공개판과 로컬에서 같은 기록으로 저장한 PNG가 일치함을 확인함. 공유 제목은 모의 시험함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:52.035+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "c8e2611a9575b1848ebd5488e43b7ff38f131bf2aa75e39a44cb1ef013d10652",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/1aca807c740ec42bfcec1213e866157ea48fe58e",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52524365895"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.035+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-7:prompt:rush-0-8-7",
+        "date": "2026-12-29",
+        "title": "공유 카드의 브랜드 표기 바꾸기",
+        "prompt": "쫀쿠러쉬 점수 공유 이미지의 상단 이름을 소문자 by minlab으로 바꾸세요. 공유 제목과 이미지 대체 텍스트에도 같은 표기를 사용하세요.\n\n카드의 게임 로고, 판매량, 점수와 최대 콤보는 유지하고 저장한 이미지에서도 문구가 잘 보이는지 확인하세요.",
+        "outcome": "점수 카드의 표기를 변경했으며 다음 버전에서 전체 게임 표기를 by minoffia로 통일함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "26ac1e43e87249e65730e85d5fb72a944f7958fb7f9db4fe7404aa3a93b661cb",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/1aca807c740ec42bfcec1213e866157ea48fe58e",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52524365895"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.035+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-8",
+        "date": "2026-12-29",
+        "title": "쫀쿠러쉬 by minoffia로 이름 통일",
+        "version": "0.8.8",
+        "content": "작업 목적\n시작 화면부터 점수 공유 카드까지 브랜드 표기를 by minoffia로 통일함.\n\n주요 변경\n- 게임 방법과 브라우저 제목, 링크 미리보기 이미지에도 같은 이름을 적용함.\n- 공유 카드가 시작 화면의 표기를 읽게 하고 기존 게임 주소와 최고 기록은 유지함.",
+        "reason": "시작 화면과 저장한 카드에 서로 다른 이름이 표시되어 같은 게임임을 알아보기 어렵던 점을 개선함.",
+        "testResult": "당시 배포 기록에서 여섯 가지 화면 크기에서 시작 화면과 게임 방법을 확인함. 공개 HTML과 링크 미리보기 이미지를 배포 파일과 대조함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:52.055+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "f604ec56cdbc2c2fa6c32f1411854a87ab34f825fd0cf7ae01db15f8a9ee56d6",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/3a85230117a1c5008aff2c2c78fbc2cfbc9f486a",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52544943580"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.055+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-29-jjonku-0-8-8:prompt:rush-0-8-8",
+        "date": "2026-12-29",
+        "title": "시작 화면과 공유 카드의 이름 통일하기",
+        "prompt": "쫀쿠러쉬 시작 화면의 로고 위와 점수 공유 카드에 소문자 by minoffia를 표시하세요. 게임 방법과 브라우저 제목, 링크 미리보기, 공유 제목, 이미지 대체 텍스트에도 같은 이름을 사용하세요.\n\n작은 휴대폰과 PC에서 로고가 가려지지 않는지 확인하세요. 기존 M 태그와 게임 주소, 점수 규칙과 개인 기록을 유지하세요.",
+        "outcome": "시작 화면과 공유 카드의 이름을 통일하고 링크 미리보기와 배포 검사도 갱신함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "c3ce62b5295bf3c8471edb19285c7ced74d8275567e966d801f53b08c8f8244f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/3a85230117a1c5008aff2c2c78fbc2cfbc9f486a",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52544943580"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:52.055+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minlab-ai-office",
@@ -803,6 +947,390 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-28T16:10:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-6-0",
+        "date": "2026-12-28",
+        "title": "한 알씩 만들고 묻힌 가루 유지하기",
+        "version": "0.6.0",
+        "content": "작업 목적\n한 번 굴리면 한 알이 완성되도록 고치고, 가루를 묻힌 뒤 손을 떼도 맛이 남도록 수정함.\n\n주요 변경\n- 접시에서 쿠키를 골라 가루와 손님을 차례로 누르거나 직접 끌어 전달할 수 있게 함.\n- 단체 주문 수락과 포장을 구분하고 세 알을 담을 시간을 15초로 늘림.",
+        "reason": "쿠키를 한 번만 만들었는데 세 알이 생기고, 가루를 묻힌 뒤 다시 집으면 전달이 어려웠음.",
+        "testResult": "당시 배포 기록에서 딸기 쿠키를 다시 집어 토끼에게 전달해 270점을 받은 결과와 터치·마우스 전달 130건을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.890+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "7c91321cdbbefcccc6add26f474c234068aa939001db7838140e7e11b75eba53",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/adeae8861f41752d6016933946e02197f090e214",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52247879506"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.890+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-6-0:prompt:rush-0-6-0",
+        "date": "2026-12-28",
+        "title": "만든 수량과 쿠키의 맛 유지하기",
+        "prompt": "쫀쿠러쉬는 60초 동안 동물 손님의 주문에 맞춰 두쫀쿠를 만드는 게임입니다. 한 알을 만들었을 때 접시에 한 알만 생기도록 조리와 재고를 연결하세요.\n\n가루를 묻히고 손을 떼도 다시 집어서 손님에게 줄 수 있게 하세요. 탭과 끌기 모두 지원하고 반반 주문은 두 가지 색으로 구분하세요.",
+        "outcome": "한 번에 한 알씩 만들고 가루를 묻힌 쿠키를 다시 집어 전달하도록 수정함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "5204ec16dce5990cbdbcc582cf12b2eeb4086d1508443b41f1fc0ce6cb31e317",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/adeae8861f41752d6016933946e02197f090e214",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52247879506"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.890+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-7-0",
+        "date": "2026-12-28",
+        "title": "세 알을 함께 굴리고 한 알씩 건네기",
+        "version": "0.7.0",
+        "content": "작업 목적\n팬과 도마, 가루 그릇을 한 화면에 배치하고 조리한 수량만큼 최대 세 알을 함께 굴리도록 함.\n\n주요 변경\n- 한 번 볶을 때마다 속을 한 알씩 모으고 완성한 쿠키는 접시별로 선택하도록 함.\n- 품질에 따라 손님이 처음 베어 물 때의 소리와 표정을 다르게 연출함.",
+        "reason": "주문이 몰릴 때 여러 알을 준비하면서도 손님마다 다른 맛과 반응을 살릴 필요가 있었음.",
+        "testResult": "당시 배포 기록에서 세 알 중 딸기 한 알만 토끼에게 건넨 뒤 두 알이 남고 270점을 얻은 결과를 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.901+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "b644bcc6ea9cfe33de74360561239cbbecdff0d26e809035d0c4879d258e2974",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/7d552fb64ff84714fda908320b12f0acaf1548a9",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52251029838"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.901+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-7-0:prompt:rush-0-7-0",
+        "date": "2026-12-28",
+        "title": "여러 알을 한 번에 굴리는 작업대 만들기",
+        "prompt": "두쫀쿠 주문이 몰려드는 러쉬 게임입니다. 화면 아래에 볶는 팬과 굴리는 도마, 가루 그릇이 함께 보이도록 작업대를 나누세요.\n\n직접 준비한 수량만큼 최대 세 알을 함께 굴리게 하세요. 완성한 쿠키는 하나씩 골라 건넬 수 있게 하고, 품질에 따라 첫입 소리와 손님 반응을 달리하세요.",
+        "outcome": "한 번에 굴리는 수량과 손님에게 한 번에 전달하는 수량을 구분함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "b5202727d67cdc7deab4eac6837939839c3ada49fb247da15591d1cbce1009a7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/7d552fb64ff84714fda908320b12f0acaf1548a9",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52251029838"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.901+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-0",
+        "date": "2026-12-28",
+        "title": "두 손가락으로 피를 늘려 속 감싸기",
+        "version": "0.8.0",
+        "content": "작업 목적\n두 손가락으로 피를 벌린 뒤 도마를 눌러 속을 감싸는 조작을 도입함.\n\n주요 변경\n- 한 손으로 양쪽을 번갈아 당기는 방법도 지원함.\n- 휴대폰 가로 화면에서 팬과 도마를 오른쪽에 배치함.",
+        "reason": "피를 직접 다루는 느낌을 살리고 작은 화면에서 누르는 위치를 구분하기 위해 적용함.",
+        "testResult": "당시 배포 기록에서 네 가지 화면 크기에서 두 손가락 조작, 터치 취소 후 재시도와 세 알 중 한 알만 전달하는 동작을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.917+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "def0484e77bc6a8318a8ed992a47dc6b6b48921fdb828c7888bd78dc97cd8dba",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/b8ddb79f11e29d3f4999a581d5da5b7a04bca6b2",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52252935518"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.917+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-0:prompt:rush-0-8-0",
+        "date": "2026-12-28",
+        "title": "휴대폰에서 피를 늘리고 감싸기",
+        "prompt": "쫀쿠러쉬에서 두쫀쿠의 피를 만드는 과정을 손으로 조작할 수 있게 설계하세요. 두 손가락으로 피를 늘리고 도마를 눌러 속을 감싸도록 하세요.\n\n한 손으로도 완성할 수 있게 하고 가로 화면에서도 작업대와 손님이 서로 가리지 않게 배치하세요. 세 알을 함께 만드는 흐름을 유지하세요.",
+        "outcome": "피를 벌리고 눌러 감싸는 조작을 도입함. 다음 버전에서 피를 녹여 옮기는 방식으로 변경함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "7b576e9e723cb57fe0a2cbb9239aeb80e404c6121fc66a9b6c193e796109fcce",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/b8ddb79f11e29d3f4999a581d5da5b7a04bca6b2",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52252935518"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.917+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-1",
+        "date": "2026-12-28",
+        "title": "피를 녹이고 카다이프 굽기 조절하기",
+        "version": "0.8.1",
+        "content": "작업 목적\n냄비에서 피를 녹여 속을 넣고 굴리도록 바꾸고, 팬에서 꺼낸 시점에 따라 카다이프의 식감을 판정함.\n\n주요 변경\n- 너무 일찍 꺼내면 눅눅하고 적당히 볶으면 바삭하며 오래 두면 타도록 함.\n- 여러 알을 함께 굴려도 각각의 굽기와 손님 반응을 유지함.",
+        "reason": "피를 늘리는 동작이 어색했고 카다이프를 볶는 시간이 식감에 충분히 드러나지 않았음.",
+        "testResult": "당시 배포 기록에서 휴대폰 네 가지 화면 크기에서 놓친 재료를 다시 옮기고 동시에 굴린 세 알의 품질이 구분되는 것을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.931+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "5e9f363f4d94337b09aa8b947ac899e35f7c4e42c4ef326ee063ef9c2831b249",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/855514f84f99f0d17ecd46fabb4f8edb52d7f979",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52255826629"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.931+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-1:prompt:rush-0-8-1",
+        "date": "2026-12-28",
+        "title": "볶는 시간에 따라 식감 바꾸기",
+        "prompt": "두쫀쿠를 만드는 과정에서 피를 냄비에 녹이고 볶은 카다이프를 직접 옮겨 속을 넣게 하세요. 굴린 다음 주문한 가루를 묻히는 순서로 이어지게 하세요.\n\n카다이프를 너무 일찍 꺼내면 덜 바삭하고 오래 두면 타도록 만드세요. 함께 굴린 쿠키도 각각의 굽기 상태가 손님 반응에 반영되도록 하세요.",
+        "outcome": "카다이프를 팬에 둔 시간과 옮긴 시점을 한 알씩 판정함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "417d6648dad7da580e022a3c92168b6e5dff01dee846d3a0680f614da26edbfe",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/855514f84f99f0d17ecd46fabb4f8edb52d7f979",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52255826629"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.931+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-2",
+        "date": "2026-12-28",
+        "title": "팬과 냄비를 동시에 쓰는 주방",
+        "version": "0.8.2",
+        "content": "작업 목적\n위쪽에 도마를 따로 두고 아래쪽 팬과 냄비에서 각각 볶기와 녹이기를 진행하도록 함.\n\n주요 변경\n- 두 손가락으로 팬과 냄비를 동시에 저을 수 있게 함.\n- 먼저 준비된 재료부터 도마로 옮길 수 있게 함.",
+        "reason": "피가 녹자마자 냄비가 다음 작업대로 바뀌어 조리 순서가 고정되는 문제를 해결함.",
+        "testResult": "당시 배포 기록에서 두 재료를 동시에 옮겨도 한 알만 생기고 한 손으로 속부터 옮겨도 완성되는 것을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.942+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "241619b160c4629aa68153cb453e42eff50505b3e56a5098964ad9be03e09570",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/96829af0c7ce1bdd321a683c3c87aed25452f746",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52258343646"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.942+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-2:prompt:rush-0-8-2",
+        "date": "2026-12-28",
+        "title": "팬과 냄비, 도마를 분리하기",
+        "prompt": "쫀쿠러쉬의 팬과 냄비에서 카다이프 볶기와 마시멜로 녹이기를 동시에 할 수 있게 하세요. 위쪽에 별도 도마를 두고 피가 녹은 뒤에도 냄비를 그대로 유지하세요.\n\n준비된 재료부터 도마로 직접 옮길 수 있게 하고, 두 손가락으로 옮길 때 같은 재료가 중복으로 들어가지 않게 하세요.",
+        "outcome": "두 조리 기구의 진행 상태를 분리하고 도마에서 재료를 합치도록 함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "6774aa4d9670a80ae8f6d7c91479ac519b1e8fd5a0ac7c21543f73fb26e11d93",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/96829af0c7ce1bdd321a683c3c87aed25452f746",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52258343646"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.942+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-3",
+        "date": "2026-12-28",
+        "title": "굴리면서 다음 주문 준비하기",
+        "version": "0.8.3",
+        "content": "작업 목적\n도마에서 쿠키를 굴리는 중에도 팬과 냄비로 다음 주문을 준비할 수 있게 함.\n\n주요 변경\n- 민트색 그릇에서 팬으로 카다이프를 한 알 분량씩 직접 넣도록 함.\n- 재료를 도마로 옮긴 기구는 곧바로 다시 쓸 수 있게 함.",
+        "reason": "현재 주문을 굴리는 동안 조리 기구가 비어 있어도 다음 재료를 준비할 수 없었음.",
+        "testResult": "당시 배포 기록에서 도마와 팬, 냄비를 함께 조작하고 첫 쿠키를 접시로 옮긴 뒤에도 다음 재료가 남는 것을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.952+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "619c40012621e74290c9d63b7e1f22676acd3c725e193714ff35eb9ec81987db",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/31460015c303c87c80f4e148e545569d6469c9d2",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52259925574"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.952+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-3:prompt:rush-0-8-3",
+        "date": "2026-12-28",
+        "title": "다음 주문용 카다이프 미리 볶기",
+        "prompt": "두쫀쿠를 연달아 만드는 게임에서 그릇의 카다이프를 팬에 직접 넣게 하세요. 속과 피를 도마로 옮기면 비운 기구를 바로 다시 쓸 수 있도록 하세요.\n\n앞선 쿠키를 굴리는 동안에도 다음 속을 볶고 피를 녹일 수 있게 하세요. 완성품을 접시에 놓을 때 다음 주문용 재료가 사라지지 않게 하세요.",
+        "outcome": "도마에 있는 쿠키와 팬·냄비에서 준비 중인 재료를 따로 관리함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "576ffecaf7ebcae3e871d163ee06e432ced6d94d7677221aa2b7ececfccf6b33",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/31460015c303c87c80f4e148e545569d6469c9d2",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52259925574"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.952+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-4",
+        "date": "2026-12-28",
+        "title": "마시멜로와 피스타치오 스프레드 직접 넣기",
+        "version": "0.8.4",
+        "content": "작업 목적\n마시멜로를 냄비에 직접 넣고 도마의 카다이프에 피스타치오 스프레드를 얹는 과정을 추가함.\n\n주요 변경\n- 분홍 그릇을 누르거나 끌어 마시멜로를 넣도록 함.\n- 초록 병으로 도마의 속에 스프레드를 얹고 피와 함께 굴리도록 함.",
+        "reason": "재료를 하나씩 직접 넣고 조합하는 재미를 더하기 위해 추가함.",
+        "testResult": "당시 배포 기록에서 모바일 화면 네 가지에서 세 손가락 동시 조리와 세 알에 스프레드를 얹고 판매하는 과정을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.962+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "fe78e84a5fa0d8e318e50bdf1c6417325ec7c05b187c6e78db4045bd20df45c9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/c27dfd2062ad1ee8c1c98791e0ec7073f4cea1e3",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52262347174"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.962+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-4:prompt:rush-0-8-4",
+        "date": "2026-12-28",
+        "title": "마시멜로와 스프레드 넣기",
+        "prompt": "쫀쿠러쉬에서 카다이프처럼 마시멜로도 그릇에서 냄비로 직접 옮기고 녹이도록 하세요. 볶은 카다이프에는 피스타치오 스프레드를 얹을 수 있게 하세요.\n\n도마에 모아 둔 여러 알에 스프레드를 함께 얹고, 속을 더 넣었을 때는 추가한 분량만 채우도록 하세요. 기존 탭과 끌기 조작을 유지하세요.",
+        "outcome": "재료를 직접 넣고 도마에 준비된 속에 스프레드를 얹는 과정을 추가함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "21140f6af0785a0cb7dcabf400807dcff94bf7c55d790cff7826e1787747cc34",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/c27dfd2062ad1ee8c1c98791e0ec7073f4cea1e3",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52262347174"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.962+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-5",
+        "date": "2026-12-28",
+        "title": "조리 중에도 손님에게 쿠키 건네기",
+        "version": "0.8.5",
+        "content": "작업 목적\n한 손으로 조리하면서 다른 손으로 쿠키를 전달할 수 있게 하고 도마의 굴리기와 팬의 속 추가 동작을 구분함.\n\n주요 변경\n- 쿠키를 건넨 뒤에도 다른 손가락의 젓기가 이어지도록 수정함.\n- 접시와 가루를 선택하면 서빙 방법을 안내하고 작은 가로 화면의 점수판 위치를 조정함.",
+        "reason": "젓는 중에 손님 터치가 빠지거나 굴리려는 순간 팬에서 속이 더 들어가는 문제를 해결함.",
+        "testResult": "당시 배포 기록에서 네 가지 모바일 화면 크기에서 탭과 끌기 전달, 팬에서 계속 볶는 동안 도마의 한 알만 굴리는 동작을 확인함.",
+        "nextSteps": "",
+        "createdAt": "2026-12-30T10:46:51.991+09:00",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "38ef42d720ac07a3cb24a1f7588ae4b6a0a7d8bc58b9e8aca12da1fbede161dc",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/2e76344afbadbfc3de5125663af743aafbfa89ad",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52305386546"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.991+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-jjonku-rush",
+      "record": {
+        "id": "codex:proj-jjonku-rush:2026-12-28-jjonku-0-8-5:prompt:rush-0-8-5",
+        "date": "2026-12-28",
+        "title": "젓기와 서빙을 동시에 처리하기",
+        "prompt": "쫀쿠러쉬에서 한 손으로 팬이나 냄비를 저으면서 다른 손으로 가루를 묻히고 손님에게 쿠키를 건넬 수 있게 하세요. 서빙이 끝나도 젓던 손가락의 입력은 유지하세요.\n\n도마에 굴리기 안내가 뜨면 준비된 수량만 굴리도록 하세요. 속을 더할 때의 조작을 구분하고 작은 가로 화면의 점수와 버튼이 겹치지 않게 하세요.",
+        "outcome": "서빙과 조리 입력을 분리하고 진행 단계별 안내를 수정함.",
+        "source": {
+          "repository": "minho-nim/jjonku-rush",
+          "fingerprint": "ffe18f7d5073b6eb69d302305cfa0aa1fa318f3852c905bb0d65b7c46ffef574",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/jjonku-rush/commit/2e76344afbadbfc3de5125663af743aafbfa89ad",
+            "https://github.com/minho-nim/jjonku-rush/actions/runs/52305386546"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-30T10:46:51.991+09:00"
         }
       }
     },

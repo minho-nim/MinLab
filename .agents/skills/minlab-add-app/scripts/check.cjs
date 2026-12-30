@@ -1,18 +1,26 @@
 // Exercise the local catalogue without loading external sites or a production account.
-const { chromium } = require('playwright');
+const path = require('node:path');
+const { createRequire } = require('node:module');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const id = process.argv[2];
 assert(id, '검사할 앱 ID를 입력하세요.');
-const html = fs.readFileSync('public/server-room/index.html', 'utf8');
-const marker = 'if(GATE_SKIP){hideGate();';
-assert(html.includes(marker), '장비실 시작 코드가 변경되었습니다. 검사기 위치를 확인하세요.');
+const root = process.cwd();
+const pkg = path.join(root, 'package.json');
+const htmlPath = path.join(root, 'public/server-room/index.html');
+assert(fs.existsSync(pkg) && fs.existsSync(htmlPath), 'MinLab 저장소 루트에서 실행하세요.');
+const localRequire = createRequire(pkg);
+const { chromium } = localRequire('playwright');
+const html = fs.readFileSync(htmlPath, 'utf8');
+// 장비실 시작 코드 앞에 검사용 목록을 끼운다. 장비실 코드가 바뀌어도 맞는 표시를 찾는다(앞 것부터, 2026-12-22 시작 코드 변경 반영).
+const marker = ['const entry=new URLSearchParams(location.search);', 'if(GATE_SKIP){hideGate();'].find(m => html.includes(m));
+assert(marker, '장비실 시작 코드가 변경되었습니다. 검사기 위치를 확인하세요.');
 // Expose block-scoped data only in this isolated browser test.
 const pageHtml = html.replace(marker, `
   window.catalogue = () => ({
     racks: RACKS.map(r => r.items.filter(o => o.id).map(o => o.id)),
     apps: P.map(p => ({
-      id:p.id, name:p.n, kit:!!p.kit, position:pos[p.id], intro:!!INTRO[p.id],
+      id:p.id, name:p.n, release:p.rv, kit:!!p.kit, position:pos[p.id], intro:!!INTRO[p.id],
       icon:!!ICO[p.id], found:findHits(p.id).some(hit => hit.id === p.id),
       url:APP[p.id], live:!!p.live, archive:ARC[p.id], peers:kitPeers(p.id),
       linked:[...linkedTo(p.id)]
@@ -29,7 +37,7 @@ const pageHtml = html.replace(marker, `
       const path = new URL(route.request().url()).pathname;
       if (path === '/server-room/index.html') return route.fulfill({contentType:'text/html',body:pageHtml});
       if (path === '/data/github-drafts.json') return route.fulfill({path:'public/data/github-drafts.json'});
-      if (path === '/version.json') return route.fulfill({json:{version:require('../../../../package.json').version}});
+      if (path === '/version.json') return route.fulfill({json:{version:localRequire('./package.json').version}});
       return route.abort();
     });
     await page.goto('http://localhost/server-room/index.html');
@@ -46,6 +54,24 @@ const pageHtml = html.replace(marker, `
     const app=apps.find(a=>a.id===id);
     assert(app,'등록되지 않은 앱 ID '+id);
     assert(app.position && app.intro && app.icon && app.found,'위치·소개·아이콘·검색 확인 필요');
+    if (process.argv[3] === '--records') {
+      const [version, logCount, promptCount] = process.argv.slice(4);
+      assert(version && /^\d+\.\d+\.\d+$/.test(version) && [logCount,promptCount].every(n=>/^\d+$/.test(n)),
+        '사용법: 앱ID --records 공개버전 일지수 프롬프트수');
+      assert(app.archive, '아카이브 프로젝트 연결 필요');
+      const {drafts} = JSON.parse(fs.readFileSync('public/data/github-drafts.json','utf8'));
+      const entries = drafts.filter(item=>item.projectId===app.archive);
+      const logs = entries.filter(item=>item.kind==='log').map(item=>item.record);
+      const prompts = entries.filter(item=>item.kind==='prompt');
+      assert.equal(logs.length, Number(logCount), '게시할 개발일지 수');
+      assert.equal(prompts.length, Number(promptCount), '게시할 프롬프트 수');
+      assert.equal(new Set(entries.map(e=>e.record.id)).size, entries.length, '게시 기록 ID 중복');
+      logs.sort((a,b)=>b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt) ||
+        (b.version || '').localeCompare(a.version || '', 'en', {numeric:true}));
+      assert.equal(app.release, version, '장비 버전');
+      assert.equal(logs[0]?.version, version, '최근 개발일지 버전');
+      console.log(app.name, 'v'+version, '개발일지',logs.length, '프롬프트',prompts.length);
+    }
     if(app.live) assert.match(app.url || '',/^https:\/\//);
     const archives=apps.map(a=>a.archive).filter(Boolean);
     assert.equal(new Set(archives).size,archives.length,'개발 기록 ID 중복');

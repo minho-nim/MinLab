@@ -1,8 +1,146 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-31T12:52:24+09:00",
+  "generatedAt": "2026-12-31T13:36:00+09:00",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-31-minially-1-37-3",
+        "date": "2026-12-31",
+        "title": "기기 로그인은 로그아웃할 때만 끝남",
+        "version": "1.37.3",
+        "content": "작업 목적\n아이디·얼굴·지문으로 들어온 기기 토큰을 180일 안 쓰면 지우던 것을 없애고 Windows 1.37.3을 냄.\n\n주요 변경\n- 기기 토큰은 로그아웃할 때만 지움.\n- ws ^8.23.4·js-yaml ^4.3.3 override로 npm audit high 2건 해결.",
+        "reason": "로그인이 절대 안 풀리게, 로그아웃할 때만 풀리게 해 달라는 요청. 미니어리 서버는 Windows 출시 뒤에 운영에 올라감.",
+        "testResult": "원본 PR: lint·build 통과, 시험 317개 통과, npm audit 통과, CI 7개 통과, desktop-release 성공, 운영 version.json 1.37.3 확인.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:36:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "11305f582b96d199bcf69932df89ad077fc1755bf5d82680787447535f415c96",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/314"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:36:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-31-minially-1-37-3:prompt:minially-1-37-3-prompt",
+        "date": "2026-12-31",
+        "title": "기기 로그인은 로그아웃할 때만 끝남",
+        "prompt": "미니어리도 로그아웃할 때만 로그인이 끝나게 하고 출시하세요.",
+        "outcome": "1.37.3을 출시함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "128bfe424626eedd4efe812e37a1c2779979d161053db5935b7884beb1a404a7",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/314"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:36:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-31-minihub-0-19-18",
+        "date": "2026-12-31",
+        "title": "로그인 안 풀리게·로그인 화면 정리",
+        "version": "0.19.18",
+        "content": "작업 목적\n미니허브와 하위 앱 로그인을 로그아웃할 때만 끝나게 하고, 로그인 화면 구조를 바꿈.\n\n주요 변경\n- 세션을 30일에서 400일(브라우저 최대)로, 앱을 열 때마다 하루 한 번 다시 400일로 연장.\n- 로그인 화면: 입력 칸 → 유지 안내 → 로그인 → Face ID·지문 → 아래 아이디/코드 로그인 전환. 회원가입은 보류.\n- 미모티콘·미노클로 로그인 화면도 같은 구조.",
+        "reason": "로그인이 며칠 뒤 풀린다는 문제. 30일 세션이 15일 남았을 때만 연장돼 한 달 안 열면 풀렸음.",
+        "testResult": "원본 PR: 다섯 앱 lint·build 통과, 허브 39·미니로그 299·미노클로 284·미모티콘 5 통과, 1400·400 폭 넘침·오류 없음, CI 11개 통과.",
+        "nextSteps": "이미 풀린 기기는 한 번 다시 로그인.",
+        "createdAt": "2026-12-31T13:34:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "ad167d989f966612bbae9eaa534a10f3019791e8f6c5901f3dbec8d01b08c546",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/313"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:34:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-31-minihub-0-19-18:prompt:minihub-0-19-18-prompt",
+        "date": "2026-12-31",
+        "title": "로그인 안 풀리게·로그인 화면 정리",
+        "prompt": "미니허브 하위 앱 로그인이 자동 연장되면서 로그아웃할 때만 풀리게 하고, 로그인 화면을 보낸 그림 구조로 바꾸세요. 회원가입은 보류.",
+        "outcome": "400일·자동 연장과 새 로그인 화면을 넣음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "1fba047225b2fdf6163097a6b5af9fe3ce963f26780de5ae6b174a32cba7ae0e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/313"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:34:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-31-minilog-0-68-24",
+        "date": "2026-12-31",
+        "title": "로그인 안 풀리게·로그인 화면 정리",
+        "version": "0.68.24",
+        "content": "작업 목적\n미니로그 로그인을 로그아웃할 때만 끝나게 하고 로그인 화면 구조를 바꿈.\n\n주요 변경\n- 공용 세션 400일·열 때마다 연장.\n- 로그인 화면 아래에 아이디/코드 로그인 전환, Face ID·지문 버튼을 로그인 아래로.",
+        "reason": "로그인이 며칠 뒤 풀린다는 문제.",
+        "testResult": "원본 PR: lint·build 통과, 시험 299개 통과, CI 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:35:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "79ab86c68d9e81e0a66816d81157b6aafb6bf161c6fa5a796c6cf0bcb882e8f9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/313"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:35:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-31-minilog-0-68-24:prompt:minilog-0-68-24-prompt",
+        "date": "2026-12-31",
+        "title": "로그인 안 풀리게·로그인 화면 정리",
+        "prompt": "미니허브 하위 앱 로그인이 로그아웃할 때만 풀리게 하고 로그인 화면을 그림 구조로 바꾸세요.",
+        "outcome": "미니로그에도 반영함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "44130a40658eb0579fdcc8ce1d8340256e3c217ddf266c177fa3bca73e770569",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/313"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:35:00+09:00"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minoom",
@@ -102,6 +240,190 @@
           ],
           "engine": "codex",
           "generatedAt": "2026-12-31T12:52:24+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-30-minially-1-37-2",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기·겹치는 표시 줄이기",
+        "version": "1.37.2",
+        "content": "작업 목적\n되풀이되던 안내와 겹치는 표시를 줄이고, tar 보안 공지로 막힌 출시를 풀어 Windows 1.37.2를 냄.\n\n주요 변경\n- 로그인·사진 일정·단축키 도움말 안내를 줄임.\n- 오늘 할 일의 '오늘' 글자, 메모마다 붙던 저장 안내를 뺌.\n- tar override를 ^8.2.3으로 올려 출시 점검(npm audit) 통과.",
+        "reason": "중복되게 긴 글을 줄이자는 요청.",
+        "testResult": "원본 PR: lint·build·시험 통과, CI 통과, desktop-release 성공.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:33:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "33140f50965ed1459a37757a80cff47627aa557c61e5a51d0a5719005a9c789f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:33:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minially",
+      "record": {
+        "id": "codex:proj-minially:2026-12-30-minially-1-37-2:prompt:minially-1-37-2-prompt",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기·겹치는 표시 줄이기",
+        "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+        "outcome": "미니어리 문구를 줄이고 1.37.2를 출시함.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/minially",
+          "fingerprint": "49549e8292bd88b2091fe3c0644fcbffdd68ad4cb728de5a6abfd016c396e66f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:33:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-30-minihub-0-19-15",
+        "date": "2026-12-30",
+        "title": "설정에서 코드 해시 만들기 바로 열기",
+        "version": "0.19.15",
+        "content": "작업 목적\n클라우드플레어에 넣을 사용자 코드 해시를 만드는 화면을 허브 설정에서 바로 열게 함.\n\n주요 변경\n- 설정 화면에 코드 해시 만들기 링크를 둠.",
+        "reason": "해시 코드를 만드는 링크를 바로 보게 해 달라는 요청.",
+        "testResult": "원본 PR: lint·build·시험 통과, CI 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:30:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "7f5cc6d1005f738938fa3fe0954a4bdcd23529f7043dc0c8293ab4b2e80675c8",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/309"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:30:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-30-minihub-0-19-15:prompt:minihub-0-19-15-prompt",
+        "date": "2026-12-30",
+        "title": "설정에서 코드 해시 만들기 바로 열기",
+        "prompt": "허브 설정에서 클라우드플레어용 코드 해시를 만드는 곳을 바로 열 수 있게 하세요.",
+        "outcome": "설정에 링크를 넣음.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "8005182f13a7c76d99d981c0a586f1215368c6d43308529a9b39a1baf0b38ee4",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/309"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:30:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-30-minihub-0-19-17",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기",
+        "version": "0.19.17",
+        "content": "작업 목적\n허브 화면에서 되풀이되던 긴 안내 문장을 짧게 줄임.\n\n주요 변경\n- 로그인·설정 등에서 겹치는 안내를 한 줄로 줄임.",
+        "reason": "중복되게 긴 글을 줄이자는 요청.",
+        "testResult": "원본 PR: 네 앱 lint·build·시험 통과, CI 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:31:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "322f670baeaf7d06ede4b757c50227aca7fd9d51e8aebacc68a1acb47d521b05",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:31:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minihub",
+      "record": {
+        "id": "codex:proj-minihub:2026-12-30-minihub-0-19-17:prompt:minihub-0-19-17-prompt",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기",
+        "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+        "outcome": "허브·미니로그·미니어리·미모티콘 문구를 줄임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/hub",
+          "fingerprint": "189a92951ac5f754707fd8aae6146782a098209334443ed4bc14463d71e656a3",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:31:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-30-minilog-0-68-23",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기",
+        "version": "0.68.23",
+        "content": "작업 목적\n미니로그 화면에서 되풀이되던 긴 안내 문장을 짧게 줄임.\n\n주요 변경\n- 단계·설정 안내에서 겹치는 문장을 줄임.",
+        "reason": "중복되게 긴 글을 줄이자는 요청.",
+        "testResult": "원본 PR: lint·build·시험 통과, CI 통과.",
+        "nextSteps": "없음.",
+        "createdAt": "2026-12-31T13:32:00+09:00",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "e6fd5d7184c7a050445e22d912a01bc2234cf6dfc7e8272f6a4e5b2aa1c371fd",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:32:00+09:00"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-minilog",
+      "record": {
+        "id": "codex:proj-minilog:2026-12-30-minilog-0-68-23:prompt:minilog-0-68-23-prompt",
+        "date": "2026-12-30",
+        "title": "긴 안내 문장 줄이기",
+        "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+        "outcome": "미니로그 문구를 줄임.",
+        "source": {
+          "repository": "minho-nim/minihub/tree/main/mini-log",
+          "fingerprint": "355b1342e987c06bcb61e4f528d96fe58d2030250b8b71893baa12c9cb033e26",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/minihub/pull/311"
+          ],
+          "engine": "codex",
+          "generatedAt": "2026-12-31T13:32:00+09:00"
         }
       }
     },

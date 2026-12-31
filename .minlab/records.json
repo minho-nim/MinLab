@@ -25001,6 +25001,201 @@
           "outcome": "자유 회전·배치 충돌·터치 조작과 기기별 시간·한강뷰를 v0.1.20에 구현하고 검증함. 개발본을 유지한 뒤 별도 배포 요청으로 같은 주소에 v0.1.20을 공개함."
         }
       ]
+    },
+    {
+      "id": "2026-12-30-minihub-0-19-15",
+      "projectId": "proj-minihub",
+      "date": "2026-12-30",
+      "recordedAt": "2026-12-31T13:30:00+09:00",
+      "version": "0.19.15",
+      "title": "설정에서 코드 해시 만들기 바로 열기",
+      "summary": "클라우드플레어에 넣을 사용자 코드 해시를 만드는 화면을 허브 설정에서 바로 열게 함.",
+      "changes": [
+        "설정 화면에 코드 해시 만들기 링크를 둠."
+      ],
+      "reason": "해시 코드를 만드는 링크를 바로 보게 해 달라는 요청.",
+      "testResult": "원본 PR: lint·build·시험 통과, CI 통과.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/309"
+      ],
+      "prompts": [
+        {
+          "id": "minihub-0-19-15-prompt",
+          "title": "설정에서 코드 해시 만들기 바로 열기",
+          "prompt": "허브 설정에서 클라우드플레어용 코드 해시를 만드는 곳을 바로 열 수 있게 하세요.",
+          "outcome": "설정에 링크를 넣음."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-30-minihub-0-19-17",
+      "projectId": "proj-minihub",
+      "date": "2026-12-30",
+      "recordedAt": "2026-12-31T13:31:00+09:00",
+      "version": "0.19.17",
+      "title": "긴 안내 문장 줄이기",
+      "summary": "허브 화면에서 되풀이되던 긴 안내 문장을 짧게 줄임.",
+      "changes": [
+        "로그인·설정 등에서 겹치는 안내를 한 줄로 줄임."
+      ],
+      "reason": "중복되게 긴 글을 줄이자는 요청.",
+      "testResult": "원본 PR: 네 앱 lint·build·시험 통과, CI 통과.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/311"
+      ],
+      "prompts": [
+        {
+          "id": "minihub-0-19-17-prompt",
+          "title": "긴 안내 문장 줄이기",
+          "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+          "outcome": "허브·미니로그·미니어리·미모티콘 문구를 줄임."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-30-minilog-0-68-23",
+      "projectId": "proj-minilog",
+      "date": "2026-12-30",
+      "recordedAt": "2026-12-31T13:32:00+09:00",
+      "version": "0.68.23",
+      "title": "긴 안내 문장 줄이기",
+      "summary": "미니로그 화면에서 되풀이되던 긴 안내 문장을 짧게 줄임.",
+      "changes": [
+        "단계·설정 안내에서 겹치는 문장을 줄임."
+      ],
+      "reason": "중복되게 긴 글을 줄이자는 요청.",
+      "testResult": "원본 PR: lint·build·시험 통과, CI 통과.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/311"
+      ],
+      "prompts": [
+        {
+          "id": "minilog-0-68-23-prompt",
+          "title": "긴 안내 문장 줄이기",
+          "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+          "outcome": "미니로그 문구를 줄임."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-30-minially-1-37-2",
+      "projectId": "proj-minially",
+      "date": "2026-12-30",
+      "recordedAt": "2026-12-31T13:33:00+09:00",
+      "version": "1.37.2",
+      "title": "긴 안내 문장 줄이기·겹치는 표시 줄이기",
+      "summary": "되풀이되던 안내와 겹치는 표시를 줄이고, tar 보안 공지로 막힌 출시를 풀어 Windows 1.37.2를 냄.",
+      "changes": [
+        "로그인·사진 일정·단축키 도움말 안내를 줄임.",
+        "오늘 할 일의 '오늘' 글자, 메모마다 붙던 저장 안내를 뺌.",
+        "tar override를 ^8.2.3으로 올려 출시 점검(npm audit) 통과."
+      ],
+      "reason": "중복되게 긴 글을 줄이자는 요청.",
+      "testResult": "원본 PR: lint·build·시험 통과, CI 통과, desktop-release 성공.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/311"
+      ],
+      "prompts": [
+        {
+          "id": "minially-1-37-2-prompt",
+          "title": "긴 안내 문장 줄이기·겹치는 표시 줄이기",
+          "prompt": "화면마다 되풀이되는 긴 안내 문장을 짧게 줄이세요.",
+          "outcome": "미니어리 문구를 줄이고 1.37.2를 출시함."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-31-minihub-0-19-18",
+      "projectId": "proj-minihub",
+      "date": "2026-12-31",
+      "recordedAt": "2026-12-31T13:34:00+09:00",
+      "version": "0.19.18",
+      "title": "로그인 안 풀리게·로그인 화면 정리",
+      "summary": "미니허브와 하위 앱 로그인을 로그아웃할 때만 끝나게 하고, 로그인 화면 구조를 바꿈.",
+      "changes": [
+        "세션을 30일에서 400일(브라우저 최대)로, 앱을 열 때마다 하루 한 번 다시 400일로 연장.",
+        "로그인 화면: 입력 칸 → 유지 안내 → 로그인 → Face ID·지문 → 아래 아이디/코드 로그인 전환. 회원가입은 보류.",
+        "미모티콘·미노클로 로그인 화면도 같은 구조."
+      ],
+      "reason": "로그인이 며칠 뒤 풀린다는 문제. 30일 세션이 15일 남았을 때만 연장돼 한 달 안 열면 풀렸음.",
+      "testResult": "원본 PR: 다섯 앱 lint·build 통과, 허브 39·미니로그 299·미노클로 284·미모티콘 5 통과, 1400·400 폭 넘침·오류 없음, CI 11개 통과.",
+      "nextSteps": "이미 풀린 기기는 한 번 다시 로그인.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/313"
+      ],
+      "prompts": [
+        {
+          "id": "minihub-0-19-18-prompt",
+          "title": "로그인 안 풀리게·로그인 화면 정리",
+          "prompt": "미니허브 하위 앱 로그인이 자동 연장되면서 로그아웃할 때만 풀리게 하고, 로그인 화면을 보낸 그림 구조로 바꾸세요. 회원가입은 보류.",
+          "outcome": "400일·자동 연장과 새 로그인 화면을 넣음."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-31-minilog-0-68-24",
+      "projectId": "proj-minilog",
+      "date": "2026-12-31",
+      "recordedAt": "2026-12-31T13:35:00+09:00",
+      "version": "0.68.24",
+      "title": "로그인 안 풀리게·로그인 화면 정리",
+      "summary": "미니로그 로그인을 로그아웃할 때만 끝나게 하고 로그인 화면 구조를 바꿈.",
+      "changes": [
+        "공용 세션 400일·열 때마다 연장.",
+        "로그인 화면 아래에 아이디/코드 로그인 전환, Face ID·지문 버튼을 로그인 아래로."
+      ],
+      "reason": "로그인이 며칠 뒤 풀린다는 문제.",
+      "testResult": "원본 PR: lint·build 통과, 시험 299개 통과, CI 통과.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/313"
+      ],
+      "prompts": [
+        {
+          "id": "minilog-0-68-24-prompt",
+          "title": "로그인 안 풀리게·로그인 화면 정리",
+          "prompt": "미니허브 하위 앱 로그인이 로그아웃할 때만 풀리게 하고 로그인 화면을 그림 구조로 바꾸세요.",
+          "outcome": "미니로그에도 반영함."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
+    },
+    {
+      "id": "2026-12-31-minially-1-37-3",
+      "projectId": "proj-minially",
+      "date": "2026-12-31",
+      "recordedAt": "2026-12-31T13:36:00+09:00",
+      "version": "1.37.3",
+      "title": "기기 로그인은 로그아웃할 때만 끝남",
+      "summary": "아이디·얼굴·지문으로 들어온 기기 토큰을 180일 안 쓰면 지우던 것을 없애고 Windows 1.37.3을 냄.",
+      "changes": [
+        "기기 토큰은 로그아웃할 때만 지움.",
+        "ws ^8.23.4·js-yaml ^4.3.3 override로 npm audit high 2건 해결."
+      ],
+      "reason": "로그인이 절대 안 풀리게, 로그아웃할 때만 풀리게 해 달라는 요청. 미니어리 서버는 Windows 출시 뒤에 운영에 올라감.",
+      "testResult": "원본 PR: lint·build 통과, 시험 317개 통과, npm audit 통과, CI 7개 통과, desktop-release 성공, 운영 version.json 1.37.3 확인.",
+      "nextSteps": "없음.",
+      "urls": [
+        "https://github.com/minho-nim/minihub/pull/314"
+      ],
+      "prompts": [
+        {
+          "id": "minially-1-37-3-prompt",
+          "title": "기기 로그인은 로그아웃할 때만 끝남",
+          "prompt": "미니어리도 로그아웃할 때만 로그인이 끝나게 하고 출시하세요.",
+          "outcome": "1.37.3을 출시함."
+        }
+      ],
+      "sourceNotes": "원본 PR 본문과 이 세션 작업 기록을 바탕으로 정리함. 프롬프트는 소유자 요청을 목적별로 다듬은 것이며 대화 원문이 아님. 이번 MinLab 기록 정리에서 앱 시험을 다시 돌리지 않았음."
     }
   ]
 }

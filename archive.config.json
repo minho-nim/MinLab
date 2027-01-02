@@ -300,6 +300,20 @@
         "C#",
         "Blender"
       ]
+    },
+    {
+      "id": "proj-haruchi",
+      "repository": "minho-nim/haruchi",
+      "name": "하루치",
+      "description": "결제와 입금을 확인하고 오늘 남은 생활비를 보는 가계부",
+      "category": "생활비 관리",
+      "appUrl": "https://haruchi.pages.dev/",
+      "techStack": [
+        "JavaScript",
+        "PWA",
+        "Cloudflare Pages",
+        "D1"
+      ]
     }
   ]
 }

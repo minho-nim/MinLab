@@ -1,8 +1,238 @@
 {
   "version": 1,
   "recordsSince": "2026-10-23T00:37:00.000Z",
-  "generatedAt": "2026-12-31T13:36:00+09:00",
+  "generatedAt": "2027-01-02T09:06:30.820Z",
   "drafts": [
+    {
+      "kind": "log",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-65",
+        "date": "2027-01-02",
+        "title": "잠금화면 위젯 연결 절차 줄이기",
+        "version": "0.1.65",
+        "content": "작업 목적\n운영 설정 이후 첫 연결 때 Appio 위젯과 실시간 현황을 준비하도록 변경함.\n\n주요 변경\n- 기존 위젯 인증 정보를 유지하고 기본 결제 알림과 위젯 연결을 분리함.",
+        "reason": "친구가 운영자 설정을 반복하지 않고 자기 기기만 연결할 수 있어야 했음.",
+        "testResult": "운영 배포와 Appio 관리 화면에서 보낸 아이폰 테스트 알림 수신을 확인함.",
+        "nextSteps": "하루치 장부 연결 후 잠금화면의 대기 건수와 실제 장부를 비교해야 함.",
+        "createdAt": "2027-01-02T09:06:30.820Z",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "b8e60e051bb66de42782d54c10a0eff34668b7d031e4e815bdc5da36c7764133",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-65:prompt:haruchi-0-1-65-task",
+        "date": "2027-01-02",
+        "title": "잠금화면 위젯 연결 절차 줄이기",
+        "prompt": "하루치에서 Appio 위젯을 처음 연결할 때 필요한 준비를 자동화하세요. 기존 위젯 연결을 유지하고 아이폰 사용자가 자기 기기를 연결하는 방법을 안내하세요. 기본 결제 알림은 독립적으로 사용할 수 있게 하세요.",
+        "outcome": "운영 설정 이후 첫 연결 때 Appio 위젯과 실시간 현황을 준비하도록 변경함.",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "a01263e131bb284874fc0da0c02f0b5276afa742d48938ed9ce0ee816a21bac9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-66",
+        "date": "2027-01-02",
+        "title": "결제 알림과 자동 기록을 기본 설정에 모으기",
+        "version": "0.1.66",
+        "content": "작업 목적\n결제 알림, 자동 기록, 하루 예산을 기본 설정에 모았음.\n\n주요 변경\n- 단축어 키 발급과 실제 기록 상태를 구분하고 위젯과 시트 연결은 추가 기능으로 분리함.",
+        "reason": "설정이 어려워도 주요 기능을 놓치지 않도록 순서를 안내할 필요가 있었음.",
+        "testResult": "테스트 파일 13개와 마이그레이션 검사를 통과함. 모의 화면에서 다섯 가지 폭의 레이아웃을 확인함.",
+        "nextSteps": "홈 화면에 설치한 아이폰에서 웹 푸시 수신과 거래 등록을 확인해야 함.",
+        "createdAt": "2027-01-02T09:06:30.820Z",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "c985ac0bffe3ac93514bd216782d0ffc8423e0f0bd3568b3a3d38ce56057f92f",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-66:prompt:haruchi-0-1-66-task",
+        "date": "2027-01-02",
+        "title": "결제 알림과 자동 기록을 기본 설정에 모으기",
+        "prompt": "하루치의 기존 화면을 유지하면서 결제 알림, 자동 기록, 하루 예산을 순서대로 설정하게 하세요. 연결 상태를 쉽게 설명하고 Google 시트와 잠금화면 위젯은 원하는 사람만 설정하게 하세요.",
+        "outcome": "결제 알림, 자동 기록, 하루 예산을 기본 설정에 모았음.",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "f3cd575186fb8f1eccc2feda108283a5c6071c5eb5aa88afc180f2337487899e",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-67",
+        "date": "2027-01-02",
+        "title": "처음 쓰는 사람 안내와 이 기기 앱 잠금",
+        "version": "0.1.67",
+        "content": "작업 목적\n첫 로그인과 예산 안내를 보완하고 패스키로 이 기기 앱 잠금을 설정할 수 있게 함.\n\n주요 변경\n- 홈에 용어 설명을 추가하고 아이폰 단축어 연결 단계를 구체화함.",
+        "reason": "처음 장부를 열 때 예산과 용어를 이해하고 기기에서 장부를 보호할 수 있어야 했음.",
+        "testResult": "변경 기록과 운영 주소의 공개 버전 0.1.67을 확인함. 실기기 잠금은 이번에 시험하지 않았음.",
+        "nextSteps": "아이폰에서 앱 잠금과 재진입을 확인해야 함.",
+        "createdAt": "2027-01-02T09:06:30.820Z",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "a16d6666cfdf42bfee8102f45201bec1d3e6acd328a714dce83b1d5fa99701d2",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-67:prompt:haruchi-0-1-67-task",
+        "date": "2027-01-02",
+        "title": "처음 쓰는 사람 안내와 이 기기 앱 잠금",
+        "prompt": "하루치를 처음 사용하는 입장에서 로그인과 예산 설정, 단축어 연결 방법을 검토하세요. 익숙하지 않은 용어를 쉽게 설명하고 기존 로그인과 알림 설정을 유지하면서 이 기기에서 패스키로 앱을 잠글 수 있게 하세요.",
+        "outcome": "첫 로그인과 예산 안내를 보완하고 패스키로 이 기기 앱 잠금을 설정할 수 있게 함.",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "d4916fb86b258830a27b948e766df7cbb23e89d327ba6569580d3990fce4e4ee",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-63",
+        "date": "2027-01-01",
+        "title": "오늘 한도와 남은 기간 하루 평균 구분",
+        "version": "0.1.63",
+        "content": "작업 목적\n오늘 잔액과 남은 기간의 하루 평균을 함께 표시함.\n\n주요 변경\n- 결제 알림에서 예상 잔액을 안내하고 중복 의심 거래는 자동 등록을 보류함.\n- 저금통에서 무지출일과 기본 예산 누계를 확인하도록 개선함.",
+        "reason": "월급일까지 쓸 수 있는 금액과 오늘 남은 금액을 구분하고 중복 차감을 줄여야 했음.",
+        "testResult": "당시 운영 버전과 배포 커밋을 대조하고 모의 거래로 이월과 적립을 확인함.",
+        "nextSteps": "실제 금융사와 토스 알림의 중복 및 같은 금액 연속 결제를 대조해야 함.",
+        "createdAt": "2027-01-02T09:06:30.820Z",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "60c9fe87f8a8a0a3003111211942f4324aebd111f001729c255551ebe3700041",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-63:prompt:haruchi-0-1-63-task",
+        "date": "2027-01-01",
+        "title": "오늘 한도와 남은 기간 하루 평균 구분",
+        "prompt": "하루치 홈에서 오늘 한도와 월급일까지의 하루 평균을 구분해 보여 주세요. 토스와 카드사가 같은 결제를 알릴 때 중복 차감을 막고, 같은 금액을 연속 결제한 경우 각각 기록되는지 확인하세요.",
+        "outcome": "오늘 잔액과 남은 기간의 하루 평균을 함께 표시함.",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "7d567dc1bf3466fefb00e568fbb105a59e7947c69435618651db302ac4119c3d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.820Z"
+        }
+      }
+    },
+    {
+      "kind": "log",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-52",
+        "date": "2026-12-31",
+        "title": "월별 가계부에 달력과 거래 내역 연결",
+        "version": "0.1.52",
+        "content": "작업 목적\n새 Google 가계부의 월별 시트에 달력과 소비 분석을 배치함.\n\n주요 변경\n- 날짜별 변동 지출과 무지출일을 표시하고 아래에 분류 필터와 거래별 예산 잔액을 제공함.",
+        "reason": "월별 소비 흐름과 개별 결제를 같은 화면에서 확인할 필요가 있었음.",
+        "testResult": "변경 기록과 양식 안내를 대조함. 실제 Google 계정에서 이번에 재시험하지 않았음.",
+        "nextSteps": "새 파일과 기존 양식 사본에서 수식과 차트, 빈 행 입력을 확인해야 함.",
+        "createdAt": "2027-01-02T09:06:30.818Z",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "c7004cb5f6032d429922483ffdae8cc50e44f41642e1b4fa54ae0994bc869a6d",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.818Z"
+        }
+      }
+    },
+    {
+      "kind": "prompt",
+      "projectId": "proj-haruchi",
+      "record": {
+        "id": "codex:proj-haruchi:haruchi-0-1-52:prompt:haruchi-0-1-52-task",
+        "date": "2026-12-31",
+        "title": "월별 가계부에 달력과 거래 내역 연결",
+        "prompt": "하루치에서 개인이 새 Google 가계부를 만들거나 기존 파일을 선택할 수 있게 하세요. 월별 시트 상단에는 무지출 달력과 소비 분석을, 아래에는 상세 거래를 배치하세요. 기존 수식과 직접 입력한 내역은 보존하세요.",
+        "outcome": "새 Google 가계부의 월별 시트에 달력과 소비 분석을 배치함.",
+        "source": {
+          "repository": "minho-nim/haruchi",
+          "fingerprint": "3a819665f7fce60ac5e69ac0050918ac11b5d649f0eea9552191d794a1955cb9",
+          "urls": [
+            "https://github.com/minho-nim/MinLab/blob/main/.minlab/records.json",
+            "https://github.com/minho-nim/haruchi/blob/1c2e088b202f4fd334fee43c00b692a110f4fdcc/CHANGELOG.md"
+          ],
+          "engine": "codex",
+          "generatedAt": "2027-01-02T09:06:30.818Z"
+        }
+      }
+    },
     {
       "kind": "log",
       "projectId": "proj-minially",
